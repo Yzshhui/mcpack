@@ -1,0 +1,1705 @@
+{
+ "monastery": {
+  "tables": {
+   "chests/monastery/monastery_barrels.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/monastery/monastery_bridges.json": {
+    "pools": 3,
+    "items": 6.9,
+    "val": 288,
+    "best_unit": 512,
+    "rares": {}
+   },
+   "chests/monastery/monastery_map.json": {
+    "pools": 2,
+    "items": 12.3,
+    "val": 565,
+    "best_unit": 628,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:map",
+    1.0263157894736843
+   ],
+   [
+    "minecraft:paper",
+    0.5263157894736842
+   ],
+   [
+    "minecraft:rose_bush",
+    0.5
+   ],
+   [
+    "minecraft:blue_orchid",
+    0.5
+   ],
+   [
+    "minecraft:book",
+    0.317625458996328
+   ],
+   [
+    "minecraft:lapis_lazuli",
+    0.29069767441860467
+   ],
+   [
+    "minecraft:wither_rose",
+    0.2631578947368421
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.23255813953488372
+   ],
+   [
+    "minecraft:bread",
+    0.171939477303989
+   ],
+   [
+    "minecraft:potato",
+    0.1375515818431912
+   ],
+   [
+    "minecraft:baked_potato",
+    0.1375515818431912
+   ],
+   [
+    "minecraft:honeycomb",
+    0.1031636863823934
+   ],
+   [
+    "minecraft:milk_bucket",
+    0.0687757909215956
+   ],
+   [
+    "minecraft:brown_mushroom",
+    0.0687757909215956
+   ],
+   [
+    "minecraft:red_mushroom",
+    0.0687757909215956
+   ],
+   [
+    "minecraft:honey_bottle",
+    0.0687757909215956
+   ],
+   [
+    "minecraft:bucket",
+    0.05813953488372093
+   ],
+   [
+    "minecraft:feather",
+    0.05813953488372093
+   ],
+   [
+    "minecraft:slime_ball",
+    0.05813953488372093
+   ],
+   [
+    "minecraft:emerald",
+    0.03488372093023256
+   ],
+   [
+    "minecraft:mushroom_stew",
+    0.0343878954607978
+   ],
+   [
+    "minecraft:compass",
+    0.02631578947368421
+   ],
+   [
+    "minecraft:clock",
+    0.02631578947368421
+   ],
+   [
+    "minecraft:leather_helmet",
+    0.011627906976744186
+   ],
+   [
+    "minecraft:leather_boots",
+    0.011627906976744186
+   ]
+  ]
+ },
+ "undead_pirate_ship": {
+  "tables": {
+   "chests/undead_pirate_ship/undead_pirate_ship_barrels.json": {
+    "pools": 4,
+    "items": 16.6,
+    "val": 1156,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_enchants.json": {
+    "pools": 2,
+    "items": 5.5,
+    "val": 497,
+    "best_unit": 275,
+    "rares": {}
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_supply.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_treasure.json": {
+    "pools": 3,
+    "items": 52.0,
+    "val": 5759,
+    "best_unit": 588,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:diamond",
+    1.2
+   ],
+   [
+    "minecraft:gunpowder",
+    1.1666666666666667
+   ],
+   [
+    "minecraft:book",
+    0.8333333333333333
+   ],
+   [
+    "minecraft:cobweb",
+    0.5
+   ],
+   [
+    "minecraft:tnt",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:redstone",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:coal",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:stone",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:gold_ingot",
+    0.26666666666666666
+   ],
+   [
+    "minecraft:chorus_fruit",
+    0.25068775790921594
+   ],
+   [
+    "minecraft:spruce_wood",
+    0.25
+   ],
+   [
+    "minecraft:flint",
+    0.25
+   ],
+   [
+    "minecraft:flint_and_steel",
+    0.25
+   ],
+   [
+    "minecraft:ender_eye",
+    0.25
+   ],
+   [
+    "minecraft:ender_pearl",
+    0.25
+   ],
+   [
+    "minecraft:paper",
+    0.25
+   ],
+   [
+    "minecraft:skeleton_skull",
+    0.25
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.2
+   ],
+   [
+    "minecraft:quartz",
+    0.2
+   ],
+   [
+    "minecraft:iron_sword",
+    0.2
+   ],
+   [
+    "minecraft:iron_helmet",
+    0.2
+   ],
+   [
+    "minecraft:iron_chestplate",
+    0.2
+   ],
+   [
+    "minecraft:iron_leggings",
+    0.2
+   ],
+   [
+    "minecraft:iron_boots",
+    0.2
+   ],
+   [
+    "minecraft:bread",
+    0.171939477303989
+   ]
+  ]
+ },
+ "illager_corsair": {
+  "tables": {
+   "chests/illager_corsair/illager_corsair_barrels.json": {
+    "pools": 3,
+    "items": 4.0,
+    "val": 178,
+    "best_unit": 202,
+    "rares": {}
+   },
+   "chests/illager_corsair/illager_corsair_supply.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/illager_corsair/illager_corsair_treasure.json": {
+    "pools": 3,
+    "items": 23.3,
+    "val": 2656,
+    "best_unit": 588,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:gunpowder",
+    1.1666666666666667
+   ],
+   [
+    "minecraft:cobweb",
+    0.5
+   ],
+   [
+    "minecraft:tnt",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:redstone",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:coal",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:gold_ingot",
+    0.26666666666666666
+   ],
+   [
+    "minecraft:spruce_wood",
+    0.25
+   ],
+   [
+    "minecraft:flint",
+    0.25
+   ],
+   [
+    "minecraft:flint_and_steel",
+    0.25
+   ],
+   [
+    "minecraft:skeleton_skull",
+    0.25
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.2
+   ],
+   [
+    "minecraft:quartz",
+    0.2
+   ],
+   [
+    "minecraft:diamond",
+    0.2
+   ],
+   [
+    "minecraft:iron_sword",
+    0.2
+   ],
+   [
+    "minecraft:iron_helmet",
+    0.2
+   ],
+   [
+    "minecraft:iron_chestplate",
+    0.2
+   ],
+   [
+    "minecraft:iron_leggings",
+    0.2
+   ],
+   [
+    "minecraft:iron_boots",
+    0.2
+   ],
+   [
+    "minecraft:bread",
+    0.171939477303989
+   ],
+   [
+    "minecraft:bone",
+    0.16666666666666666
+   ],
+   [
+    "minecraft:book",
+    0.16666666666666666
+   ],
+   [
+    "minecraft:potato",
+    0.1375515818431912
+   ],
+   [
+    "minecraft:baked_potato",
+    0.1375515818431912
+   ],
+   [
+    "minecraft:emerald",
+    0.13333333333333333
+   ],
+   [
+    "minecraft:honeycomb",
+    0.1031636863823934
+   ]
+  ]
+ },
+ "bandit_village": {
+  "tables": {
+   "chests/bandit_village/bandit_village_barrels.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_village/bandit_village_normal.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_village/bandit_village_supply.json": {
+    "pools": 3,
+    "items": 23.9,
+    "val": 9582,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/bandit_village/bandit_village_tents.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:gold_ingot",
+    1.4444444444444444
+   ],
+   [
+    "minecraft:iron_ingot",
+    1.3333333333333333
+   ],
+   [
+    "minecraft:blue_orchid",
+    1.0
+   ],
+   [
+    "minecraft:cobweb",
+    1.0
+   ],
+   [
+    "minecraft:sand",
+    1.0
+   ],
+   [
+    "minecraft:gold_nugget",
+    0.611111111111111
+   ],
+   [
+    "minecraft:iron_nugget",
+    0.5
+   ],
+   [
+    "minecraft:slime_ball",
+    0.4166666666666667
+   ],
+   [
+    "minecraft:fermented_spider_eye",
+    0.4166666666666667
+   ],
+   [
+    "minecraft:cooked_beef",
+    0.3021148036253776
+   ],
+   [
+    "minecraft:cooked_chicken",
+    0.3021148036253776
+   ],
+   [
+    "minecraft:pumpkin_pie",
+    0.24169184290030213
+   ],
+   [
+    "minecraft:ender_pearl",
+    0.2222222222222222
+   ],
+   [
+    "minecraft:iron_helmet",
+    0.1388888888888889
+   ],
+   [
+    "minecraft:iron_chestplate",
+    0.1388888888888889
+   ],
+   [
+    "minecraft:iron_leggings",
+    0.1388888888888889
+   ],
+   [
+    "minecraft:iron_boots",
+    0.1388888888888889
+   ],
+   [
+    "minecraft:golden_carrot",
+    0.12084592145015106
+   ],
+   [
+    "minecraft:diamond",
+    0.1111111111111111
+   ],
+   [
+    "minecraft:golden_apple",
+    0.030211480362537766
+   ],
+   [
+    "minecraft:potion",
+    0.0030211480362537764
+   ]
+  ]
+ },
+ "shiraz_palace": {
+  "tables": {
+   "chests/shiraz_palace/shiraz_palace_elite.json": {
+    "pools": 5,
+    "items": 42.0,
+    "val": 37087,
+    "best_unit": 14064,
+    "rares": {
+     "minecraft:netherite_helmet": 1,
+     "minecraft:netherite_boots": 2,
+     "minecraft:netherite_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:emerald_block": 1,
+     "minecraft:netherite_ingot": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_gardens.json": {
+    "pools": 6,
+    "items": 39.0,
+    "val": 3763,
+    "best_unit": 10185,
+    "rares": {
+     "minecraft:netherite_sword": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_library.json": {
+    "pools": 2,
+    "items": 8.1,
+    "val": 2192,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/shiraz_palace/shiraz_palace_normal.json": {
+    "pools": 5,
+    "items": 67.5,
+    "val": 39590,
+    "best_unit": 14064,
+    "rares": {
+     "minecraft:netherite_helmet": 1,
+     "minecraft:netherite_boots": 2,
+     "minecraft:netherite_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_rooms.json": {
+    "pools": 4,
+    "items": 13.6,
+    "val": 4279,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_supply.json": {
+    "pools": 4,
+    "items": 37.0,
+    "val": 3254,
+    "best_unit": 420,
+    "rares": {}
+   },
+   "chests/shiraz_palace/shiraz_palace_towers.json": {
+    "pools": 6,
+    "items": 25.2,
+    "val": 10724,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 2,
+     "minecraft:diamond_chestplate": 2
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_treasure.json": {
+    "pools": 3,
+    "items": 90.7,
+    "val": 44970,
+    "best_unit": 10185,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:netherite_sword": 1
+    }
+   }
+  },
+  "top": [
+   [
+    "minecraft:book",
+    3.3515151515151516
+   ],
+   [
+    "minecraft:gold_ingot",
+    2.4836766994601533
+   ],
+   [
+    "minecraft:diamond",
+    2.2940141571479735
+   ],
+   [
+    "minecraft:iron_ingot",
+    1.7760556383507204
+   ],
+   [
+    "minecraft:splash_potion",
+    1.6666666666666665
+   ],
+   [
+    "minecraft:diamond_leggings",
+    0.9978632478632478
+   ],
+   [
+    "minecraft:blue_orchid",
+    0.9348484848484848
+   ],
+   [
+    "minecraft:rose_bush",
+    0.9166666666666666
+   ],
+   [
+    "minecraft:diamond_helmet",
+    0.8653846153846153
+   ],
+   [
+    "minecraft:diamond_boots",
+    0.7478632478632479
+   ],
+   [
+    "minecraft:cobweb",
+    0.6666666666666666
+   ],
+   [
+    "minecraft:diamond_chestplate",
+    0.6153846153846153
+   ],
+   [
+    "minecraft:emerald",
+    0.6
+   ],
+   [
+    "minecraft:netherite_boots",
+    0.5416666666666666
+   ],
+   [
+    "minecraft:brown_mushroom",
+    0.5
+   ],
+   [
+    "minecraft:red_mushroom",
+    0.5
+   ],
+   [
+    "minecraft:netherite_scrap",
+    0.4555647840531561
+   ],
+   [
+    "minecraft:ender_pearl",
+    0.375
+   ],
+   [
+    "minecraft:redstone_torch",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:purple_dye",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:netherite_helmet",
+    0.29166666666666663
+   ],
+   [
+    "minecraft:chorus_fruit",
+    0.2681818181818182
+   ],
+   [
+    "minecraft:poppy",
+    0.2681818181818182
+   ],
+   [
+    "minecraft:netherite_chestplate",
+    0.25
+   ],
+   [
+    "minecraft:lilac",
+    0.25
+   ]
+  ]
+ },
+ "illager_campsite": {
+  "tables": {
+   "chests/illager_campsite/illager_campsite_map.json": {
+    "pools": 8,
+    "items": 34.9,
+    "val": 2276,
+    "best_unit": 560,
+    "rares": {}
+   },
+   "chests/illager_campsite/illager_campsite_supply.json": {
+    "pools": 4,
+    "items": 27.3,
+    "val": 288,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "chests/illager_campsite/illager_campsite_tent.json": {
+    "pools": 6,
+    "items": 28.4,
+    "val": 1755,
+    "best_unit": 1050,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:map",
+    1.0
+   ],
+   [
+    "minecraft:iron_sword",
+    1.0
+   ],
+   [
+    "minecraft:stone_sword",
+    1.0
+   ],
+   [
+    "minecraft:glass_bottle",
+    1.0
+   ],
+   [
+    "minecraft:stick",
+    0.95
+   ],
+   [
+    "minecraft:string",
+    0.8695652173913043
+   ],
+   [
+    "minecraft:bow",
+    0.5
+   ],
+   [
+    "minecraft:crossbow",
+    0.5
+   ],
+   [
+    "minecraft:leather_chestplate",
+    0.5
+   ],
+   [
+    "minecraft:leather_helmet",
+    0.5
+   ],
+   [
+    "minecraft:bone",
+    0.5
+   ],
+   [
+    "minecraft:book",
+    0.5
+   ],
+   [
+    "minecraft:slime_ball",
+    0.4638888888888889
+   ],
+   [
+    "minecraft:spruce_planks",
+    0.45
+   ],
+   [
+    "minecraft:white_wool",
+    0.45
+   ],
+   [
+    "minecraft:iron_boots",
+    0.3611111111111111
+   ],
+   [
+    "minecraft:iron_leggings",
+    0.3611111111111111
+   ],
+   [
+    "minecraft:iron_helmet",
+    0.3611111111111111
+   ],
+   [
+    "minecraft:iron_chestplate",
+    0.3611111111111111
+   ],
+   [
+    "minecraft:charcoal",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:coal",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:potato",
+    0.2777777777777778
+   ],
+   [
+    "minecraft:wheat",
+    0.2777777777777778
+   ],
+   [
+    "minecraft:carrot",
+    0.2777777777777778
+   ]
+  ]
+ },
+ "bandit_towers": {
+  "tables": {
+   "chests/bandit_towers/bandit_towers_barrels.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12275,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_gardens.json": {
+    "pools": 3,
+    "items": 21.1,
+    "val": 2496,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_normal.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 12291,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_rooms.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 12289,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_supply.json": {
+    "pools": 3,
+    "items": 23.9,
+    "val": 9582,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/bandit_towers/bandit_towers_treasure.json": {
+    "pools": 5,
+    "items": 29.8,
+    "val": 10741,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  },
+  "top": [
+   [
+    "minecraft:iron_ingot",
+    2.4183535762483133
+   ],
+   [
+    "minecraft:gold_ingot",
+    1.8654970760233918
+   ],
+   [
+    "minecraft:blue_orchid",
+    1.7499999999999998
+   ],
+   [
+    "minecraft:dead_bush",
+    0.9166666666666665
+   ],
+   [
+    "minecraft:rose_bush",
+    0.75
+   ],
+   [
+    "minecraft:gold_nugget",
+    0.716374269005848
+   ],
+   [
+    "minecraft:string",
+    0.6666666666666666
+   ],
+   [
+    "minecraft:iron_nugget",
+    0.5
+   ],
+   [
+    "minecraft:diamond",
+    0.49977507872244714
+   ],
+   [
+    "minecraft:fermented_spider_eye",
+    0.4664958586269166
+   ],
+   [
+    "minecraft:iron_helmet",
+    0.4054986195423056
+   ],
+   [
+    "minecraft:iron_chestplate",
+    0.4054986195423056
+   ],
+   [
+    "minecraft:iron_leggings",
+    0.4054986195423056
+   ],
+   [
+    "minecraft:iron_boots",
+    0.4054986195423056
+   ],
+   [
+    "minecraft:ender_pearl",
+    0.33418267337587193
+   ],
+   [
+    "minecraft:cobweb",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:sand",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:cooked_beef",
+    0.3021148036253776
+   ],
+   [
+    "minecraft:cooked_chicken",
+    0.3021148036253776
+   ],
+   [
+    "minecraft:birch_sapling",
+    0.25
+   ],
+   [
+    "minecraft:pumpkin_pie",
+    0.24169184290030213
+   ],
+   [
+    "minecraft:bow",
+    0.21428571428571427
+   ],
+   [
+    "minecraft:iron_sword",
+    0.21428571428571427
+   ],
+   [
+    "minecraft:slime_ball",
+    0.14563106796116504
+   ],
+   [
+    "minecraft:golden_carrot",
+    0.12084592145015106
+   ]
+  ]
+ },
+ "thornborn_towers": {
+  "tables": {
+   "chests/thornborn_towers/thornborn_towers_barrels.json": {
+    "pools": 4,
+    "items": 17.6,
+    "val": 1752,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "chests/thornborn_towers/thornborn_towers_rooms.json": {
+    "pools": 4,
+    "items": 43.5,
+    "val": 8871,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/thornborn_towers/thornborn_towers_top_rooms.json": {
+    "pools": 4,
+    "items": 36.6,
+    "val": 9504,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/thornborn_towers/thornborn_towers_top_treasure.json": {
+    "pools": 6,
+    "items": 34.1,
+    "val": 5719,
+    "best_unit": 588,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:bread",
+    1.45
+   ],
+   [
+    "minecraft:gold_ingot",
+    1.2668793195108985
+   ],
+   [
+    "minecraft:iron_ingot",
+    1.2630249867091972
+   ],
+   [
+    "minecraft:rose_bush",
+    1.0357142857142856
+   ],
+   [
+    "minecraft:emerald",
+    0.8587187666135033
+   ],
+   [
+    "minecraft:book",
+    0.8216374269005848
+   ],
+   [
+    "minecraft:glowstone_dust",
+    0.5357142857142857
+   ],
+   [
+    "minecraft:diamond",
+    0.5353535353535354
+   ],
+   [
+    "minecraft:chainmail_helmet",
+    0.513157894736842
+   ],
+   [
+    "minecraft:chainmail_boots",
+    0.513157894736842
+   ],
+   [
+    "minecraft:chainmail_leggings",
+    0.513157894736842
+   ],
+   [
+    "minecraft:chainmail_chestplate",
+    0.513157894736842
+   ],
+   [
+    "minecraft:blue_orchid",
+    0.5
+   ],
+   [
+    "minecraft:beetroot",
+    0.4
+   ],
+   [
+    "minecraft:golden_carrot",
+    0.4
+   ],
+   [
+    "minecraft:experience_bottle",
+    0.3611111111111111
+   ],
+   [
+    "minecraft:string",
+    0.2857142857142857
+   ],
+   [
+    "minecraft:stick",
+    0.2857142857142857
+   ],
+   [
+    "minecraft:cobweb",
+    0.2857142857142857
+   ],
+   [
+    "minecraft:quartz",
+    0.2857142857142857
+   ],
+   [
+    "minecraft:honey_bottle",
+    0.25
+   ],
+   [
+    "minecraft:honeycomb",
+    0.25
+   ],
+   [
+    "minecraft:skeleton_skull",
+    0.25
+   ],
+   [
+    "minecraft:phantom_membrane",
+    0.25
+   ],
+   [
+    "minecraft:crossbow",
+    0.2131578947368421
+   ]
+  ]
+ },
+ "foundry": {
+  "tables": {
+   "chests/foundry/foundry_chains.json": {
+    "pools": 2,
+    "items": 14.3,
+    "val": 7932,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/foundry/foundry_lava_pit.json": {
+    "pools": 2,
+    "items": 14.9,
+    "val": 1841,
+    "best_unit": 600,
+    "rares": {}
+   },
+   "chests/foundry/foundry_normal.json": {
+    "pools": 2,
+    "items": 16.7,
+    "val": 7984,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1
+    }
+   },
+   "chests/foundry/foundry_passage_exterior.json": {
+    "pools": 3,
+    "items": 16.2,
+    "val": 9918,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/foundry/foundry_passage_normal.json": {
+    "pools": 2,
+    "items": 19.2,
+    "val": 4752,
+    "best_unit": 2170,
+    "rares": {}
+   },
+   "chests/foundry/foundry_treasure.json": {
+    "pools": 2,
+    "items": 30.5,
+    "val": 20888,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1
+    }
+   }
+  },
+  "top": [
+   [
+    "minecraft:gold_ore",
+    1.4227994227994227
+   ],
+   [
+    "minecraft:diamond",
+    1.046897546897547
+   ],
+   [
+    "minecraft:blackstone",
+    0.8333333333333333
+   ],
+   [
+    "minecraft:gold_ingot",
+    0.6666666666666666
+   ],
+   [
+    "minecraft:gold_nugget",
+    0.6111111111111112
+   ],
+   [
+    "minecraft:basalt",
+    0.5
+   ],
+   [
+    "minecraft:netherite_scrap",
+    0.4206349206349206
+   ],
+   [
+    "minecraft:granite",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:chain",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:diamond_block",
+    0.30952380952380953
+   ],
+   [
+    "minecraft:emerald_block",
+    0.30952380952380953
+   ],
+   [
+    "minecraft:book",
+    0.30952380952380953
+   ],
+   [
+    "minecraft:glowstone_dust",
+    0.2994227994227994
+   ],
+   [
+    "minecraft:blaze_rod",
+    0.11688311688311688
+   ],
+   [
+    "minecraft:blaze_powder",
+    0.11688311688311688
+   ],
+   [
+    "minecraft:magma_block",
+    0.11688311688311688
+   ],
+   [
+    "minecraft:magma_cream",
+    0.11688311688311688
+   ],
+   [
+    "minecraft:soul_sand",
+    0.045454545454545456
+   ],
+   [
+    "minecraft:anvil",
+    0.045454545454545456
+   ],
+   [
+    "minecraft:brewing_stand",
+    0.045454545454545456
+   ]
+  ]
+ },
+ "mining_complex": {
+  "tables": {
+   "chests/mining_complex/mining_complex_barrel.json": {
+    "pools": 3,
+    "items": 4.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_dripstone_normal.json": {
+    "pools": 2,
+    "items": 3.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_facility_normal.json": {
+    "pools": 2,
+    "items": 25.6,
+    "val": 3463,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_lush_normal.json": {
+    "pools": 2,
+    "items": 3.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_treasure.json": {
+    "pools": 3,
+    "items": 13.7,
+    "val": 14749,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "pots/mining_complex/mining_complex_pots.json": {
+    "pools": 3,
+    "items": 2.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   }
+  },
+  "top": [
+   [
+    "minecraft:iron_nugget",
+    1.0867537313432836
+   ],
+   [
+    "minecraft:golden_apple",
+    0.9090909090909091
+   ],
+   [
+    "minecraft:diamond",
+    0.8243934203931853
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.574946211990753
+   ],
+   [
+    "minecraft:gold_ingot",
+    0.45554322691612614
+   ],
+   [
+    "minecraft:amethyst_shard",
+    0.4272228005058737
+   ],
+   [
+    "minecraft:redstone",
+    0.4112954393055067
+   ],
+   [
+    "minecraft:string",
+    0.30833333333333335
+   ],
+   [
+    "minecraft:diamond_sword",
+    0.29131050000579917
+   ],
+   [
+    "minecraft:book",
+    0.2857142857142857
+   ],
+   [
+    "minecraft:glowstone_dust",
+    0.26666666666666666
+   ],
+   [
+    "minecraft:lightning_rod",
+    0.26666666666666666
+   ],
+   [
+    "minecraft:lantern",
+    0.26666666666666666
+   ],
+   [
+    "minecraft:dripstone_block",
+    0.25
+   ],
+   [
+    "minecraft:pointed_dripstone",
+    0.25
+   ],
+   [
+    "minecraft:moss_block",
+    0.25
+   ],
+   [
+    "minecraft:glow_berries",
+    0.25
+   ],
+   [
+    "minecraft:diamond_block",
+    0.25
+   ],
+   [
+    "minecraft:raw_iron_block",
+    0.25
+   ],
+   [
+    "minecraft:gold_block",
+    0.25
+   ],
+   [
+    "minecraft:coal",
+    0.22388059701492538
+   ],
+   [
+    "minecraft:raw_iron",
+    0.22388059701492538
+   ],
+   [
+    "minecraft:redstone_lamp",
+    0.2
+   ],
+   [
+    "minecraft:redstone_block",
+    0.18518518518518517
+   ],
+   [
+    "minecraft:chain",
+    0.18333333333333335
+   ]
+  ]
+ },
+ "plague_asylum": {
+  "tables": {
+   "chests/plague_asylum/plague_asylum_barrels.json": {
+    "pools": 4,
+    "items": 61.8,
+    "val": 2361,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_cells.json": {
+    "pools": 3,
+    "items": 19.9,
+    "val": 1422,
+    "best_unit": 560,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_normal.json": {
+    "pools": 3,
+    "items": 41.8,
+    "val": 7590,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1
+    }
+   },
+   "chests/plague_asylum/plague_asylum_potions.json": {
+    "pools": 3,
+    "items": 9.0,
+    "val": 29537,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/plague_asylum/plague_asylum_storage.json": {
+    "pools": 3,
+    "items": 6.0,
+    "val": 723,
+    "best_unit": 405,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_treasure.json": {
+    "pools": 4,
+    "items": 21.3,
+    "val": 4506,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1
+    }
+   }
+  },
+  "top": [
+   [
+    "minecraft:iron_ingot",
+    1.2092883670330496
+   ],
+   [
+    "minecraft:gold_ingot",
+    1.1411439887700032
+   ],
+   [
+    "minecraft:coal_block",
+    1.0
+   ],
+   [
+    "minecraft:spruce_planks",
+    1.0
+   ],
+   [
+    "minecraft:diamond",
+    0.6463593052481524
+   ],
+   [
+    "minecraft:potion",
+    0.6153846153846154
+   ],
+   [
+    "minecraft:piston",
+    0.5882352941176471
+   ],
+   [
+    "minecraft:cobweb",
+    0.5
+   ],
+   [
+    "minecraft:iron_sword",
+    0.5
+   ],
+   [
+    "minecraft:golden_carrot",
+    0.49382716049382713
+   ],
+   [
+    "minecraft:coal",
+    0.4853801169590643
+   ],
+   [
+    "minecraft:sticky_piston",
+    0.39215686274509803
+   ],
+   [
+    "minecraft:skeleton_skull",
+    0.375
+   ],
+   [
+    "minecraft:stone",
+    0.37037037037037035
+   ],
+   [
+    "minecraft:wither_rose",
+    0.3333333333333333
+   ],
+   [
+    "minecraft:splash_potion",
+    0.3076923076923077
+   ],
+   [
+    "minecraft:charcoal",
+    0.3060428849902534
+   ],
+   [
+    "minecraft:emerald",
+    0.29551337359792923
+   ],
+   [
+    "minecraft:redstone",
+    0.2777777777777778
+   ],
+   [
+    "minecraft:redstone_lamp",
+    0.2777777777777778
+   ],
+   [
+    "minecraft:flint",
+    0.25
+   ],
+   [
+    "minecraft:golden_apple",
+    0.24691358024691357
+   ],
+   [
+    "minecraft:bone",
+    0.2324561403508772
+   ],
+   [
+    "minecraft:quartz",
+    0.2222222222222222
+   ],
+   [
+    "minecraft:diamond_chestplate",
+    0.22023809523809523
+   ]
+  ]
+ },
+ "mechanical_nest": {
+  "tables": {
+   "chests/mechanical_nest/mechanical_nest_equipment.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 6210,
+    "best_unit": 10188,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:netherite_hoe": 1
+    }
+   },
+   "chests/mechanical_nest/mechanical_nest_normal.json": {
+    "pools": 2,
+    "items": 47.2,
+    "val": 6664,
+    "best_unit": 798,
+    "rares": {}
+   },
+   "chests/mechanical_nest/mechanical_nest_supply.json": {
+    "pools": 2,
+    "items": 8.8,
+    "val": 27250,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/mechanical_nest/mechanical_nest_treasure.json": {
+    "pools": 3,
+    "items": 18.8,
+    "val": 20712,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  },
+  "top": [
+   [
+    "minecraft:golden_apple",
+    1.2303921568627452
+   ],
+   [
+    "minecraft:diamond",
+    0.7894088669950738
+   ],
+   [
+    "minecraft:gold_ingot",
+    0.7510946907498632
+   ],
+   [
+    "minecraft:redstone",
+    0.35823754789272033
+   ],
+   [
+    "minecraft:redstone_block",
+    0.35823754789272033
+   ],
+   [
+    "minecraft:iron_ingot",
+    0.35823754789272033
+   ],
+   [
+    "minecraft:book",
+    0.2625
+   ],
+   [
+    "minecraft:golden_carrot",
+    0.25
+   ],
+   [
+    "minecraft:potion",
+    0.2195121951219512
+   ],
+   [
+    "minecraft:glowstone_dust",
+    0.2
+   ],
+   [
+    "minecraft:lightning_rod",
+    0.2
+   ],
+   [
+    "minecraft:cut_copper",
+    0.2
+   ],
+   [
+    "minecraft:redstone_lamp",
+    0.2
+   ],
+   [
+    "minecraft:lantern",
+    0.2
+   ],
+   [
+    "minecraft:oxidized_cut_copper",
+    0.2
+   ],
+   [
+    "minecraft:string",
+    0.2
+   ],
+   [
+    "minecraft:chain",
+    0.2
+   ],
+   [
+    "minecraft:moss_block",
+    0.2
+   ],
+   [
+    "minecraft:glow_berries",
+    0.2
+   ],
+   [
+    "minecraft:diamond_sword",
+    0.18771929824561404
+   ],
+   [
+    "minecraft:crossbow",
+    0.18771929824561404
+   ],
+   [
+    "minecraft:copper_ingot",
+    0.16666666666666666
+   ],
+   [
+    "minecraft:netherite_scrap",
+    0.14668856048166393
+   ],
+   [
+    "minecraft:diamond_block",
+    0.14285714285714285
+   ],
+   [
+    "minecraft:emerald_block",
+    0.14285714285714285
+   ]
+  ]
+ }
+}

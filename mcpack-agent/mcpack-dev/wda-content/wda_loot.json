@@ -1,0 +1,1860 @@
+{
+ "kisegi_sanctuary": {
+  "templates": 23,
+  "chest_total": 138,
+  "chest_instances": 206,
+  "spawners": {},
+  "entities": {
+   "minecraft:painting": 38,
+   "minecraft:item_frame": 20,
+   "minecraft:armor_stand": 29,
+   "minecraft:chicken": 1,
+   "minecraft:item": 1
+  },
+  "tables": {
+   "archeology/kisegi_sanctuary/kisegi_sanctuary_archeology.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 111,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_basement.json": {
+    "pools": 5,
+    "items": 12.1,
+    "val": 876,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_normal.json": {
+    "pools": 4,
+    "items": 9.9,
+    "val": 1736,
+    "best_unit": 4116,
+    "rares": {
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_top.json": {
+    "pools": 4,
+    "items": 11.5,
+    "val": 3284,
+    "best_unit": 11477,
+    "rares": {
+     "minecraft:netherite_boots": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_treasure.json": {
+    "pools": 5,
+    "items": 18.7,
+    "val": 4794,
+    "best_unit": 12124,
+    "rares": {
+     "minecraft:netherite_helmet": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_vault_normal.json": {
+    "pools": 5,
+    "items": 13.2,
+    "val": 17412,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_vault_normal_treasure.json": {
+    "pools": 5,
+    "items": 13.0,
+    "val": 18375,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_vault_ominous.json": {
+    "pools": 5,
+    "items": 22.7,
+    "val": 43031,
+    "best_unit": 11477,
+    "rares": {
+     "minecraft:netherite_boots": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/kisegi_sanctuary/kisegi_sanctuary_vault_ominous_treasure.json": {
+    "pools": 5,
+    "items": 18.6,
+    "val": 12496,
+    "best_unit": 14064,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:netherite_chestplate": 1,
+     "minecraft:diamond_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "pots/kisegi_sanctuary/kisegi_sanctuary_pots.json": {
+    "pools": 3,
+    "items": 4.5,
+    "val": 1078,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "spawners/kisegi_sanctuary/kisegi_sanctuary_normal.json": {
+    "pools": 3,
+    "items": 4.5,
+    "val": 92,
+    "best_unit": 95,
+    "rares": {}
+   },
+   "spawners/kisegi_sanctuary/kisegi_sanctuary_ominous.json": {
+    "pools": 5,
+    "items": 6.2,
+    "val": 5204,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   }
+  }
+ },
+ "abandoned_temple": {
+  "templates": 11,
+  "chest_total": 8,
+  "chest_instances": 8,
+  "spawners": {},
+  "entities": {
+   "minecraft:illusioner": 1,
+   "minecraft:skeleton": 2
+  },
+  "tables": {
+   "chests/abandoned_temple/abandoned_temple_entrance.json": {
+    "pools": 2,
+    "items": 14.0,
+    "val": 1116,
+    "best_unit": 420,
+    "rares": {}
+   },
+   "chests/abandoned_temple/abandoned_temple_map.json": {
+    "pools": 4,
+    "items": 20.1,
+    "val": 1690,
+    "best_unit": 420,
+    "rares": {}
+   },
+   "chests/abandoned_temple/abandoned_temple_top.json": {
+    "pools": 3,
+    "items": 18.3,
+    "val": 1307,
+    "best_unit": 420,
+    "rares": {}
+   }
+  }
+ },
+ "aviary": {
+  "templates": 32,
+  "chest_total": 37,
+  "chest_instances": 37,
+  "spawners": {
+   "minecraft:creeper": 1,
+   "potential:minecraft:creeper": 1,
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {
+   "minecraft:painting": 16,
+   "minecraft:end_crystal": 15,
+   "minecraft:turtle": 1,
+   "minecraft:armor_stand": 8
+  },
+  "tables": {
+   "chests/aviary/aviary_barrels.json": {
+    "pools": 5,
+    "items": 18.2,
+    "val": 57975,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/aviary/aviary_normal.json": {
+    "pools": 6,
+    "items": 37.1,
+    "val": 48550,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:netherite_ingot": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/aviary/aviary_treasure.json": {
+    "pools": 6,
+    "items": 51.2,
+    "val": 128708,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:netherite_ingot": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  }
+ },
+ "bandit_towers": {
+  "templates": 26,
+  "chest_total": 93,
+  "chest_instances": 88,
+  "spawners": {
+   "minecraft:firework_rocket": 3,
+   "potential:minecraft:firework_rocket": 3,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1,
+   "minecraft:skeleton": 6,
+   "potential:minecraft:skeleton": 6
+  },
+  "entities": {},
+  "tables": {
+   "chests/bandit_towers/bandit_towers_barrels.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12275,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_gardens.json": {
+    "pools": 3,
+    "items": 21.1,
+    "val": 2496,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_normal.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 12291,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_rooms.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 12289,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_towers/bandit_towers_supply.json": {
+    "pools": 3,
+    "items": 23.9,
+    "val": 9582,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/bandit_towers/bandit_towers_treasure.json": {
+    "pools": 5,
+    "items": 29.8,
+    "val": 10741,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  }
+ },
+ "bandit_village": {
+  "templates": 33,
+  "chest_total": 28,
+  "chest_instances": 28,
+  "spawners": {
+   "minecraft:hoglin": 2,
+   "potential:minecraft:hoglin": 2,
+   "minecraft:firework_rocket": 1,
+   "potential:minecraft:firework_rocket": 1
+  },
+  "entities": {
+   "minecraft:skeleton": 1,
+   "minecraft:husk": 1
+  },
+  "tables": {
+   "chests/bandit_village/bandit_village_barrels.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_village/bandit_village_normal.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/bandit_village/bandit_village_supply.json": {
+    "pools": 3,
+    "items": 23.9,
+    "val": 9582,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/bandit_village/bandit_village_tents.json": {
+    "pools": 4,
+    "items": 44.9,
+    "val": 12281,
+    "best_unit": 945,
+    "rares": {}
+   }
+  }
+ },
+ "bathhouse": {
+  "templates": 20,
+  "chest_total": 91,
+  "chest_instances": 91,
+  "spawners": {
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1,
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:frog": 1,
+   "potential:minecraft:frog": 1
+  },
+  "entities": {
+   "minecraft:painting": 13,
+   "minecraft:item_frame": 43,
+   "minecraft:armor_stand": 9,
+   "minecraft:tropical_fish": 3,
+   "minecraft:area_effect_cloud": 1
+  },
+  "tables": {
+   "chests/bathhouse/bathhouse_barrels.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 7235,
+    "best_unit": 7563,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1
+    }
+   },
+   "chests/bathhouse/bathhouse_normal.json": {
+    "pools": 4,
+    "items": 19.9,
+    "val": 4947,
+    "best_unit": 7563,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1
+    }
+   }
+  }
+ },
+ "ceryneian_hind": {
+  "templates": 3,
+  "chest_total": 1,
+  "chest_instances": 1,
+  "spawners": {},
+  "entities": {},
+  "tables": {
+   "chests/ceryneian_hind/ceryneian_hind_treasure.json": {
+    "pools": 4,
+    "items": 25.2,
+    "val": 8155,
+    "best_unit": 4116,
+    "rares": {
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  }
+ },
+ "fishing_hut": {
+  "templates": 2,
+  "chest_total": 3,
+  "chest_instances": 3,
+  "spawners": {
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/fishing_hut/fishing_hut_barrels.json": {
+    "pools": 2,
+    "items": 11.8,
+    "val": 61,
+    "best_unit": 2200,
+    "rares": {}
+   }
+  }
+ },
+ "foundry": {
+  "templates": 47,
+  "chest_total": 13,
+  "chest_instances": 13,
+  "spawners": {
+   "minecraft:blaze": 1,
+   "potential:minecraft:blaze": 1,
+   "minecraft:magma_cube": 2,
+   "potential:minecraft:magma_cube": 2,
+   "minecraft:piglin_brute": 1,
+   "potential:minecraft:piglin_brute": 1,
+   "minecraft:wither_skeleton": 2,
+   "potential:minecraft:wither_skeleton": 2,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/foundry/foundry_chains.json": {
+    "pools": 2,
+    "items": 14.3,
+    "val": 7932,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/foundry/foundry_lava_pit.json": {
+    "pools": 2,
+    "items": 14.9,
+    "val": 1841,
+    "best_unit": 600,
+    "rares": {}
+   },
+   "chests/foundry/foundry_normal.json": {
+    "pools": 2,
+    "items": 16.7,
+    "val": 7984,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1
+    }
+   },
+   "chests/foundry/foundry_passage_exterior.json": {
+    "pools": 3,
+    "items": 16.2,
+    "val": 9918,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/foundry/foundry_passage_normal.json": {
+    "pools": 2,
+    "items": 19.2,
+    "val": 4752,
+    "best_unit": 2170,
+    "rares": {}
+   },
+   "chests/foundry/foundry_treasure.json": {
+    "pools": 2,
+    "items": 30.5,
+    "val": 20888,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1
+    }
+   }
+  }
+ },
+ "greenwood_pub": {
+  "templates": 37,
+  "chest_total": 60,
+  "chest_instances": 60,
+  "spawners": {
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 1
+  },
+  "entities": {
+   "minecraft:villager": 18,
+   "minecraft:item_frame": 2,
+   "minecraft:vindicator": 2
+  },
+  "tables": {
+   "chests/greenwood_pub/greenwood_pub_barrels_hallways.json": {
+    "pools": 4,
+    "items": 7.2,
+    "val": 3023,
+    "best_unit": 7563,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1
+    }
+   },
+   "chests/greenwood_pub/greenwood_pub_barrels_normal.json": {
+    "pools": 3,
+    "items": 6.9,
+    "val": 3939,
+    "best_unit": 7563,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1
+    }
+   },
+   "chests/greenwood_pub/greenwood_pub_normal.json": {
+    "pools": 4,
+    "items": 18.5,
+    "val": 7678,
+    "best_unit": 7563,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1
+    }
+   }
+  }
+ },
+ "heavenly_challenger": {
+  "templates": 14,
+  "chest_total": 12,
+  "chest_instances": 12,
+  "spawners": {
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 2,
+   "potential:minecraft:phantom": 2,
+   "minecraft:wither_skeleton": 3,
+   "potential:minecraft:wither_skeleton": 3
+  },
+  "entities": {
+   "minecraft:wither_skeleton": 2
+  },
+  "tables": {
+   "chests/heavenly_challenger/heavenly_challenger_normal.json": {
+    "pools": 6,
+    "items": 37.1,
+    "val": 48550,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:netherite_ingot": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_challenger/heavenly_challenger_supply.json": {
+    "pools": 4,
+    "items": 13.9,
+    "val": 56824,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_challenger/heavenly_challenger_theater.json": {
+    "pools": 6,
+    "items": 6.3,
+    "val": 4353,
+    "best_unit": 10188,
+    "rares": {
+     "minecraft:netherite_hoe": 1
+    }
+   },
+   "chests/heavenly_challenger/heavenly_challenger_treasure.json": {
+    "pools": 6,
+    "items": 42.2,
+    "val": 25294,
+    "best_unit": 12124,
+    "rares": {
+     "minecraft:netherite_ingot": 1,
+     "minecraft:netherite_helmet": 1,
+     "minecraft:netherite_boots": 1,
+     "minecraft:netherite_pickaxe": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  }
+ },
+ "heavenly_conqueror": {
+  "templates": 8,
+  "chest_total": 16,
+  "chest_instances": 16,
+  "spawners": {
+   "minecraft:wither_skeleton": 2,
+   "potential:minecraft:wither_skeleton": 2,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/heavenly_conqueror/heavenly_conqueror_barrels.json": {
+    "pools": 6,
+    "items": 24.2,
+    "val": 29822,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_conqueror/heavenly_conqueror_normal.json": {
+    "pools": 5,
+    "items": 23.7,
+    "val": 80339,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:glistering_melon_slice": 1,
+     "minecraft:golden_carrot": 2,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_conqueror/heavenly_conqueror_treasure.json": {
+    "pools": 6,
+    "items": 33.0,
+    "val": 55067,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  }
+ },
+ "heavenly_rider": {
+  "templates": 11,
+  "chest_total": 9,
+  "chest_instances": 9,
+  "spawners": {
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/heavenly_rider/heavenly_rider_barrels.json": {
+    "pools": 6,
+    "items": 24.2,
+    "val": 29822,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_rider/heavenly_rider_normal.json": {
+    "pools": 6,
+    "items": 24.2,
+    "val": 29822,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/heavenly_rider/heavenly_rider_treasure.json": {
+    "pools": 6,
+    "items": 84.5,
+    "val": 91202,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  }
+ },
+ "illager_campsite": {
+  "templates": 21,
+  "chest_total": 9,
+  "chest_instances": 9,
+  "spawners": {},
+  "entities": {
+   "minecraft:zombie_villager": 1,
+   "minecraft:pillager": 2,
+   "minecraft:vindicator": 1
+  },
+  "tables": {
+   "chests/illager_campsite/illager_campsite_map.json": {
+    "pools": 8,
+    "items": 34.9,
+    "val": 2276,
+    "best_unit": 560,
+    "rares": {}
+   },
+   "chests/illager_campsite/illager_campsite_supply.json": {
+    "pools": 4,
+    "items": 27.3,
+    "val": 288,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "chests/illager_campsite/illager_campsite_tent.json": {
+    "pools": 6,
+    "items": 28.4,
+    "val": 1755,
+    "best_unit": 1050,
+    "rares": {}
+   }
+  }
+ },
+ "illager_corsair": {
+  "templates": 5,
+  "chest_total": 15,
+  "chest_instances": 15,
+  "spawners": {
+   "minecraft:vindicator": 1,
+   "potential:minecraft:vindicator": 1
+  },
+  "entities": {
+   "minecraft:evoker": 1,
+   "minecraft:pillager": 1
+  },
+  "tables": {
+   "chests/illager_corsair/illager_corsair_barrels.json": {
+    "pools": 3,
+    "items": 4.0,
+    "val": 178,
+    "best_unit": 202,
+    "rares": {}
+   },
+   "chests/illager_corsair/illager_corsair_supply.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/illager_corsair/illager_corsair_treasure.json": {
+    "pools": 3,
+    "items": 23.3,
+    "val": 2656,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "illager_fort": {
+  "templates": 21,
+  "chest_total": 46,
+  "chest_instances": 44,
+  "spawners": {
+   "minecraft:cave_spider": 4,
+   "potential:minecraft:cave_spider": 4
+  },
+  "entities": {
+   "minecraft:evoker": 1,
+   "minecraft:illusioner": 1,
+   "minecraft:pillager": 1,
+   "minecraft:vindicator": 1
+  },
+  "tables": {
+   "chests/illager_fort/illager_fort_barrels.json": {
+    "pools": 4,
+    "items": 17.0,
+    "val": 9928,
+    "best_unit": 1178,
+    "rares": {}
+   },
+   "chests/illager_fort/illager_fort_normal.json": {
+    "pools": 4,
+    "items": 17.7,
+    "val": 3143,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/illager_fort/illager_fort_treasure.json": {
+    "pools": 4,
+    "items": 25.1,
+    "val": 7171,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1
+    }
+   }
+  }
+ },
+ "illager_galley": {
+  "templates": 4,
+  "chest_total": 11,
+  "chest_instances": 11,
+  "spawners": {
+   "minecraft:vindicator": 1,
+   "potential:minecraft:vindicator": 1
+  },
+  "entities": {
+   "minecraft:pillager": 1
+  },
+  "tables": {
+   "chests/illager_galley/illager_galley_barrels.json": {
+    "pools": 3,
+    "items": 4.0,
+    "val": 178,
+    "best_unit": 202,
+    "rares": {}
+   },
+   "chests/illager_galley/illager_galley_supply.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/illager_galley/illager_galley_treasure.json": {
+    "pools": 3,
+    "items": 23.3,
+    "val": 2656,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "illager_windmill": {
+  "templates": 10,
+  "chest_total": 14,
+  "chest_instances": 14,
+  "spawners": {},
+  "entities": {
+   "minecraft:zombie_villager": 10,
+   "minecraft:pillager": 2,
+   "minecraft:vindicator": 1,
+   "minecraft:witch": 1
+  },
+  "tables": {
+   "chests/illager_windmill/illager_windmill_barrels.json": {
+    "pools": 4,
+    "items": 33.9,
+    "val": 16338,
+    "best_unit": 1178,
+    "rares": {}
+   },
+   "chests/illager_windmill/illager_windmill_treasure.json": {
+    "pools": 4,
+    "items": 25.2,
+    "val": 4134,
+    "best_unit": 1178,
+    "rares": {}
+   }
+  }
+ },
+ "infested_temple": {
+  "templates": 24,
+  "chest_total": 12,
+  "chest_instances": 12,
+  "spawners": {},
+  "entities": {
+   "minecraft:painting": 7
+  },
+  "tables": {
+   "chests/infested_temple/infested_temple_room_bookshelf.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/infested_temple/infested_temple_room_forge.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/infested_temple/infested_temple_room_garden.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/infested_temple/infested_temple_room_normal.json": {
+    "pools": 4,
+    "items": 19.3,
+    "val": 12009,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/infested_temple/infested_temple_room_supply.json": {
+    "pools": 5,
+    "items": 29.4,
+    "val": 14226,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/infested_temple/infested_temple_room_table.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/infested_temple/infested_temple_top_treasure.json": {
+    "pools": 1,
+    "items": 1.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/infested_temple/infested_temple_vault_normal.json": {
+    "pools": 5,
+    "items": 20.8,
+    "val": 23931,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/infested_temple/infested_temple_vault_ominous.json": {
+    "pools": 4,
+    "items": 18.0,
+    "val": 26412,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_block": 1,
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/infested_temple/infested_temple_vault_treasure.json": {
+    "pools": 4,
+    "items": 15.6,
+    "val": 11054,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 2,
+     "minecraft:diamond_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "pots/infested_temple/infested_temple_pots.json": {
+    "pools": 3,
+    "items": 4.5,
+    "val": 1080,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "spawners/infested_temple/infested_temple_guaranteed_omen.json": {
+    "pools": 3,
+    "items": 4.5,
+    "val": 201,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "spawners/infested_temple/infested_temple_normal.json": {
+    "pools": 3,
+    "items": 4.5,
+    "val": 92,
+    "best_unit": 95,
+    "rares": {}
+   },
+   "spawners/infested_temple/infested_temple_ominous.json": {
+    "pools": 4,
+    "items": 5.2,
+    "val": 5204,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   }
+  }
+ },
+ "jungle_tree_house": {
+  "templates": 4,
+  "chest_total": 9,
+  "chest_instances": 9,
+  "spawners": {},
+  "entities": {
+   "minecraft:husk": 1,
+   "minecraft:skeleton": 1
+  },
+  "tables": {
+   "chests/jungle_tree_house/jungle_tree_house_barrels.json": {
+    "pools": 6,
+    "items": 7.2,
+    "val": 13140,
+    "best_unit": 8114,
+    "rares": {}
+   },
+   "chests/jungle_tree_house/jungle_tree_house_normal.json": {
+    "pools": 6,
+    "items": 7.2,
+    "val": 13140,
+    "best_unit": 8114,
+    "rares": {}
+   },
+   "chests/jungle_tree_house/jungle_tree_house_treasure.json": {
+    "pools": 4,
+    "items": 7.5,
+    "val": 1475,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   }
+  }
+ },
+ "keep_kayra": {
+  "templates": 10,
+  "chest_total": 84,
+  "chest_instances": 84,
+  "spawners": {
+   "minecraft:skeleton": 7,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:wither_skeleton": 1,
+   "minecraft:slime": 1
+  },
+  "entities": {
+   "minecraft:painting": 20,
+   "minecraft:frog": 23
+  },
+  "tables": {
+   "chests/keep_kayra/keep_kayra_garden_normal.json": {
+    "pools": 4,
+    "items": 29.6,
+    "val": 9130,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/keep_kayra/keep_kayra_garden_treasure.json": {
+    "pools": 5,
+    "items": 34.3,
+    "val": 15257,
+    "best_unit": 13417,
+    "rares": {
+     "minecraft:netherite_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/keep_kayra/keep_kayra_library_normal.json": {
+    "pools": 4,
+    "items": 35.5,
+    "val": 4876,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/keep_kayra/keep_kayra_library_treasure.json": {
+    "pools": 5,
+    "items": 31.9,
+    "val": 9779,
+    "best_unit": 12124,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:netherite_helmet": 1
+    }
+   },
+   "chests/keep_kayra/keep_kayra_normal.json": {
+    "pools": 3,
+    "items": 24.4,
+    "val": 3355,
+    "best_unit": 2940,
+    "rares": {}
+   },
+   "chests/keep_kayra/keep_kayra_treasure.json": {
+    "pools": 4,
+    "items": 28.3,
+    "val": 8547,
+    "best_unit": 11477,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:netherite_boots": 1
+    }
+   }
+  }
+ },
+ "lighthouse": {
+  "templates": 2,
+  "chest_total": 1,
+  "chest_instances": 1,
+  "spawners": {},
+  "entities": {},
+  "tables": {
+   "chests/lighthouse/lighthouse_top.json": {
+    "pools": 2,
+    "items": 8.1,
+    "val": 2366,
+    "best_unit": 945,
+    "rares": {}
+   }
+  }
+ },
+ "mechanical_nest": {
+  "templates": 160,
+  "chest_total": 90,
+  "chest_instances": 90,
+  "spawners": {
+   "minecraft:potion": 6,
+   "potential:minecraft:potion": 6,
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 2,
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:ravager": 1,
+   "potential:minecraft:ravager": 1
+  },
+  "entities": {
+   "minecraft:area_effect_cloud": 4,
+   "minecraft:glow_item_frame": 23,
+   "minecraft:painting": 2,
+   "minecraft:item_frame": 101,
+   "minecraft:creeper": 8,
+   "minecraft:armor_stand": 3,
+   "minecraft:glow_squid": 3
+  },
+  "tables": {
+   "chests/mechanical_nest/mechanical_nest_equipment.json": {
+    "pools": 4,
+    "items": 44.7,
+    "val": 6210,
+    "best_unit": 10188,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:netherite_hoe": 1
+    }
+   },
+   "chests/mechanical_nest/mechanical_nest_normal.json": {
+    "pools": 2,
+    "items": 47.2,
+    "val": 6664,
+    "best_unit": 798,
+    "rares": {}
+   },
+   "chests/mechanical_nest/mechanical_nest_supply.json": {
+    "pools": 2,
+    "items": 8.8,
+    "val": 27250,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/mechanical_nest/mechanical_nest_treasure.json": {
+    "pools": 3,
+    "items": 18.8,
+    "val": 20712,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:emerald_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   }
+  }
+ },
+ "merchant_campsite": {
+  "templates": 12,
+  "chest_total": 9,
+  "chest_instances": 9,
+  "spawners": {},
+  "entities": {
+   "minecraft:villager": 1
+  },
+  "tables": {
+   "chests/merchant_campsite/merchant_campsite_map.json": {
+    "pools": 6,
+    "items": 16.5,
+    "val": 1334,
+    "best_unit": 512,
+    "rares": {}
+   },
+   "chests/merchant_campsite/merchant_campsite_supply.json": {
+    "pools": 3,
+    "items": 10.6,
+    "val": 73,
+    "best_unit": 39,
+    "rares": {}
+   },
+   "chests/merchant_campsite/merchant_campsite_tent.json": {
+    "pools": 5,
+    "items": 17.5,
+    "val": 652,
+    "best_unit": 214,
+    "rares": {}
+   }
+  }
+ },
+ "(通用)": {
+  "templates": 0,
+  "chest_total": 0,
+  "chest_instances": 0,
+  "spawners": {},
+  "entities": {},
+  "tables": {
+   "chests/mines_treasure_big.json": {
+    "pools": 5,
+    "items": 28.5,
+    "val": 8085,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/mines_treasure_medium.json": {
+    "pools": 5,
+    "items": 30.3,
+    "val": 2189,
+    "best_unit": 1768,
+    "rares": {}
+   },
+   "chests/mines_treasure_small.json": {
+    "pools": 3,
+    "items": 9.9,
+    "val": 404,
+    "best_unit": 125,
+    "rares": {}
+   },
+   "entities/gladiator_loot.json": {
+    "pools": 1,
+    "items": 25.7,
+    "val": 5563,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "mining_complex": {
+  "templates": 61,
+  "chest_total": 191,
+  "chest_instances": 189,
+  "spawners": {
+   "minecraft:skeleton": 6,
+   "potential:minecraft:skeleton": 6,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1
+  },
+  "entities": {
+   "minecraft:painting": 4,
+   "minecraft:armor_stand": 2,
+   "minecraft:item_frame": 24
+  },
+  "tables": {
+   "chests/mining_complex/mining_complex_barrel.json": {
+    "pools": 3,
+    "items": 4.0,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_dripstone_normal.json": {
+    "pools": 2,
+    "items": 3.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_facility_normal.json": {
+    "pools": 2,
+    "items": 25.6,
+    "val": 3463,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_lush_normal.json": {
+    "pools": 2,
+    "items": 3.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   },
+   "chests/mining_complex/mining_complex_treasure.json": {
+    "pools": 3,
+    "items": 13.7,
+    "val": 14749,
+    "best_unit": 5292,
+    "rares": {
+     "minecraft:diamond_block": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "pots/mining_complex/mining_complex_pots.json": {
+    "pools": 3,
+    "items": 2.5,
+    "val": 0,
+    "best_unit": 0,
+    "rares": {}
+   }
+  }
+ },
+ "mining_system": {
+  "templates": 8,
+  "chest_total": 12,
+  "chest_instances": 12,
+  "spawners": {
+   "minecraft:skeleton": 4,
+   "potential:minecraft:skeleton": 4
+  },
+  "entities": {},
+  "tables": {
+   "chests/mining_system/mining_system_barrels.json": {
+    "pools": 3,
+    "items": 24.0,
+    "val": 914,
+    "best_unit": 125,
+    "rares": {}
+   },
+   "chests/mining_system/mining_system_treasure.json": {
+    "pools": 5,
+    "items": 28.5,
+    "val": 8085,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  }
+ },
+ "monastery": {
+  "templates": 20,
+  "chest_total": 6,
+  "chest_instances": 6,
+  "spawners": {},
+  "entities": {
+   "minecraft:iron_golem": 1,
+   "minecraft:villager": 1
+  },
+  "tables": {
+   "chests/monastery/monastery_barrels.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/monastery/monastery_bridges.json": {
+    "pools": 3,
+    "items": 6.9,
+    "val": 288,
+    "best_unit": 512,
+    "rares": {}
+   },
+   "chests/monastery/monastery_map.json": {
+    "pools": 2,
+    "items": 12.3,
+    "val": 565,
+    "best_unit": 628,
+    "rares": {}
+   }
+  }
+ },
+ "mushroom_house": {
+  "templates": 13,
+  "chest_total": 20,
+  "chest_instances": 18,
+  "spawners": {
+   "minecraft:piglin_brute": 2,
+   "potential:minecraft:piglin_brute": 2,
+   "minecraft:piglin": 1,
+   "potential:minecraft:piglin": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/mushroom_house/mushroom_house_barrels.json": {
+    "pools": 3,
+    "items": 6.9,
+    "val": 288,
+    "best_unit": 512,
+    "rares": {}
+   },
+   "chests/mushroom_house/mushroom_house_normal.json": {
+    "pools": 3,
+    "items": 10.3,
+    "val": 469,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "chests/mushroom_house/mushroom_house_treasure.json": {
+    "pools": 4,
+    "items": 17.9,
+    "val": 1383,
+    "best_unit": 420,
+    "rares": {}
+   }
+  }
+ },
+ "mushroom_mines": {
+  "templates": 11,
+  "chest_total": 44,
+  "chest_instances": 0,
+  "spawners": {},
+  "entities": {
+   "minecraft:skeleton": 1,
+   "minecraft:zombie": 2
+  },
+  "tables": {
+   "chests/mushroom_mines/mushroom_mines_barrels.json": {
+    "pools": 5,
+    "items": 30.3,
+    "val": 2189,
+    "best_unit": 1768,
+    "rares": {}
+   },
+   "chests/mushroom_mines/mushroom_mines_ores.json": {
+    "pools": 3,
+    "items": 9.9,
+    "val": 404,
+    "best_unit": 125,
+    "rares": {}
+   },
+   "chests/mushroom_mines/mushroom_mines_tools.json": {
+    "pools": 3,
+    "items": 9.9,
+    "val": 404,
+    "best_unit": 125,
+    "rares": {}
+   },
+   "chests/mushroom_mines/mushroom_mines_treasure.json": {
+    "pools": 5,
+    "items": 28.5,
+    "val": 8085,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  }
+ },
+ "mushroom_village": {
+  "templates": 9,
+  "chest_total": 10,
+  "chest_instances": 10,
+  "spawners": {
+   "minecraft:piglin_brute": 3,
+   "potential:minecraft:piglin_brute": 3,
+   "potential:minecraft:piglin": 3,
+   "potential:minecraft:cow": 3
+  },
+  "entities": {
+   "minecraft:turtle": 1
+  },
+  "tables": {
+   "chests/mushroom_village/mushroom_village_barrels.json": {
+    "pools": 3,
+    "items": 32.6,
+    "val": 2447,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/mushroom_village/mushroom_village_treasure.json": {
+    "pools": 3,
+    "items": 23.7,
+    "val": 3827,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "plague_asylum": {
+  "templates": 33,
+  "chest_total": 26,
+  "chest_instances": 26,
+  "spawners": {
+   "minecraft:evoker_fangs": 1,
+   "potential:minecraft:evoker_fangs": 1,
+   "minecraft:skeleton": 2,
+   "potential:minecraft:skeleton": 2,
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:witch": 1,
+   "potential:minecraft:witch": 1,
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/plague_asylum/plague_asylum_barrels.json": {
+    "pools": 4,
+    "items": 61.8,
+    "val": 2361,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_cells.json": {
+    "pools": 3,
+    "items": 19.9,
+    "val": 1422,
+    "best_unit": 560,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_normal.json": {
+    "pools": 3,
+    "items": 41.8,
+    "val": 7590,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1
+    }
+   },
+   "chests/plague_asylum/plague_asylum_potions.json": {
+    "pools": 3,
+    "items": 9.0,
+    "val": 29537,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1,
+     "minecraft:enchanted_golden_apple": 1
+    }
+   },
+   "chests/plague_asylum/plague_asylum_storage.json": {
+    "pools": 3,
+    "items": 6.0,
+    "val": 723,
+    "best_unit": 405,
+    "rares": {}
+   },
+   "chests/plague_asylum/plague_asylum_treasure.json": {
+    "pools": 4,
+    "items": 21.3,
+    "val": 4506,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1
+    }
+   }
+  }
+ },
+ "scorched_mines": {
+  "templates": 21,
+  "chest_total": 23,
+  "chest_instances": 23,
+  "spawners": {
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/scorched_mines/scorched_mines_barrels.json": {
+    "pools": 2,
+    "items": 4.3,
+    "val": 1620,
+    "best_unit": 2940,
+    "rares": {}
+   },
+   "chests/scorched_mines/scorched_mines_housing.json": {
+    "pools": 2,
+    "items": 4.3,
+    "val": 1620,
+    "best_unit": 2940,
+    "rares": {}
+   },
+   "chests/scorched_mines/scorched_mines_hub.json": {
+    "pools": 2,
+    "items": 12.1,
+    "val": 387,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/scorched_mines/scorched_mines_normal.json": {
+    "pools": 2,
+    "items": 4.3,
+    "val": 1620,
+    "best_unit": 2940,
+    "rares": {}
+   },
+   "chests/scorched_mines/scorched_mines_treasure.json": {
+    "pools": 1,
+    "items": 11.1,
+    "val": 8349,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   }
+  }
+ },
+ "shiraz_palace": {
+  "templates": 42,
+  "chest_total": 122,
+  "chest_instances": 122,
+  "spawners": {
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1,
+   "minecraft:husk": 4,
+   "potential:minecraft:husk": 4,
+   "minecraft:cow": 2,
+   "potential:minecraft:cow": 2,
+   "minecraft:wither_skeleton": 3,
+   "potential:minecraft:wither_skeleton": 3,
+   "minecraft:cave_spider": 2,
+   "potential:minecraft:cave_spider": 2
+  },
+  "entities": {},
+  "tables": {
+   "chests/shiraz_palace/shiraz_palace_elite.json": {
+    "pools": 5,
+    "items": 42.0,
+    "val": 37087,
+    "best_unit": 14064,
+    "rares": {
+     "minecraft:netherite_helmet": 1,
+     "minecraft:netherite_boots": 2,
+     "minecraft:netherite_chestplate": 1,
+     "minecraft:diamond_leggings": 1,
+     "minecraft:emerald_block": 1,
+     "minecraft:netherite_ingot": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_gardens.json": {
+    "pools": 6,
+    "items": 39.0,
+    "val": 3763,
+    "best_unit": 10185,
+    "rares": {
+     "minecraft:netherite_sword": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_library.json": {
+    "pools": 2,
+    "items": 8.1,
+    "val": 2192,
+    "best_unit": 945,
+    "rares": {}
+   },
+   "chests/shiraz_palace/shiraz_palace_normal.json": {
+    "pools": 5,
+    "items": 67.5,
+    "val": 39590,
+    "best_unit": 14064,
+    "rares": {
+     "minecraft:netherite_helmet": 1,
+     "minecraft:netherite_boots": 2,
+     "minecraft:netherite_chestplate": 1,
+     "minecraft:diamond_leggings": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_rooms.json": {
+    "pools": 4,
+    "items": 13.6,
+    "val": 4279,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_supply.json": {
+    "pools": 4,
+    "items": 37.0,
+    "val": 3254,
+    "best_unit": 420,
+    "rares": {}
+   },
+   "chests/shiraz_palace/shiraz_palace_towers.json": {
+    "pools": 6,
+    "items": 25.2,
+    "val": 10724,
+    "best_unit": 4704,
+    "rares": {
+     "minecraft:diamond_leggings": 2,
+     "minecraft:diamond_chestplate": 2
+    }
+   },
+   "chests/shiraz_palace/shiraz_palace_treasure.json": {
+    "pools": 3,
+    "items": 90.7,
+    "val": 44970,
+    "best_unit": 10185,
+    "rares": {
+     "minecraft:diamond_leggings": 1,
+     "minecraft:diamond_chestplate": 1,
+     "minecraft:netherite_sword": 1
+    }
+   }
+  }
+ },
+ "small_blimp": {
+  "templates": 6,
+  "chest_total": 5,
+  "chest_instances": 5,
+  "spawners": {
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3
+  },
+  "entities": {},
+  "tables": {
+   "chests/small_blimp/small_blimp_coal_storage.json": {
+    "pools": 3,
+    "items": 6.0,
+    "val": 723,
+    "best_unit": 405,
+    "rares": {}
+   },
+   "chests/small_blimp/small_blimp_redstone_chamber.json": {
+    "pools": 3,
+    "items": 49.3,
+    "val": 4289,
+    "best_unit": 405,
+    "rares": {}
+   },
+   "chests/small_blimp/small_blimp_treasure.json": {
+    "pools": 5,
+    "items": 27.2,
+    "val": 3128,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "thornborn_towers": {
+  "templates": 34,
+  "chest_total": 25,
+  "chest_instances": 25,
+  "spawners": {
+   "minecraft:skeleton": 5,
+   "potential:minecraft:skeleton": 5,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1,
+   "minecraft:witch": 1,
+   "potential:minecraft:witch": 1
+  },
+  "entities": {},
+  "tables": {
+   "chests/thornborn_towers/thornborn_towers_barrels.json": {
+    "pools": 4,
+    "items": 17.6,
+    "val": 1752,
+    "best_unit": 1210,
+    "rares": {}
+   },
+   "chests/thornborn_towers/thornborn_towers_rooms.json": {
+    "pools": 4,
+    "items": 43.5,
+    "val": 8871,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/thornborn_towers/thornborn_towers_top_rooms.json": {
+    "pools": 4,
+    "items": 36.6,
+    "val": 9504,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/thornborn_towers/thornborn_towers_top_treasure.json": {
+    "pools": 6,
+    "items": 34.1,
+    "val": 5719,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "typhon": {
+  "templates": 3,
+  "chest_total": 2,
+  "chest_instances": 2,
+  "spawners": {},
+  "entities": {},
+  "tables": {
+   "chests/typhon/typhon_treasure.json": {
+    "pools": 3,
+    "items": 52.0,
+    "val": 5759,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ },
+ "undead_pirate_ship": {
+  "templates": 7,
+  "chest_total": 28,
+  "chest_instances": 28,
+  "spawners": {
+   "minecraft:dolphin": 1,
+   "potential:minecraft:dolphin": 1,
+   "minecraft:skeleton": 2,
+   "potential:minecraft:skeleton": 2
+  },
+  "entities": {
+   "minecraft:skeleton": 2
+  },
+  "tables": {
+   "chests/undead_pirate_ship/undead_pirate_ship_barrels.json": {
+    "pools": 4,
+    "items": 16.6,
+    "val": 1156,
+    "best_unit": 588,
+    "rares": {}
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_enchants.json": {
+    "pools": 2,
+    "items": 5.5,
+    "val": 497,
+    "best_unit": 275,
+    "rares": {}
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_supply.json": {
+    "pools": 2,
+    "items": 11.0,
+    "val": 441,
+    "best_unit": 7566,
+    "rares": {
+     "minecraft:golden_carrot": 1
+    }
+   },
+   "chests/undead_pirate_ship/undead_pirate_ship_treasure.json": {
+    "pools": 3,
+    "items": 52.0,
+    "val": 5759,
+    "best_unit": 588,
+    "rares": {}
+   }
+  }
+ }
+}

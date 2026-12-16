@@ -1,0 +1,10 @@
+monastery: possibleStructureSets = 1
+    set structures=[dungeons_arise:monastery] placement=net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement@78363423
+    locate dungeons_arise:shiraz_palace -> not found (0 ms)
+    locate dungeons_arise:bandit_towers -> not found (0 ms)
+    locate dungeons_arise:monastery -> -784, 0, 48 (2295 ms)
+plague_asylum: possibleStructureSets = 1
+    set structures=[dungeons_arise:plague_asylum] placement=net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement@78363423
+    locate dungeons_arise:shiraz_palace -> not found (0 ms)
+    locate dungeons_arise:bandit_towers -> not found (0 ms)
+    locate dungeons_arise:plague_asylum -> -784, 0, 48 (1289 ms)

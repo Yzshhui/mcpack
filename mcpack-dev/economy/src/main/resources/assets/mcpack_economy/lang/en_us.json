@@ -1,0 +1,15 @@
+{
+  "block.mcpack_economy.shop_terminal": "Shop Terminal",
+  "item.mcpack_economy.coin": "Coin",
+  "gui.mcpack_economy.sell": "Sell All",
+  "gui.mcpack_economy.withdraw_coins": "Withdraw Coins",
+  "gui.mcpack_economy.balance": "Balance: %s",
+  "message.mcpack_economy.sold": "Sold %s items for %s, balance %s",
+  "message.mcpack_economy.nothing_sellable": "Nothing sellable in the input slots (0-value items are not accepted)",
+  "message.mcpack_economy.no_balance": "Not enough balance",
+  "message.mcpack_economy.withdrawn": "Withdrew %s coins, balance %s",
+  "gui.mcpack_economy.open_shop": "Shop",
+  "gui.mcpack_economy.shop_hint": "Click to buy 1",
+  "message.mcpack_economy.bought": "Bought %s for %s, balance %s",
+  "message.mcpack_economy.cannot_afford": "Not enough balance: %s costs %s"
+}

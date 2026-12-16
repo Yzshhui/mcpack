@@ -1,0 +1,286 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import com.mcpack.dungeonmanager.DungeonManager;
+import com.mcpack.dungeonmanager.net.RaidHudPayload;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * 副本维度每秒体检（D-022 / D-024）。一个 handler 管两件事：
+ *
+ * ① 维度里还有人 + 到点 → 处死里面所有玩家（D-022「到点即死」，不做软处置）。
+ *    不在这里拆维度：刚被处死的玩家还挂在死亡屏上，拆了会出岔子。
+ * ② 维度里没玩家 → **什么都不做**（D-035 取消了空维度即时回收：运行时维度懒加载、空着不占内存，
+ *    统一等下次 {@code RaidDimensionFactory.create} 开头的清扫）。
+ *
+ * 到点后不结算、不给保险（D-023）：掉落留在维度里，维度一拆就是全损。
+ */
+@EventBusSubscriber(modid = DungeonManager.MODID, bus = EventBusSubscriber.Bus.GAME)
+public final class RaidTimeoutHandler {
+
+    /** 每秒检查一次（20 tick）。 */
+    private static final int CHECK_INTERVAL = 20;
+
+    /** 每个玩家上一次是不是在界外，只在「出界 / 回界」那一刻说话，靠近不说话。 */
+    private static final Map<ServerPlayer, Boolean> OUTSIDE = new ConcurrentHashMap<>();
+
+    /** 每个玩家已经在界外待了多少秒，用来算越来越疼的扣血（D-033）。 */
+    private static final Map<ServerPlayer, Integer> OUTSIDE_SECONDS = new ConcurrentHashMap<>();
+
+    /** 界外第一秒的伤害，之后每秒 +STEP，上限 MAX。 */
+    private static final float BOUNDARY_BASE_DAMAGE = 1.0F;
+    private static final float BOUNDARY_DAMAGE_STEP = 0.5F;
+    private static final float BOUNDARY_MAX_DAMAGE = 20.0F;
+
+    private RaidTimeoutHandler() {
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        // 读条要每 tick 推进（10 秒 = 200 tick），不能跟每秒的维度体检合并
+        RaidExtraction.tick(server);
+        // 阵亡观战 / 救助读条 / 连结请求过期也每 tick 推进（D-058）
+        RaidDown.tick(server);
+        // 准备期（D-035）也每 tick 推进：分片 locate 的节奏和 5 秒倒计时都靠它
+        RaidPreparation.tick(server);
+        int now = server.getTickCount();
+        if (now % CHECK_INTERVAL != 0) {
+            return;
+        }
+        List<ServerLevel> raids = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            if (RaidDimensions.isRaidDimension(level.dimension())) {
+                raids.add(level);
+            }
+        }
+        for (ServerLevel level : raids) {
+            check(server, level, now);
+        }
+    }
+
+    private static void check(MinecraftServer server, ServerLevel level, int now) {
+        ResourceKey<Level> key = level.dimension();
+        List<ServerPlayer> players = List.copyOf(level.players());
+
+        // 空维度不即时拆（D-035）：运行时维度懒加载、空着不占内存，
+        // 统一等下次 RaidDimensionFactory.create 开头的清扫
+        if (players.isEmpty()) {
+            return;
+        }
+
+        for (ServerPlayer player : players) {
+            // 阵亡观战中的队友（spectator）不参与越界/扣血判定（D-058）
+            if (RaidDown.isDowned(player)) {
+                continue;
+            }
+            warnBoundary(player);
+            damageOutside(level, player);
+        }
+        holdTime(level, key);
+
+        if (!RaidClock.hasClock(key)) {
+            // 兜底：注册表里带过来的旧维度没有开局时间，当成刚开
+            RaidClock.begin(key, now);
+        }
+
+        // D-051：不限时的局（灾变）不设倒计时、不到点处死，只发撤离条件进度
+        if (RaidClock.isUnlimited(key)) {
+            showCountdown(key, players, -1);
+            return;
+        }
+
+        int remaining = RaidClock.remaining(key, now);
+        if (remaining > 0) {
+            showCountdown(key, players, remaining);
+            return;
+        }
+
+        if (RaidClock.markTimedOut(key)) {
+            DungeonManager.LOGGER.info("[dungeonmanager] raid timeout {}: killing {} player(s)",
+                    key.location(), players.size());
+        }
+        DamageSource source = timeoutSource(level);
+        for (ServerPlayer player : players) {
+            // D-058：到点是终局，观战等救的人也不给救，直接失救真死
+            if (RaidDown.isDowned(player)) {
+                RaidDown.fail(server, player, "timeout");
+                continue;
+            }
+            // D-028：到点时正在读条撤离的人继续读，读完照常走
+            if (RaidExtraction.isExtracting(player)) {
+                continue;
+            }
+            if (!player.isDeadOrDying()) {
+                // 实测记录：到点处死（在 hurt 之前记，等下 LivingDeathEvent 里会当成 died，靠 first-wins 保住 timeout）
+                RaidStats.onEnd(player, key, "timeout", "timeout");
+                // 不用 player.kill()：那个死亡提示是原版的「被杀死」，改成「迷失」
+                player.hurt(source, Float.MAX_VALUE);
+            }
+        }
+    }
+
+    /** 到点致死用的伤害来源：类型还是 generic_kill（穿无敌/护甲），只有死亡提示换掉。 */
+    static DamageSource timeoutSource(ServerLevel level) {
+        Holder<DamageType> type = level.registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(DamageTypes.GENERIC_KILL);
+        return new RaidTimeoutSource(type);
+    }
+
+    /** 这个伤害是不是「到点处死」那道（RaidDown 用它区分真死与可救的阵亡）。 */
+    public static boolean isTimeoutSource(DamageSource source) {
+        return source instanceof RaidTimeoutSource;
+    }
+
+    private static final class RaidTimeoutSource extends DamageSource {
+
+        RaidTimeoutSource(Holder<DamageType> type) {
+            super(type);
+        }
+
+        @Override
+        public Component getLocalizedDeathMessage(LivingEntity entity) {
+            return Component.translatable("death.dungeonmanager.raid_timeout", entity.getDisplayName());
+        }
+    }
+
+    /**
+     * 只在「出界那一刻」和「回到界内那一刻」各说一句。靠边界本身不挡人（D-033），
+     * 所以这里纯提示，不改位置、不扣血。
+     */
+    private static void warnBoundary(ServerPlayer player) {
+        double distance = RaidBoundary.distance(player);
+        if (distance == Double.MAX_VALUE) {
+            return;
+        }
+        boolean outside = distance < 0.0D;
+        Boolean before = OUTSIDE.put(player, outside);
+        if (before == null || before == outside) {
+            return;
+        }
+        player.displayClientMessage(
+                Component.translatable(outside
+                                ? "gui.dungeonmanager.border_outside"
+                                : "gui.dungeonmanager.border_back")
+                        .withStyle(outside ? ChatFormatting.RED : ChatFormatting.GRAY),
+                false);
+    }
+
+    /**
+     * 界外扣血（D-033）：出去第一秒 1 点，之后每秒 +0.5，封顶 20——待得越久越疼，
+     * 逼玩家赶紧回界内。回界就清零重算。
+     */
+    private static void damageOutside(ServerLevel level, ServerPlayer player) {
+        // 舱体永远是安全区：摆位出错时至少不会一进副本就掉血
+        if (RaidPod.contains(level.dimension(), player.position())) {
+            OUTSIDE_SECONDS.remove(player);
+            return;
+        }
+        double distance = RaidBoundary.distance(player);
+        if (distance == Double.MAX_VALUE || distance >= 0.0D) {
+            OUTSIDE_SECONDS.remove(player);
+            return;
+        }
+        int seconds = OUTSIDE_SECONDS.merge(player, 1, Integer::sum);
+        float damage = Math.min(BOUNDARY_BASE_DAMAGE + (seconds - 1) * BOUNDARY_DAMAGE_STEP,
+                BOUNDARY_MAX_DAMAGE);
+        player.hurt(boundarySource(level), damage);
+        if (seconds % 5 == 0) {
+            DungeonManager.LOGGER.info("[dungeonmanager] {} outside raid area for {} s, {} damage/s",
+                    player.getName().getString(), seconds, String.format("%.1f", damage));
+        }
+    }
+
+    /**
+     * 时间安排（2026-12-14 用户定，猪村夜袭）：进本设成黄昏（{@code entryTime}），
+     * 时间**照常往前走**，涨到 {@code holdTime}（午夜）就不许再走——一路压回午夜。
+     *
+     * <p>「允许稍微走一走，只要不被玩家感知到」因此这么实现：每秒检查一次，每次最多
+     * 回退 20 tick（1 秒游戏时间），天空几乎没变化。玩家看到的是「天一直黑着」，
+     * 而不是「天色被冻住」。</p>
+     *
+     * <p>不用 gamerule {@code doDaylightCycle=false}：GameRules 是主世界那一份共享的，
+     * 关掉会把玩家正常世界的日夜循环一起停掉。</p>
+     */
+    private static void holdTime(ServerLevel level, ResourceKey<Level> key) {
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null || !spec.locksTime()) {
+            return;
+        }
+        long t = Math.floorMod(level.getDayTime(), 24000L);
+        if (t < spec.entryTime()) {
+            // 被外部改早了（/time set day 之类）→ 拉回黄昏，别让局里天亮
+            level.setDayTime(spec.entryTime());
+            return;
+        }
+        if (t > spec.holdTime()) {
+            level.setDayTime(spec.holdTime());
+        }
+    }
+
+    /** 界外扣血的伤害来源：类型是 generic（护甲能减），死亡提示换成「被副本边界吞噬」。 */
+    private static DamageSource boundarySource(ServerLevel level) {
+        Holder<DamageType> type = level.registryAccess()
+                .registryOrThrow(Registries.DAMAGE_TYPE)
+                .getHolderOrThrow(DamageTypes.GENERIC);
+        return new RaidBoundarySource(type);
+    }
+
+    private static final class RaidBoundarySource extends DamageSource {
+
+        RaidBoundarySource(Holder<DamageType> type) {
+            super(type);
+        }
+
+        @Override
+        public Component getLocalizedDeathMessage(LivingEntity entity) {
+            return Component.translatable("death.dungeonmanager.raid_boundary", entity.getDisplayName());
+        }
+    }
+
+    /** 剩余时间 + 撤离条件进度：打包给客户端，画在屏幕左侧竖排（RaidHudRenderer）。 */
+    private static void showCountdown(ResourceKey<Level> key, List<ServerPlayer> players, int remaining) {
+        // remaining < 0 = 不限时（D-051），客户端按 -1 显示「不限时」
+        int seconds = remaining < 0 ? -1 : (remaining + CHECK_INTERVAL - 1) / CHECK_INTERVAL;
+        boolean warning = remaining >= 0 && remaining <= RaidClock.warningTicks(key);
+        RaidSpec spec = RaidObjectives.specOf(key);
+        for (ServerPlayer player : players) {
+            List<Component> lines = new ArrayList<>();
+            if (spec != null) {
+                for (RaidRequirement req : spec.requirements()) {
+                    int have = RaidObjectives.progress(player, req);
+                    lines.add(req.describeComponent(have).copy()
+                            .withStyle(have >= req.count() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+                }
+            }
+            PacketDistributor.sendToPlayer(player, new RaidHudPayload(seconds, warning, lines));
+        }
+    }
+
+    /** 服务器启动时清掉残留的空白计数。 */
+    public static void reset() {
+        OUTSIDE.clear();
+        OUTSIDE_SECONDS.clear();
+        RaidBoundary.reset();
+    }
+}

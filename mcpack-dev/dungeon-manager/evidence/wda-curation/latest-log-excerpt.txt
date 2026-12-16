@@ -1,0 +1,15 @@
+[1412月2026 15:31:40.549] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] curated structure sets for raid: keep 1 of 19 sets (allow 1)
+[1412月2026 15:31:40.558] [Server thread/INFO] [dungeonmanager/]: [wda-curation] monastery: possibleStructureSets = 1
+[1412月2026 15:31:40.560] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     set structures=[dungeons_arise:monastery] placement=net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement@544c8bd3
+[1412月2026 15:31:40.565] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:shiraz_palace -> not found (0 ms)
+[1412月2026 15:31:40.565] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:bandit_towers -> not found (0 ms)
+[1412月2026 15:31:44.308] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:monastery -> -784, 0, 48 (3741 ms)
+[1412月2026 15:31:44.509] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     256x256 box around origin: {} (200 ms)
+[1412月2026 15:31:44.557] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] curated structure sets for raid: keep 1 of 19 sets (allow 1)
+[1412月2026 15:31:44.560] [Server thread/INFO] [dungeonmanager/]: [wda-curation] plague_asylum: possibleStructureSets = 1
+[1412月2026 15:31:44.560] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     set structures=[dungeons_arise:plague_asylum] placement=net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement@544c8bd3
+[1412月2026 15:31:44.560] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:shiraz_palace -> not found (0 ms)
+[1412月2026 15:31:44.560] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:bandit_towers -> not found (0 ms)
+[1412月2026 15:31:46.840] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     locate dungeons_arise:plague_asylum -> -784, 0, 48 (2279 ms)
+[1412月2026 15:31:47.074] [Server thread/INFO] [dungeonmanager/]: [wda-curation]     256x256 box around origin: {} (232 ms)
+[1412月2026 15:31:47.085] [Server thread/INFO] [dungeonmanager/]: [wda-curation] wrote E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\saves\probe1\.\wda-curation.txt

@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "mcpack_economy"
+version = "1.0.0"
+displayName = "MCpack Economy"
+authors = "mcpack"
+description = '''Shop terminal block: recycle items for balance, exchange coins with balance. Balance is a persistent number on the player.'''
+
+[[dependencies.mcpack_economy]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.118,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mcpack_economy]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

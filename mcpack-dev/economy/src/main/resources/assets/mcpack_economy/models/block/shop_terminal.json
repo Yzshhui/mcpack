@@ -1,0 +1,270 @@
+{
+  "textures": {
+    "particle": "minecraft:block/cut_copper",
+    "plinth": "minecraft:block/deepslate_tiles",
+    "trim": "minecraft:block/copper_block",
+    "body": "minecraft:block/cut_copper",
+    "dark": "minecraft:block/black_concrete",
+    "screen": "minecraft:block/diamond_block",
+    "gold": "minecraft:block/gold_block",
+    "metal": "minecraft:block/iron_block",
+    "key": "minecraft:block/light_gray_concrete",
+    "acc": "minecraft:block/lime_concrete",
+    "lamp": "minecraft:block/sea_lantern",
+    "vent": "minecraft:block/chiseled_copper"
+  },
+  "elements": [
+    {
+      "name": "plinth",
+      "from": [0.5, 0, 0.5],
+      "to": [15.5, 1.5, 15.5],
+      "faces": {
+        "north": { "texture": "#plinth" },
+        "south": { "texture": "#plinth" },
+        "east": { "texture": "#plinth" },
+        "west": { "texture": "#plinth" },
+        "up": { "texture": "#plinth" },
+        "down": { "texture": "#plinth" }
+      }
+    },
+    {
+      "name": "trim",
+      "from": [1, 1.5, 2.5],
+      "to": [15, 2.5, 15],
+      "faces": {
+        "north": { "texture": "#trim" },
+        "south": { "texture": "#trim" },
+        "east": { "texture": "#trim" },
+        "west": { "texture": "#trim" },
+        "up": { "texture": "#trim" }
+      }
+    },
+    {
+      "name": "body",
+      "from": [1.5, 2.5, 3.5],
+      "to": [14.5, 12.5, 14.5],
+      "faces": {
+        "north": { "texture": "#body" },
+        "south": { "texture": "#body" },
+        "east": { "texture": "#body" },
+        "west": { "texture": "#body" }
+      }
+    },
+    {
+      "name": "roof",
+      "from": [1, 12.5, 2.5],
+      "to": [15, 13.5, 15],
+      "faces": {
+        "north": { "texture": "#trim" },
+        "south": { "texture": "#trim" },
+        "east": { "texture": "#trim" },
+        "west": { "texture": "#trim" },
+        "up": { "texture": "#trim" }
+      }
+    },
+    {
+      "name": "antenna_neck",
+      "from": [7.5, 13.5, 7.5],
+      "to": [8.5, 14.6, 8.5],
+      "faces": {
+        "north": { "texture": "#trim" },
+        "south": { "texture": "#trim" },
+        "east": { "texture": "#trim" },
+        "west": { "texture": "#trim" },
+        "up": { "texture": "#trim" }
+      }
+    },
+    {
+      "name": "lamp",
+      "from": [7, 14.6, 7],
+      "to": [9, 15.6, 9],
+      "faces": {
+        "north": { "texture": "#lamp" },
+        "south": { "texture": "#lamp" },
+        "east": { "texture": "#lamp" },
+        "west": { "texture": "#lamp" },
+        "up": { "texture": "#lamp" }
+      }
+    },
+    {
+      "name": "sign_strip",
+      "from": [3.5, 12.7, 2.05],
+      "to": [12.5, 13.3, 2.6],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "name": "screen_bezel",
+      "from": [2.25, 7.2, 2.95],
+      "to": [13.75, 11.8, 3.5],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "east": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "up": { "texture": "#dark" },
+        "down": { "texture": "#dark" }
+      }
+    },
+    {
+      "name": "screen",
+      "from": [3.25, 7.9, 2.65],
+      "to": [12.75, 11.1, 3.1],
+      "faces": {
+        "north": { "texture": "#screen" },
+        "east": { "texture": "#screen" },
+        "west": { "texture": "#screen" },
+        "up": { "texture": "#screen" },
+        "down": { "texture": "#screen" }
+      }
+    },
+    {
+      "name": "control_bay",
+      "from": [2.25, 3, 2.95],
+      "to": [13.75, 6.8, 3.5],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "east": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "up": { "texture": "#dark" },
+        "down": { "texture": "#dark" }
+      }
+    },
+    {
+      "name": "key_1",
+      "from": [11.8, 5.25, 2.55],
+      "to": [13.0, 6.15, 3.02],
+      "faces": {
+        "north": { "texture": "#key" },
+        "east": { "texture": "#key" },
+        "west": { "texture": "#key" },
+        "up": { "texture": "#key" },
+        "down": { "texture": "#key" }
+      }
+    },
+    {
+      "name": "key_2",
+      "from": [10.35, 5.25, 2.55],
+      "to": [11.55, 6.15, 3.02],
+      "faces": {
+        "north": { "texture": "#key" },
+        "east": { "texture": "#key" },
+        "west": { "texture": "#key" },
+        "up": { "texture": "#key" },
+        "down": { "texture": "#key" }
+      }
+    },
+    {
+      "name": "key_3",
+      "from": [8.9, 5.25, 2.55],
+      "to": [10.1, 6.15, 3.02],
+      "faces": {
+        "north": { "texture": "#key" },
+        "east": { "texture": "#key" },
+        "west": { "texture": "#key" },
+        "up": { "texture": "#key" },
+        "down": { "texture": "#key" }
+      }
+    },
+    {
+      "name": "key_4",
+      "from": [11.8, 3.75, 2.55],
+      "to": [13.0, 4.65, 3.02],
+      "faces": {
+        "north": { "texture": "#key" },
+        "east": { "texture": "#key" },
+        "west": { "texture": "#key" },
+        "up": { "texture": "#key" },
+        "down": { "texture": "#key" }
+      }
+    },
+    {
+      "name": "key_5",
+      "from": [10.35, 3.75, 2.55],
+      "to": [11.55, 4.65, 3.02],
+      "faces": {
+        "north": { "texture": "#key" },
+        "east": { "texture": "#key" },
+        "west": { "texture": "#key" },
+        "up": { "texture": "#key" },
+        "down": { "texture": "#key" }
+      }
+    },
+    {
+      "name": "key_confirm",
+      "from": [8.9, 3.75, 2.55],
+      "to": [10.1, 4.65, 3.02],
+      "faces": {
+        "north": { "texture": "#acc" },
+        "east": { "texture": "#acc" },
+        "west": { "texture": "#acc" },
+        "up": { "texture": "#acc" },
+        "down": { "texture": "#acc" }
+      }
+    },
+    {
+      "name": "coin_plate",
+      "from": [2.9, 3.5, 2.6],
+      "to": [6.4, 6.4, 3.02],
+      "faces": {
+        "north": { "texture": "#gold" },
+        "east": { "texture": "#gold" },
+        "west": { "texture": "#gold" },
+        "up": { "texture": "#gold" },
+        "down": { "texture": "#gold" }
+      }
+    },
+    {
+      "name": "coin_slit",
+      "from": [3.8, 4.6, 2.3],
+      "to": [5.5, 5.3, 2.75],
+      "faces": {
+        "north": { "texture": "#dark" },
+        "east": { "texture": "#dark" },
+        "west": { "texture": "#dark" },
+        "up": { "texture": "#dark" },
+        "down": { "texture": "#dark" }
+      }
+    },
+    {
+      "name": "vent_west",
+      "from": [1.05, 5.5, 6],
+      "to": [1.5, 9.5, 11],
+      "faces": {
+        "north": { "texture": "#vent" },
+        "south": { "texture": "#vent" },
+        "west": { "texture": "#vent" },
+        "up": { "texture": "#vent" },
+        "down": { "texture": "#vent" }
+      }
+    },
+    {
+      "name": "vent_east",
+      "from": [14.5, 5.5, 6],
+      "to": [14.95, 9.5, 11],
+      "faces": {
+        "north": { "texture": "#vent" },
+        "south": { "texture": "#vent" },
+        "east": { "texture": "#vent" },
+        "up": { "texture": "#vent" },
+        "down": { "texture": "#vent" }
+      }
+    },
+    {
+      "name": "back_panel",
+      "from": [4, 4.5, 14.5],
+      "to": [12, 10.5, 14.95],
+      "faces": {
+        "south": { "texture": "#vent" },
+        "east": { "texture": "#vent" },
+        "west": { "texture": "#vent" },
+        "up": { "texture": "#vent" },
+        "down": { "texture": "#vent" }
+      }
+    }
+  ]
+}

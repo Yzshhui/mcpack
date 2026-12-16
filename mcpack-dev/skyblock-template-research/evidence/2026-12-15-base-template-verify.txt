@@ -1,0 +1,12 @@
+# 验证：base-5x5.nbt 二改（箱子/终端抬到 y=1，mod 方块替换为 minecraft:stone 的副本）vanilla StructureTemplate.load + BlockEntity.loadStatic 实跑
+# Tue Dec 15 20:24:18     2026
+[20:24:40] [main/INFO]: [STDOUT]: size=Vec3i{x=5, y=2, z=5}
+[20:24:40] [main/INFO]: [STDOUT]: palettes=1
+[20:24:40] [main/INFO]: [STDOUT]: blocks=28
+[20:24:40] [main/INFO]: [STDOUT]:   BlockPos{x=2, y=1, z=1} Block{minecraft:stone} nbt=null
+[20:24:40] [main/INFO]: [STDOUT]:   BlockPos{x=3, y=1, z=1} Block{minecraft:stone} nbt=null
+[20:24:40] [main/INFO]: [STDOUT]:   BlockPos{x=1, y=1, z=1} Block{minecraft:chest}[facing=north,type=single,waterlogged=false] nbt={Items:[{Slot:0b,count:1,id:"minecraft:wooden_sword"},{Slot:1b,count:8,id:"minecraft:bread"},{Slot:2b,count:16,id:"minecraft:torch"}],id:"minecraft:chest"}
+[20:24:40] [main/INFO]: [STDOUT]:     loaded BE: net.minecraft.world.level.block.entity.ChestBlockEntity@17bf3182
+[20:24:40] [main/INFO]: [STDOUT]:       slot 0: 1 minecraft:wooden_sword x1
+[20:24:40] [main/INFO]: [STDOUT]:       slot 1: 8 minecraft:bread x8
+[20:24:40] [main/INFO]: [STDOUT]:       slot 2: 16 minecraft:torch x16

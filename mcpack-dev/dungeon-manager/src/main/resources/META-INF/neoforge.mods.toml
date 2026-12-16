@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "dungeonmanager"
+version = "1.0.0"
+displayName = "Dungeon Manager"
+authors = "mcpack"
+description = '''Raid portal block + UI. Entry point for the one-shot raid dimensions. Skeleton stage: block opens the UI, start button logs only.'''
+
+[[dependencies.dungeonmanager]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.118,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dungeonmanager]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "dungeonmanager.mixins.json"

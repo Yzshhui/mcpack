@@ -1,0 +1,53 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import java.util.List;
+import net.minecraft.util.RandomSource;
+
+/**
+ * 副本入口左栏的 WDA 选项（D-045）：按人工难度 1 / 2 / 3 / 4 分档，取代按体量分的小 / 中 / 大。
+ *
+ * <p>成员不手写：直接取 {@link RaidSpec#POOL} 里 difficulty 等于本档、命名空间是
+ * {@code dungeons_arise} 的条目，池子里调了难度这里跟着变。开一局时在本档成员里随机抽一个，
+ * 参数（限时 / 撤离条件）跟抽中的那个结构走，白名单只放这一个（D-003）。</p>
+ */
+public enum RaidTier {
+
+    DIFFICULTY_1(1),
+    DIFFICULTY_2(2),
+    DIFFICULTY_3(3),
+    DIFFICULTY_4(4);
+
+    private final int difficulty;
+
+    RaidTier(int difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public int difficulty() {
+        return this.difficulty;
+    }
+
+    /** lang key：{@code gui.dungeonmanager.dungeon.difficulty_<n>}。 */
+    public String translationKey() {
+        return "gui.dungeonmanager.dungeon.difficulty_" + this.difficulty;
+    }
+
+    /** 这一档里的 WDA 副本（顺序 = POOL 顺序）。 */
+    public List<RaidSpec> members() {
+        return RaidSpec.wdaPool().stream()
+                .filter(spec -> spec.difficulty() == this.difficulty)
+                .toList();
+    }
+
+    /** 在这一档里随机抽一个副本，这一局的参数就是抽中副本自己的。 */
+    public RaidSpec pick(RandomSource random) {
+        List<RaidSpec> members = members();
+        return members.get(random.nextInt(members.size()));
+    }
+
+    /** 按钮 id → 档位；越界回绕。 */
+    public static RaidTier byIndex(int index) {
+        RaidTier[] all = values();
+        return all[Math.floorMod(index, all.length)];
+    }
+}

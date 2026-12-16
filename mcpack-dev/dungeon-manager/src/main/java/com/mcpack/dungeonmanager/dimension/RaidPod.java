@@ -1,0 +1,210 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import com.mcpack.dungeonmanager.DungeonManager;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 撤离舱（D-027）：副本维度里的出生点 + 撤离点。
+ *
+ * 不走 worldgen——维度建好后直接程序化搭一个方舱，摆到指定的 (x, z) 地表上，
+ * 保证 100% 存在、坐标确定、出生点就在里面。位置由 {@link RaidPlacement} 按目标结构算出来
+ * （D-032：舱体和出生点贴着结构摆，不再是维度原点）。
+ *
+ * 不可破坏：舱体范围记成 AABB，{@code BlockEvent.BreakEvent} 命中就取消。
+ */
+public final class RaidPod {
+
+    private static final int RADIUS = 3;
+    private static final int WALL_TOP = 4;
+    private static final int ROOF = 5;
+    private static final int FOUNDATION = 3;
+
+    /** 舱体的垂直基准（地板那一层）、中心柱坐标与保护范围。 */
+    private record Pod(int centerX, int centerZ, int baseY, AABB box) {
+    }
+
+    private static final Map<ResourceKey<Level>, Pod> PODS = new ConcurrentHashMap<>();
+
+    private RaidPod() {
+    }
+
+    /** 在维度原点搭仓（找不到结构时的回退）。 */
+    public static Vec3 build(ServerLevel level) {
+        return build(level, 0, 0);
+    }
+
+    /**
+     * 在 (centerX, centerZ) 这根柱子的地表上搭撤离舱，返回玩家出生点。
+     */
+    public static Vec3 build(ServerLevel level, int centerX, int centerZ) {
+        long tChunk = System.nanoTime();
+        // 必须先强制生成这根柱子所在的区块：刚建好的维度里 heightmap 还是空的，
+        // getHeight 会返回最小建造高度（实测踩过：舱体整个埋到 y=-53 地下）
+        level.getChunk(centerX >> 4, centerZ >> 4);
+        long chunkMs = (System.nanoTime() - tChunk) / 1_000_000L;
+        int base = findBaseY(level, centerX, centerZ);
+
+        BlockState hull = DungeonManager.POD_HULL.get().defaultBlockState();
+        BlockState window = DungeonManager.POD_GLASS.get().defaultBlockState();
+        long tBlocks = System.nanoTime();
+
+        // 地基 / 地板 / 裙边 / 内部清空 / 顶盖
+        for (int x = -RADIUS - 1; x <= RADIUS + 1; x++) {
+            for (int z = -RADIUS - 1; z <= RADIUS + 1; z++) {
+                boolean skirt = Math.abs(x) > RADIUS || Math.abs(z) > RADIUS;
+                if (skirt) {
+                    // 外扩一圈的裙摆，给方盒子一点厚度
+                    set(level, centerX + x, base - 1, centerZ + z, hull);
+                    continue;
+                }
+                for (int y = base - FOUNDATION; y < base - 1; y++) {
+                    set(level, centerX + x, y, centerZ + z, Blocks.STONE.defaultBlockState());
+                }
+                set(level, centerX + x, base - 1, centerZ + z, Blocks.SMOOTH_STONE.defaultBlockState());
+                set(level, centerX + x, base, centerZ + z, floorBlock(x, z));
+                for (int y = base + 1; y <= base + WALL_TOP; y++) {
+                    set(level, centerX + x, y, centerZ + z, Blocks.AIR.defaultBlockState());
+                }
+                set(level, centerX + x, base + ROOF, centerZ + z, roofBlock(x, z, hull));
+            }
+        }
+
+        // 四壁：底圈/顶圈/四角是外壳，中间两圈开深色观察窗；正面中间留门洞
+        for (int y = base + 1; y <= base + WALL_TOP; y++) {
+            boolean topRing = y == base + WALL_TOP;
+            for (int x = -RADIUS; x <= RADIUS; x++) {
+                for (int z = -RADIUS; z <= RADIUS; z++) {
+                    boolean edge = Math.abs(x) == RADIUS || Math.abs(z) == RADIUS;
+                    if (!edge) {
+                        continue;
+                    }
+                    boolean corner = Math.abs(x) == RADIUS && Math.abs(z) == RADIUS;
+                    boolean doorway = z == RADIUS && Math.abs(x) <= 1 && y <= base + 2;
+                    BlockState state = doorway
+                            ? Blocks.AIR.defaultBlockState()
+                            : (corner || topRing || y == base + 1) ? hull : window;
+                    set(level, centerX + x, y, centerZ + z, state);
+                }
+            }
+        }
+
+        // 天线：顶部中央两根末地烛，远处一眼能看到
+        set(level, centerX, base + ROOF + 1, centerZ, Blocks.END_ROD.defaultBlockState());
+        set(level, centerX, base + ROOF + 2, centerZ, Blocks.END_ROD.defaultBlockState());
+
+        // 中央控制台（交互方块）
+        set(level, centerX, base + 1, centerZ, DungeonManager.RAID_PORTAL.get().defaultBlockState());
+
+        AABB box = new AABB(centerX - RADIUS - 1, base - FOUNDATION, centerZ - RADIUS - 1,
+                centerX + RADIUS + 2, base + ROOF + 3, centerZ + RADIUS + 2);
+        PODS.put(level.dimension(), new Pod(centerX, centerZ, base, box));
+
+        Vec3 spawn = new Vec3(centerX + 0.5D, base + 1, centerZ + 1.5D);
+        DungeonManager.LOGGER.info(
+                "[dungeonmanager] extraction pod built in {} at ({}, {}, {}) (spawn {}, chunk {} ms, blocks {} ms)",
+                level.dimension().location(), centerX, base, centerZ, spawn,
+                chunkMs, (System.nanoTime() - tBlocks) / 1_000_000L);
+        return spawn;
+    }
+
+    /**
+     * 舱底高度（地板那一层下面一格，也就是地形表面）。
+     * 主世界/末地照旧用高度图；下界有顶棚（y=127 基岩），WORLD_SURFACE 高度图会落在顶棚上，
+     * 舱体会被搭到基岩上面去——改成从顶棚下面往下找第一块有碰撞的实心方块（D-045）。
+     */
+    private static int findBaseY(ServerLevel level, int x, int z) {
+        if (!level.dimensionType().hasCeiling()) {
+            int h = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            return Math.max(h, level.getMinBuildHeight() + FOUNDATION + 8);
+        }
+        int min = level.getMinBuildHeight() + FOUNDATION + 8;
+        for (int y = Math.min(level.getMaxBuildHeight() - 10, 122); y > min; y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            BlockState state = level.getBlockState(pos);
+            if (state.blocksMotion() && state.getFluidState().isEmpty()) {
+                return y + 1;
+            }
+        }
+        return min;
+    }
+
+    /** 地板：中央磁石、四角嵌灯，其余磨制石头。 */
+    private static BlockState floorBlock(int x, int z) {
+        if (x == 0 && z == 0) {
+            return Blocks.LODESTONE.defaultBlockState();
+        }
+        if (Math.abs(x) == 2 && Math.abs(z) == 2) {
+            return Blocks.SEA_LANTERN.defaultBlockState();
+        }
+        return Blocks.SMOOTH_STONE.defaultBlockState();
+    }
+
+    /** 顶盖：中央铜网透光，四角嵌灯，其余外壳。 */
+    private static BlockState roofBlock(int x, int z, BlockState hull) {
+        if (Math.abs(x) <= 1 && Math.abs(z) <= 1) {
+            return Blocks.WAXED_COPPER_GRATE.defaultBlockState();
+        }
+        if (Math.abs(x) == 2 && Math.abs(z) == 2) {
+            return Blocks.SEA_LANTERN.defaultBlockState();
+        }
+        return hull;
+    }
+
+    private static void set(ServerLevel level, int x, int y, int z, BlockState state) {
+        // 只用 UPDATE_CLIENTS（2）：不让每个方块都触发邻居更新/形状更新，
+        // 那是 setBlockAndUpdate 在新区块里 600 个方块要花十几秒的主因
+        level.setBlock(new BlockPos(x, y, z), state, Block.UPDATE_CLIENTS);
+    }
+
+    /** 玩家还在舱体范围内吗（撤离读条用来判断要不要中断）。 */
+    public static boolean contains(ResourceKey<Level> key, Vec3 pos) {
+        Pod pod = PODS.get(key);
+        return pod != null && pod.box().contains(pos);
+    }
+
+    /** 是不是舱体本身的方块——玩家自己放的东西不算，照样能拆。 */
+    public static boolean isPodMaterial(BlockState state) {
+        return state.is(DungeonManager.POD_HULL.get())
+                || state.is(DungeonManager.POD_GLASS.get())
+                || state.is(Blocks.SEA_LANTERN)
+                || state.is(Blocks.END_ROD)
+                || state.is(Blocks.WAXED_COPPER_GRATE)
+                || state.is(Blocks.LODESTONE)
+                || state.is(Blocks.SMOOTH_STONE)
+                || state.is(DungeonManager.RAID_PORTAL.get());
+    }
+
+    /** 这个方块在撤离舱的保护范围内吗（装饰件的破坏拦截用）。 */
+    public static boolean isProtected(ResourceKey<Level> key, BlockPos pos) {
+        Pod pod = PODS.get(key);
+        return pod != null && pod.box().contains(Vec3.atCenterOf(pos));
+    }
+
+    /** 舱体中心（世界边界收缩、光柱之类以后往这里挂）。 */
+    public static Vec3 center(ResourceKey<Level> key) {
+        Pod pod = PODS.get(key);
+        if (pod == null) {
+            return new Vec3(0.5D, 100.0D, 0.5D);
+        }
+        return new Vec3(pod.centerX() + 0.5D, pod.baseY() + 1, pod.centerZ() + 0.5D);
+    }
+
+    public static void forget(ResourceKey<Level> key) {
+        PODS.remove(key);
+    }
+
+    public static void reset() {
+        PODS.clear();
+    }
+}

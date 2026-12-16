@@ -1,0 +1,179 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import com.mcpack.dungeonmanager.DungeonManager;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import net.minecraft.world.level.biome.TheEndBiomeSource;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.structure.Structure;
+
+/**
+ * 造一个一次性副本维度：主世界同款地形生成器 + 新种子。
+ *
+ * 地形用 overworld 的 multi-noise 预设（灾变的被诅咒金字塔只在沙漠群系生成，
+ * 维度里必须能出沙漠）；种子走 {@link RaidSeedManager} + MixinRandomState。
+ */
+public final class RaidDimensionFactory {
+
+    private RaidDimensionFactory() {
+    }
+
+    /** 建维度并登记到 {@link RaidDimensions}，返回新维度；失败返回 null。 */
+    public static ServerLevel create(MinecraftServer server, long seed) {
+        // 默认只长 dungeons_arise 的结构：原版（矿井/试炼密室…）和以后任何 mod 的结构集都被剪掉
+        java.util.Set<ResourceKey<Structure>> wda = RaidCuration.allFromNamespace(
+                server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE),
+                "dungeons_arise");
+        return create(server, seed, wda, RaidSpec.DimensionKind.OVERWORLD);
+    }
+
+    /**
+     * 带结构白名单的版本：这一局只会生成 curation 里的结构（null / 空 = 原版行为）。
+     * 白名单靠 {@link RaidCuration} 的 ThreadLocal 传进 {@code ChunkGeneratorStructureState} 的构造。
+     */
+    public static ServerLevel create(MinecraftServer server, long seed,
+            java.util.Collection<ResourceKey<Structure>> curation) {
+        return create(server, seed, curation, RaidSpec.DimensionKind.OVERWORLD);
+    }
+
+    /**
+     * 带结构白名单 + 维度地形族的版本（D-045）：灾变的下界/末地建筑要对应
+     * the_nether / the_end 的维度类型 + 噪声设置 + 生物群系源才长得出。
+     */
+    public static ServerLevel create(MinecraftServer server, long seed,
+            java.util.Collection<ResourceKey<Structure>> curation, RaidSpec.DimensionKind kind) {
+        if (curation == null || curation.isEmpty()) {
+            return createInternal(server, seed, kind);
+        }
+        RaidCuration.setPending(curation);
+        try {
+            return createInternal(server, seed, kind);
+        } finally {
+            RaidCuration.clearPending();
+        }
+    }
+
+    private static ServerLevel createInternal(MinecraftServer server, long seed, RaidSpec.DimensionKind kind) {
+        // 进入前顺手清扫：没有玩家的副本维度直接拆（含用 tp/命令离开、退存档留下的）
+        cleanupEmptyRaids(server);
+        ServerLevel overworld = server.overworld();
+        if (overworld == null) {
+            DungeonManager.LOGGER.error("[dungeonmanager] overworld missing, cannot create raid dimension");
+            return null;
+        }
+
+        ResourceKey<Level> key;
+        do {
+            key = RaidDimensions.nextKey();
+        } while (server.getLevel(key) != null);
+        RegistryAccess.Frozen registries = server.registryAccess();
+        Registry<DimensionType> dimTypes = registries.registryOrThrow(Registries.DIMENSION_TYPE);
+        Registry<NoiseGeneratorSettings> noiseSettings = registries.registryOrThrow(Registries.NOISE_SETTINGS);
+        Registry<MultiNoiseBiomeSourceParameterList> presets =
+                registries.registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST);
+
+        Holder<DimensionType> dimType;
+        ChunkGenerator generator;
+        switch (kind == null ? RaidSpec.DimensionKind.OVERWORLD : kind) {
+            case NETHER -> {
+                dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
+                        Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("the_nether")));
+                ResourceKey<MultiNoiseBiomeSourceParameterList> netherPreset = ResourceKey.create(
+                        Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST,
+                        ResourceLocation.withDefaultNamespace("nether"));
+                generator = new NoiseBasedChunkGenerator(
+                        MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(netherPreset)),
+                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.NETHER));
+            }
+            case END -> {
+                dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
+                        Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("the_end")));
+                generator = new NoiseBasedChunkGenerator(
+                        TheEndBiomeSource.create(registries.registryOrThrow(Registries.BIOME).asLookup()),
+                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.END));
+            }
+            default -> {
+                dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
+                        Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
+                ResourceKey<MultiNoiseBiomeSourceParameterList> overworldPreset = ResourceKey.create(
+                        Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST,
+                        ResourceLocation.parse("minecraft:overworld"));
+                generator = new NoiseBasedChunkGenerator(
+                        MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(overworldPreset)),
+                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD));
+            }
+        }
+        LevelStem stem = new LevelStem(dimType, generator);
+
+        RaidSeedManager.registerSeed(key, seed);
+        RaidSeedManager.setCurrent(key);
+        RaidSeedInjector.setPendingSeed(seed);
+        ServerLevel raid;
+        long t0 = System.nanoTime();
+        try {
+            raid = ((IRaidServerAccessor) server).dungeonmanager$createRuntimeDimension(key, stem, seed);
+        } finally {
+            RaidSeedInjector.clearPendingSeed();
+            RaidSeedManager.clearCurrent();
+        }
+
+        if (raid == null) {
+            RaidSeedManager.forget(key);
+            DungeonManager.LOGGER.error("[dungeonmanager] failed to create raid dimension {}", key.location());
+            return null;
+        }
+
+        DungeonManager.LOGGER.info("[dungeonmanager] created raid dimension {} (seed {}) in {} ms", key.location(), seed,
+                (System.nanoTime() - t0) / 1_000_000L);
+        // D-035：钟不再从建维度起跑——准备期维度里还没人，烧的是玩家的时间。
+        // 改由 RaidPreparation.enter 在真正传送那一刻调 RaidClock.begin。
+        return raid;
+    }
+
+    /** 删维度（先把玩家送回主世界再拆）。 */
+    public static void remove(MinecraftServer server, ResourceKey<Level> key) {
+        // 实测记录：拆之前把还没收尾的这一局落盘（/dungeon leave、上限淘汰、清扫）
+        RaidStats.onDimensionRemoved(key);
+        // D-058：这个维度里阵亡观战中的人先恢复成正常模式，等 removeRuntimeDimension 送回主世界
+        RaidDown.forget(server, key);
+        ((IRaidServerAccessor) server).dungeonmanager$removeRuntimeDimension(key);
+        RaidSeedManager.forget(key);
+        RaidDimensions.untrack(key);
+        RaidClock.forget(key);
+        RaidPod.forget(key);
+        RaidBoundary.forget(key);
+        RaidObjectives.forget(key);
+    }
+
+    /** 清扫所有没玩家的副本维度，返回清掉的个数。 */
+    public static int cleanupEmptyRaids(MinecraftServer server) {
+        java.util.List<ServerLevel> empty = new java.util.ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            // 正在准备期里的维度也算「有人要用」，别被当空维度扫掉（D-035）
+            if (RaidDimensions.isRaidDimension(level.dimension())
+                    && level.players().isEmpty()
+                    && !RaidPreparation.isPending(level.dimension())) {
+                empty.add(level);
+            }
+        }
+        for (ServerLevel level : empty) {
+            remove(server, level.dimension());
+            DungeonManager.LOGGER.info("[dungeonmanager] cleaned empty raid dimension {}",
+                    level.dimension().location());
+        }
+        return empty.size();
+    }
+}

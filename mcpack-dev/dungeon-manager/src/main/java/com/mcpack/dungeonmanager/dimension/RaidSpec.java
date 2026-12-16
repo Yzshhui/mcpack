@@ -1,0 +1,206 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.structure.Structure;
+
+/**
+ * 单副本参数表（D-036：副本要逐个精调，不再是「三档随机挑一个」）。
+ *
+ * <p>一个 {@code RaidSpec} = 这一局要打的**那一个**结构 + 这一局自己的限时和边界余量。
+ * 参数全部可以先给默认值，再逐副本调；调完的值写进 {@link #POOL}。</p>
+ *
+ * <p>现在只放了三个能立刻生效的参数（限时 / 边界余量 / 结构），撤离条件那套（提交 / 携带 /
+ * 击杀，见 knowledge/raid-pool-tuning.md）等参数定完再往这里加字段。</p>
+ */
+public record RaidSpec(
+        /** 结构 id，形如 {@code undead_pirate_ship}（不带命名空间）。 */
+        String id,
+        ResourceKey<Structure> structure,
+        /** 限时，tick。30 分钟 = 36000。 */
+        int durationTicks,
+        /** 边界 = 结构外接盒最大边 + 这个值（每侧各一半）。 */
+        int borderMargin,
+        /** 人工难度分，1–10（2026-12-14 用户定刻度）；0 = 还没评。 */
+        int difficulty,
+        /** 进副本时设定的世界时间（tick，0–23999）；负数 = 不锁时间。黄昏 13000。 */
+        int entryTime,
+        /** 时间自然涨到这个点就往回拉（tick）；负数 = 不锁。午夜 18000。 */
+        int holdTime,
+        /** 撤离条件（D-036）。空表 = 不检查，活着上船就走。 */
+        List<RaidRequirement> requirements,
+        /** 维度地形族（D-045）：灾变有下界/末地群系要求的建筑，要换对应维度类型才生成得出来。 */
+        DimensionKind kind) {
+
+    /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
+    public enum DimensionKind {
+        /** 主世界：overworld 维度类型 + multi-noise overworld 预设。 */
+        OVERWORLD,
+        /** 下界：the_nether + multi-noise nether 预设。 */
+        NETHER,
+        /** 末地：the_end + TheEndBiomeSource。 */
+        END
+    }
+
+    public static final int DEFAULT_DURATION_TICKS = 30 * 60 * 20;
+    /** 不限时（D-051）：durationTicks <= 0 都算，到点不再处死，靠撤离条件放行。 */
+    public static final int NO_TIME_LIMIT = -1;
+    public static final int DEFAULT_BORDER_MARGIN = 40;
+    /** 不锁世界时间（照常走日夜循环）。 */
+    public static final int NO_LOCK_TIME = -1;
+    /** 黄昏入夜（tick）：12000 日落开始、13000 天黑能刷怪、14000 最暗。 */
+    public static final int TIME_DUSK = 13000;
+    /** 午夜（tick）：18000。 */
+    public static final int TIME_MIDNIGHT = 18000;
+
+    public static final String NAMESPACE = "dungeons_arise";
+
+    /**
+     * 调试通道指向的副本（D-036）。终端 UI 上单独一行，点了直接进这一个，
+     * 不随机、不走三档——逐个调副本的时候不用改代码、也不用每次敲命令。
+     * 用 {@code /dungeon target <结构>} 改。
+     */
+    private static volatile String DEBUG_TARGET = "cursed_pyramid";
+
+    public static String debugTarget() {
+        return DEBUG_TARGET;
+    }
+
+    public static void setDebugTarget(String id) {
+        DEBUG_TARGET = id;
+    }
+
+    /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
+    public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
+        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
+                DimensionKind.OVERWORLD);
+    }
+
+    /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
+    public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
+                    DimensionKind kind) {
+        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind);
+    }
+
+    /** 有撤离条件但还没评难度、不锁时间。 */
+    public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
+                    List<RaidRequirement> requirements) {
+        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
+                DimensionKind.OVERWORLD);
+    }
+
+    /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
+    public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
+                    int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
+        this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
+                DimensionKind.OVERWORLD);
+    }
+
+    /**
+     * 池子：每个副本一条，数值全部住数据包（{@code data/dungeonmanager/raid/pool.json}）。
+     * 出厂时为空，由 {@code RaidPoolLoader} 在启动 / {@code /reload} 时从 JSON 读进来填。
+     * 加副本 / 调参：改那个 JSON，不用改这里。
+     */
+    public static volatile List<RaidSpec> POOL = List.of();
+
+    /**
+     * 由 {@code com.mcpack.dungeonmanager.raid.RaidPoolLoader} 在启动 / {@code /reload} 时替换。
+     * 数值全部住数据包（{@code data/dungeonmanager/raid/pool.json}），改值不用重编 jar。
+     */
+    public static void setPool(List<RaidSpec> next) {
+        POOL = next == null ? List.of() : List.copyOf(next);
+    }
+
+    private static RaidSpec spec(String id, int durationTicks, int borderMargin) {
+        return new RaidSpec(id, key(id), durationTicks, borderMargin, List.of());
+    }
+
+    public static ResourceKey<Structure> key(String id) {
+        String full = id.contains(":") ? id : NAMESPACE + ":" + id;
+        return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.parse(full));
+    }
+
+    /** 按结构 id 找池子里的参数；池子里没有就用默认值临时造一个（调试用）。 */
+    public static RaidSpec byId(String id) {
+        for (RaidSpec s : POOL) {
+            if (s.id.equals(id)) {
+                return s;
+            }
+        }
+        return new RaidSpec(id, key(id), DEFAULT_DURATION_TICKS, DEFAULT_BORDER_MARGIN);
+    }
+
+    /** WDA（dungeons_arise 命名空间）副本：终端左栏按难度分档随机用（D-045），顺序 = POOL 里的顺序。 */
+    public static List<RaidSpec> wdaPool() {
+        return POOL.stream()
+                .filter(s -> s.structure().location().getNamespace().equals(NAMESPACE))
+                .toList();
+    }
+
+    /** 灾变（cataclysm 命名空间）副本：终端左栏逐个并列、玩家自己选（D-045 / D-050），顺序 = POOL 里的顺序。 */
+    public static List<RaidSpec> cataclysmPool() {
+        return POOL.stream()
+                .filter(s -> s.structure().location().getNamespace().equals("cataclysm"))
+                .toList();
+    }
+
+    /** 终端 / 提示里显示的中文译名 key：{@code gui.dungeonmanager.raid.<id>}。 */
+    public String nameKey() {
+        return "gui.dungeonmanager.raid." + id;
+    }
+
+    /** 界面显示名：走语言文件的译名（查不到 key 就回退到 id 美化）。 */
+    public Component nameComponent() {
+        return Component.translatableWithFallback(nameKey(), displayName());
+    }
+
+    /** 终端里显示的名字：结构 id 美化（日志 / 回退用）。 */
+    public String displayName() {
+        StringBuilder sb = new StringBuilder();
+        for (String part : id.split("_")) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(' ');
+            }
+            sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        }
+        return sb.toString();
+    }
+
+    /** 限时文本，形如「30:00」；不限时返回「不限时」。 */
+    public String durationText() {
+        if (!hasTimeLimit()) {
+            return "不限时";
+        }
+        int seconds = this.durationTicks / 20;
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    /** 这一局有没有时间限制（D-051：durationTicks <= 0 = 不限时）。 */
+    public boolean hasTimeLimit() {
+        return this.durationTicks > 0;
+    }
+
+    public RaidSpec withDuration(int ticks) {
+        return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind);
+    }
+
+    public RaidSpec withBorderMargin(int margin) {
+        return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind);
+    }
+
+    public RaidSpec withRequirements(List<RaidRequirement> reqs) {
+        return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
+                List.copyOf(reqs), kind);
+    }
+
+    /** 要不要管这一局的时间。 */
+    public boolean locksTime() {
+        return entryTime >= 0 && holdTime >= 0;
+    }
+}

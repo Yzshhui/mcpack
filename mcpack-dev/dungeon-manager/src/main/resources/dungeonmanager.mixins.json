@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.mcpack.dungeonmanager.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "MixinMinecraftServer",
+    "MixinServerLevel",
+    "IServerLevelDataAccessor",
+    "MixinChunkMap",
+    "MixinMappedRegistry",
+    "MixinRandomState",
+    "MixinChunkGeneratorStructureState",
+    "MixinRandomizableContainer"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

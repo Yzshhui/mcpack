@@ -1,0 +1,26 @@
+overworld border size before = 5.9999968E7
+raid = dungeonmanager:raid_1
+raid border before = size 5.9999968E7 center 0.0,0.0
+  dungeons_arise:shiraz_palace -> not found (4094 ms)
+  dungeons_arise:bandit_towers -> not found (586 ms)
+  dungeons_arise:monastery -> 16, 0, 848 dist=848 (13746 ms)
+  dungeons_arise:plague_asylum -> 64, 0, 1600 dist=1601 (9651 ms)
+border set: center 16.5,848.5 size 512.0 -> minX -239 maxX 272 minZ 592 maxZ 1104
+overworld border size after = 5.9999968E7 (same instance? false)
+scanned 1024 chunks of the 512 box in 12433 ms
+structures inside box: {minecraft:mineshaft=7, dungeons_arise:monastery=1, minecraft:trial_chambers=2, minecraft:ruined_portal=1, minecraft:trail_ruins=1, minecraft:village_plains=1}
+    minecraft:mineshaft chunk=-15,49 bbox=131x24x150 min=(-282,-50,720)
+    minecraft:mineshaft chunk=-12,62 bbox=120x29x171 min=(-237,7,912)
+    minecraft:mineshaft chunk=-4,64 bbox=101x22x124 min=(-106,18,956)
+    dungeons_arise:monastery chunk=1,53 bbox=54x65x84 min=(4,58,777)
+    minecraft:trial_chambers chunk=4,48 bbox=116x82x129 min=(-28,-59,704)
+    minecraft:trial_chambers chunk=4,68 bbox=148x75x141 min=(-19,-59,1023)
+    minecraft:mineshaft chunk=7,57 bbox=143x22x158 min=(59,-4,850)
+    minecraft:ruined_portal chunk=9,45 bbox=8x9x9 min=(145,51,720)
+    minecraft:trail_ruins chunk=10,59 bbox=76x46x49 min=(107,30,922)
+    minecraft:mineshaft chunk=11,43 bbox=110x23x137 min=(126,25,649)
+    minecraft:mineshaft chunk=14,43 bbox=145x23x169 min=(157,-55,610)
+    minecraft:mineshaft chunk=14,44 bbox=113x29x176 min=(180,14,617)
+    minecraft:village_plains chunk=16,40 bbox=125x53x162 min=(210,50,544)
+target dungeons_arise:monastery bbox 54x65x84 minY=58 maxY=122 pieces=16 fullyInsideBorder=true
+terrain surface at structure center y=-64 (bbox minY 58, bbox maxY 122)

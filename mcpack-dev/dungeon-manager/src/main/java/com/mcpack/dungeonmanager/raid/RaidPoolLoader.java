@@ -1,0 +1,125 @@
+package com.mcpack.dungeonmanager.raid;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mcpack.dungeonmanager.DungeonManager;
+import com.mcpack.dungeonmanager.dimension.RaidRequirement;
+import com.mcpack.dungeonmanager.dimension.RaidSpec;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+/**
+ * 副本调参的单一真源：数值全部住在一个数据包 JSON 里（{@code data/dungeonmanager/raid/pool.json}），
+ * 不再写死在 {@code RaidSpec.POOL} 的 Java 里。
+ *
+ * <p>读取优先级：</p>
+ * <ol>
+ *   <li>服务端资源栈：{@code ResourceManager} 里 {@code dungeonmanager:raid/pool.json} 最上面那份。
+ *       世界存档 {@code datapacks/<包>/data/dungeonmanager/raid/pool.json} 放一个覆盖（要 pack.mcmeta，
+ *       经 {@code /reload} 生效）就盖掉 jar 自带的出厂值；被禁用的包不生效，zip 形态的包同样认得。</li>
+ *   <li>兜底：mod jar 自带的同名文件（出厂默认值），客户端没服务端时也用它。</li>
+ * </ol>
+ *
+ * <p>读不到 / 解析失败一律回退到 jar 自带那份，保证副本终端不会因为 JSON 写错就空掉。</p>
+ */
+public final class RaidPoolLoader {
+
+    /** jar 自带默认值的 classpath 位置。 */
+    private static final String BUNDLED = "/data/dungeonmanager/raid/pool.json";
+
+    /** 数据包里的资源 id：{@code data/dungeonmanager/raid/pool.json}。 */
+    public static final ResourceLocation POOL_ID = ResourceLocation.fromNamespaceAndPath(
+            DungeonManager.MODID, "raid/pool.json");
+
+    private RaidPoolLoader() {
+    }
+
+    /**
+     * 读 jar 自带的默认 pool（classpath），填充 {@link RaidSpec#POOL}。
+     * 客户端构造时、服务端构造时各调一次，保证两边都有可用池子。永不抛异常。
+     */
+    public static void loadBundled() {
+        try (InputStream in = RaidPoolLoader.class.getResourceAsStream(BUNDLED)) {
+            if (in == null) {
+                DungeonManager.LOGGER.warn("[dungeonmanager] bundled pool.json not found on classpath, pool left as-is");
+                return;
+            }
+            String json = new String(readAll(in), StandardCharsets.UTF_8);
+            RaidSpec.setPool(parse(json));
+            DungeonManager.LOGGER.info("[dungeonmanager] loaded bundled raid pool ({} entries)", RaidSpec.POOL.size());
+        } catch (Exception e) {
+            DungeonManager.LOGGER.error("[dungeonmanager] failed to load bundled raid pool, keeping current", e);
+        }
+    }
+
+    /**
+     * 服务端：从资源栈读 {@code dungeonmanager:raid/pool.json}（数据包覆盖 → jar 自带，按优先级取最上面那份）。
+     * 服务端资源重载（首启 / {@code /reload}）各调一次；资源栈里没有就退回 classpath 的出厂值。
+     */
+    public static void load(ResourceManager resources) {
+        Optional<Resource> res = resources.getResource(POOL_ID);
+        if (res.isPresent()) {
+            try (InputStream in = res.get().open()) {
+                String json = new String(readAll(in), StandardCharsets.UTF_8);
+                RaidSpec.setPool(parse(json));
+                DungeonManager.LOGGER.info("[dungeonmanager] raid pool loaded from pack '{}' ({} entries)",
+                        res.get().sourcePackId(), RaidSpec.POOL.size());
+                return;
+            } catch (Exception e) {
+                DungeonManager.LOGGER.error("[dungeonmanager] raid pool resource present but failed to parse, falling back to bundled", e);
+            }
+        } else {
+            DungeonManager.LOGGER.info("[dungeonmanager] raid pool not in resource packs, using bundled");
+        }
+        loadBundled();
+    }
+
+    /** 解析 pool.json（一个 entry 数组）成 {@code List<RaidSpec>}。缺字段的 entry 用默认值补。 */
+    public static List<RaidSpec> parse(String json) {
+        JsonArray arr = JsonParser.parseString(json).getAsJsonArray();
+        List<RaidSpec> out = new ArrayList<>(arr.size());
+        for (JsonElement el : arr) {
+            JsonObject o = el.getAsJsonObject();
+            String id = o.get("id").getAsString();
+            String structure = o.get("structure").getAsString();
+            int duration = intOf(o, "durationTicks", RaidSpec.DEFAULT_DURATION_TICKS);
+            int margin = intOf(o, "borderMargin", RaidSpec.DEFAULT_BORDER_MARGIN);
+            int difficulty = intOf(o, "difficulty", 0);
+            int entryTime = intOf(o, "entryTime", RaidSpec.NO_LOCK_TIME);
+            int holdTime = intOf(o, "holdTime", RaidSpec.NO_LOCK_TIME);
+            String kindStr = o.has("kind") ? o.get("kind").getAsString() : "overworld";
+            RaidSpec.DimensionKind kind = RaidSpec.DimensionKind.valueOf(kindStr.toUpperCase());
+            List<RaidRequirement> reqs = new ArrayList<>();
+            JsonArray ra = o.has("requirements") ? o.getAsJsonArray("requirements") : new JsonArray();
+            for (JsonElement re : ra) {
+                JsonObject ro = re.getAsJsonObject();
+                RaidRequirement.Kind rk = RaidRequirement.Kind.valueOf(ro.get("kind").getAsString());
+                String target = ro.get("target").getAsString();
+                int count = ro.get("count").getAsInt();
+                reqs.add(new RaidRequirement(rk, target, count));
+            }
+            out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
+                    entryTime, holdTime, List.copyOf(reqs), kind));
+        }
+        return out;
+    }
+
+    private static int intOf(JsonObject o, String field, int def) {
+        return o.has(field) && !o.get(field).isJsonNull() ? o.get(field).getAsInt() : def;
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        try (in) {
+            return in.readAllBytes();
+        }
+    }
+}

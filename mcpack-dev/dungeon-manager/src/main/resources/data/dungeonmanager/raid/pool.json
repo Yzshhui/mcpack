@@ -1,0 +1,972 @@
+[
+  {
+    "id": "illager_corsair",
+    "structure": "dungeons_arise:illager_corsair",
+    "durationTicks": 12000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:pillager",
+        "count": 10
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gunpowder",
+        "count": 25
+      }
+    ]
+  },
+  {
+    "id": "undead_pirate_ship",
+    "structure": "dungeons_arise:undead_pirate_ship",
+    "durationTicks": 12000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 15
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gunpowder",
+        "count": 20
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 5
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:ender_eye",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "bandit_village",
+    "structure": "dungeons_arise:bandit_village",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": 13000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:hoglin",
+        "count": 15
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 16
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 8
+      }
+    ]
+  },
+  {
+    "id": "shiraz_palace",
+    "structure": "dungeons_arise:shiraz_palace",
+    "durationTicks": 54000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:husk",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 12
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:splash_potion",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "illager_campsite",
+    "structure": "dungeons_arise:illager_campsite",
+    "durationTicks": 36000,
+    "borderMargin": 40,
+    "difficulty": 1,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "CARRY",
+        "target": "minecraft:iron_ingot",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "keep_kayra",
+    "structure": "dungeons_arise:keep_kayra",
+    "durationTicks": 84000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 64
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 16
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:experience_bottle",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "kisegi_sanctuary",
+    "structure": "dungeons_arise:kisegi_sanctuary",
+    "durationTicks": 72000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 20
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 16
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:experience_bottle",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "illager_fort",
+    "structure": "dungeons_arise:illager_fort",
+    "durationTicks": 48000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:cave_spider",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 24
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:experience_bottle",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "bathhouse",
+    "structure": "dungeons_arise:bathhouse",
+    "durationTicks": 42000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:husk",
+        "count": 25
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 16
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:potion",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "coliseum",
+    "structure": "dungeons_arise:coliseum",
+    "durationTicks": 18000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:phantom",
+        "count": 2
+      },
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "greenwood_pub",
+    "structure": "dungeons_arise:greenwood_pub",
+    "durationTicks": 27600,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 20
+      },
+      {
+        "kind": "KILL",
+        "target": "minecraft:zombie",
+        "count": 20
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 32
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 16
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:potion",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "illager_windmill",
+    "structure": "dungeons_arise:illager_windmill",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:pillager",
+        "count": 2
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 24
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:emerald",
+        "count": 16
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:gold_nugget",
+        "count": 16
+      }
+    ]
+  },
+  {
+    "id": "infested_temple",
+    "structure": "dungeons_arise:infested_temple",
+    "durationTicks": 72000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:cave_spider",
+        "count": 8
+      },
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 4
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:emerald",
+        "count": 12
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:golden_carrot",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "scorched_mines",
+    "structure": "dungeons_arise:scorched_mines",
+    "durationTicks": 54000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:husk",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 24
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:golden_apple",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "mushroom_mines",
+    "structure": "dungeons_arise:mushroom_mines",
+    "durationTicks": 36000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:zombie",
+        "count": 2
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 48
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 12
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:diamond",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "mushroom_house",
+    "structure": "dungeons_arise:mushroom_house",
+    "durationTicks": 12000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:piglin_brute",
+        "count": 5
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 8
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:lapis_lazuli",
+        "count": 6
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:ender_pearl",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "abandoned_temple",
+    "structure": "dungeons_arise:abandoned_temple",
+    "durationTicks": 16800,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:illusioner",
+        "count": 1
+      },
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 2
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 10
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "fishing_hut",
+    "structure": "dungeons_arise:fishing_hut",
+    "durationTicks": 6000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:cod",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "id": "heavenly_challenger",
+    "structure": "dungeons_arise:heavenly_challenger",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "CARRY",
+        "target": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "heavenly_conqueror",
+    "structure": "dungeons_arise:heavenly_conqueror",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:wither_skeleton",
+        "count": 20
+      }
+    ]
+  },
+  {
+    "id": "heavenly_rider",
+    "structure": "dungeons_arise:heavenly_rider",
+    "durationTicks": 21600,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 16
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "illager_galley",
+    "structure": "dungeons_arise:illager_galley",
+    "durationTicks": 12000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gunpowder",
+        "count": 8
+      }
+    ]
+  },
+  {
+    "id": "jungle_tree_house",
+    "structure": "dungeons_arise:jungle_tree_house",
+    "durationTicks": 18000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:vex_armor_trim_smithing_template",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "mushroom_village",
+    "structure": "dungeons_arise:mushroom_village",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 10
+      }
+    ]
+  },
+  {
+    "id": "small_blimp",
+    "structure": "dungeons_arise:small_blimp",
+    "durationTicks": 18000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:redstone",
+        "count": 10
+      }
+    ]
+  },
+  {
+    "id": "bandit_towers",
+    "structure": "dungeons_arise:bandit_towers",
+    "durationTicks": 60000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ingot",
+        "count": 20
+      }
+    ]
+  },
+  {
+    "id": "thornborn_towers",
+    "structure": "dungeons_arise:thornborn_towers",
+    "durationTicks": 54000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:emerald",
+        "count": 12
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 20
+      }
+    ]
+  },
+  {
+    "id": "foundry",
+    "structure": "dungeons_arise:foundry",
+    "durationTicks": 42000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:magma_cube",
+        "count": 40
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:gold_ore",
+        "count": 64
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 16
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:netherite_scrap",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "mining_complex",
+    "structure": "dungeons_arise:mining_complex",
+    "durationTicks": 72000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 20
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:diamond",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "plague_asylum",
+    "structure": "dungeons_arise:plague_asylum",
+    "durationTicks": 48000,
+    "borderMargin": 40,
+    "difficulty": 3,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:husk",
+        "count": 25
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 64
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 5
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:potion",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "mechanical_nest",
+    "structure": "dungeons_arise:mechanical_nest",
+    "durationTicks": 84000,
+    "borderMargin": 40,
+    "difficulty": 4,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 30
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:diamond",
+        "count": 8
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:golden_apple",
+        "count": 4
+      }
+    ]
+  },
+  {
+    "id": "cursed_pyramid",
+    "structure": "cataclysm:cursed_pyramid",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:ancient_remnant",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "frosted_prison",
+    "structure": "cataclysm:frosted_prison",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:maledictus",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "acropolis",
+    "structure": "cataclysm:acropolis",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:scylla",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "sunken_city",
+    "structure": "cataclysm:sunken_city",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:the_leviathan",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ancient_factory",
+    "structure": "cataclysm:ancient_factory",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:the_harbinger",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "amethyst_nest",
+    "structure": "cataclysm:amethyst_nest",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:amethyst_crab",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "burning_arena",
+    "structure": "cataclysm:burning_arena",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "nether",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:ignis",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "soul_black_smith",
+    "structure": "cataclysm:soul_black_smith",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "nether",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:netherite_monstrosity",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "id": "ruined_citadel",
+    "structure": "cataclysm:ruined_citadel",
+    "durationTicks": -1,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "end",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "cataclysm:ender_guardian",
+        "count": 1
+      }
+    ]
+  }
+]

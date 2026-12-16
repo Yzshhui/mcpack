@@ -1,0 +1,890 @@
+# 硬数据（只许追加，不许改写；每条必须有来源）
+
+> 规则：没有来源的数字不进这个文件。日期用 YYYY-MM-DD。
+
+## 灾变（L_Ender's Cataclysm）
+
+- 放置配置 `cataclysm:cursed_pyramid`：generation step `surface_structures`，**spacing 80 chunks、separation 50 chunks**，生成于沙漠群系。
+  来源：9minecraft wiki（2026-12-13 查）。
+- 被诅咒的金字塔**下半部分埋在沙下近 40 格**（wiki 描述）。
+  来源：9minecraft wiki（2026-12-13 查）。
+- 1.21.1 NeoForge 有版本，最新 3.33（2026-08-22）。
+  来源：MC百科 class/5214 更新日志（2026-12-13 查）。
+- 灾变 1.21.1-3.33 的**硬依赖**（Modrinth version 接口 dependencies）：`Lionfish-API`（动画 API，LGPL-3.0，最新 1.21.1 版 3.1，2026-06-30）+ `Curios API`（最新 1.21.1 版 9.6.1+1.21.1，2026-11-25）；3.33 的发布日期按接口为 2026-09-20（与 MC百科口径的 2026-08-22 不一致，以 Modrinth 文件时间戳为准）。
+  来源：Modrinth API（2026-12-15 查）。
+- 灾变的版本线是 **1.19.2 / 1.20.1 / 1.21.1 / 1.21.5**，加载器只有 Forge / NeoForge，**没有 Fabric**。
+  来源：Modrinth 项目页（2026-12-13 查）。
+- 对照：When Dungeons Arise 最高 1.21.1、Ars Nouveau 最高 1.21.1、冰火官方最高 1.20.1 → 与灾变取交集只剩 **1.21.1**（1.21.5 只有灾变能跟）。
+  来源：Modrinth 项目页（2026-12-13 查）。
+- 灾变 boss 强度（第三方 wiki/攻略，**未实测**）：Netherite Monstrosity（灵魂熔炉）600 血 / 12 护甲 / 5 韧性；Ender Guardian（废弃城堡，末地）333 血；焰魔（Ignis）攻击会挂「炽热视线」降护甲、老版本护甲套装 26 甲；废弃堡垒攻略给的开荒门槛是「至少附魔铁套、推荐附魔钻套，近战武器伤害 10+（推荐 20+）」。掉落可经融合砧合成超下界合金装备。
+  来源：minecraft-guides.com / mcmod.cn 灾变帖（2026-12-15 查）。
+- **灾变 3.33 结构清单/群系门槛（拆 `L_Ender's Cataclysm 1.21.1-3.33.jar` worldgen，2026-12-15）**：15 个 `data/cataclysm/worldgen/structure/*.json`、11 个 structure_set。8 个大 boss 建筑 + 1 个小 boss 巢 + 6 个小米级：`cursed_pyramid`（biome=desert）、`frosted_prison`（snowy_plains）、`acropolis`（warm_ocean）、`sunken_city`（4 种 deep_ocean）、`ancient_factory`（`#c:is_underground`，step underground_structures）、`burning_arena`（nether_wastes）、`soul_black_smith`（4 个下界群系）、`ruined_citadel`（end_highlands/end_midlands）、`amethyst_nest`（lush_caves，spawn override 紫水晶蟹 amethyst_crab）、小米级 `abandoned_spire/temple/village`（走 frosted_prison 群系 tag）+ `desert_temple/site/occupied_village`（走 cursed_pyramid 群系 tag，spawn override koboleton）。**在 overworld 噪声的副本维度里天然可出的 = 5 个大 boss（金字塔/冰霜监狱/卫城/沉没之城/远古工厂）+ 紫水晶巢 + 6 小米级；3 个（燃烧竞技场、灵魂铁匠铺、废墟城堡）要下界/末地群系，出不来**。另：`ancient_factory` 的 template_pool 里有 the_harbinger/the_prowler/the_watcher、`acropolis` 的 pool 里有 scylla。
+  来源：拆 jar（2026-12-15）。
+- **Curios 槽位现状（解包 `curios-neoforge-9.6.1` + `L_Ender's Cataclysm 3.33` 的 data，2026-12-15）**：
+  - 基础 jar 定义 **10 种槽类型**（`data/curios/curios/slots/*.json`）：back(80) / belt(180) / body(100) / bracelet(120) / charm(200) / curio(20) / hands(140) / head(40) / necklace(60) / ring(160)（括号 = order）；9 种带 `validators: ["curios:tag"]`（物品要进对应 item tag 才能戴），`curio` 无 validator（推定啥都能戴，未进游戏验）。
+  - 基础 jar **不给任何实体发槽**（无 `data/curios/curios/entities/`），实例 `config/curios-common.toml` 的 `slots = []` 也是空 → 玩家身上实际有哪些槽，完全由各 mod 自己的 entity 授予文件决定。
+  - 灾变 3.33 经 `data/cataclysm/curios/entities/slots.json` 给 `player` 授予 7 种槽（共 8 个）：head 1 / necklace 1 / rings 2 / waist 1 / **talisman 0**（`slots/talisman.json` 的 `size: 0`，定义了但 0 个可用位）/ hands 2 / feet 1。
+  - 灾变 11 个 curio 物品按 item tag `curios:<槽>` 归位：feet = `sturdy_boots`；hands = `sticky_gloves` / `blazing_grips` / `chitin_claw`；head = `kobolediator_skull` / `aptrgangr_head` / `draugr_head`；necklace = `vitality_ankh` / `berserker_soul_amulet`；rings = `ring_of_grudged`；talisman = `unbreakable_skull`（⚠️ 因 talisman 槽 size 0，这件目前玩家实际戴不上）；waist = `belt_of_beginner` / `belt_of_monstrosity`。tag json 在灾变 jar 的 `data/curios/tags/item/`（`replace: false`，其它 mod 可同 key 追加 values 合并）。
+  - 含义：加自家饰品**不用新 jar**——数据路：做物品 + 往 `curios:<槽>` item tag 里加一条（基础 10 种里 back/belt/body/bracelet/charm/curio 没被灾变用，发槽只要写一个 entity json）；buff 路：物品要写成 Curios `CurioItem`（装备时应用 attribute container），这部分是 Java，可落 `mcpack_economy` 或 `dungeonmanager`。
+  来源：解包两 jar 的 data 目录（2026-12-15）+ 实例 `config/curios-common.toml`。
+
+## 饰品内容 mod 候选（2026-12-15 查，Modrinth API，1.21.1 + neoforge）
+
+用户问「有没有什么饰品 mod」。口径同前：Modrinth API `/v2/search`（facet versions 1.21.1 / loaders neoforge / project_type mod，query 词 curios / artifact / trinket / amulet / talisman）+ 各候选的 `/version` 接口核依赖。全部未装、未拆包、未进游戏实测。
+
+| mod | slug | 下载 | 许可 | 1.21.1-neoforge 版 | 必选依赖 | 形态 |
+|---|---|---|---|---|---|---|
+| Artifacts | artifacts | 14,878,893 | **MIT** | 13.2.5 | 无（可选 Accessories / Cloth Config / Curios） | 官方描述「various treasure items found through exploration」，原版风宝藏物品 |
+| Trinkets | trinkets | 25,958,004 | MIT | 无（1.21.1 无 neoforge 构建） | — | 另一套饰品框架，与已有 Curios 冲突，排除 |
+| Terra Curio | terra-curio | 1,831,114 | LGPL-3.0-only | 1.1.1 | **Curios API（已有 ✓）** | 「Terraria 风格的配饰复刻」，槽位型 buff 饰品 |
+| L2 Artifacts | l2artifacts | 871,763 | LGPL-2.1-only | 3.0.7 | Curios API + L2 Library | 自述「long progression RPG packs」设计，长线进度向 |
+| Reliquified Artifacts | reliquified-artifacts | 678,411 | ARR | 1.0.13 | Relics + Artifacts 两个前置 | 兼容 addon，不是内容源 |
+| Nameless Trinkets | nameless-trinkets | 64,452 | ARR | 1.2.5 | 未核 | 「探索时能找到的强力饰品」 |
+| Convenient Curios Container | convenient_curios_container | 52,527 | LGPL-3.0-only | 3.3-1.21.1 | 未核 | 管理 Curios 物品的容器（QoL，不加内容） |
+| More Curios Slots | more-curios-slots | 50,406 | MIT | 1.5 | 未核 | 合成出更多饰品槽 |
+| Fancy Trinkets | fancy-trinkets | 23,958 | MIT | 1.21-4.0.2 | **McJtyLib + Curios API** | 「各种 buff bauble（走 Curios）」 |
+| Curiosities! / 铜护符类小件 | curiosities-syndicate / copper-amulets 等 | <10 万 | 多为 ARR | 有 | — | 小体量散件，不优先 |
+
+- **依赖 project id 对照**（`/v2/project/{id}` 核）：`vvuO3ImH` = Curios API、`jtmvUHXj` = Accessories、`4Vh3BQ3F` = L2 Library、`1Zu0uTEE` = McJtyLib、`oPrh3Lz3` 系列 = L2 Complements（可选）、The One Probe（Fancy 可选）。
+  来源：Modrinth API project 接口（2026-12-15 查）。
+- **与本项目口径的匹配**：Artifacts（探索找宝藏）最贴搜打撤的 loot 幻想且 MIT 可改掉落；Terra Curio 直接骑在已有 Curios 槽上（上轮 facts「Curios 槽位现状」的 tag 路）；L2 Artifacts 是长线进度设计、More Curios Slots 要合成加槽，都撞 D-052「不造工厂不走复杂合成」。要「只 boss 掉」还需改各家 loot 表（MIT 直接改，LGPL/ARR 原样装、用 loot modifier 覆盖）。
+  来源：本包 D-052 / D-028 口径 + 上表描述（2026-12-15 推断，未实测）。
+
+### 补查（2026-12-15 第二轮，用户问「只有这两个热门的吗」，query 词 relic / bauble / accessory）
+
+| mod | slug | 下载 | 许可 | 1.21.1-neoforge 版 | 必选依赖 | 备注 |
+|---|---|---|---|---|---|---|
+| Elytra Slot | elytra-slot | 15,107,305 | LGPL-3.0-or-later | 9.0.2+1.21.1 | Curios API + Caelus API | 末影翼槽，飞行同时穿胸甲（单功能 QoL，非饰品内容） |
+| Charm of Undying | charm-of-undying | 9,557,099 | LGPL-3.0-or-later | 9.1.0+1.21.1 | Curios API | 不死图腾可放槽位不靠手持（单功能 QoL） |
+| Relics | relics-mod | 3,429,098 | ARR | 0.12.14 | ShatterLib (OctoLib) + Curios API | 「有用的、带独特机制的物品」，内容型 |
+| Lost Relics | lost-relics | 1,671,708 | ARR | **无 1.21.1-neoforge 构建** | — | 「在古老结构里找强力神器」很贴搜打撤，但装不了，排除 |
+| Dream Relics | dream-relics | 1,637,605 | **MIT** | 1.0.5-neoforge+mc1.21.1 | 无 | 「独特配饰与物品」，内容型 |
+| Baubley Heart Canisters | baubley-heart-canisters | 471,789 | MIT | 1.21.1-1.4.2 | 无（ Curios 可选） | Tinkers 旧心罐复刻成 Curios 配饰 |
+| Accessories（框架） | accessories | 16,042,170 | MIT | 1.1.0-beta.54+1.21.1（beta） | — | 与已有 Curios 重叠的框架，不装 |
+
+- 结论：热门的内容型饰品 mod 共 4 个能装（Artifacts / Terra Curio / Relics / Dream Relics），其中两个 MIT（Artifacts / Dream Relics，掉落表可改最自由）；Charm of Undying / Elytra Slot 虽下载量高但是单功能 QoL，不是「饰品系统」本身；Lost Relics 最贴幻想但无 1.21.1-neoforge 构建。
+  来源：Modrinth API `/v2/search` + 各 `/version` 依赖接口（2026-12-15 查，全部未装未实测）。
+
+### 冷门补（2026-12-15 第三轮，用户说「热门的都玩腻了」，query 词 charm / rune / bauble / 各 index 词）
+
+| mod | slug | 下载 | 许可 | 1.21.1-neoforge 版 | 必选依赖 | 备注 |
+|---|---|---|---|---|---|---|
+| Baubley Heart Canisters | baubley-heart-canisters | 471,545 | MIT | 1.21.1-1.4.2 | 无 | Tinkers 心罐复刻成 Curios 配饰，冷门里最干净的 |
+| Relics (RPG Series) | relics-rpg | 514,564 | ARR | 1.4.0+1.21.1 | Ranged Weapon API + Spell Engine | 「powerful trinkets」，但拖整套法术框架 |
+| More Relics | more-relics | 169,086 | ARR | 1.8.0 | Relics + ShatterLib + Curios + 另一前置 | Relics 的扩展 |
+| Relics: Arcane Abilities | arcane-abilities | 151,381 | ARR | 0.2.8 | 无（该版无必选依赖） | 新物品 + 一个地牢 |
+| Nameless Trinkets | nameless-trinkets | 64,452 | ARR | 1.2.5 | **仅 Curios API（已有）** | 「探索时找到的强力 trinkets」 |
+| The Ancient Trinkets Index [More Magic Series] | the-ancient-trinkets-index | 43,087 | ARR | 1.0.0-1.21.1 | OR-Lib + Spell Power Attributes + Ranged Weapon API | 上古饰品与宝藏 |
+| Fancy Trinkets | fancy-trinkets | 24,226 | MIT | 1.21-4.0.2 | Curios + 1 个未核实前置（疑似 McJtyLib） | — |
+| The Cursed Trinkets Index [More Magic Series] | the-cursed-trinkets-index-more-magic-series | 25,984 | ARR | 1.0.0-1.21.1 | 同上（OR-Lib + Spell Power + RWA） | 「付出代价」的诅咒饰品，风险/增益 trade-off |
+| Runic Curiosities | runic-curiosities | 459 | ARR | 1.21.1-1.0.1 | Curios + 1 个未核实前置 | 符文 |
+
+- 无 1.21.1-neoforge 构建、排除：**Mythic Charms**（281 万，GPL，Hollow Knight 风 charms，主题最贴但没构建）、**Charm / Charm Forked**（43 / 289 万，MIT，都没构建）、Lost Relics（上表已记）。
+- **More Magic Series 整个家族（Ancient/Cursed Trinkets Index、Relics RPG 系）都架在 Spell Engine + Ranged Weapon API + Spell Power Attributes 这套法术框架上**——装它们等于引入半个法术 mod，跟轻量搜打撤不搭，除非专门要那套法术体系。
+- 结论：能装的冷门内容型就 3 个干净（Nameless Trinkets 只吃已有 Curios、Baubley Heart Canisters 零依赖 MIT、Relics: Arcane Abilities 无必选依赖但体量 15 万下载的小众货），其余要么没构建要么拖法术框架。1.21.1 neoforge 的冷门饰品内容池确实很薄，不是没找。
+  来源：Modrinth API（2026-12-15 查，依赖项 project_id 已对到名字：8ooWzSQP=Spell Power Attributes、AqaIIO6D=Ranged Weapon API、XvoWJaA2=Spell Engine、2ij5JwkW=OR-Lib；1Zu0uTEE / 8BmcQJ2H 未核实。全部未装未实测）。
+
+## 其它 mod
+
+- 地牢浮现之时 When Dungeons Arise：2.1.68 支持 1.21–1.21.1 NeoForge。
+  来源：Modrinth（2026-12-13 查）。
+- 冰火传说 Ice and Fire：**官方不支持 1.21.1**（升级 issue 已关闭）；有社区版 CE 与非官方移植支持 1.21.1。
+  来源：GitHub issue + CurseForge（2026-12-13 查）。
+- 铁魔法 Iron's Spells 'n Spellbooks：1.21.1 NeoForge 有构建，最新 `1.21.1-3.16.4`（2026-11-19 发布，共 25 个 1.21.1 NeoForge 版本，13,900,016 字节，sha1 `6a3758ab1861176cebe5fb0b3b536a0b3f678213`），无必选依赖；许可 **ARR**（`LicenseRef-All-Rights-Reserved`，按 D-028 只能原样装、不能改数据/抠内容）；简介：100+ 法术、2 个法系 boss、9 个施法敌人/商人、11 个结构、12 套法师护甲，带铭刻台/卷轴炉等自有工作台；下载 631 万。
+  来源：Modrinth API 项目页 + 版本接口（2026-12-15 查）。
+- 联动附属 Cataclysm: Spellbooks（Modrinth `cataclysm-spellbooks`，LGPL-2.1，44.7 万下载）：铁魔法 + 灾变双前置的附属，最新 `1.1.15-1.21`（2026-10-26 发布，1,184,270 字节，sha1 `2083d49ebb1d222b682f5082e315277a17365342`），1.21.1 NeoForge 有 14 个版本；加 65 个法术 + 两个新学派（**Abyssal** 贴灾变的利维坦、**Technomancy** 贴先驱），页面标注「仍在开发中，还会加法术」。硬依赖：灾变 + 铁魔法 + `AzureLib`（最新 1.21.1 版 `azurelib-neo-1.21.1-3.2.11.jar`，2026-12-08，1,431,792 字节，sha1 `5e847e7c571992d37eeff0f8f099671ea0e4ab87`）+ `Ace's Spell Utils`（最新 `1.2.7.5-1.21.1`，2026-10-23，401,499 字节，sha1 `1890b948a0e4456b8d4df6c501170be03130759a`，自身依赖铁魔法）。法术获取路径见下一条开包实测。
+  来源：Modrinth API 项目页 + 版本接口（2026-12-15 查）。
+- **Cataclysm: Spellbooks 1.1.15 jar 开包实测（2026-12-15）**：灾变学派法术全部靠灾变 boss 掉落的知识物品解锁，不是独立掉落——`burning_knowledge_fragment`（使用后学 1 个随机 ignited 法术）来自 `ignited_berserker` / `ignited_revenant`，8 个碎片 + 1 × `cataclysm:ignitium_ingot` 合成 `burning_manuscript`（学 Ignis 的 blazing 法术）；`hieroglyph_manuscript` 掉自 `ancient_remnant`（被诅咒金字塔 boss）；`abyssal_manuscript`（Torn Manuscript）掉自 `the_leviathan`；`encoded_print` 掉自 `netherite_monstrosity`；`oracle_shulker_shell_script` 掉自 `ender_guardian`；`strange_disc_fragment` 掉自 `the_prowler` / `the_watcher` → 合成 `strange_disc` → 唱片机旁潜行播放解锁 ancient factory 法术。箱子：loot modifier 挂在灾变 `chests/amethyst_nest_chest`、`chests/frosted_prison_treasure`（加卷轴 `irons_spellbooks:scroll` + `randomize_spell`、`arcane_essence`、15% basic_curios）、考古表 `cataclysm:archaeology/cursed_pyramid`（加 `necklace_of_the_desert`）。学派符文：`abyssal_rune` = 8× `crystallized_coral` / `crystallized_coral_fragments` + `blank_rune`；`technomancy_rune` = 8× `cataclysm_spellbooks:arcane_cog` + `blank_rune`。配套装备 smithing 也吃灾变材料（`ignitium_ingot` + 铁魔法 `blaze_spell_book` → `ignis_spell_book`；`cursium_ingot` + `ice_spell_book` → `codex_of_malice_spell_book`）。lang 里 138 个 `spell.cataclysm_spellbooks.*` key；另有一个 spawn egg `ancient_ancient_remnant`。
+  来源：拆 `cataclysm_spellbooks-1.1.15-1.21.jar` 的 `data/cataclysm_spellbooks/{recipe,loot_modifiers,loot_table}` + `assets/cataclysm_spellbooks/lang/en_us.json`（2026-12-15）。
+- 遥远的地平线 The Far Horizons：tr3x00 的恐怖氛围 mod，把经典 Farlands 做成可探索区域；**1.21.1 NeoForge 有构建**（2026-12-13 查时最新 alpha，beta 文件名 `the_far_horizons-0.1.3.2-alpha-neoforge-1.21.1.jar`），依赖 GeckoLib 4.9+。**alpha 阶段、只完成三区中的第一区（完整流程 3-6 小时）、多人未测试（作者称偏好单机）、不支持已有存档必须新开世界、结构围绕玩家生成**。是完整内容 mod 不是氛围插件——装进我们 30 分钟搜打撤回路会冲突，且 512 半径维度放不下 Farlands。
+  来源：CurseForge 项目页 + modpacks.ch（2026-12-13 查）
+
+## 工具链（全部 1.21.1 NeoForge）
+
+| 工具 | 作用 | 来源 |
+|---|---|---|
+| Brecher's Exploration Dimensions | 维度用新种子重生成；轮换前自动撤离玩家；可关闭磁盘保存 | qqmc.com 模组页（2026-12-13 查） |
+| Dimensional Structure Restrict | 按维度 + 结构白名单控制生成 | Modrinth 1.0.1-1.21.1（2026-12-13 查） |
+| DimWorldBorder | 按维度单独设世界边界 | GitLab elifian/dimworldborder（2026-12-13 查） |
+| StructureSpawn | 含 `worldspawn` 放置类型，让结构落在出生点附近 | CurseForge（2026-12-13 查） |
+| Customizable Player Spawn | 支持 .nbt 结构作为出生点 | CurseForge/Modrinth（2026-12-13 查） |
+| No Structure Overlap | 防结构互相重叠 | CurseForge（2026-12-13 查） |
+| Key Dimension: Escape from Dungeon | 钥匙进入地牢维度，塔科夫式 | modpacks.ch（2026-12-13 查） |
+
+- Brecher's Exploration Dimensions **只有 1.21.1**（NeoForge / Fabric 各一份构建，最新 1.6.2-1.21.1，2026-07-05）。
+  来源：CurseForge 项目页 + 文件列表（2026-12-13 查）。
+- Brecher's 的轮换触发是**服务器重启**——"reset automatically and regenerated with a new seed on every server restart"，管理员命令只有 `returnall / info / stats / debug`，**没有"现在轮换这个维度"的命令**。
+  来源：CurseForge 项目页描述 + Commands 段（2026-12-13 查）。
+- Brecher's 自带「独立于普通维度的世界边界」配置项（config/brecher_dim-common.toml），可能替代 DimWorldBorder，未验证细节。
+  来源：同上。
+- Dimensional Structure Restrict 有 **1.20.1（Forge）和 1.21.1（NeoForge）** 两版，不是只有 1.21.1；Customizable Player Spawn 同样有 1.20.1（Forge）+ 1.21.1（NeoForge/Fabric）。
+  来源：Modrinth 项目页版本列表（2026-12-13 查）。
+
+- **KubeJS 2101.7.2（build 381，2026-11-01）支持 1.21.1 NeoForge**，可用于服务端脚本：计分、bossbar、维度切换、定时 teleport。KubeJS Additions 6.0.0 也有 1.21.1 NeoForge 构建。
+  来源：Modrinth 版本接口（2026-12-13 查）。
+- RFTools Dimensions 最高只到 **1.12.1**，1.20.1/1.21.1 都没有，不能当"运行时建/删维度"的方案。
+  来源：Modrinth 项目版本列表（2026-12-13 查）。
+
+- **1.19（22w11a）起，`noise` 生成器里的 `seed` 字段被移除，世界种子对所有维度一律生效**——数据包层面已经没法给单个维度指定种子。
+  来源：minecraft.wiki "Dimension definition" 版本历史表（2026-12-13 查）。
+- 推论（未实测）：Breacher's 能在每轮重建时换种子，只能是它自己构造 ServerLevel 时喂新种子，数据包做不到。删 region 文件 = 同种子重新生成 = 同一张图。
+  来源：由上一行 + CurseForge 描述推断（2026-12-13）。
+
+## Breacher's Exploration Dimensions 实现解剖（1.6.2 jar 反编译，2026-12-13）
+
+- 它不是"复制维度"，是**运行时自己造 ServerLevel**：`DimensionHelper.createDimension(server, key, LevelStem, seed)` / `removeDimension(server, key)`，配合 `MixinMinecraftServer` + `MixinRegistryFixed` + `IRegistryAccessor.brecher_dim$registerRuntime/removeRuntimeEntry`，往已经冻结的维度注册表里插/拔条目。
+- 绕开「1.19 删了 seed 字段」靠的是 `MixinRandomState`：造 `RandomState` 时问 `ExplorationSeedManager.modifySeed(key, seed)` 把种子换掉，种子表在 `ExplorationSeedManager`（维度→种子）+ `ThreadLocal` 当前维度。
+- 换种子只发生在**开服那一刻**：`DimensionRegistrar.createDimensionsOnServerStart()` → `shouldReuseDimensions()` 根据 `PeriodPersistence`（存周期状态）决定复用旧维度还是用新种子造新的。种子策略是枚举 `SeedStrategy = RANDOM / DATE_BASED / WEEKLY / DEBUG`（DEBUG 用配置里的固定 `DEBUG_SEED`）。
+- 旧维度的抹除是**删磁盘目录**：`DimensionCleanupUtil.cleanupOldDimensions()` 按最后修改时间排序，留 `OLD_DIMENSION_RETENTION_COUNT` 个，其余 `deleteDirectoryRecursively`。
+- "不落盘"是 `MixinServerLevel` + `MixinServerChunkCache` 里判 `isPreventDiskSaves()` 直接拿 `CallbackInfo.cancel()` 把写盘掐了。
+- 配置项里跟我们直接相关的：`EXPLORATION_BORDER`（维度边界，-1 = 跟随原维度）、`OLD_DIMENSION_RETENTION_COUNT`、`PREVENT_DISK_SAVES`、`SEED_STRATEGY` / `WEEKLY_RESET_DAY`、`DISABLE_ENDER_CHESTS`、`DISABLE_MODDED_PORTALS` / `PREVENT_MODDED_TELEPORTS`、`KEEP_INVENTORY_IN_EXPLORATION` / `CLEAR_INVENTORY_ON_RETURN`、`TELEPORT_COOLDOWN`、一整套 `PREGEN_*`（预生成 + 按 TPS/内存 AIMD 限流）。
+- 还自带 `ExplorationPortalBlock` + 点火传送门、按成就锁维度（`AdvancementLockChecker`）、回程位置保存（`PlayerSnapshot` / `InventoryKeeper`）、`/explorationadmin returnall`。
+
+## 版本生态（Modrinth 项目数，2026-12-13 查）
+
+Modrinth 上标记支持该组合的 mod 项目总数（含只标了兼容的）：
+
+| 组合 | 项目数 |
+|---|---|
+| 1.20.1 Forge | 26304 |
+| 1.21.1 NeoForge | 23412 |
+| 1.21.1 Fabric | 20998 |
+| 1.21.8 NeoForge | 9707 |
+| 1.21.4 NeoForge | 9934 |
+| 1.21.5 NeoForge | 8146 |
+| 1.21.1 Forge | 5914 |
+| 1.20.1 NeoForge | 5424 |
+
+- 1.20.1 Forge 上一款"按维度单独设边界"的替代品：**Border Overhaul**（只有 1.20.1，826 下载）。
+  来源：Modrinth（2026-12-13 查）。
+
+## 同类实现（做差异化时引用）
+
+- **LootRun**（1.20.1 Forge）：藏身处 + 合约 + 限时 raid + 随机/自定义维度 + 撤离进全局仓库 + 保险。
+  来源：CurseForge / GitHub Ku00115/LootRun（2026-12-13 查）。
+- **Key Dimension: Escape from Dungeon**（1.21.1 NeoForge）：钥匙进地牢维度。
+- **EXTRACTROOMS**：后室主题撤离，倒计时前逃出。
+- **Dungeon Realm**：一张地图 = 一张有限门票，地图消耗制。
+- **Vault Hunters**：宝库随机生成 + 限时 + 死亡掉落（标杆）。
+- 中文：**烈阳调查局**（GTA 大世界 + 搜打撤 + boss 副本 + 凭掉落换通行证撤离）、**无路可逃:真菌（空岛）**（1.21.1 NeoForge，空岛 + 末日搜打撤）、然科夫 TACZ 搜打撤端、SRP 隔离区。
+
+## QQ 通道事实
+
+- 官方 QQ Bot：**2025-04-21 起停发主动消息**；群聊必须 @ 触发（`GROUP_AT_MESSAGE_CREATE`）；群聊被动回复窗口 5 分钟、单条最多 5 次。
+  来源：QQ 官方 bot-docs + OneTHU 通道调研（2026-11-18）。
+- 个人主体机器人**不支持公开添加群**，但创建者可把自己是群主/管理员的群添加。
+  来源：QQ 机器人官方 FAQ（2026-12-13 查）。
+
+- Distant Horizons 3.4.1-1.21.1-fabric-neoforge（2026-12-13 最新稳定，Modrinth 下）**已装入模板实例 mods/**，zip 完整性 + neoforge.mods.toml 校验通过，依赖无需额外安装。
+  来源：实测（Modrinth API 下载 + 本地校验）（2026-12-13）
+- Distant Horizons 是**客户端 LOD 渲染**：不改地形生成，只把远处区块画成近似几何，远视野靠它。服务端安装非必需（server 插件只去重缓存）；**光影不兼容 DH 的包会让 LOD 直接不渲染**（wiki 排查清单第一条），MakeUp 等光影要实测。LOD 对实体/部分结构不渲染（beacon beam 已知不渲染）→ 灾变建筑实体在 LOD 里大概率也不显示，远看只能看到地形。
+  来源：DH GitLab wiki FAQ + issue #944（2026-12-13 查）
+- **DH 3.4.1 自带「远景生成器」，实例配置里是开着的**：`config/DistantHorizons.toml` → `common.worldGenerator.chunkGeneratorMode = "FEATURES"`、`generatorPlan = "SURFACE_THEN_CHUNKS"`、`maxGenerationRequestDistance = 4096`。FEATURES = 不管真实区块，按世界噪声设置自己算地形（只是不生成结构），所以**虚空基地外面它照样按主世界噪声算出整片地形画出来**——这就是「基地一片虚空但远处有东西」的来源。可选值：`PRE_EXISTING_ONLY`（只用已生成过的区块建 LOD）/ `INTERNAL_SERVER`（叫服务器真生成区块，会写盘）/ `FEATURES`。
+  来源：读实例 `config/DistantHorizons.toml`（2026-12-15 查）+ DH issue #1060（虚空/空岛世界内部生成器画出原版地形，只有 pre-existing 模式不犯）。
+- 代价：改成 `PRE_EXISTING_ONLY` 后远处不会再凭空长地形，但**走不到就没 LOD**（新副本刚进时视野外也是空的），DH 生成器那份 CPU 也省了（facts 里记了有 DH 时首区块 33.4s vs 无 DH 19.4s，只证明 DH 会占主线程，没细分是哪个模式）。
+- **DH 3.4.1 没有「按维度的生成模式」**：`chunkGeneratorMode` / `generatorPlan` 都是全局一项（`Config.Common.WorldGenerator` 里就这两个 Entry，没有按 level 的版本）。按维度能设的只有 `[client.advanced.graphics.experimental] ignoredDimensionCsv`（「DH 不渲染的维度」，写法 `minecraft:overworld` 这种全名，空格不敏感），实现是挂 `DhApiBeforeRenderEvent` 把该维度的渲染 cancel 掉，并临时把 `enableVanillaFog` 打开 / `vanillaFadeMode = NONE`；**只管渲染，不管生成**（overworld 会不会照样跑生成器写 LOD 没查）。另有给模组用的 `DhApiWorldGeneratorOverrideRegister.registerWorldGeneratorOverride(levelWrapper, IDhApiWorldGenerator)`，可按单个 level 换掉 DH 的世界生成器（接口要 implements `IDhApiWorldGenerator` + `close()` + `getReturnType()` 等）。
+  来源：读实例 `config/DistantHorizons.toml` + javap `Config$Common$WorldGenerator` / `IgnoredDimensionCsvHandler` / `IDhApiWorldGenerator`（2026-12-15）。
+
+## 启动器生态
+
+- **PCL 社区版（PCL CE）2.15.1 起同样禁用大陆 MC 安装**（2026-10-20，读 Windows 地区/时区/语言判定，"unknown" 也按受限处理）。所以社区版在大陆也用不了。
+  来源：PCL-Community/PCL-CE PR #3673 + release v2.15.1（2026-07-08 web 查）。
+- **旧版 PCL 2.13.1.1 / 2.14.0.0 预览版仍保留下载功能**，社区当"拖时间"的自救方案；缺点是整合包一键安装、新版本下载没了，且随时可能失效。
+  来源：luomo.moe 事件复盘 + GitHub 发布页（2026-07-08 web 查）。
+- **Prism Launcher 不受影响**（不在大陆运营、无地区限制），支持一键导入 .mrpack / .zip 整合包，本体走 Mojang 官方源。适合当本项目的测试/管理启动器。
+  来源：Prism Launcher wiki import 页（2026-07-08 web 查）。
+- **PCL2 永久关闭「下载 MC 本体」入口**：10 月 20 日 2.99.0.0 起移除，文案「为遵守相关法律法规」，10-25 删除「暂时」二字、10-26 作者官宣永久不恢复；同期 CDN 遭 4 轮 DDoS/CC、作者 GitHub 账号被封（申诉未回复）。起因作者自述为私服充值被家长连带举报，无官方通报。HMCL 开发版、PCL CE 同日跟进（CE 禁大陆安装）；Prism Launcher、FCL 未受影响。启动器本体仍维护，已下载的版本/模组/存档照常启动。
+  来源：PCL 作者（龙腾猫跃）B 站更新 + smzdm 事件复盘（2026-07-08 web 查，事件年份未在文中明确）。
+- **事件后「PCL 修改版 / 一键恢复下载」类安装包在群和短视频疯传**，PCL CE 维护者（PCL-Community discussions）与 MineBBS 均公开警告此类来路不明 EXE 极易夹带木马——启动器握着微软账号与本地文件。结论：不用修改版，只认官方渠道（旧版走 GitHub 官方 release，或 Prism/官方启动器）。
+  来源：MineBBS 紧急公告 + PCL CE discussion #3670（2026-07-08 web 查）。
+- 对本项目：PCL2 仍可用于启动/导入整合包，只是不能代下本体；测试环境需先用官方启动器或 Prism/FCL 拿本体。
+  来源：由上条推断（2026-07-08）。
+
+## 测试环境（PCL2 空白模板）
+
+- PCL2 空白模板实例已装好并验证：`E:\Program Files\PCL2`（另一台旧实例 `E:\PCL2` 是冬日救赎 TWR，与本项目无关）。版本 `1.21.1-NeoForge_21.1.268`，版本隔离开启（各版本 mods/config/saves 在 `versions\<版本>\` 内独立），实例目录 `E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\`。
+  实测内容：mods 目录为空；已建空世界「新的世界」；`logs/latest.log` 显示 NeoForge 正常初始化（`neoforge:default_handler`）、进入世界（yzshhui，-24,70,129）并正常存档退出；日志里 Realms 连接报错无影响。此世界目前只是复制源占位，地形（沙漠/冰原）未定，别直接拿它开 boss 维度。
+  来源：实测（查实例目录 + latest.log）（2026-12-13）。
+- **本机有两个 PCL，启动参数不一样，会直接决定进游戏时的两条 DH 警告**：`E:\Program Files\PCL2\Plain Craft Launcher 2.exe`（`-Dminecraft.launcher.brand=PCL`、version 408，PCL CE）给模板实例的是 `-Xmx8192m` + 调优过的 G1（`-XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:G1HeapRegionSize=32M -XX:MaxGCPauseMillis=50 ...`）；另一个 `brand=pcl2`、version **2.99** 的 PCL 起同一个 gameDir 时给的是 `-Xmx3G -Xms1G`、**不带任何 GC 参数**（Java 21 默认就是 G1）。JVM 是 `C:\Users\Administrator\AppData\Roaming\.minecraft\runtime\java-runtime-delta`（OpenJDK **21.0.7** Microsoft build），ZGC 可用（Java 21 需 `-XX:+ZGenerational` 才是分代版）。
+  来源：实测（`PCL/Setup.ini` + `PCL/LatestLaunch.bat` + `PCL/Log1.txt` 的启动命令行，`wmic process get CommandLine` 抓运行中 java.exe，`java -version`）（2026-12-14）。
+- **DH 3.4.1 的 `Low memory detected` 判定就是一行硬阈值**：`Runtime.maxMemory() < 4000000000L`（4e9 字节 ≈ 3.73 GiB，不是 4 GiB）才报，读字节码确认（`javap -c com.seibel.distanthorizons.core.api.internal.ClientApi#detectAndSendBootTimeWarnings`，常量 `ldc2_w 4000000000l`）。所以 `-Xmx3G` 必报、`-Xmx4096m`（4.29e9）不报、8G 更不报；把这条警告关掉只改 `Config.Common.Logging.Warning.showLowMemoryWarningOnStartup`，不影响性能本身。
+  来源：实测（unzip DH jar + javap 反编译 + 与 `logs/latest.log` 的警告时间点对照）（2026-12-14）。
+
+## 主世界工具链（Skyblock）
+
+- Skyblock Builder（modId `skyblockbuilder`，Apache-2.0，作者明确允许进整合包）：客户端新建世界「More World Options...」里加 **Skyblock 世界类型**；岛型 = schematic 自定义（structure block 或 Structure Saver 存，可设出生点）；服务端用 `skyblockbuilder:skyblock` 当 world type。依赖：required LibX（modId `libx`），optional minemention、skyguis。
+  来源：wiki.chaotictrials.de/swl/skyblock-builder + Modrinth 项目 por2AZc5（2026-12-13 查）
+- 已装入模板实例并验证：`SkyblockBuilder-21.1.39.jar` + `LibX-1.21.1-6.0.15.jar`（均 1.21.1 NeoForge），位于 `E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\mods\`；jar 大小、zip 完整性、neoforge.mods.toml 依赖声明核对通过。1.21.1 最新版是 21.1.39（21.1.23 已不是最新）。待实测：Skyblock 类型是否出现在建世界菜单、无 schematic 时默认行为、与 Brecher's/灾变是否冲突。
+  来源：实测（Modrinth API 下载 + 本地校验）（2026-12-13）
+- 新建世界屏的「世界类型」选项 1.19（22w11a）起可被 datapack 注册：`data/<ns>/worldgen/world_preset/<name>.json` + tag `#minecraft:normal`（显示文本走资源包 language `generator.<ns>.<name>`）。但屏幕初始默认值客户端写死，datapack 改不了——改默认需要客户端 mod（mixin 进建世界界面）。
+  来源：minecraft.wiki "World preset definition" 版本史 + Usage 段（2026-12-13 查）
+
+## 默认空岛客户端 mod（defaultskyblock，2026-12-13 实测）
+
+- **默认世界类型改法（已验证可用）**：mixin `WorldCreationUiState.<init>` 尾部 → 从 `getNormalPresetList()` 找 `skyblockbuilder:skyblock` → `setWorldType(entry)`。`setWorldType` 内部会 `updateDimensions`，所以界面显示和实际维度一致（只改显示不改维度会「写着空岛、生成普通地形」）。
+  来源：实测（源码走查 1.21.1 反编译 + 游戏内跑通，截图+日志见 `mcpack-dev/default-skyblock/evidence/`）（2026-12-13）。
+- 1.21.1 建世界屏两条入口的区别（判「新建」vs「重建」的依据）：`CreateWorldScreen.openFresh` 传 `Optional.of(WorldPresets.NORMAL)` + `OptionalLong.empty()`；`createFromExisting` 传 `WorldPresets.fromSettings(...)` + `OptionalLong.of(seed)`。
+  来源：1.21.1 client.jar 反编译（client_mappings + tiny-remapper 重映射后 Vineflower）（2026-12-13）。
+- 装 SkyblockBuilder 21.1.39 + 本 mod 后的世界类型列表共 **6 项**：普通、超平坦、巨型生物群系、放大化、单一生物群系、空岛（`generator.skyblockbuilder.skyblock` = 「空岛」）。
+  来源：实测日志 `default world type = skyblockbuilder:skyblock (of 6 options)`（2026-12-13）。
+- SkyblockBuilder 的世界预设有两种：`data/skyblockbuilder/worldgen/world_preset/skyblock.json` 内容是 `{"type":"skyblockbuilder:skyblock"}`（自定义 codec 类型，不是标准 noise preset）。它把该 preset 塞进 `data/minecraft/tags/worldgen/world_preset/normal.json`。
+  来源：jar 内文件（21.1.39）（2026-12-13 查）。
+- 用该 preset 建出来的世界：`Successfully generated spawn` + `Created team Spawn ... at (0,64,0) with template default`，玩家在虚空出生岛上；模板来自 `config/skyblockbuilder/templates/islands/default.nbt`。
+  来源：实测（新建世界跑通，日志）（2026-12-13）。
+
+- **改世界类型显示文字**：建世界屏「世界类型」按钮文本来自 `WorldCreationUiState.WorldTypeEntry.describePreset()`（`CycleButton.builder(WorldTypeEntry::describePreset, ...)`）；mixin 这个方法 HEAD 处 `setReturnValue` 即可换成自己的 `Component.translatable(<自定 key>)`，比覆盖别的 mod 的 lang 稳（不受资源包加载顺序影响）。只改显示，level.dat 里的 preset key 不变。当前文案：`defaultskyblock.world_type` = 「推荐」/「Recommended」。
+  来源：实测（mixin 生效，建世界屏显示「世界类型：推荐」，建出来仍是空岛）（2026-12-13）。
+- `Component.translatable` 编译需要 `com.mojang.brigadier`（`Message` 接口）在 classpath 上；实例对应版本 `com/mojang/brigadier/1.3.10`。
+  来源：实测（javac 报 `找不到com.mojang.brigadier.Message`，补 jar 后通过）（2026-12-13）。
+
+## Skyblock Builder 模板机制（21.1.39 反编译 + 实测，2026-12-13）
+
+改「模板空岛」= 换模板文件，不用碰世界预设（预设只决定用哪套维度 + 哪个模板）。
+
+- 模板 = vanilla 结构文件 `config/skyblockbuilder/templates/islands/<name>.nbt`（`.snbt` 也吃）；spreads 在 `templates/spreads/`，下界门在 `templates/portals/`。挂载点是 `config/skyblockbuilder/templates.json5` 的 `templateList`，**第一项 = 默认模板**。
+  来源：反编译 `SkyPaths` / `TemplatesConfig` / `TemplateInfo`（2026-12-13）。
+- **模板没有 48 格限制**（那是结构方块 GUI 的限制）；保存走 `StructureTemplate` + 自扫包围盒。实测 16×16×2 模板正常加载。
+  来源：反编译 `RandomUtility.fillTemplateFromWorld` + 实测（2026-12-13）。
+- 队岛中心落在 `(0, 64, 0)`，多队按 `world.json5` 的 `islandDistance`（默认 8192）隔开。
+  来源：实测日志 `Created team Spawn ... at BlockPos{x=0, y=64, z=0}`（2026-12-13）。
+- 出生点不在 nbt 里，在 config 的 `spawnPointReferences`（north/east/south/west 各一组坐标，坐标是模板内站立方块位置，方向 = 初始朝向）。游戏里保存时靠选区内的 `skyblockbuilder:spawn_block`（「生成方块」）记录，并把它替换成空气；结构保存器要求选区里至少有一个生成方块才能存。
+  来源：反编译 `ItemStructureSaver` / `StructureSaverScreen` / `TemplateUtil`（2026-12-13）。
+- 结构保存器勾 `save_to_config` 会自动写 nbt + 往 `templates.json5` 的 `templateList`、`spawnPointReferences` 追加条目并重载配置，不用手写 JSON。
+  来源：反编译 `ItemStructureSaver.exportToConfig`（2026-12-13）。
+- 默认模板 `default.nbt` 实际内容：`8×10×8`、153 方块、L 形草地平台（y=2 草皮）+ 一棵橡树 + 一个箱子 (7,3,7)，出生点 `south [6,3,5]`。**默认岛只有 8×8，装不下仓库。**
+  来源：实测（NBT 解析 `default.nbt`）（2026-12-13）。
+- StructureTemplate 的 nbt：`{size:[x,y,z], palette:[{Name,Properties?}], blocks:[{pos,state}], entities:[], DataVersion}`；`DataVersion` 写旧值（2730）会被 DataFixer 修，1.21.1 加载正常。
+  来源：实测（脚本生成 → 游戏加载成功）（2026-12-13）。
+- 装饰能力都在但默认空：`surroundingBlocks`（岛边缘包方块）、`spreads`（岛周围散落结构）、`mainSpawnIsland`（世界出生点单独模板）、`allowPaletteSelection`（只控调色板，不控换世界类型）。
+  来源：反编译 `ConfiguredTemplate`（2026-12-13）。
+- 工具：`mcpack-dev/skyblock-template-research/template.py`（`inspect` 看剖面/调色板、`demo` 生成样例、`write_structure()` 当库用）；研究笔记 `NOTES.md`。
+  来源：本次实现（2026-12-13）。
+
+## 构建环境事实（2026-12-13 实测）
+
+- **`maven.neoforged.net` 在本机 DNS 被污染**：解析到 `199.59.148.201` / `2a03:2880:f10f:83:face:b00c:0:25de`（Twitter/Facebook 段），curl 超时。→ NeoGradle / ModDevGradle 拉不到 userdev，**这台机器上用不了标准 Gradle MDK 流程**。`repo1.maven.org`、`piston-meta.mojang.com`、`maven.fabricmc.net` 都正常。
+  来源：实测（curl + nslookup）（2026-12-13）。
+- 替代构建法（已跑通）：Mojang `client_mappings.txt`(1.21.1) → 转 tiny v2 → `tiny-remapper 0.15.0` 重映射 vanilla client.jar 成官方名 jar → 直接 `javac` + `jar`。**NeoForge 1.21.1 生产运行时就是官方映射名**（`.minecraft/libraries/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-client.jar` 里就是 `net/minecraft/...` 官方名类），所以 mod 字节码名字直接对得上，**不需要 refmap**（SkyblockBuilder 自己 refmap 缺失也只打一行 warn 照常工作）。
+  来源：实测（编译 + 进游戏验证）（2026-12-13）。
+- Windows 上 git-bash 调 javac/jar 时 classpath 分隔符是 `;` 不是 `:`；`taskkill` 要用 `MSYS_NO_PATHCONV=1`。
+  来源：实测（2026-12-13）。
+
+## dungeonmanager mod 骨架（2026-12-13 实测）
+
+- 骨架实测通过：`/give @s dungeonmanager:raid_portal` 放置后右键弹「副本终端」UI，点「开始探索」服务端日志输出 `[dungeonmanager] start raid requested by TestPlayer`（连点三次三条）。
+  来源：实测（游戏内操作 + `logs/latest.log`）（2026-12-13）。
+- 无 Gradle 编译（除 default-skyblock 那套依赖外）还必须补：`com/mojang/datafixerupper/8.0.16`、`net/neoforged/bus/8.0.5/bus-8.0.5.jar`、`net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar`（`Dist` 类在这里）。且 `neoforge-*-client.jar` / `-universal.jar` 必须排在官方名 vanilla client jar **前面**：vanilla jar 里 `MenuType` 构造器是 private，NeoForge 补丁版才是 public。
+  来源：实测（javac 报错 → 修 classpath 通过）（2026-12-13）。
+- 1.21.1 客户端界面注册不能调 `MenuScreens.register`（NeoForge 改成私有），要监听 `RegisterMenuScreensEvent`（`net.neoforged.neoforge.client.event.RegisterMenuScreensEvent`，MOD bus），`event.register(MenuType, ScreenConstructor)`。`CreativeModeTabs.BUILDING_BLOCKS` 是 private 字段，无法直接引用，往原版物品栏塞东西得手搓 ResourceKey 或注册自己的 tab。
+  来源：实测（反编译 MenuScreens + javac）（2026-12-13）。
+
+## 物资计价 / 经济（2026-12-13 查）
+
+- 用 Modrinth API 搜 `item value` / `economy price` / `shop currency`（过滤 versions:1.21.1 + neoforge）：**没有「按配方或标签自动估价」的 mod**，命中到的全是「手填价格表 + 买卖界面」类型。搜索结果总数分别 4 / 2 / 3，生态很薄。
+  来源：Modrinth API `/v2/search`（2026-12-13 查）
+- **AVECOINS - Shop & Economy**（slug `avecoins`，下载 2298）：可配置货币 + 门票 + 商品分类/价格/折扣 + 购物车 + 销售统计；`Selling Box` 让玩家卖物品换币；客户端与服务端都 required。
+  来源：Modrinth `/v2/project/avecoins`（2026-12-13 查）
+- **Tycoon Shop**（slug `tycoon-shop`，下载 1288）：买/卖两个 tab、批量卖（Ctrl×32 / Shift×64 / Ctrl+Shift 全卖）、单件可同时标多种硬币价格、支持带 components 的物品（附魔书/命名工具/药水）、可选销售税（`tax_enabled` / `tax_percent`）、价格表是**一分类一个 JSON**（`categories/<name>.json`），支持把 item 或整个分类锁到任务完成后再解锁；双端 required。
+  来源：Modrinth `/v2/project/tycoon-shop`（2026-12-13 查）
+- **Pomelo's Shop**（slug `pomelos-shop`，下载 449）：GUI 买卖 + 内置货币、玩家自己挂单设买卖价、物品禁用名单、价格 overlay；命令 `shop sell <price>` 等；双端 required。
+  来源：Modrinth `/v2/project/pomelos-shop`（2026-12-13 查）
+- 三者共同点：价格**逐条手填**，配置里没有按 tag / 配方 / 稀有度批量定价的声明；都要求客户端也装（不是纯服务端）。
+  来源：同上三页描述（2026-12-13 查）
+- **森罗物语（Kaleidoscope）系列 mod 自身没有计价系统**：厨房（KaleidoscopeCookery）/ 酒馆（KaleidoscopeTavern）源码里没有价格 / 货币 / 商店模块，只有厨师村民交易（新手：12 番茄 / 16 生菜 / 20 稻种 / 12 红辣椒 / 8 绿辣椒 / 1 毛毛虫 换 1 绿宝石；4 级卖汤 1–5 绿宝石）。别的整合包里出现的「森罗物语 食材价格 / 汤类售价」是那些整合包自己配的出货箱价格表，不是 mod 自带。当前整合包（2026-12-14 mods 清单 7 个 jar）没装森罗物语。
+  来源：GitHub `KaleidoscopeMods/KaleidoscopeCookery` `ModTradesEvent.java` + 全仓库 grep（2026-12-15 查）
+- 森罗物语厨房配方是数据驱动 JSON（1.21.1 路径 `data/kaleidoscope_cookery/recipes/`，491 条），type 全是自定义：`pot` 199 / `stockpot` 122 / `millstone` 85 / `flex_pot` 28 / `flex_stockpot` 28 / `chopping_board` 16 / `teapot` 7 / `steamer` 4 / `bamboo_tray` 2；`ingredients` 仍是原版 item/tag 对象数组。本项目 `gen_prices.py` 只认原版配方 type，要算它的菜品价得补这些 type 的解析。许可：代码 BSD-3-Clause、资源 CC BY-NC-SA 4.0。
+  来源：GitHub 仓库 zip 实读 `src/generated/resources/data/kaleidoscope_cookery/recipes/`（2026-12-15 查）
+- **Lightman's Currency `1.21-2.3.0.6` 已装实例**（2026-12-15）：文件 `lightmanscurrency-1.21-2.3.0.6.jar`（8,073,221 字节，sha1 `bb16d428902b6d83c5203e9cf50984ef4b9f769a`，Apache-2.0，Modrinth 351 万下载），双端 required；硬依赖 neoforge ≥21.1.197 + minecraft [1.21.1,1.21.2)，Curios/Patchouli 可选。内容：六档硬币（铜/铁/金/绿宝石/钻石/下界合金，另有巧克力币/古钱币）、钱包、ATM（面额兑换 + 存取）、个人/团队银行账户、交易机（卖/买/以物易物，管理员无限库存）、`/lcbank` 命令，jar 自带完整 zh_cn。未进游戏实测。
+  来源：Modrinth API `/v2/project/lightmans-currency` `/version` + 下载后 sha1/sha512 校验一致 + jar 内 `META-INF/neoforge.mods.toml` 与 `lang/zh_cn.json` 实读（2026-12-15）
+- **EconomyCraft 1.12.0（1.21.1 NeoForge，GPL-3.0，服务端 only、客户端不用装，923KB，Modrinth 45,858 下载）**：`/eco` 菜单含商店（买卖，无限库存）、Sell Items 回收页（丢进去看总价确认，无价物品不能卖，耐久折价、附魔加价）、拍卖、订单、每日奖励、排行榜、`/worth` 查价、`autosell`、交易记录；配置 `config/economycraft/{config,prices}.json`，`prices.json` 格式 `"<item>": {"category","stack","unit_buy","unit_sell"}`（jar 内默认表 224KB），可直接用我们的价格表生成；动态定价默认关。**入口全是命令**（`/eco` `/shop` `/sell` `/worth`），没有方块/物品入口，GUI 是箱子式容器菜单（`HubUi$HubMenu`、`SellUi$SellMenu` 等，客户端不需装 mod）；没有工具提示/EMI 查价。没查到银行/利息/存款，余额是玩家数字，无实物币。自带 zh_cn。
+  来源：Modrinth `/v2/project/economycraft` `/version` + 下载 jar 实读 `assets/economycraft/prices.json` / `config.json` / `zh_cn.json` / `META-INF/neoforge.mods.toml`（2026-12-15 查）
+- **Tyco 0.3.0（1.21.1 NeoForge，MIT，176KB，下载 86）**：六档硬币（实物）+ Seller 回收块 + Shop 商店块 + Banker 换面额；全数据驱动（datapack `data/tyco/recipe/tyco:selling|shop_entry|shop_category` 或 KubeJS），可批量生成我们的价目表。没有银行/储蓄账户、没有利息；1.21.1 只有这一个构建，太新。
+  来源：Modrinth `/v2/project/tyco` `/version` + 项目页说明（2026-12-15 查）
+- **Kuro's Economy 4.1.1（1.21.1 NeoForge，ARR，1.18MB，下载 7,069）**：ATM（存取现金/支票）、六档现金纸币（1 元硬币 + 5/10/50/100/500 纸币）、银行账户、PayDay 利息（默认 2%、最低余额 500）、自动售货机/商店（Server Shop 无限库存，只卖不收）、`/price` 给物品标价。**没有系统回收页**，价格靠 `/price` 标在物品上，不适合我们 1000 条价目表。
+  来源：Modrinth 项目页 + 官方文档 kurodocs.gitbook.io（Blocks / PayDay / Items 页，2026-12-15 查）
+- **`mcpack_economy` 1.0.0 第一版（2026-12-15 写好、编译通过并部署）**：工程 `E:\Hermes_Program_WorkSpace\mcpack-dev\economy\`（无 Gradle，`build.sh` → `build/mcpack_economy-1.0.0.jar`，30KB，jar 已拷入实例 `mods/`，`lightmanscurrency` jar 已删）。modid `mcpack_economy`；方块 `shop_terminal`（贴图借金块占位，右键开菜单）、物品 `coin`（借金粒占位）、菜单 `shop_terminal`（上面 9 格回收格 + 两个按钮：回收全部 / 取出硬币（一次最多 64））；余额存玩家 `getPersistentData()` 的 `mcpack_economy:balance`（long），`Balance.COIN_VALUE = 1`；**硬币不需要单独的存入按钮**——直接扔回收格，按面值一起回收（用户 2026-12-15 定）；价目表打包在 `data/mcpack_economy/prices.json`（复制自 `price-baseline/prices.json`，支持精确 id / 通配 / tag 键），0 价禁卖、带内容物容器禁卖、耐久按剩余比例折（下限 5%）；**没做**附魔加价、商店购买页。未进游戏实测。
+  来源：工程实跑 `bash build.sh` exit=0 + jar 内容核对 + 部署 md5 一致（2026-12-15）
+- **`mcpack_economy` 1.0.0 模型重做（2026-12-15，D-049）**：`shop_terminal` 改成 21 元素的方块模型（`assets/mcpack_economy/models/block/shop_terminal.json`，贴图键全部指向 `minecraft:block/*`：deepslate_tiles / copper_block / cut_copper / black_concrete / diamond_block / gold_block / iron_block / light_gray_concrete / lime_concrete / sea_lantern / chiseled_copper），blockstate 改为 4 个 `facing=north|east|south|west` 变体（y 0/90/180/270）；`coin` 改成 3D 硬币堆（4 元素，`parent: minecraft:block/block`，三层金币 + 菱形压纹，uv 铺满 gold_block 整图）；`ShopTerminalBlock` 加 `FACING` 属性。jar 32,051 字节，md5 `53f8e8deffe328f5b9640a24708629dc`，已拷入实例 `mods/`（md5 一致）。无新贴图文件。
+  来源：`bash build.sh` exit=0 + `unzip -l` 核对 jar 内文件 + md5sum 比对（2026-12-15）+ 预览渲染 `evidence-preview.png`
+
+## LootRun 计价实现（源码 1.0.11 主分支，2026-12-13 实读）
+
+克隆 `github.com/Ku00115/LootRun`（main，约 144 个 java 文件）+ 读作者自带文档 `PRICE_CALCULATION.md` / `BASE_MATERIAL_PRICES.md`。
+
+- **版本**：1.0.11（2026-07-14），Forge，支持 1.20.1–1.20.6，**没有 1.21.x**。→ 我们的 1.21.1 NeoForge 装不了，只能抄算法。
+  来源：Modrinth API `/v2/project/9BfkbLEO/version`（2026-12-13 查）
+- **三层价格**：`unit value`（内部单位卖价，撤离估值/卖出/配方推导都用它）→ `shop price`（作者手填的商店买价）→ `buy price`（玩家实付 = unit × `buyMultiplier`，按分类规则可覆盖，默认 -1 = 未设）。卖价 = unit，玩家卖出价 = `round(shopPrice / buyMultiplier)`。
+  来源：`PRICE_CALCULATION.md` + `TradePricingService.java:51-134`
+- **定价主流程**：`ItemStack → 归一化定价身份（剥掉无关 NBT，枪械保留 GunId/AmmoId/AttachmentId）→ 算 unit value → 套交易配置/可见性/买价倍率 → 报价`。
+- **递归推导**：`ItemValueService.unitValue` 深度上限 `MAX_RECIPE_DEPTH = 8`，用 `Set<String> visiting` 防环（命中环或超深就返回基础锚点值）；同一物品多条配方取**最便宜的有效配方**；结果进 `CACHE`。
+  来源：`ItemValueService.java:59,390-433`
+- **配方公式**：`ceil((Σ输入值×数量 + 加工费) / 产出数量)` 再乘类型系数——合成按占位材料数 1.00 / 1.02(3-5种) / 1.05(6+)，冶炼·高炉·烟熏 1.05，营火 1.03，锻造 1.10，Create 冲压 1.05 / 混合 1.10 / 序列组装 1.20，冰火龙炉 1.15，其它 1.10。
+  来源：`PRICE_CALCULATION.md`「Recipe Formula」
+- **手填只是种子**：作者在创造+OP2 打开交易终端编辑模式，给基础材料填价，再点「Scan JEI Prices」递归算出全库，落盘 `config/lootrun/generated/recipe_prices.json`（旧路径 `config/lootrun/generated_recipe_prices.json`）。`baseValues`（商店价）**不参与**配方推导，`manualBaseSeeds`（内部单位值）才参与——改成品商店价不会污染整套配方。
+  来源：`PRICE_CALCULATION.md`「Manual Prices」+ CurseForge 说明
+- **tag 定额覆盖**（防一个廉价替代品拖垮整个配方族）：`minecraft:logs` 12、`wool` 12、`stone_tool_materials` 8、`c:ingots/iron` 70、`gold` 150、`copper` 28、`silver`/`steel` 220、`lead` 120、`tungsten` 620、`zinc` 42。多选项的 tag 只有在所有非空选项同值时才算覆盖，否则退回「取最便宜选项」。
+  来源：`PRICE_CALCULATION.md`「Tag Overrides」
+- **硬编码基础锚点表**（`BASE_MATERIAL_PRICES.md`，可读全文）：钻石 520、铁锭 70、金锭 150、下界合金碎片 700、绿宝石 320、不死图腾 2600、下界之星 4200、鞘翅 5200、龙蛋 9000。**可合成/可加工的东西一律不硬编码**，留给配方推。
+- **六种 PricePolicy** 决定 max 时谁优先：`MANUAL_SHOP_ONLY`（只影响商店）、`MANUAL_BASE_SEED`（当锚点参与推导）、`BASE_MATERIAL`（锚点优先、配方兜底）、`RECIPE_DERIVED`（配方优先、锚点兜底）、`LOCKED_SPECIAL`（boss 掉落/稀有物/奖杯锁死高价）、`RUNTIME_SPECIAL`（药水/附魔/纹饰/染色/桶/枪械附件，按当前栈现算）。
+  来源：`PRICE_CALCULATION.md`「Price Policies」
+- **附魔计价**：每级 `costLevels = avg(minCost,maxCost) × 稀有度倍率(1.0/1.15/1.35/1.65) × 1.35(宝箱) × 0.25(诅咒)`，累计封顶 100 级，再做 `premium = ceil(到该等级所需经验×0.20) + 等效等级×35 + 附魔条数×100`。
+  来源：`PRICE_CALCULATION.md`「Enchanted Items And Books」
+- **耐久只砍卖价**：`sellUnit = floor(sellUnit × 剩余耐久比例)`，比例下限 5%；买价不因耐久折。
+- **防套利**：默认 `allowContainerSell = false`，装了东西的潜影盒/背包一律不能卖（查 `Items`/`Inventory`/`BlockEntityTag.Items`），要卖得进 `containerSellWhitelist`。
+- **缓存失效签名**：generated 缓存里带 mod 列表签名 + 价格规则版本 + 手填种子签名，任一变化就丢弃重算。
+- **JEI 是可选的**：扫描走客户端 JEI（`JeiPriceBridge` 用 `LinkageError` 把 JEI API 隔开，没装 JEI 也能跑），生成的价格库随整合包分发，玩家不需要装 JEI。
+- **保险不花钱**：`InsuranceService` 只是给物品打 `INSURED` tag（记 owner UUID），玩家最多保险 `maxInsuredItems`（默认 4）件/叠，撤离失败归还；代码里没有任何保费计算。
+  来源：`InsuranceService.java` 全文 + `PRICE_CALCULATION.md`
+- **稀有度联动**：开 RarityCore 集成时按 LootRun 卖价映射 7 档，阈值 1 / 90 / 220 / 900 / 2800 / 6200 / 12000；同时清空 RarityCore 自己的自动稀有度表。
+
+## dungeonmanager 维度生命周期（2026-12-13 实测）
+
+- **`ServerLevel` 构造参数里的 seed 不参与 worldgen**：1.21.1 `ServerLevel.<init>` 用 `server.getWorldData().worldGenOptions().seed()`（世界种子），构造参数 seed 只传给 `ChunkMap` 之类。想给单个维度换种子只能改 `RandomState.create` 的入参。
+- **RandomState 的 mixin 比 mod 类加载更早**：注入方法体里直接 `INVOKESTATIC` 到 mod 类会 `ClassNotFoundException → Attach error`，进而崩服。解法：状态放在 mixin 自己的 `@Unique` 字段里（只用 JDK 类），外部用反射调 `RandomState.class.getDeclaredMethod("dungeonmanager$setPendingSeed", long.class)` 设置。
+- **`@Unique` 静态方法必须是 private**，否则 `InvalidMixinException: contains non-private static method`。
+- **mixin 接口（`@Mixin(ServerLevel.class) interface ...Accessor`）必须列在 `mixins.json` 的 `"mixins"` 数组里**，且包名要和 `"package"` 一致，否则 `ClassNotFoundException` 或目标类根本没实现接口（`ClassCastException`）。
+- **运行时注册进 LEVEL_STEM 注册表的 LevelStem 会在保存 level.dat 时崩服**：`PrimaryLevelData.setTagData → WorldGenSettings.encode → WorldDimensions.<init>` 把注册表条目收集成 map，`byId` 里残留旧条目就 `Duplicate key`。解法：**不要注册**（`ServerLevel` 构造不需要），顺便让一次性维度天然不持久化。
+- **level.dat 会把运行时维度持久化**：如果维度注册进了 LEVEL_STEM 且玩家在维度里退出，重启后维度被自动加载、玩家回到旧维度。启动/退出时都要 purge（`getAllLevels` 里 key 属于 `dungeonmanager:raid_*` 的维度移除 + 玩家送回主世界）。
+- **只拦 `ServerLevel.save` 不够**：chunk 从内存卸载走 `ChunkMap.save(ChunkAccess)`（已拦），但实体的 `entities/*.mca` 和 `poi/*.mca` 走独立保存路径，实测仍写约 336K（待补拦截）。
+  来源：实测（`mcpack-dev/dungeon-manager/` 构建 + 游戏内跑通 + 崩溃复现/修复）（2026-12-13）。
+
+## 离线计价生成器（本项目自建，2026-12-13 实测跑通）
+
+- 脚本 `mcpack-dev/price-baseline/gen_prices.py`：不跑游戏，直接读客户端/mod jar 里的 `data/<ns>/recipe/*.json` + `data/minecraft/tags/item/*.json`，按 LootRun 的算法（锚点 + 递归配方推导 + tag 定额覆盖 + 深度 8 + 看环）离线生成价格表。
+- 实测（1.21.1 官方客户端 jar）：`anchors=336 recipes=1290 tags=147 priced=1078`，产出 `prices.json` / `anchors.json`。
+- 抽样与 LootRun 验收清单（`PRICE_ACCEPTANCE_CHECKLIST.md`）定性一致：原木 12、木板 3、木棍 2、圆石 8、石镐 28、熔炉 64、铁锭 70、铁粒 8、铁块 630、金块 1350、钻石 588（来自深层钻石矿 560×1.05 熔炼）、钻石剑 1178、水桶 210（3 铁锭）、下界合金锭 3792、鞘翅 5200。
+  来源：实测（`python gen_prices.py <client.jar>`）（2026-12-13）
+- **尚未覆盖**：附魔 premium、药水/喷溅/滞留、填充桶内容溢价、容器禁售、TACZ 类枪械附件、耐久折价——LootRun 是运行时算的，这部分脚本里还没做。锚点表里暮色森林/Create/冰火的行也在，但对应 mod 没装时不会生效。
+- **许可注意**：LootRun 是 GPLv3，代码不能直接搬进我们的 mod；锚点数值和算法思路可以自己重写。
+  来源：仓库 `LICENSE`（GNU GPL v3）
+- **离线脚本与 LootRun 的策略差一处**：脚本 `unit_value` 是 `max(锚点, 配方推)`，LootRun 是 `BASE_MATERIAL` 锚点优先、配方兜底（见 `PRICE_CALCULATION.md`「Price Policies」）。结果：石头 LootRun 8 / 我们 9（熔炼推 8×1.05 取整）、钻石 LootRun 520 / 我们 588（深层钻石矿 560×1.05）、钻石剑 LootRun 1042 / 我们 1178。要做成正式价格表得把 policy 分层补上。
+  来源：对比 `lootrun-reference/PRICE_CALCULATION.md`「Price Policies」与 `price-baseline/prices.json` 实测输出（2026-12-15 查）
+
+## 输入法
+
+- IMBlocker 1.21.x NeoForge 有构建；自动按焦点切换输入法状态（不敲字时关、打开聊天框/输入框时开），同时修候选框定位、命令自动切英文等。1530 万下载，活跃维护。
+  来源：Modrinth + CurseForge + MC百科（2026-12-13 查）
+- IMBlocker 5.6.3-neoforge+1.20.6-1.21.8（2026-11-28）已装入模板实例 `mods/`，无额外依赖，覆盖 1.21.1 NeoForge。
+  来源：实测（Modrinth CDN 下载 + jar 校验）（2026-12-13）
+- yiche's No IME Stuck：1.21.1 NeoForge 专用客户端 mod，5.5 KB 无依赖，只修 WASD 被输入法拦截这一个问题，无需配置。
+  来源：CurseForge（2026-12-13 查）
+- IMBlocker 已知性能坑：早期版本在 FTB 任务搜索框严重卡顿（#114，5.4.3.1 已修）；游戏内输入法渲染在原版权限字体系统 + 英特尔集显上可能导致显卡驱动崩溃画面冻结（1.20.x 上的坑，1.21.1 未确认）。
+  来源：GitHub issue + Changelog（2026-12-13 查）
+
+## When Dungeons Arise 可调层（2026-12-13 查）
+
+控制「一个维度只生成一个 WDA 结构」有三层，全都不用改 jar：
+
+- 配置 `config/when-dungeons-arise-common.toml` 是**逐结构参数**：每组含 `<name>Generates`（总开关）、`<name>Spacing` / `<name>Separation`（chunk 单位，spacing 必须大于 separation，调到 spacing 1 / separation 0 就是每个区块都生成）、`<name>Size`（jigsaw 迭代次数）、`<name>TransformsTerrain`（是否改造周围地形）、`<name>SpawnpointSeparation`（离 (0,0) 多远才允许生成，防止贴出生点）、`<name>MapTrades`。
+  来源：GitHub 配置样例 `nico7731/config/…when-dungeons-arise-common.toml`（2026-12-13 查）
+- 结构集 `data/dungeons_arise/worldgen/structure_set/minor_structures.json` 是 `minecraft:random_spread`，`spacing 25 / separation 20`，含 25 个结构各带 weight（权重 1–3）。
+  来源：GitHub `Aureljz/WhenDungeonsArise--Forge` master 源码（2026-12-13 查）
+- 群系限制是 datapack tag：`data/dungeons_arise/tags/worldgen/biome/has_structure/<structure>_biomes.json`（`replace` + `values`，各结构 tag 内容不同），可整表替换。作者自述 structure layout / loot / mobs 的进一步定制走 datapack。
+  来源：同上 + CurseForge 描述（2026-12-13 查）
+- 规模口径：官方描述「30+ unique structures」，作者把结构分成 minor / fortified / jungle / heavenly / campsite 等几组，每组有自己的生成参数。
+  来源：CurseForge 描述 + 配置分组名（2026-12-13 查）
+
+### 生成判定怎么算（读源码，2026-12-13）
+
+- **1.21.1 的 2.1.68 jar 里只有两个 structure_set，没有 config toml、没有 Config 类**：`major_structures` 32 个结构、`spacing 50 / separation 45`（salt 88371663）；`minor_structures` 6 个（fishing_hut / wishing_well / jungle_tree_house / bathhouse / abandoned_temple / lighthouse）、`spacing 45 / separation 40`（salt 342415935）。注册表里 `dungeons_arise:` 命名空间共 **40** 个结构（有 2 个不在任何 set 里）。
+  来源：jar 内文件 + 实测（`Registry` 枚举）（2026-12-14）
+- ⚠️ 更正：之前记的「major 9 个 spacing 100/80、minor 25 个 25/20」以及「每个结构有 Generates / Spacing / SpawnpointSeparation / TransformsTerrain 配置项」都是 **master 分支（Forge 1.20 代码线）**的东西，2.1.68 已经没有了。要在 1.21.1 上改生成参数，只能覆盖 datapack 的 `structure_set/*.json` 和 `tags/.../has_structure/*_biomes.json`。
+  来源：对比 GitHub master 与 2.1.68 jar（2026-12-14）
+- **地形门槛写死在每个结构的 Java 类里**（`isFeatureChunk`），数据层改不了：取该 chunk 角点的 `WORLD_SURFACE_WG` 高度和地表首个方块——陆地结构要求 `topBlock.getFluidState().isEmpty()`（`shiraz_palace`、`mining_system`、`abandoned_temple` 等），水上结构要求**非空流体**（`undead_pirate_ship`、`illager_galley`、`illager_corsair`）。
+  来源：同上 `structures/**/*.java`（2026-12-13 查）
+- **高度门槛按结构各写各的**：`shiraz_palace` 要求 `landHeight < 75`，其它结构（如 `mining_system`）没有高度门槛。
+  来源：同上（2026-12-13 查）
+- **结构起点 Y 是从地表算的固定偏移**：`shiraz_palace` = 区块中央 `WORLD_SURFACE_WG` 之上 8 格，`mining_system` 之上 10 格，`undead_pirate_ship` 走 heightmap placement 贴水面；三者 generation step 都是 `SURFACE_STRUCTURES`，地下结构也是从地表起点往下长。
+  来源：同上（2026-12-13 查）
+- 群系限制举例：`shiraz_palace_biomes` = `minecraft:desert` + `#minecraft:has_structure/desert_pyramid`；`abandoned_temple_biomes` = `#is_taiga` + `#is_hill` + `#is_mountain`；`mining_system_biomes` = 丛林/森林/针叶林 + desert/plains/savanna 等九项。
+  来源：同上 `tags/worldgen/biome/has_structure/*.json`（2026-12-13 查）
+- ⚠️ 上面读的是 **master 分支（Forge 1.20 代码线）**，1.21.1 版没逐行核对；`StructureFeature` → `Structure` 的 API 换了，判定逻辑大概率一致但要现场验。
+  来源：同上（2026-12-13 查）
+
+### 实测（本机 1.21.1 NeoForge 21.1.268 + WDA 2.1.68，2026-12-14）
+
+探针：`dungeon-manager/src/main/java/com/mcpack/dungeonmanager/debug/WdaProbe.java` + `WdaBorderProbe.java`，开关 `-Ddungeonmanager.probe=border`，证据 `mcpack-dev/dungeon-manager/evidence/wda-probe/`。
+
+- 空岛（void）主世界：40 个 WDA 结构全部 `not found`，而且都是 **0 ms** 返回——没有地形就没有候选点，locate 直接空转结束。
+- 自建副本维度（`RaidDimensionFactory.create`，overworld multi-noise + seed 20261213）：**37/40 找得到**；最近的 `wishing_well` 659 格，最远 `keep_kayra` 10731 格。半径参数 3 时多数找不到（只扫几个格子），半径 24 才基本全中。
+- 单结构 `findNearestMapStructure` 耗时 **0–9315 ms**（`coliseum` 9315 ms、`scorched_mines` 8300 ms、`bandit_towers` 7108 ms；近处的 0–70 ms）。`monastery` 在半径 3 下花了 13746 ms 才找到（dist 848）。→ 不能在服务端 tick 里同步跑。
+- 结构水平外接尺寸实测（bbox）：`mechanical_nest` 228×227、`plague_asylum` 224×220、`mining_complex` 215×209、`foundry` 192×187、`bandit_towers` 167×183、`thornborn_towers` 165×187、`shiraz_palace` 144×144、`illager_campsite` 174×159、`bandit_village` 103×133、`monastery` 54×84、`wishing_well` 16×16。
+- 续：`undead_pirate_ship` 63×48（高 31）、`illager_corsair` 63×48（高 31）——来源：实例 `logs/2026-12-14-*.log.gz` 里 `placement for dungeons_arise:<结构>: ... bbox 63x48x31`（2026-12-14 查）。一共 13 个结构有实测尺寸，WDA 2.1.68 共 40 个。
+- **世界边界是按维度独立的**：`overworld.getWorldBorder() == raid.getWorldBorder()` 为 false；把 raid 边界设成 center (16.5, 848.5) / size 512 后，主世界边界仍是 5.9999968E7。→ 「边界跟着结构走」不需要 DimWorldBorder。
+- **512×512 框里混着原版结构**：扫 1024 个 chunk（STRUCTURE_STARTS，12.4 s）数出 `mineshaft` 7、`trial_chambers` 2、`ruined_portal` 1、`trail_ruins` 1、`village_plains` 1、`monastery` 1。→ 「一个维度一个建筑」得先把原版结构在副本维度里禁掉，WDA 的参数管不了这个。
+- `Heightmap.WORLD_SURFACE` 在只生成到 `STRUCTURE_STARTS` 的 chunk 上返回 **-64**（默认值），量「结构悬不悬空」必须把 chunk 生成到 FULL 再取高度。
+- **datapack 覆盖 WDA 的 structure_set 生效**（实测：把 `major_structures` 只留 `monastery`、spacing 从 50 压到 16/separation 12，`minor_structures` 的 spacing 拉到 500/450；结果 shiraz_palace / bandit_towers / plague_asylum 三个 locate 立刻 `not found 0 ms`，说明覆盖真的替掉了 mod 自带的那份）。文件放 `saves/<world>/datapacks/<name>/data/dungeons_arise/worldgen/structure_set/*.json`，`pack_format` 48。
+- **结构集列表是每 level 一份，不是全局**：`ChunkGeneratorStructureState.createForNormal(RandomState, seed, BiomeSource, HolderLookup<StructureSet>)` 把过滤后的列表存进 `possibleStructureSets`，`ServerChunkCache#getGeneratorState()` 拿得到；过滤条件只有「这套结构集的群系能不能出现在这个维度的 biome source 里」。
+- **按副本裁剪结构池已实现并实测**（`MixinChunkGeneratorStructureState` + `RaidCuration`）：注入 `createForNormal` HEAD，剪完用反射调私有构造器（`RandomState, BiomeSource, long, long, List`）造新 state 并 `setReturnValue`。实测同一存档两局，白名单 monastery / plague_asylum 分别 `possibleStructureSets = 1`（原 19 个），非白名单结构 locate `not found 0 ms`。证据 `mcpack-dev/dungeon-manager/evidence/wda-curation/`。
+- 同一实验的耗时对比（同种子 20261213、同目标 monastery）：locate **13746 ms → 6912 ms**；扫 512 框里 1024 个 chunk **12433 ms → 2788 ms**；框里目标结构只剩 **1 个**（原版结构照旧：`mineshaft`×7、`trial_chambers`×1、`shipwreck`、`buried_treasure`、`ruined_portal`、`swamp_hut` 各 1）。
+  → 结论：收 narrow 结构池 + 压 spacing 有效（折半），但**剩下的秒数在群系/地形门槛上**——monastery 在原点附近没有合法落点，照样要扫到 701 格才命中。
+  来源：实测（同一探针两次跑，2026-12-14）
+- **海档结构离出生点 1122 格（2026-12-14 实测）**：`raid_1`（seed `-8864414581909662764`，白名单只放 `dungeons_arise:illager_galley`），撤离仓出生点 `(0, 63, 0)`，玩家 `/locate structure dungeons_arise:illager_galley` 最近命中 **1122 格**。
+  → 证明「白名单允许生成」不等于「生成在附近」：水上结构要 `#minecraft:is_ocean` + 地表有流体，原点附近是陆地时最近命中直接被推到上千米外。
+  来源：用户游戏内实测（2026-12-14）
+
+## 整合包当前 mods 清单（2026-12-14 实测）
+
+实例 `E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\mods\` 共 **7 个 jar**，没有别的内容 mod：
+DistantHorizons 3.4.1-1.21.1 / DungeonsArise 2.1.68 / IMBlocker 5.6.3 / LibX 6.0.15 / SkyblockBuilder 21.1.39 / default-skyblock 1.0.0 / dungeon-manager 1.0.0。
+来源：实测（目录列表）（2026-12-14）
+
+QoL / 性能层 13 个 jar 已于 2026-12-14 凌晨全部拷入 `mods/`（原 7 + 新 13 = **20 个 jar**），`mcpack-dev/qol-staging/` 留了同一份副本可回滚；**尚未进游戏实测**（拷入时游戏已退出，下次启动才加载）。
+下面的版本核对是安装前的来源记录（Modrinth API `/project/{slug}/version?game_versions=["1.21.1"]&loaders=["neoforge"]`，2026-12-14 查）：
+
+| mod | 最新 1.21.1-neoforge 构建 | 日期 | 许可 |
+|---|---|---|---|
+| EMI | 1.1.24+1.21.1+neoforge | 2026-05-13 | MIT |
+| JEI | 19.76.1.484 | 2026-11-29 | MIT |
+| Jade | 15.11.0+neoforge | 2026-12-08 | CC-BY-NC-SA-4.0 |
+| AppleSkin | 3.0.9+mc1.21 | 2026-04-01 | Unlicense |
+| Mouse Tweaks | 1.21-2.26.1-neoforge | 2024-08-17 | BSD-3-Clause |
+| Xaero's Minimap | neoforge-1.21.1-26.6.0 | 2026-10-05 | ARR |
+| Xaero's World Map | neoforge-1.21.1-1.47.0 | 2026-10-05 | ARR |
+| ModernFix | 5.28.0+mc1.21.1 | 2026-11-28 | LGPL-3.0 |
+| FerriteCore | 7.0.3-neoforge | 2026-01-25 | MIT |
+| EntityCulling | 1.12.3 | 2026-12-08 | tr7zw Protective License |
+| ImmediatelyFast | 1.6.15+1.21.1-neoforge | 2026-10-13 | LGPL-3.0+ |
+| Sodium | mc1.21.1-0.8.15-neoforge | 2026-12-08 | Polyform Shield 1.0.0 |
+| Iris | 1.8.14-beta.1+1.21.1-neoforge | 2026-06-13 | LGPL-3.0 |
+| Clumps | 19.0.0.1 | 2024-08-13 | MIT |
+| Sophisticated Backpacks | 1.21.1-3.26.27.2292 | 2026-12-11 | ARR |
+| Controlling | 19.0.7 | 2026-11-28 | MIIT→MIT |
+| BetterF3 | 11.0.3 | 2024-11-04 | MIT |
+
+- **实装与上表的差异**：Jade 取的是 release `15.10.6+neoforge`（`15.11.0+neoforge` 是 beta，跳过）。
+  来源：Modrinth API version_type 字段 + 已拷入的 jar 文件名（2026-12-14）
+- **新装 13 个 jar（实装清单）**：`emi-1.1.24+1.21.1+neoforge` / `modernfix-neoforge-5.28.0+mc1.21.1` / `ferritecore-7.0.3-neoforge` / `entityculling-neoforge-1.12.3-mc1.21.1` / `ImmediatelyFast-NeoForge-1.6.15+1.21.1` / `sodium-neoforge-0.8.15+mc1.21.1` / `iris-neoforge-1.8.14-beta.1+mc1.21.1` / `appleskin-neoforge-mc1.21-3.0.9` / `Jade-1.21.1-NeoForge-15.10.6` / `MouseTweaks-neoforge-mc1.21-2.26.1` / `Controlling-neoforge-1.21.1-19.0.7` / `Searchables-neoforge-1.21.1-1.0.2`（Controlling 的必选依赖）/ `Clumps-neoforge-1.21.1-19.0.0.1`。
+  来源：实测（`mods/` 目录列表 + Modrinth 下载 + zip 完整性校验）（2026-12-14）
+- 依赖核对结果（读各自 `META-INF/neoforge.mods.toml`）：除 Controlling → `searchables` 外，其余新装 mod 的必选依赖只有 `neoforge` / `minecraft`，没有别的要补。
+  来源：实测（jar 内 toml 解析）（2026-12-14）
+
+- slug `inventory-sorter` / `travelers-backpack` 在 Modrinth 404（这两个名字不是当前 slug）。
+  来源：同上（2026-12-14 查）
+- 许可注意：Jade 是 **CC-BY-NC-SA**（收费变现就不能用）、Xaero 两件是 **ARR**（只能原样装）、Sodium 是 Polyform Shield、EntityCulling 是 tr7zw 保护性许可——都按 D-028 的口径判定。
+  来源：Modrinth `/v2/project/{slug}` license 字段（2026-12-14 查）
+
+## 结构包许可（借建筑前必须过这一关）
+
+- **MVS - Moog's Voyager Structures**：许可 **MIT**，支持 1.21.1 + NeoForge，130+ 原版风格结构，948 万下载，最新 5.2.1（2026-12-09 发布）。
+  来源：Modrinth API `/v2/project/moogs-voyager-structures`（2026-12-14 查）
+- **When Dungeons Arise（我们定的第一版副本来源）**：许可 **All Rights Reserved**。整包装进整合包没问题，但**不能抠它的结构文件改/重新打包**。
+  来源：Modrinth API `/v2/project/when-dungeons-arise`（2026-12-14 查）
+- **Explorations**：**CC-BY-NC-ND-4.0** —— NC 挡商用变现、ND 挡改动，两个都踩，别碰。
+  来源：同上（2026-12-14 查）
+- **Towns and Towers / Wabi-Sabi Structures**：**CC-BY-NC-SA** —— 禁商用 + 传染，同样别碰。
+  来源：同上（2026-12-14 查）
+- **Structory**：自定义许可 `Stardust Labs License`，**Formations**：All Rights Reserved —— 都要逐个读原文才能确定能不能改。
+  来源：同上（2026-12-14 查）
+
+判定口径：**MIT / Apache / CC0 / CC-BY** 可以拿结构改并打包（留署名）；**ARR** 只能原样装；**ND** 一律不能改；**NC** 一旦整合包涉及收费就不能用。
+
+## 地形放大 mod（2026-12-14 查，Modrinth API）
+
+| 项目 | 下载 | 1.21.1 | 加载器 | 许可 |
+|---|---|---|---|---|
+| Tectonic | 18,352,342 | ✅ | datapack / fabric / forge / neoforge / quilt | **MIT** |
+| Terralith | 25,709,217 | ✅ | 同上 | Stardust Labs License |
+| Continents | 1,424,995 | ✅ | 同上 | Stardust Labs License |
+
+- 三个都同时提供 datapack 形态，也就是说可以纯数据方式塞进存档。**未确认**：Tectonic 到底是替换 vanilla 的 `minecraft:overworld` noise settings，还是新增一套自带 settings——替换的话所有维度会一起变雄伟，没法「这个副本雄伟、那个副本常规」。
+  来源：Modrinth `/v2/project/{tectonic,terralith,continents}`（2026-12-14 查）
+- **Tectonic 1.21.1 是全局替换**（2026-12-15 解包 `tectonic-datapack-3.0.25.zip`，Modrinth 项目 `lWDHr9jE`）：覆盖 `data/minecraft/worldgen/noise_settings/overworld.json` + 20 个 `data/minecraft/worldgen/density_function/*` + 3 个 `data/minecraft/worldgen/noise/*`，自带 `data/tectonic/` 下 99 个 density_function、43 个 noise；`noise` 块仍是 `min_y -64 / height 384`，不覆盖 `dimension_type`。也就是说装上去就是「所有引用 `minecraft:overworld` noise settings 的维度一起变」；想按副本分档得把它那套数据抄进自己的命名空间（MIT 许可），而且要连 density_function 一起搬。
+  来源：Modrinth API + `unzip -l` / 读 json（2026-12-15）
+- **原版 1.21.1 自带独立的 `minecraft:amplified` noise settings**：官方名 client jar 里有 `data/minecraft/worldgen/noise_settings/amplified.json`（109,430 字节），放大化 world preset 就是 `biome_source: multi_noise preset overworld` + `settings: minecraft:amplified`——群系源和普通世界同一套，只有密度函数不同。
+  来源：解包 `mc-1.21.1-official-client.jar`（2026-12-15）
+- 副本维度的噪声设置**写死在 `RaidDimensionFactory.createInternal`**：`noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD)`（群系源固定是 `multi_noise preset minecraft:overworld`）。按副本切地形档只需要把这一行改成按 `RaidSpec` 字段选 holder。
+  来源：源码走查 `RaidDimensionFactory.java` 77–85 行（2026-12-15）
+- **同赛道其它候选（2026-12-15 Modrinth/CurseForge 查）**：`FT's Geology`（1.21.1 NeoForge、无必需依赖，**GPL-3.0-or-later**，把世界高度抬到 960 并加火山/间歇泉，有 Terralith 适配）；`ReTerraForged: From the Ashes`（1.21.1 NeoForge，要求 NeoForge 21.1.201+，复原 TerraForged 的大陆/山脉/侵蚀，Modrinth 搜不到，只在 CurseForge 见到）。Tectonic 3.0.28-neoforge-21.1（1.21.1）有必需依赖 Lithostitched（MIT，Modrinth 项目 `XaDC71GB`）。
+  来源：Modrinth API `/v2/project/fts-geology`、`/v2/version/n4iyW7aB`、`/v2/search` + CurseForge 项目页（2026-12-15）
+- WDA 结构位置跟着群系和地形门槛走：第三方 seed map（minecraft-guides）作者实测说，换 Terralith 能对上（1,500 点 4 处不一致），**Tectonic 这种改群系/地形的对不上**——可作为「雄伟档上 WDA locate 命中率会变」的旁证，但不算本项目实测。
+  来源：`minecraft-guides.com/tools/when-dungeons-arise-seed-map`（2026-12-15 抓）
+- **FT's Geology 不是数据包式地形**（2026-12-15 解包 `fts-geology-0.9.10-neoforge-1.21.1.jar`）：jar 里没有任何 `worldgen/noise_settings` / `dimension_type` / world preset 文件，地形逻辑在 Java 类里（`com/jeladastudios/ftsgeology/worldgen/*`）；`META-INF/neoforge.mods.toml` 写 `license="MIT"`，Modrinth API 标 `GPL-3.0-or-later`，两处不一致。Tectonic 的 1.21.1 数据包形态（`noise_settings/overworld.json` + density_function 覆盖）才是能按副本挂的那种。
+  来源：下载解包 + Modrinth API `/v2/project/fts-geology`（2026-12-15）
+
+## dungeonmanager 调试残留（源码走查，2026-12-14）
+
+- `ServerEvents.onPlayerJoin`（`mcpack-dev/dungeon-manager/src/.../ServerEvents.java`）挂 `PlayerLoggedInEvent`，每次玩家进世界：① 强切 `CREATIVE`；② 背包里没有 `raid_portal` 就塞 **5 个**；③ 沿视线前方 3 格 `setBlockAndUpdate` 摆一个副本终端方块。代码注释自标「测试期临时行为……TODO 分配前删掉，或者改成配置开关」。
+  来源：源码走查（2026-12-14）
+- 这就是「每次进游戏身上多 5 个副本终端」的直接原因；②③ 还会让出生点前的方块和创造模式跟着变。
+
+## 运行时新建维度的坑（2026-12-14 实测 + 反编译确认）
+- **直接往 `MinecraftServer.levels` 里 `put` 的维度不会被 tick**。`MinecraftServer.tickChildren` 遍历的是 `getWorldArray()` 返回的**缓存数组**，只有 `markWorldsDirty()`（NeoForge 打的 `@Deprecated` 方法，体内就是 `worldArrayMarker++`）会让缓存失效。不调用的话新维度从头到尾没 tick 过一帧。
+  表现：维度里**生物完全不动**（`Entity.tickCount` 永远是 0）、**方块拆不掉**、**生物挨打只有第一下有反应**（无敌帧只在 tick 里递减，所以永不消失）。
+  来源：反编译 `neoforge-21.1.268-client.jar` 的 `MinecraftServer.tickChildren` / `getWorldArray` / `markWorldsDirty`（2026-12-14）+ 游戏内实测：修前探针连续 8 次输出 `cow#7 tick=0`，修后用户确认「解决了」。
+- 排查时好用的两个判据（都对也不代表维度在 tick）：`ServerLevel.isPositionEntityTicking(pos)` 和 `shouldTickBlocksAt(chunkLong)` 为 true 只说明 `DistanceManager` 有票据，跟 level 有没有被 tick 是两件事。
+- **新区块生成极慢**：运行时新建维度后第一次 `level.getChunk(0,0)` 实测 **19.4 秒（无 Distant Horizons）/ 33.4 秒（有 DH）**，直接把服务器顶到「Can't keep up! Running ~21s or 421 ticks behind」。耗时不在方块放置（600 个方块用 `UPDATE_CLIENTS` 建完 < 1s），在区块生成本身；测试实例装了 DungeonsArise 等 27 个 mod。
+  - 来源：`dungeon-manager` 日志 `extraction pod built ... (chunk N ms, blocks N ms)`（2026-12-14 实测）
+
+- **准备期搭的撤离舱会被地形盖回去，而且旧判定查不出来**（2026-12-14 实测）：日志里 `pod built ... spawn (-2260.5, 83.0, 818.5)`、自检 `smooth_stone`，但 6 秒后传送前再查同一个坐标是 `Block{minecraft:oak_leaves}`。原因同 D-035：准备期维度里没玩家、区块被卸载，地形重新生成时结构自带的树长回舱体位置。旧代码只在 `foot.isAir()` 时补搭，树叶不是空气所以放过 → 玩家落进树叶里，一个舱体都看不到。
+  修法：① 判定改成 `!RaidPod.isPodMaterial(foot)`（不是我自己的方块就重搭）；② 搭完舱立刻 `ServerLevel.setChunkForced(x>>4, z>>4, true)`，传送后再放开，让准备期区块不被卸载。
+  来源：`logs/latest.log` 20:06:31–20:06:37 三段日志 + 修复（2026-12-14）
+
+## WDA 2.1.68 每个结构的箱子与产出（2026-12-14 解包实测）
+
+方法：解 `DungeonsArise-1.21.1-2.1.68-release.jar`，解析 `data/dungeons_arise/structure/**/*.nbt`（自带 NBT reader）统计方块实体里的 `LootTable` 与 `mob_spawner` 的 `SpawnData`，再按 `loot_table/chests/<结构>/*.json` 的 `pools[].entries[].weight` 算单箱期望。脚本 `mcpack-dev/wda-content/scan_wda.py` / `scan_loot2.py`，结果 `wda_scan.json` / `wda_loot.json` / `wda_perchest.json`。
+
+口径：**池箱数 = 模板池总和，是上界**，一局 jigsaw 只用其中一部分，单局实际数量未实测（可能差 2 倍以上）。
+
+| 结构 | 模板数 | 池箱数 | 单箱期望件数 | 刷怪笼 | 每箱期望最高的货（个/箱） |
+|---|---|---|---|---|---|
+| monastery | 20 | 6 | 9.8 | 无 | 蜂蜜块 1.03 / 青金石 0.65 / 铁锭 0.35 |
+| undead_pirate_ship | 7 | 28 | 19.3 | 骷髅×2、海豚 | 火药 3.77 / 铁锭 2.00 / 金锭 1.14 / 钻石 0.79 |
+| illager_corsair | 5 | 15 | 9.7 | 卫道士 | 火药 1.35 / 铁锭 1.08 |
+| wishing_well | 7 | **0** | — | 无 | 无（只有 5 个 area_effect_cloud） |
+| illager_campsite | 21 | 9 | 28.6 | 无 | 羊毛 4.40 / 胡萝卜 1.39 / 铁锭 0.67 |
+| bandit_village | 33 | 28 | 42.6 | 疣猪兽 | 铁锭 6.70 / 金锭 3.58 |
+| shiraz_palace | 42 | 122 | 33.0 | 骷髅、卫道士、尸壳、牛、凋灵骷髅、洞穴蜘蛛 | 铁锭 5.35 / 金锭 5.17 / 钻石 3.67 / 绿宝石 1.83 |
+| bandit_towers | 26 | 93 | 41.6 | 烟花、卫道士、骷髅 | 铁锭 7.43 / 金锭 3.59 / 钻石 0.20 |
+| thornborn_towers | 34 | 25 | 22.6 | 骷髅、幻翼、女巫 | 铁锭 4.81 / 青金石 1.91 / 绿宝石 1.53 / 经验瓶 0.90 |
+| foundry | 47 | 13 | 18.6 | 烈焰人、岩浆怪、猪灵蛮兵、凋灵骷髅、疣猪兽、幻翼 | 金矿 6.78 / 钻石 4.20 / 下界合金碎片 0.96 |
+| mining_complex | 61 | 191 | 5.9 | 骷髅×6、卫道士 | 铁锭 0.37 / 钻石 0.23（单箱最薄） |
+| plague_asylum | 33 | 26 | 27.8 | 唤魔者尖牙、骷髅、凋灵骷髅、女巫、尸壳 | 铁锭 7.60 / 金锭 2.64 / 金胡萝卜 0.85 |
+| mechanical_nest | 160 | 90 | 28.9 | 药水、骷髅、僵尸、凋灵骷髅、劫掠兽 | 金锭 5.51 / 铁锭 4.91 / 钻石 3.43 / 金苹果 1.84 |
+| keep_kayra | 10 | 84 | 30.2 | 骷髅、凋灵骷髅、史莱姆 | 金锭 8.72 / 铁锭 4.72 / 绿宝石 4.08 / 钻石 3.50 |
+| kisegi_sanctuary | 23 | 138 | 11.5 | **试炼刷怪笼×12**（骷髅5/凋灵骷髅4/蜘蛛2/洞穴蜘蛛1；见下） | 金锭 1.32 / 经验瓶 1.15 / 绿宝石 1.02 |
+| illager_fort | 21 | 46 | 18.6 | 洞穴蜘蛛 | 铁锭 3.12 / 经验瓶 1.89 / 烟花 1.29 |
+| bathhouse | 20 | 91 | 13.2 | 尸壳、骷髅、青蛙 | 胡萝卜 1.66 / 甜菜根 1.50 / 苹果 1.50 |
+
+三个零战利品结构（都是小体量，按体量分档会被当成小档副本）：`wishing_well`（0 箱 0 怪）、`coliseum`（0 箱，1 幻翼刷怪笼 + 1 骷髅实体——MC百科说是「骑幻翼的带甲骷髅」刷怪笼，周围还生成带甲骷髅，击杀有绿宝石/钻石掉落，不是纯空壳）、`illager_castle`（0 箱 0 怪 0 笼，**没有 `worldgen/structure/illager_castle.json`，2.1.68 里根本刷不出来**，只剩模板和 template_pool 了）。
+`monastery` 只有 1 铁傀儡 + 1 村民、`illager_campsite` 只有 4 个巡卫实体（无刷怪笼）——「打」的环节是空的。`kisegi_sanctuary` 138 箱不是空的：它有 12 个**试炼刷怪笼**（`trial_spawner`，原先只数 `mob_spawner` 漏了它，2026-12-14 用户指出后补）。
+⚠️ 上面统计的「刷怪笼」只数了 `minecraft:mob_spawner`，**漏了 `minecraft:trial_spawner`**：全 mod 只有 `kisegi_sanctuary`（12 个）有；`infested_temple` 有 5 个（不在池）。kisegi 的 12 个试炼笼：骷髅 5 处（`total_mobs` 合计 39 只/单次激活）、凋灵骷髅 4 处（17）、蜘蛛 2 处（8）、洞穴蜘蛛 1 处（16），normal/ominous_config 各带 `loot_tables_to_eject`（`dungeons_arise:spawners/kisegi_sanctuary/*`）。击杀计数按实体 id 走，试炼笼刷的怪跟普通笼一样算。
+刷怪笼里有非生物用例：`bandit_village` / `bandit_towers` 的 `minecraft:firework_rocket`、`plague_asylum` 的 `evoker_fangs`、`mechanical_nest` 的 `potion`，是机关不是怪。
+来源：实测（解包 jar + 解析 922 个模板 nbt + 205 张 loot 表）（2026-12-14）
+
+### 群系门槛：末地专属 / 空 tag（2026-12-15 解包实测）
+
+副本维度用的是主世界 multi-noise 群系源（`NoiseGeneratorSettings.OVERWORLD`），结构只有在 `tags/worldgen/biome/has_structure/<name>_biomes` 与主世界群系有交集时才可能 locate 到。反例：
+- `aviary`（幻梦塔楼）的 tag 只有 `minecraft:end_midlands` / `minecraft:end_highlands` → **末地专属**，主世界群系维度里永远找不到（实测日志 `locate dungeons_arise:aviary -> not found (0 ms)`，pod 退回 (0,0)）。
+- `mining_system` 的 `biomes` tag 是空 `values` → 任何维度都不生成。
+- 其余 38 个结构的 biome tag 都含主世界群系（`heavenly_*` 是 y=200 悬空结构，另见 D-032）。
+
+### 敌对刷怪笼的量化（同一次解包，2026-12-14）
+
+按 `SpawnCount / ((MinSpawnDelay+MaxSpawnDelay)/2) × 36000` 算 30 分钟单笼理论上限，再乘 0.3 当「玩家实际能杀到的」。只数敌对生物，`firework_rocket` / `potion` / `evoker_fangs` / `dolphin` / `cow` 这些非敌对或机关笼已排除。
+
+| 结构 | 敌对笼 | 30min 理论上限 | ×0.3 | 组成 |
+|---|---|---|---|---|
+| shiraz_palace | 13 | 4104 | 1231 | 骷髅3/尸壳4/凋灵骷髅3/卫道士1/洞穴蜘蛛2 |
+| bandit_towers | 7 | 1698 | 509 | 骷髅6/卫道士1 |
+| thornborn_towers | 7 | 2016 | 605 | 骷髅5/幻翼1/女巫1 |
+| foundry | 8 | 2392 | 718 | 烈焰人/岩浆怪2/猪灵蛮兵/凋灵骷髅2/疣猪兽/幻翼 |
+| mining_complex | 7 | 1504 | 451 | 骷髅6/卫道士1 |
+| plague_asylum | 5 | 3072 | 922 | 骷髅2/凋灵骷髅/女巫/尸壳 |
+| mechanical_nest | 6 | 2325 | 697 | 骷髅3/僵尸/凋灵骷髅/劫掠兽 |
+| bandit_village | 2 | 576 | 173 | 疣猪兽2 |
+| undead_pirate_ship | 2 | 576 | 173 | 骷髅2 |
+| illager_corsair | 1 | 288 | 86 | 卫道士1 |
+| keep_kayra | 9 | 1059 | 318 | 骷髅7/凋灵骷髅/史莱姆 |
+| illager_fort | 4 | 1152 | 346 | 洞穴蜘蛛4 |
+| bathhouse | 2 | 528 | 158 | 尸壳/骷髅 |
+| monastery / illager_campsite | 0 | — | — | 无刷怪笼（kisegi_sanctuary 另有 12 个试炼刷怪笼，单列在上面） |
+
+机关笼的真实参数（不是怪，别算进击杀）：`plague_asylum` 的 `evoker_fangs`（SpawnCount 10 / delay 1–10 tick / range 3）、`mechanical_nest` 6 个 `potion`（count 3 / delay 10–20 / range 4）、`bandit_village` 和 `bandit_towers` 的 `firework_rocket`（count 3 / delay 24000 / range 16）。
+来源：实测（同上解包）（2026-12-14）
+
+### ⚠️ 上表的「敌对笼数」低估了：多数副本的怪是 jigsaw 动态放的（2026-12-14 修正）
+
+模板池里固定的刷怪笼只是**池子里的候选**，实际数量由 jigsaw 连接点决定。`illager_corsair` 是最好的例子：模板池里只有 1 个 `vindicator_spawner` 模板，但船体两半上共有 **14 个**指向 `aquatic/illager_corsair/illager_corsair_spawners` 的连接点（part_0：`ranged_pillager` ×7 + `vindicator` ×1 + `evoker` ×1；part_1：`ranged_pillager` ×5）。那个 pool 里三个元素等权重（`evoker_0` / `vindicator_spawner_0` / `pillager_0`）。
+
+**实测（2026-12-14，用户进本数过）**：一局里 **12 个掠夺者 + 1 个唤魔者 + 1 个卫道士刷怪笼**，14 个位全被填满。
+→ 说明实际选择**不是等概率三选一**：按等概率算，12/14 全是掠夺者的概率只有 7.6e-5。掠夺者占了绝对多数（推测是 `evoker_0` / `vindicator_spawner_0` 这两个模板放置失败后回退到 pillager，具体机制没查）。
+来源：实测（解析 `illager_corsair_part_0/1.nbt` 的 jigsaw `pool` 字段 + `template_pool/aquatic/illager_corsair/*.json` + 用户游戏内点数）（2026-12-14）
+
+教训：要算「这个副本单局有多少怪」，不能数模板池里的刷怪笼，得数 **jigsaw 连接点的 `pool` 指向**；而且**不能假设 pool 里等权重就等于等概率**——放置成功率会大幅倾斜结果，只有实测才算数。
+
+
+### 顺带发现的计价基线问题（待复核，未见结论）
+
+`mcpack-dev/price-baseline/prices.json` 里 `gold_nugget = 945`、`golden_carrot = 7566`、`glistering_melon_slice = 7563`，而 `gold_ingot = 150`——金粒按 1/9 应该是 17 左右，金胡萝卜（8 金粒 + 胡萝卜）不该到 7566。说明配方推导在这条链上有环或方向错，凡涉及金粒的成品价全部被抬高（金胡萝卜在 WDA 的 supply 表里权重不低，会污染按价值排序的结论）。
+来源：读 `prices.json` / `anchors.json`（2026-12-14），根因未定位
+
+### 界面文案规范：现成的「别解释」权威口径（2026-12-14 查）
+
+用户问「AI 写的界面文案总爱加解释、画蛇添足，有没有规范可依」。三类可直接用，都是老规范，本来就在禁这件事：
+
+- **Microsoft《User Interface Text》**（Win32 UX Guide）：原话「be explicit wherever necessary, but don't be redundant and **don't explain the obvious**」；「Avoid over-communication… **What doesn't add subtracts**」；静态文字按倒金字塔写，细节丢 Help 链接而不是塞在界面上。Visual Studio 的 UX 指南同一句：「Don't explain the obvious. Unless it is absolutely needed, do not include instructional text.」
+- **GOV.UK《Writing for user interfaces》**：「there's usually no need to say 'This is the total cost'. Just say 'Total cost'」；错误提示不说「You have entered the wrong password」，说「Wrong password」。
+- **NN/g**：命令文案 2–4 个词，「avoid overexplaining commands」；microcopy 定义是少于 3 句。
+
+专治「AI 味」的那份是 **Wikipedia《Signs of AI writing》**（WP:AISIGNS，有中文版《Wikipedia:AI生成文的特徵》），但它是**症状清单不是规范**，页面自己写明「descriptive, not prescriptive」，并警告「别只把这些符号当问题去改，那样只会让检测更难」。跟界面文案对得上的症状：三段式排比、过度加粗、破折号补充说明、「这不只是 X，而是 Y」、把「为什么这很重要」硬塞进正文、聊天式寒暄（「希望这有帮助」「如需更多细节请告诉我」）漏进成品。
+
+- 来源：learn.microsoft.com/en-us/windows/win32/uxguide/text-ui ｜ gov.uk/service-manual/design/writing-for-user-interfaces ｜ nngroup.com/articles/ui-copy ｜ en.wikipedia.org/wiki/Wikipedia:AISIGNS（2026-12-14 查）
+
+## 实体掉率（2026-12-14 实测）
+
+- **WDA 2.1.68 静态实体不丢手里的主手武器**（`illager_campsite` 实测）：9 个 campsite 模板里 3 个静态实体的 NBT 全部 `HandDropChances[主手] = 0.0`——2 个掠夺者的弩（含 1 把多重射击 I + 快速装填 II）和 1 个卫道士的铁斧，击杀后**永不掉落**。弩在 campsite 里的唯一来源是箱子（0.056/箱）。
+  来源：实测（解包 WDA jar，解析 `data/dungeons_arise/structure/illager_campsite/*.nbt` 实体 NBT 的 `HandItems` / `HandDropChances`）（2026-12-14）
+- **1.21.1 原版掠夺者 100% 主手持弩**（`Pillager.populateDefaultEquipmentSlots` 无条件 `setItemSlot(MAINHAND, CROSSBOW)`）；其死亡 loot 表 `entities/pillager.json` 只有灾厄瓶一条（队长），**没有弩条目**；主手物品掉率 = `Mob.handDropChances` 默认 **8.5%**（主/副手各 0.085）。「掠夺者 45% 掉弩」在 1.21.1 不成立（旧版本数值，1.21.1 已改走装备掉率路径）。
+  来源：实测（反编译 1.21.1 官方名 client jar 的 `Pillager` / `Mob` + client jar 内原版 loot 表）（2026-12-14）
+
+## 存储类 mod 候选（2026-12-15 查）
+
+用户 2026-12-15 提「存储仓库需要一个 mod 了」。查询口径 Modrinth API `/v2/project/{slug}/version?game_versions=["1.21.1"]&loaders=["neoforge"]`：
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 |
+|---|---|---|---|---|---|---|
+| Storage Drawers | storagedrawers | 1.21.1-13.11.4 | 2025-09-14 | MIT | 4,521,468 | 无 |
+| Functional Storage | functional-storage | 1.21-1.5.7 | 2026-06-01 | MIT | 1,213,352 | 必选 Titanium（MIT） |
+| Tom's Simple Storage | toms-storage | 1.21-2.4.2 | 2026-08-30 | MIT | 21,950,492 | 无必选（5 个都是 optional） |
+| Simple Storage Network | simple-storage-network | 1.21.1-1.13.2 | 2026-08-23 | ARR | 500,300 | 无 |
+| Refined Storage | refined-storage | 2.0.9 | 2026-06-07 | MIT | 3,280,955 | 无 |
+| Iron Chests | iron-chests | 1.21.1 neoForge 无版本（0 个） | — | GPL-3.0 | 2,962,963 | — |
+
+- Storage Drawers 最新 jar：`StorageDrawers-neoforge-1.21.1-13.11.4.jar`（1,131,420 字节，sha1 `b8e11e3d1fd63fd1a0d9277ec3f966c7e5cff385`）；Functional Storage：`functionalstorage-1.21.1-1.5.7.jar`（776,635，sha1 `19ed7ed8edfddf26c5fc29fe66084b2c3b313981`）；Tom's：`toms_storage-1.21-2.4.2.jar`（856,803，sha1 `592af3bc4768c804c4929af16961ca2a1a916942`）。
+- 状态：Tom's Simple Storage 已按 D-054 撤下（2026-12-15 用户「换掉吧」，jar 已从 `mods/` 删、staging 留副本），换成 Refined Storage 2.0.9。D-029 已排除 Sophisticated Backpacks，同系列 Sophisticated Storage 未查未装。
+
+- **Refined Storage 2.0.9 细查（2026-12-15）**：jar `refinedstorage-neoforge-2.0.9.jar`（4,360,871 字节，sha1 `59d8e734ccb6eaab4cdf04093c55872af7a3e23a`，下到 `mcpack-dev/storage-staging/`，zip 完整）；`neoforge.mods.toml` 要求 neoforge ≥21.1.181（实例 21.1.268 满足）、无必需依赖、许可 MIT。**默认要电**：`ConfigImpl` 字节码里 `requireEnergy` 的 `define("requireEnergy", true)`，网络要 FE + Controller；jar 内没有任何发电机（block 列表只有 Controller/Cable/Disk Drive/Grid/Importer/Exporter/Autocrafter 等），包内也没有发电 mod。`config/refinedstorage-common.toml` 里 `requireEnergy` 设 false 即可免电（tooltip：「If false, networks do not need a Controller to function」），这条是配置行为、未实测。
+
+## 灾变替代 / 副本内容源候选（2026-12-15 查）
+
+用户 2026-12-15 问「除了灾变还有没有别的 mod 能做副本」。口径：Modrinth API `/v2/project/{slug}/version?game_versions=["1.21.1"]&loaders=["neoforge"]`。
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 必选依赖 | 形态 |
+|---|---|---|---|---|---|---|---|
+| Bosses of Mass Destruction Forge | bosses-of-mass-destruction-forge | 1.3.3 | 2026-07-17 | LGPL-3.0 | 4,901,139 | GeckoLib / Cloth Config / CERBON's API | 4 boss + 4 个 jigsaw 结构（2.0MB） |
+| Bosses'Rise | bossesrise | 2.1.2 | 2026-05-21 | ARR | 2,764,748 | GeckoLib | 5 个魂类 boss，项目页称各自有手搭竞技场结构（23.9MB） |
+| Mowzie's Mobs | mowzies-mobs | 1.8.2 | 2026-03-15 | 自定义许可 | 9,142,265 | GeckoLib | 项目页称 Wroughtnaut/Frostmaw/Barako 在 worldgen 时以结构生成（36MB） |
+| The Graveyard | the-graveyard-fabric | 4.0.1 | 2026-10-27 | GPL-3.0 | 5,754,450 | GeckoLib + VillagersTradingPlus | 墓地/墓穴/被占村庄 + 1 boss（Corrupted Champion）（11MB） |
+| Deadly Deadly Dungeon | deadly-deadly-dungeon | 1.0.4 | 2024-09-18 | 自定义（Limited Rights Granted） | 105,975 | 无 | 9 个随机地牢（平原/沙漠/冰原的主+小 + 三座塔），双层随机房间、钥匙分层、越往下越难；项目页说 major 地牢只在实验版 datapack 里（9.9MB） |
+| The Lost Castle | the-lost-castle | 2.1.0 | 2026-05-09 | LGPL-3.0 | 6,178,252 | 无 | 大城堡结构、无 boss（0.55MB） |
+| IDAS | idas | 1.14.0 | 2026-11-25 | ARR | 1,331,671 | 项目页要求 Integrated API + Create + Quark + Supplementaries | 重依赖，不优先（14.5MB） |
+| Dungeons and Taverns | dungeons-and-taverns | v4.4.4+mod | 2024-09-29 | ARR | 22,734,712 | 无 | 纯结构包、无 boss（1.21.1 的 mod 构建是 2024 年老版） |
+
+- **BOMD 1.3.3 jar 拆包实测**：4 个 jigsaw 结构 + 各自 structure_set、3 张箱子表（gauntlet/lich_tower/obsidilith）+ 2 张实体表；biome tag：`lich_tower` = `#collections/cold`（snowy_taiga/snowy_plains/ice_spikes/frozen_ocean 等原版寒冷群系）、`void_blossom` = is_ocean/is_river/is_beach/is_mountain/is_hill/is_taiga/is_jungle/is_forest/stony_shore/mushroom（主世界广谱）、`gauntlet_arena` = `#is_nether`、`obsidilith_arena` = `#collections/in_end`。我们副本维度群系源固定原版 multi_noise overworld 预设 → 只有 `lich_tower` 和 `void_blossom` 能生成，下界/末地那俩不能用（同 aviary 的坑）。`gauntlet_arena` start_height absolute 15、`obsidilith_arena` 90、`lich_tower` project_start_to_heightmap WORLD_SURFACE_WG。
+  来源：拆 `BOMD-NeoForge-1.21-1.3.3.jar` 的 `data/bosses_of_mass_destruction/worldgen/structure/*.json` + `tags/worldgen/biome/**`（2026-12-15）
+- **The Lost Castle 2.1.0 jar 拆包实测**：`tlc:lost_castle` jigsaw（size 30、max_distance 128、project_start_to_heightmap WORLD_SURFACE_WG），biome tag 全是原版主世界群系（taiga/plains/sunflower_plains/snowy_taiga/snowy_plains/old_growth_*/meadow/#is_forest），8 张箱子表（biblio/dungeon/food/hided/house/lab/throne/treasure），jar 里无 entity_type 数据、无 boss。
+  来源：拆 `tlc-neoforge-1.21.1-2.1.0.jar`（2026-12-15）
+- **未拆包核**（只有 API/项目页口径）：Bosses'Rise / The Graveyard / Deadly Deadly Dungeon / Mowzie's Mobs 的结构数量、群系门槛、boss 数值全没核。ARR 与自定义许可的按 D-028 只能原样装。
+- **自带群系/整维度、不适配一次性副本的**：Aquamirae（7.2.13，1.21.1-neoforge，11,453,816 下载，自有冰海群系 + 沉船坟场）、The Aether（1.21.1-1.5.10，2025-09-28，10,799,548，自家维度 + 3 个地牢）、Born in Chaos（1.7.6，2026-06-17，2,031,399，怪 + 结构）。Aquamirae 的自有群系在 multi_noise overworld 预设维度里出不出现没验。
+  来源：Modrinth API `/v2/project/{aquamirae,aether,borninchaos}` + 项目页（2026-12-15）
+
+### 第二轮候选：撑维度的 / 机制恐怖 boss（2026-12-15 用户要「撑起一个维度玩法，哪怕一个机制恐怖 boss」）
+
+用户筛选口径（2026-12-15）：Bosses of Mass Destruction / Bosses'Rise / The Lost Castle 可用；**Moog's Voyager 太小没难度**；**Deadly Deadly Dungeon 不行**（评论区：「富的就离谱，矿块成组成组的出，附魔金跟大白菜似的；怪都只有数值没没啥限制，卡点方块就磨过去了；服里的人一直刷资源直接溢出」）。
+
+**整维度 / 大玩法类**
+
+| mod | slug/来源 | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 | 形态 |
+|---|---|---|---|---|---|---|---|
+| Twilight Forest | 官网 twilightforest.org / CurseForge（不在 Modrinth） | 4.8.3345（CurseForge 文件 `twilightforest-1.21.1-4.8.3260-universal.jar` 2025-12-24） | 2026-03-22 | 未声明部分默认 ARR（GitHub TeamTwilight）+ 部分代码开源 → 按 ARR 原样装 | — | 无 | 整维度 + 巫妖等 boss 进度链 |
+| Deeper and Darker | deeperdarker | 1.4.1-neoforge-1.21.1 | 2026-06-05 | AGPL-3.0 | 16,734,622 | 无 | 新维度 Otherside、8 个 sculk 群系、远古神殿（守卫者之家）；项目页称 2.0.0 系列加了 3 个程序生成结构 + 更强 boss——1.21.1 的 1.4.1 含不含没核（3.9MB） |
+| The Undergarden | the-undergarden | 0.9.7 | 2026-12-15 | ARR | 3,168,480 | 无 | 基岩下整维度、10+ 生物（45.3MB） |
+| The Afterdark | the-afterdark | 1.1.0 | 2026-08-13 | LGPL-3.0 | 284,995 | 无 | 384 格高黑暗维度，资源按群系/地牢分锁（0.4MB） |
+| Goety - The Dark Arts | goety | 3.2.3 | 2026-11-17 | MIT | 7,355,401 | Patchouli + Curios API（Curios 实例已装） | 黑暗法术 + 怪 + 结构 + boss（98.7MB，1.21.1 有 18 个版本） |
+| Ice and Fire CE | CurseForge `iceandfire-ce`（IAFEnvoy，非官方 fork） | `IceAndFireCE-2.2.1-1.21.1-neoforge.jar` | 2026-11 更新页 | 未核 | 1190 万（项目总计） | 未核 | 官方冰火 1.21.1 无版，CE 补位（龙 + 巢穴） |
+| Dungeons Content | dungeons-content | 1.19 | 2025-11-11 | ARR | 149,894 | 无 | MC 地下城内容移植（群系/结构/装备），开发中，1.21.1 只有 2 个版本 |
+
+**机制恐怖 boss / stalker 类（实体型，不是建筑型）**
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 | 机制（项目页口径） |
+|---|---|---|---|---|---|---|---|
+| ArPhEx | arphex | 6.0.5c（1.21.1 有 20 个版本） | 2026-12-13 | MIT | 2,102,796 | GeckoLib | 节肢恐惧 + horror bosses + stalkers，明说可放进任意整合包、高度可配（16.8MB） |
+| The Obsessed | obsessed | 1.5.2g（20 个 1.21.1 版本） | 2026-09-18 | MIT | 1,323,282 | GeckoLib | 单个模块化心理恐怖 arachnid stalker（3.5MB） |
+| The Boiled One: Reimagined | the-boiled-one-reimagined | 1.0.12 | 2026-09-22 | ARR | 670,728 | GeckoLib | 跟踪、看床（贴到床边醒你 + 麻痹）、可配置袭击/惊吓/消失（4.9MB） |
+| Hollow Steve | hollowsteve | 4.1.0 | 2026-10-14 | ARR | 70,475 | GeckoLib | 5 阶段 10 场遭遇（Stalker/Intruder/Hunter/Predator/Final），赢 10 次终结（2.1MB） |
+| Mebahel's Creatures - Draugr Invasion | mebahels-creatures-draugr | 3.0.27-neoforge-1.21.1 | 2026-12-07 | ARR | 91,974 | GeckoLib + Mebahel's API + Mebahel's Elder Scrolls Core | 北欧地牢 + 谜题/暗门 + 3 场 boss + 入侵（8.7MB） |
+
+- **1.21.1 NeoForge 无构建、排除**：Twilight Forest Unofficial（0）、Cracker's Wither Storm（0）、Scape and Run: Parasites（0）、The Man From The Fog（0）、Cave Dweller Evolved（0）、From The Fog（0）、Old Mutant More（0）、Terramity（0）、Alex's Caves（0）、Bosses of Mass Destruction 原 Fabric 项目（0）。
+  来源：Modrinth API `/v2/project/{...}/version?game_versions=["1.21.1"]&loaders=["neoforge"]`（2026-12-15）
+- 以上第二轮候选**全部没拆包**（结构数量/群系门槛/数值/boss 掉落未知）；维度类 mod 的维度能不能被 `RaidDimensionFactory` 用（群系源固定 multi_noise overworld 预设）也没验。
+
+### 第三轮：Deeper and Darker / ArPhEx 拆包实测（2026-12-15）
+
+用户 2026-12-15：Deeper and Darker 的远古寺庙也许可以用、ArPhEx 貌似也可以；**群系不限定主世界**（副本维度群系源可以换）。
+
+- **Deeper and Darker 1.4.1-neoforge-1.21.1 jar 拆包**：1.21.1 构建里**只有 1 个结构** `ancient_temple`（jigsaw，size 7，start_pool `deeperdarker:ancient_temple/basement`，step `underground_structures`，`terrain_adaptation: beard_box`，start_height uniform `above_bottom` 18–28）；structure_set `ancient_temples` random_spread spacing 28 / separation 8；biome tag `#deeperdarker:has_structure/ancient_temple` = 只有 `deeperdarker:deeplands`。**这个群系只存在于 Otherside 维度**：`data/deeperdarker/dimension/otherside.json` = noise generator + multi_noise（deeplands / echoing_forest / blooming_caverns / overcast_columns 四个自有群系）+ settings `deeperdarker:otherside`；`dimension_type/otherside` = min_y 0 / height 128 / has_ceiling true / has_skylight false / fixed_time 18000 / ambient_light 0.05。箱子表 5 张（`ancient_temple_{apex,basement,fountain,secret,storage}`）+ `crystallized_amber`；boss 实体 `deeperdarker:stalker`（有 spawn egg、物品 `temple_gloomsherd`、成就 `find_ancient_temple`）；另有 `ancient_vase`（打碎惹 ancient lurker，项目页口径）、`anger_pot/fear_pot/sorrow_pot` 这些实体。项目页说的「2.0.0 三个程序生成结构 + 更强 boss」**不在 1.4.1 里**。
+  来源：拆 `deeperdarker-neoforge-1.21.1-1.4.1.jar`（3,906,057 字节）（2026-12-15）
+- **ArPhEx 6.0.5c jar 拆包**：**自带两个维度** — `the_crawling`（noise + multi_noise，5 个自有群系 webbed_wasteland / crawling_canopy / tormented_tunnels / decadent_desert / cryptic_complex；dimension_type min_y 0 / height 320 / fixed_time 9000 / 无天光 / ambient 0 / ultrawarm true）和 `the_webrooms`（multi_noise 只有 `minecraft:small_end_islands`，自定义 noise settings，default_block = `minecraft:cave_air`）。**8 个 jigsaw 结构**：`layer_one_dungeon`（biome `arphex:crawling_canopy`）、`layer_two_dungeon`（`arphex:cryptic_complex`）、`layer_three_dungeon`（`arphex:decadent_desert`）三个只吃自有群系；`crawling_castle`（`#minecraft:is_overworld`，step `strongholds`，terrain_adaptation `bury`，spacing 200 / separation 149，极稀有）；`spider_cave`（一大串原版主世界群系，spacing 40 / separation 29）；`altar_spawn`（dark_forest，spacing 30）；`ant_hill`（三种 taiga，spacing 8）；`termite_hill`（taiga/old_growth_spruce_taiga/savanna，spacing 50）。**箱子 loot 表只有 2 张**（`arphex_dungeon_basic`、`arphex_dungeon_spider_cave_loot`，全 mod 112 张表里其余都是实体/方块），搜打撤要的箱子密度存疑。boss 实体二十来个（`arthropleura_abomination`、`diabolos_decimator`、`hornet_harbinger`、`mantis_mutilator`、`centipede_evictor`、`dragonfly_dreadnought`、`beetle_bulwark`、`locust_landscourge`、`millipede_marauder`、`scorpion_striker/impaler`、`blood_worm`、`long_legs` 等），每个都有 spawn egg；配置项存在 `arphex.configuration.bossnaturalspawning` / `bossrarity` / `bossinclusion` / `bosseasy-mode` / `bossesrequireweather?` / `non-bossglobalspawnrates(biome-specific)` → 可关自然刷、由我们点名召。
+  来源：拆 `ArPhEx-6.0.5c-neoforge-1.21.1.jar`（16,797,322 字节）（2026-12-15）
+- **实现含义（群系不限定主世界）**：`RaidDimensionFactory.createInternal` 现在把 noise settings 写死 `NoiseGeneratorSettings.OVERWORLD`、群系源固定 `multi_noise` overworld 预设（facts「地形放大 mod」段）→ 要用远古寺庙 / ArPhEx 三层地牢 / BOMD 的下界末地两个结构，需要给 `RaidSpec` 加**维度模板**（dimension_type + noise_settings + biome_source，前两个按 registry key 取，biome_source 从 mod 自带的 dimension json 里解析），每个副本各选一个模板。
+
+### 第四轮：条件放宽后的大素材池（2026-12-15 用户提「庞大结构 / 特殊维度 / 无尽城市丧尸故事」）
+
+口径同前（Modrinth API 1.21.1 + neoforge）。「落日余晖」= 末日余晖：独自一人（1.20.1 Forge 整合包，城市探索 + 尸潮 + TACZ + 魔改失落城市建筑生成）→ 对应 The Lost Cities 那一路。
+
+**无限城市 / 尸潮 / 感染**
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 | 形态 |
+|---|---|---|---|---|---|---|---|
+| The Lost Cities | the-lost-cities | 1.21-8.4.9 | 2026-12-05 | MIT | 11,882,748 | 无 | 废弃城市（摩天楼/公路/隧道/地铁/地下房间），24 个 1.21.1 版本（1.5MB） |
+| The Hordes | the-hordes | 1.21.1-1.6.3g | 2026-12-13 | LGPL-2.1 | 1,673,956 | Atlas Lib | 尸潮入侵（午夜→清晨分波，夜/怪/时间可配）+ 玩家/马感染（0.4MB） |
+| Undead Nights | undead-nights | 有 1.21.1-neoforge | — | ARR | 344,391 | — | 尸潮夜 |
+| Zombie Apocalypse Addon | apocolypseaddon | 有 1.21.1-neoforge | — | ARR | 313,620 | — | 尸潮波次/血月/按天难度/围城/里程碑，仅服务端 |
+| Fungal Infection: Spore | fungal-infectionspore | 有 1.21.1-neoforge | — | ARR | 1,241,838 | — | 真菌感染（血月感染） |
+| Contagion | contagion | 有 1.21.1-neoforge | — | MIT | 260,402 | — | 僵尸咬伤感染（可配传染阶段） |
+
+- **The Lost Cities 8.4.9 jar 拆包实测**：城市**不是结构**，是 biome modifier 给 `#minecraft:is_overworld` 所有群系加 placed_feature——`lostcities:lostcities`（step `raw_generation`，placement count 1 / chunk，configured_feature type `lostcities:lostcity`）+ `lostcities:spheres`（step `top_layer_modification`）；feature 按维度取 profile（`LostCityFeature.getProfileForDimension`），标准 profile 有 standard / cavern / biosphere / cavernspheres / wasteland / bio_wasteland（写进 `config/lostcities/profiles`）。`data/lostcities/dimension/lostcity.json` = 正常 noise overworld + multi_noise overworld 预设，dimtype `lostcities:lostcity`（min_y 0 / height 256）。箱子表 2 张：`chests/lostcitychest`（rolls 2–4，有 diamond_sword、gold_ingot 等）、`chests/raildungeonchest`。
+  **坑**：装上之后**所有用主世界群系的维度都会被灌城市**（包括现有 31 个 WDA 副本维度，且分布受 profile 控制），要么按维度配 profile 把它关掉/只在指定副本维度开，要么副本维度用非主世界群系源。未实测。
+  来源：拆 `lostcities-1.21-8.4.9.jar`（1,539,475 字节）（2026-12-15）
+
+**特殊维度**
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 | 形态 |
+|---|---|---|---|---|---|---|---|
+| Eternal Starlight | eternal-starlight | 0.9.2-hotfix | 2026-11-30 | MIT | 783,723 | 无 | Starlight 维度 + 多个 boss（用 Seeking Eye / Glimmering Tablet 找），主世界有 Starlight Portal Ruins + 守门 boss；46 个 1.21.1 版本（60MB） |
+| The Bumblezone | the-bumblezone | 7.20.2+1.21.1-neoforge | 2026-12-01 | ARR（代码 LGPLv3） | 4,364,314 | Resourceful Lib | 蜜蜂维度 + 若干结构（83.7MB） |
+| Dimensional Dungeons | dimensional-dungeons | 203 | 2026-01-13 | ARR | 1,196,020 | 无 | 独立维度、无限程序生成地牢，维度内限制挖放（2.8MB） |
+| Incendium Legacy | incendium | 5.4.4 | 2024-12-04 | Stardust Labs License | 10,896,991 | 无 | 下界大改 + 结构 + boss（Hovering Inferno） |
+| Nullscape | nullscape | 1.2.14 | 2025-10-07 | Stardust Labs License | 6,099,643 | 无 | 末地大改 |
+
+**大结构（主世界，建筑池备选）**
+
+| mod | slug | 最新 1.21.1-neoforge | 日期 | 许可 | 下载 | 依赖 |
+|---|---|---|---|---|---|---|
+| Trek | trek | B0.6.2+mod | 2026-06-16 | MIT | 13,117,696 | 无（12.5MB） |
+| Explorify | explorify | v1.6.6 | 2026-11-08 | ARR | 10,407,162 | 无 |
+| Structory | structory | 1.3.17 | 2026-07-08 | Stardust Labs License | 9,800,158 | 无 |
+| Valhelsia Structures | valhelsia-structures | 1.1.2 | 2025-07-26 | Valhelsia Structures License | 973,174 | Valhelsia Core |
+| YUNG's 系列（Better Dungeons/Strongholds/Nether Fortresses/Desert Temples/Jungle Temples/Ocean Monuments/Witch Huts/Mineshafts/End Island 等） | yungs-* | 有 1.21.1-neoforge（Better Dungeons 1.21.1-NeoForge-5.1.4，2024-12-01） | — | LGPL-3.0 | 1900 万~2500 万/个 | YUNG's API |
+
+- 没 1.21.1-neoforge：The Outer End。
+
+### 第五轮：Mine Cells（死亡细胞）与「地牢维度」类（2026-12-15）
+
+- **Mine Cells - Dead Cells Mod**（Modrinth `minecells`，ARR，5,033,654 下载）：1.21.1 的构建 2.0.4（2026-11-17，5,494,522 字节）**只有 Fabric/Quilt**（CurseForge 同版文件页也标 Fabric），必选依赖 oωo (owo-lib) + Fabric API；**没有官方 NeoForge 构建**。
+- **Mine Cells 2.0.4 jar 拆包**：5 个维度 `prison` / `promenade` / `ramparts` / `black_bridge` / `insufferable_crypt`，各自带 dimension_type + 自有群系 + 结构；8 个结构：`prison`、`promenade`、`promenade_wall_x`、`promenade_wall_z`、`ramparts`、`black_bridge`、`black_bridge_walls`、`insufferable_crypt`（type `minecells:big_jigsaw`），外加主世界那扇门 `overworld_portal`（biome tag `#minecells:valid_portal_biomes`）。生成器：`prison` / `insufferable_crypt` = flat（`minecells:hardstone` 256 / 64 层）；`black_bridge` = flat（`minecells:prison_stone` 40 层 + 水 24 层）；`promenade` / `ramparts` = noise + `minecraft:fixed` 单群系（settings `minecells:promenade` / `minecells:ramparts`）。箱子表：promenade/prison/ramparts 各 common/uncommon/rare + 一张总表 + special（all/melee/ranged weapons、shields）+ overworld_portal。
+  来源：拆 `minecells-2.0.4.jar`（2026-12-15）
+- **在 1.21.1 NeoForge 上跑它的路**：Sinytra Connector（Modrinth `connector`，MIT，28,159,292 下载，1.21.1-neoforge 最新 `2.0.0-beta.17+1.21.1`，2026-08-15，必选 Forgified Fabric API `0.116.15+2.3.6+1.21.1`）+ oωo-lib 的 NeoForge 构建（`0.12.15.6-beta.1+1.21`，MIT）。三层兼容（Connector → Forgified Fabric API → oωo）未实测；入口得归我们（副本维度模板抄它的 dimension_type/生成器，`overworld_portal` 要关掉/白名单排除）；ARR 许可，结构数据不能抄。
+- 同赛道 1.21.1 NeoForge 原生（不用 Connector）：Dimensional Dungeons（ARR，203）、ArPhEx 的 `the_crawling` 三层地牢、Deeper and Darker 的 Otherside；另有 **Dungeon Train**（`dungeon-train`，GPL-3.0-or-later，47,892 下载，1.21.1-neoforge，程序生成列车地牢）。
+### 第六轮：冷门 boss / 维度候选（2026-12-15 用户「热门都玩腻了，要冷门」）
+
+Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万、有 boss/维度内容的；全部没拆包、没实测。
+
+| mod | slug | 下载 | 许可 | 最新 1.21.1-neoforge | 日期 | 依赖 | 形态 |
+|---|---|---|---|---|---|---|---|
+| Grandia Dungeons | grandia-dungeons | 1,127 | ARR | 0.3-beta | 2026-06-06 | 无 | 暗黑风地牢 roguelike：楼层、职业、boss、诅咒战利品、商人（174.9MB） |
+| Arda's Sculks | ardas-sculks | 137,327 | LGPL-2.1 | 1.5_2 | 2026-10-24 | GeckoLib | 远古城市传送门 / 深暗维度（4.4MB，16 个 1.21.1 版本） |
+| The Backrooms Update | the-backrooms-update | 2,811 | ARR | 2.0.0 | 2026-07-27 | 无 | 独立 NeoForge 后室维度：无限房间 + 黑暗里的猎手（0.3MB，只用原版方块） |
+| Toybox | toybox-mod | 6,144 | ARR | 1.1.1 | 2026-08-30 | 无 | 玩具/软体游乐场维度 + 小丑 boss + 小游戏（1.2MB） |
+| Dungeon Descent | dungeon-descent | 912 | ARR | 1.0.2 | 2026-08-21 | 无 | 地下五层「Cursed Underhold」大要塞（19.3MB） |
+| ReniDrags Molten Mayhem | renidrags-molten-mayhem | 1,699 | ARR | 1.0.0 | 2025-05-20 | 无 | 熔岩群系 + 地牢 + 维度 + boss（0.6MB） |
+| SuperRH bosses | superrh-bosses | 517 | ARR | 1.6.0 | 2026-10-29 | 无 | 红色新群系 + 强力 boss（55.2MB） |
+| AI Bosses | ai-bosses | 493 | ARR | 1.1.3.1 | 2026-11-09 | 无 | B站 UP 星光里的火焰：AI 设计 boss（虚空步行者=末地 boss 等，6 个 1.21.1 版本，12.5MB） |
+| Fiw Bosses | fiw-bosses | 13,625 | GPL-3.0 | 1.3.3 | 2026-12-08 | 无 | **数据驱动 boss 框架**：文本文件定义多阶段/小怪/掉落/对话/皮肤，50+ 能力（2.0MB，12 个 1.21.1 版本） |
+| Legendary Herobrine | legendary-herobrine | 3,802 | ARR | 2.0.0 | 2026-10-14 | 无 | 仪式召唤 + 三阶段、靠学招赢；2.0 为 1.21.1 NeoForge 重写（0.9MB） |
+| LAir's Bosses | lair-bosses | 3,113 | **MIT** | 1.0.0 | 2024-12-08 | 无 | Zeus（ Olympus 天空结构）+ Spirit of the Forest（0.4MB） |
+| The Day Of The Beast | the-day-of-the-beast | 32,831 | ARR | 1.1.1 | 2025-08-21 | 无 | The Devil，邪教仪式向心理恐怖（2.0MB） |
+| Pumpkillager's Quest | pumpkillagers-quest | 103,256 | ARR | 1.21.1-5.8 | 2026-10-17 | e0M1UDsY | 任务线 + 多场遭遇 + boss 战（9 个 1.21.1 版本） |
+| RPG Style More Bosses | rpg-style-more-bosses | 108,800 | ARR | 1.0.3 | 2026-01-26 | 无 | 1 个 boss + 武器，早期开发 |
+| BossesChaos | bosseschaos | 718 | ARR | 1.0.7 | 2026-08-24 | 无 | 散落世界各处的 boss/小 boss（Yeti 等） |
+| Bosses' addition | bosses-addition | 11,072 | Amethyst | 1.3.6+mod | 2025-10-25 | 无 | 原版向 boss 补充（8 个 1.21.1 版本） |
+| Nasir's Null Boss | nasirs-null-boss | 8,751 | ARR | 1.2 | 2025-12-21 | 无 | 召唤型 boss（数据包/模组，5 个 1.21.1 版本） |
+| Osimu Boss Fights | osimu-boss-fights | 152 | ARR | 1.0.0 | 2026-05-25 | 无 | 私服出身的不讲理 boss（玻璃大炮/机制） |
+| Artifacts and Bosses | artifacts-and-bosses | 275 | ARR | 1.0.1 | 2026-03-05 | 无 | 3 个 boss + 宝石 Buff 槽 |
+| Epic Bosses | epic-bosses | 4,807 | MIT | 0.2.0 | 2025-09-07 | GeckoLib | 作者自述有严重 bug 且丢了源文件访问 → 别碰 |
+| Custom 100-Day BOSS | custom-100-day-boss | 20,206 | MIT | 1.4.0 | 2025-06-25 | 无 | 配置 100 天时刷什么 boss（0.1MB） |
+
+- **内容细节（项目页口径，2026-12-15 查）**：
+  - **Grandia Dungeons**：暗黑地牢 roguelike，改掉原版进度线——地牢 run 逐层推进（程序生成楼层 + boss 层 + 定制 boss 竞技场）、职业/子职业与技能树、诅咒武器/护甲/戒指/遗物、法杖/魔典、卷轴/药水/种子/符文、诅咒硬币货币、商人经济、炼金房、宝箱怪/陷阱、背包、**物品鉴定系统**（未鉴定战利品）、自定义 HUD、多人感知的战利品；作者说灵感来自 Shattered Pixel Dungeon。最像「搜打撤」的一整包（风险换回报）但 0.3-beta。
+  - **The Backrooms Update**：0.3MB 纯原版方块。入场 = 主世界铁框架（两列 4 格铁柱 + 上下中间各 1 铁块 + 铁门 + 通红石）开传送门；开门后主世界开始出现「薄处」踩上去掉进 The Complex。维度 = 64 层垂直堆叠，主题段 Backrooms/Poolrooms/Grasslands 随机分布，竖井掉层、偶尔一次掉 10 层，最低层掉回顶层（无底）；猎手 Lifeform（盯着看会「裂开成黑」然后出现在别处）、Still Lifes（失败的「人」的复制体，打一下掉蘑菇煲然后静止）；地标是曾经去过的地点的残破微缩（村庄/末地城/废弃传送门等）；**主世界自己搭的东西会在同坐标出现在地牢里、埋进地板**。
+  - **Dungeon Descent**：自然生成地下「Cursed Underhold」，五层主题（I 骨窟与废兵营 / II 监狱、锻炉、行刑室 / III 真菌腐坏与腐化花园 / IV…），安全房，打完每层统治者用残骸锻装备。
+  - **Toybox**：玩具/软体游乐场/派对维度 + 小丑 boss + 小游戏 + 骰子 + 蹦床，游戏内引导书；2 个 1.21.1 版本；依赖 GeckoLib（项目页写 Requires Geckolib）。
+  - **Fiw Bosses**：`config/fiw_bosses/bosses/*.json` + `/boss reload`，按 HP 阈值切阶段、每阶段技能表（例 chain_lightning / beam）、自带 AI 的小怪、战前/战死台词、自定义皮肤、自定义掉落；50+ 能力；双端需装；12 个 1.21.1 版本。
+  - **Legendary Herobrine 2.0**：夜晚/地下出现白眼看你（盯着看或走过去就消失，第一次留一本 Tattered Journal）→ 仪式召唤（仪式要守住）→ 三阶段 boss，靠学招赢。
+  - **LAir's Bosses**：Zeus 在 Olympus 天空结构（掉闪电武器）；Spirit of the Forest 由「非生态行为」扣 eco-score 触发。
+  - **BossesChaos**：Yeti 在 Glacial Colosseum，冰锥/冰刺等冰系攻击，掉落可做专属神器；其余 boss 散在世界。
+  - **Osimu Boss Fights**：用 Mimic Lure（单格 UI 放诱饵）召唤；难度不讲理，多玻璃大炮。
+  - **ReniDrags Molten Mayhem**：熔岩群系 + 新传送门 → Molten 维度 → 熔岩地牢 → 底层摆「一鹅卵石 + 炉王之心 + …」召唤 FURNACE KING，掉 pandora 熔炉。
+  - **AI Bosses**：虚空步行者（末地：光剑/瞬移/飞弹/黑洞）、狂徒（主世界：斧砍/撼地/投掷）；作者自注「仅供娱乐，目前不适合生存单人游玩」。
+  - **Artifacts and Bosses**：3 个 boss + 1 隐藏最终 boss 掉宝石，装进新 Buffs 槽，永久增益、高风险高回报。
+  - **The Day Of The Beast**：以撒旦/邪教仪式/心理恐怖为核心，boss = The Devil。
+  - **Pumpkillager's Quest**：SpookyJam 2022，任务线 + 多场遭遇 + 自定义行为（用玩家头颅贴图当新方块、改渲染器变体型）+ boss 战。
+  - **Arda's Sculks**：远古城市材料做 igniter 开远古世界传送门（Ancient World 维度）+ sculk 花等。
+- 同批排除：Integrated Bosses of Mass Destruction（BOMD 的结构 overhaul，要 Integrated API + Quark + Amendments + Supplementaries 等 5 个前置）；daily-boss-more-bosses（Daily Boss 附属，39.6MB）。
+  来源：Modrinth API `/v2/search` facet 1.21.1+neoforge+mod + `/v2/project/{slug}/version`（2026-12-15）
+
+- **SCP: Overtime（MC百科 class/7942，Modrinth `scp-overtime`）**：用户 2026-12-15 贴的链接。只有 **Forge 1.16.5 + 1.20.1**（MC百科另列 1.12.2），**没有 1.21.1 / NeoForge**（Modrinth 项目 `game_versions=['1.16.5','1.20.1']`、`loaders=['forge']`，2026-08-20 更新，304,107 下载）；MC百科资料 252 条物品、60 条生物，MCreator 写的（正在重写成 Java），1.20.1 前置 GeckoLib + PlayerAnimator + KuroLIB；附加 `scp-overtime-sites`（MIT，7,859 下载，加地下站点）。1.21.1-neoforge 上的 SCP 类只有小体量：scp-foundation-requisites（82,492，装饰向）、scp-objects（23,167）、the-scp-containment-mod（6,543，CC-BY-4.0）。
+  来源：MC百科页面 + Modrinth API `/v2/project/scp-overtime` + 1.21.1-neoforge facet 搜索（2026-12-15）
+
+
+## 科技主题副本 / boss 候选（2026-12-15 查）
+
+用户 2026-12-15 问「没有什么科技类型的地图或者 boss 吗」。
+
+- **Mebahel's Creatures - Dwarven Automatons**（slug `mebahels-creatures-dwarven-automatons`）：1.21.1 NeoForge `1.5.0-neoforge-1.21.1`（2026-12-07 发布），31,821 下载，ARR（按 D-028 只能原样装）；必选依赖 Mebahel's API + Mebahel's Elder Scrolls Core + GeckoLib；形态：矮人机械阵营（Dwarven Spider / Spider Guardian / 变身 Sphere / Dwarven Centurion boss）+ 工业废墟/地下大厅/机械设施结构（项目页称跨多个维度）+ 齿轮/核心/废料组件与 Dwemer 装备，箱子是 personal loot。未拆包，结构数量/群系门槛未知。
+  来源：Modrinth API `/v2/project/mebahels-creatures-dwarven-automatons` + version 接口 + 项目页（2026-12-15 查）
+- **现有池里的科技味**：灾变 `ancient_factory`（古代工厂，boss The Harbinger，D-047 已入池）；WDA `mechanical_nest`（机械巢穴）、`foundry`（铸造厂）。
+- **Create 系结构包**（1.21.1 neoforge 有构建；无 boss，需要 Create 本体，包内没有 Create）：`create-structures-arise`（Create: Structures Arise，1,743,210 dl）、`create-let-the-adventure-begin`（Create: Let The Adventure Begin，1,450,792 dl）、`create-rustic-structures`（465,486 dl）。
+- Mowzie's Mobs 的 Ferrous Wroughtnaut 在 Wrought Chamber 地下结构（wiki 口径：Y 20–50 洞穴空地、除海洋外所有群系可生成）——同见上表 `mowzies-mobs` 行（结构数/群系门槛未拆包核）。
+
+
+
+## 商店购买页 / RS 组件价格（2026-12-15）
+
+- 算法：`price-baseline/gen_prices.py` 同一套（锚点 + 配方递归 + ceil / 产出数 × 系数）。算 RS 要把 jar 列表带上 `client-1.21.1-...-extra.jar` + `neoforge-21.1.268-universal.jar` + `refinedstorage-neoforge-2.0.9.jar`——不带 neoforge universal 不认 `c:` tag（`c:silicon`、`c:gems/quartz`、`c:strings`、`c:slime_balls`、`c:dusts/redstone`），硅/处理器那条链会算成 0。逐项按 `sorted(items)` 顺序算（memo 结果跟调用顺序有关）。
+- 结果：priced 1154 项，其中 `refinedstorage:*` 76 项（已并入 economy 的 `prices.json`，1078 → 1154）。原料锚点：铁锭 70、铜锭 28、石英 34（下界石英矿熔炼 32×1.05）、红石 22、线 12、黏液球 45、玻璃 4、钻石 588。
+- 商店买价 = `ceil(回收单价 × 1.5)`（照 LootRun buyMultiplier 1.50，见 D-042）。货单（回收价→买价）：基础处理器 147→221、进阶处理器 234→351、高级处理器 703→1055、1k 存储元件 244→366、4k 1432→2148、16k 5422→8133、64k 19545→29318、1k 存储磁盘 507→761、4k 1695→2543、16k 5685→8528、64k 19808→29712、线缆 18→27、控制器 1583→2375、磁盘驱动器 1621→2432、终端 1491→2237。
+- 推导样例：硅 = 石英 34×1.05 → 36；石英富集铁 = (3×70 + 34)/4 → 61；处理器绑定 = (2×12 + 45)/8 → 9；基础处理器 = (绑定 9+铁 70+硅 36+红石 22)×1.02 → 140，烧 140×1.05 → 147；线缆 = (6×石英富集铜 30 + 2×玻璃 4 + 红石 22)/12 → 18。
+- 落地：`mcpack_economy` 加 `ShopCatalog` / `ShopBuyScreen`，`ShopTerminalMenu` 加 `BUTTON_BUY_BASE=100`，`shop.json` 15 条货单；jar 40,015 字节 md5 `85e63eb0b4b696c7731dacdac766a1d4`，已拷入实例 `mods/`；未实测。
+
+## 科技主题副本 / boss 补查（2026-12-15 第二轮，用户嫌 Dwarven Automatons 画风不搭）
+
+- Mowzie's Mobs 1.8.2（1.21.1-neoforge，2026-03-15，9,142,265 下载，自定义许可，依赖 GeckoLib）：Ferrous Wroughtnaut 在 Wrought Chamber 地下结构里（wiki 口径：Y 20–50 洞穴空地，除海洋群系外都刷）。
+- qraftyfied: Industrial Structures（`qraftyfied-industrial-structures`）：1.21.1-neoforge `1.0.0+mod`（2024-09-14），26,420 下载，ARR；12 个工业/蒸汽风小结构（oilrig / elevator / golem cycle / redstone_crack 等），无 boss。
+- Underground Bunkers（`underground-bunkers`）：1.21.1-neoforge `1.0.4`（2024-09-04），671,633 下载，ARR；程序生成地下掩体，有 loot / 敌人 / 陷阱，无 boss。
+- Dungeons Content（`dungeons-content`）：1.21.1-neoforge `1.19`（2025-11-11）/ `1.18`（2024-11-22），149,895 下载，ARR，依赖 GeckoLib；MC 地下城移植（项目页提到 Arch-Illager 等 boss；有没有 Redstone Monstrosity 没拆包核）。
+- SLT's Redstone Golems（`redstone-golem`）：1.21.1-neoforge `1.0.1-backport+mod`（2026-11-06），1,455 下载，AGPL-3.0；红石傀儡 + Redstone Monstrosity；项目页要求 OptiFine 或 EMF 的自定义实体模型。
+- Ad Astra 系：`ad-astra`（6,180,550 下载）+ 附属 `ad-astra-more-structures`（73,354 下载，项目页「adds lots of structures, dungeons and bosses in the Ad Astra planets」）；要走整条太空线（Ad Astra 本体 + 火箭/星球维度），不适合一次性维度。
+
+## 现代城市结构 / 地图 mod 候选（2026-12-15 查，用户问「能生成现代化城市的地图或结构的 mod」）
+
+- **The Lost Cities**（McJty，`the-lost-cities`，MIT，1.21.1-neoforge 最新 `1.21-8.4.9`，2026-12-05，11,883,147 下载，可选依赖 The One Probe）：把世界变成废弃都市，自带维度 `lostcities:lostcity`（dimension_type + noise overworld 预设 + `lostcities:lostcities` placed_feature）和世界预设/配置入口，profile 可选城市密度/废墟/安全建筑/穹顶等；项目页列了 skyscrapers / 公寓 / 工厂 / 道路 / 高速 / 地铁 / 公园。**不是可 locate 的单个结构**，跟「一个维度一个建筑」的副本不搭，要用得把副本维度接到它的生成器（未验证）。jar 已下到 staging（1,539,475 字节，sha1 `d75a32ad8eb2669fbf42acc5e8bbf042c553fe48`，含 `data/lostcities/dimension/lostcity.json`、`dimension_type/lostcity.json`）。
+  - 配套 **Lost Cities Modern Tweaks**（`lost-cities-modern-tweaks`，MIT，2.1.1，2026-09-13，3,813,864 下载，必选 Lost Cities）：数据包（打包成 mod）给 Lost Cities 的城市换现代方块、加建筑细节。
+- **the lost city**（berezka，`the-lost-city-by-berezka`，1.21.1-neoforge `1.4.0` → 文件名 `the_lost_city-1.2.0-Lite-neoforge-1.21.1.jar`，2025-09-17，116,065 下载，ARR，**必选依赖 `berezka_api`**）：jigsaw 现代废墟城市，15 个结构条目（`city`、`villages_city`、`factory`、`road`/`road_1`/`road_2`、`rails_0`/`rails_1`、`tower`、`train`、`camp`、`brocken_camp`、`post`、`lighthouse`、`survivorscamp`），`city` 的 size 7 / max_distance_from_center 116 / 群系 plains·snowy_plains·sunflower_plains·desert / start_height 64–80，180 个 nbt 模板；jar 拆过（2,306,394 字节，sha1 `d4cb67aa8590b8622023d9b0066e16a548eb8e53`）。**许可注意**：允许免费整合包（要署名），「收费整合包需作者书面许可」——收费就踩 D-028 的 NC 线。无 boss。
+- **Big Lost City**（`big-lost-city`，1.21.1-neoforge `1.0.1`，2026-05-18，106,752 下载，ARR）：废弃城市结构默认生成，多个废弃建筑/街区；**未拆包**（9.0MB）。
+- **Apocalypse structures: Abandoned city buildings**（`abandoned-city-buildings`，1.21.1-neoforge `1.0.0-fix`，2026-01-01，49,436 下载，ARR）：`postapocalypse_structures` 命名空间 4 个 jigsaw 结构（yellowhouse / redhouse / red_mansion / abandoned_brick_house），无 boss；jar 拆过（127,174 字节，sha1 `add9e355069f1d402c27dce4a93205cd2f780259`）。
+- **Endless City**（`endless-city`，1.21.1-neoforge `2.1.0`，2025-08-24，15,227 下载，ARR，有必选依赖 + LITE 版）：把整个世界替换成无限城市（worldgen overhaul，不是单个副本结构）。
+- **只加建材/装饰、不生成城市的**：CityMod: Modern life（`citymod`，CC-BY-NC-4.0 —— 收费不能碰，2.5.0/2026-12-10，82,985 下载）、City Craft（`rexs-city-craft`，ARR-Expanded，v2.11.2/2026-01-12，129,274 下载）、City Roads（`city-roads`，ARR，2.0/2026-07-19，14,225 下载）、Urban Decor（107,952 下载）等。
+
+- **Lost Cities 8.4.9 生成机制（拆包，2026-12-15）**：城市不是结构，是特征——`data/lostcities/neoforge/biome_modifier/lostcities.json` 给 `#minecraft:is_overworld` 所有群系在 `raw_generation` 步加 `lostcities:lostcities`（configured_feature 自带 `lostcities:lostcity` 维度 json：noise overworld 预设 + multi_noise overworld）；`lostcyty_spheres` 同理（terrain 层）。`mcjty.lostcities.setup.Config` 里有 `DIMENSION_PROFILES`（格式 `<dimensionid>=<profilename>`，默认 `lostcities:lostcity=biosphere`）和 `DIMENSION`/`SELECTED_PROFILE`、`dimensionsWithProfiles`、`registerLostCityDimension`——**按维度读 profile**，说明可以用配置给任意主世界群系源的维度开城市；还带「结构避让名单」和「是否夷平带结构的地形」。这对「把副本维度做成城市」是可行入口（未实测）。
+
+## 多人 / 联机现状（dungeonmanager 源码走查，2026-12-15）
+
+- **入口是「每人一局」，没有团队**：`RaidPortalMenu.startRaid` → `RaidPreparation.begin` → `RaidDimensionFactory.create` 每次新建一个 `raid_N`。两个人各点各的终端 = 两个独立维度，没有「进别人那一局」的路径。
+- **按玩家（UUID）分开的状态**：`RaidPreparation.PENDING`（一人一个准备中，防连点）、`RaidObjectives.KILLS`（击杀只记在击杀者头上）、提交/携带校验与提交扣除（玩家自己背包 `consume`）、`RaidExtraction.ACTIVE`（10 秒读条各算各的）、界外扣血 `OUTSIDE_SECONDS`、左侧 HUD 包（逐人发）。
+- **按维度共享的状态**：`RaidClock`（第一个 `enter` 的人起钟，后进同维度的共享剩余时间）、到点处死（维度里所有人，`RaidExtraction.isExtracting` 的人豁免）、`RaidObjectives.SPEC_BY_DIM`（条件表）、`holdTime` 时间锁定、舱体 `RaidPod` 与边界 `RaidBoundary`。
+- **上限 5 的淘汰会踢活人**：`RaidDimensions.track()` 超 5 返回最旧 key，`RaidPreparation.begin` 无条件 `RaidDimensionFactory.remove(evicted)`；`MixinMinecraftServer` 的 remove 会先把维度里的玩家 `changeDimension` 送回主世界（不算撤离、不结算）。单机时旧维度都是空的所以撞不到；多人并发 5 局后开第 6 局就会把最旧那局的人当场踢出。
+- **准备期卡所有人生主线程**：`RaidPreparation` 的 locate（实测 0.6–13.7 秒）+ 结构区块生成 + `RaidPod.build`（约 0.5–1.5 秒）都在服务器主线程同步做；多人服上有人开副本，其他人（含正在打的）一起卡住。
+- **服务器没有空岛入口**：`defaultskyblock` 是建世界屏的客户端 mixin，只作用于单机建世界；服务器/局域网存档不经过这个屏，空岛主世界要靠服务端预设或固定存档（对应 open-questions「单机存档还是服务器」那条）。
+
+## RS 供电 / Generator Galore（2026-12-15）
+
+- **Generator Galore**（`generatorgalore`，1.21.1-neoforge `1.21.1-1.3.4`，2025-03-03，92,334 下载，ARR，无必选依赖，jar 380,504 字节 sha1 `1cd7315f848b7427d0cd062fdf53138ae361e436`）：单方块发电机，档位 1x/8x/64x，项目页口径：铜 8 FE/t、铁 16、金 32、钻石 64、黑曜石 128、绿宝石 256、下界合金 256、下界之星 4092（均「烧任何固体燃料」）；另有岩浆（烧岩浆 40）、末影（末影珍珠 40/80）、食物、附魔、药水、蜂蜜、龙息等 specialty。支持配置按 `requiredMod` 禁掉不想要的档。只有 `en_us` 语言（无 zh_cn）。
+- **RS 2.0.9 默认耗电**（config 实测值，`config/refinedstorage-common.toml`）：`cable` 0 FE/t、`controller` 能量容量 1000、`diskDrive` 10 + 4/盘、`grid` 10、`craftingGrid` 14、`patternGrid` 14、`importer/exporter` 2、`storageMonitor` 4、`networkReceiver` 8、`networkTransmitter` 32、`securityCard` 2、`fallbackSecurityCard` 4、`securityManager` 16。一个 controller + grid + 1 盘驱动器 ≈ 24 FE/t → 金发电机 32 起步够，铜/铁不够。
+- **燃料来源（现成）**：WDA jar 151 张 loot 表里 25 张有 `minecraft:coal`、7 张有 `minecraft:charcoal`（例：`bathhouse_normal` 煤 2–4、`illager_corsair_barrels` 煤 1–8），另有 2 张有烈焰棒；cataclysm 只有 `amethyst_nest_chest` 有煤。Generator 烧原版固体燃料，所以不用新物品。
+- 落地：`mods/` 已有 `generatorgalore-1.21.1-1.3.4.jar`（mods 生效 jar 27 → 28）；`requireEnergy = true`；`shop.json` 19 条（新增金/钻石/绿宝石/下界合金发电机：回收价 2477/6927/10267/16509，买价 3716/10391/15401/24764，= ceil(回收×1.5)）；`prices.json` 1213 条（generatorgalore 59 条）；jar 40,851 字节 md5 `eca89f93197516dfe0ac3735261d9653`。
+
+
+## 观战 / 复活救助 mod 候选（2026-12-15 查，Modrinth API）
+
+- **原版 spectator 本身就能观战**：spectator 的快捷栏变成观战菜单，可按数字键 / 菜单传送到服务器里的玩家（Minecraft Wiki「Spectator」）。
+- **DeathSpectator**（`deathspectatormod`，CC-BY-4.0，13,812 下载，2026-09-08；NeoForge 1.21.1 最新 `1.3.8`，`DeathSpectator-Neoforge-1.21.1-1.3.8.jar` 116,346 字节，sha1 `ba874d72c30e8b548755f1eaeb1a2bb71bf79135`）：死亡自动切 spectator；配置项 enabled / deathMessage / inventoryDrop / consoleLogs / uhcMode / titleSubtitle，命令 `/deathspectator setconfig`；描述写「只需服务端装」；作者自标「不知道能不能和其他死亡相关 mod 兼容，别搭在一起」。
+- **Respawn Delay**（`respawn-delay`，Serilum，ARR，15,439 下载；1.21.1 neoforge 5.2，2026-10-31）：PvP 向「死后 spectator 停留可配时长」。
+- **Limited Spectator**（`limited-spectator`，MIT，1,779 下载；1.21.1 neoforge 2.0.1，2026-06-05）：受限 spectator 模式（可配置限制，F1 显示 HUD）。
+- **Simple Revive**（`player-revive`，CC-BY-4.0，74,521 下载，2026-11-03；1.21.1 NeoForge 最新 `v3.3-mod` 2026-11-01，`simple-revive-3.3.jar` 84,451 字节）：致命伤变「倒地」而不是死亡，队友潜行靠近救起；datapack/mod 同源，配置菜单 `/function simplerevive:admin/config`。
+- **Not Enough Revives**（`notenoughrevives`，ARR，6,156 下载；1.21.1 neoforge 2.1.0，2026-10-21，`not-enough-revives-neoforge-1.21.1-2.1.0.jar`）：倒地 60 秒内按住右键救起；倒地可爬行（留痕迹）、呼叫（发光+声音）、按 B 放弃、十字架自救。
+- **Revive Me!**（`revive-me`，LGPL-3.0-only，41,819 下载；1.21.1 NeoForge，2026-12-15 更新）：致命伤进 fallen 状态，需前置 Invocore（`invocore-utility-mod`）。
+- **Better Revive**（`better-revive`，ARR，4,256 下载，2026-11-22；1.21.1 neoforge）：倒地 + 受保护坟墓 + 复活药水 / 生命脉冲小游戏。
+- 与自建逻辑的冲突点（dungeonmanager 源码走查）：`RaidTimeoutHandler` 到点处死是每秒重复 `player.hurt(source, Float.MAX_VALUE)`；`RaidDimensionFactory.cleanupEmptyRaids` 用 `level.players().isEmpty()` 判空维度（spectator 也算在 `level.players()` 里）；D-024 的「死亡=人不在维度里」依赖玩家真的死亡后回主世界。
+- **Generator Galore 汉化（2026-12-15）**：该 mod 只有 `en_us`。在 `mcpack_economy` jar 里放了 `assets/generatorgalore/lang/zh_cn.json`（70 个 key 全翻：15 种发电机 × 3 档、14 个升级物品、screen 文案、创造标签页），靠资源包合并覆盖；jar 42,113 字节 md5 `4299ab4dfdef5baf4be8402bc33a2958` 已部署，未实测（需重启看是否生效，若 NeoForge 不做跨命名空间合并则改放 `resourcepacks/`）。
+
+## 主世界基地模板（Skyblock Builder 岛模板，2026-12-15）
+
+- 模板文件 `config/skyblockbuilder/templates/islands/default.nbt` 已换成 5×5 石英平台：size `[5,2,5]`、28 个方块条目（y=0 整层 25 块 `minecraft:quartz_block`；y=1 一层 3 个：`(1,1,1)` 箱子 / `(2,1,1)` `dungeonmanager:raid_portal` / `(3,1,1)` `mcpack_economy:shop_terminal`；箱子/终端必须在 y=1 才是摆在平台上，写 y=0 会嵌进地板还与平台石英同坐标重复），DataVersion 3955；`templates.json5` 的 `spawnPointReferences.default.south` 改成 `[2,1,0]`；md5 `60542a2304b3c389ce6f5448a480b69d`。
+  来源：实测（脚本生成 `mcpack-dev/skyblock-template-research/build_base.py` → 覆盖实例 config → 自写 Java 校验器用 vanilla `StructureTemplate.load` 读出 size 5×2×5、28 blocks、箱子 `facing=north`，再用 `BlockEntity.loadStatic` 读成 `ChestBlockEntity`，槽位 0/1/2 = `minecraft:wooden_sword`×1 / `minecraft:bread`×8 / `minecraft:torch`×16；日志 `mcpack-dev/skyblock-template-research/evidence/2026-12-15-base-template-verify.txt`）（2026-12-15）。校验时 mod 方块名（raid_portal / shop_terminal）替换成 `minecraft:stone`，因为离线环境没有 mod 注册表；带 mod 方块的真实文件未进游戏加载过。
+- 1.20.5+ 的箱子 block entity nbt 里物品格式是 `{Slot:<byte>, id:<string>, count:<int>}`（不是旧的 `Count` 字节）；`ContainerHelper.saveAllItems` 写的 `Slot` 仍是 byte。实测参考：`BlockEntity.loadStatic` 能原样读回 3 个 ItemStack。
+  来源：javap 反查 `ContainerHelper`/`ItemStack` 1.21.1 官方名 jar + 上面那次离线加载（2026-12-15）。
+- 1.21.1 原版没有「磨制石英」方块：zh_cn lang 里带「石英」的方块只有石英块 `quartz_block`、平滑石英块 `smooth_quartz`、雕纹石英块 `chiseled_quartz_block`、石英柱 `quartz_pillar`、石英砖 `quartz_bricks`（及对应台阶/楼梯）；实例 27 个 mod 的 zh_cn lang 里也没有「磨制石英」或 `polished_quartz`。基地按 `quartz_block` 做的。
+  来源：实测（读 `.minecraft/assets` 的 zh_cn.json + 扫实例 `mods/*.jar` 的 lang 文件）（2026-12-15）。
+
+## LSP 璀璨饰品（Lovely Sparkle Pieces，2026-12-16 查，D-068）
+
+- `lovely_sparkle_pieces-1.0.0.0.jar`：1,139,865 字节，sha256 `d930b227c0a4326edc4e316225f817b20cff0f478b243b46cf0b76443bb6470e`；来源官方 GitHub 库 `roylinglrl/NEOFORGE-LovelyPieces1.21.1` release（tag 1.0.0.0，发于 2026-11-13/14）；CurseForge（项目 1274469）1.21.1 主文件同版本（2026-11-13，约 13K 下载）。
+  来源：GitHub release 页 sha256 与实文件核对（2026-12-16）
+- 依赖声明（jar 内 `META-INF/neoforge.mods.toml`）：neoforge `[21.1.60,21.2)` required + minecraft `[1.21.1]` required + curios `9.4.2+1.21.1` required（无上界 → 实例的 Curios 9.6.1+1.21.1 满足）；side BOTH；modid `lovely_sparkle_pieces`。
+  来源：拆 jar 核对（2026-12-16）
+- 许可 CC-BY-NC-SA（jar toml 写 "Creative Commons Attribution-NonCommercial-ShareAlike"，CF 页写 CC-BY-NC 3.0）——免费整合包可用，收费不可（D-028）；作者 FAQ 明示非商业用途可进整合包。
+  来源：CurseForge / GitHub（2026-12-16 查）
+- 内容与 1.0 改动（release notes）：大量 Curios 饰品（机动靴子 / 战斗戒指 / 工具 / 单筒·双筒·四筒夜视仪），唯一套装「赌徒」（3/5 件触发）；1.0 修复：亵渎契约不再翻倍玩家死亡掉落、光击/魔刃只响应直接近战伤害、新手保护伞改用 Curios 原生饰品保留流程 + 清过期死亡缓存；作者注明该版修复与验证由 AI（OpenAI Codex）完成；自带 zh_cn。
+  来源：GitHub 1.0.0.0 release notes（2026-12-16 查）

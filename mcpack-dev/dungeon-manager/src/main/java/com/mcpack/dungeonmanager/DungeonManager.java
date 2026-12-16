@@ -1,0 +1,149 @@
+package com.mcpack.dungeonmanager;
+
+import com.mcpack.dungeonmanager.block.RaidPortalBlock;
+import com.mcpack.dungeonmanager.item.PairLinkItem;
+import com.mcpack.dungeonmanager.item.RaidRemoteItem;
+import com.mcpack.dungeonmanager.menu.RaidPortalMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * 副本管理 mod：入口方块 + UI（D-017）。
+ *
+ * 当前是骨架阶段：方块右键开 UI，UI 里列出副本、一个「开始探索」按钮，
+ * 点按钮只打日志。维度生命周期（运行时建/删维度）在下一个里程碑接进来。
+ */
+@Mod(DungeonManager.MODID)
+public final class DungeonManager {
+    public static final String MODID = "dungeonmanager";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+
+    /** 副本入口方块：右键开 UI。不可破坏（D-033）：挖不动、炸不掉、活塞推不动，交互不受影响。 */
+    public static final DeferredBlock<RaidPortalBlock> RAID_PORTAL = BLOCKS.register("raid_portal",
+            () -> new RaidPortalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(-1.0F, 3600000.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 10)));
+
+    public static final DeferredItem<BlockItem> RAID_PORTAL_ITEM =
+            ITEMS.registerSimpleBlockItem("raid_portal", RAID_PORTAL);
+
+    /** 撤离舱外壳：挖不动、炸不掉、活塞推不动（D-027）。 */
+    public static final DeferredBlock<Block> POD_HULL = BLOCKS.register("pod_hull",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(-1.0F, 3600000.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .sound(SoundType.COPPER)));
+
+    /** 撤离舱观察窗：同样不可破坏。 */
+    public static final DeferredBlock<Block> POD_GLASS = BLOCKS.register("pod_glass",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0F, 3600000.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .sound(SoundType.GLASS)));
+
+    public static final DeferredItem<BlockItem> POD_HULL_ITEM =
+            ITEMS.registerSimpleBlockItem("pod_hull", POD_HULL);
+
+    public static final DeferredItem<BlockItem> POD_GLASS_ITEM =
+            ITEMS.registerSimpleBlockItem("pod_glass", POD_GLASS);
+
+    /** 撤离遥控器：仅创造模式可获得（无配方、无掉落）。 */
+    public static final DeferredItem<Item> RAID_REMOTE =
+            ITEMS.registerItem("raid_remote", RaidRemoteItem::new);
+
+    /** 连结石（D-058）：对着另一个玩家使用 → 请求连结，下一局两人一起进同一个副本。商店售卖（50 余额）。 */
+    public static final DeferredItem<Item> PAIR_LINK =
+            ITEMS.registerItem("pair_link", PairLinkItem::new);
+
+    /** 原版「工具与实用物品」创造页签的 key（1.21.1 常量是 private，这里手搓）。 */
+    private static final ResourceKey<CreativeModeTab> TOOLS_TAB = ResourceKey.create(
+            Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<RaidPortalMenu>> RAID_MENU =
+            MENUS.register("raid_portal", () -> new MenuType<>(RaidPortalMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public DungeonManager(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        MENUS.register(modBus);
+        modBus.addListener(this::addCreative);
+        modBus.addListener(this::registerPayloads);
+        // 数值真源在数据包（data/dungeonmanager/raid/pool.json）：构造时先把 jar 自带的读进来，
+        // 服务端资源重载（首启 / /reload）再由下面的 listener 从资源栈里读覆盖。
+        com.mcpack.dungeonmanager.raid.RaidPoolLoader.loadBundled();
+        // /reload 热更入口：NeoForge 的 AddReloadListenerEvent（游戏总线）在每次服务端资源重载时发，
+        // 挂一个 ResourceManagerReloadListener 就能从资源栈里重读数据包覆盖，不用 mixin 进 reloadResources。
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(DungeonManager::onAddReloadListener);
+        LOGGER.info("[dungeonmanager] init (skeleton: portal block + UI + raid remote)");
+    }
+
+    /** 副本边界下发给客户端（D-033）：客户端只在靠近时画那层淡墙。 */
+    private void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidWallPayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidWallPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientRaidWall.accept(payload)));
+        // 左侧 HUD：剩余时间 + 撤离条件，每秒一包
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidHudPayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidHudPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientRaidHud.accept(payload)));
+        // 进本报幕：客户端自己画（比原版 title 小、久）
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidAnnouncePayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidAnnouncePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientRaidHud.acceptAnnounce(payload)));
+    }
+
+
+    /** 数据包重载（首启 / {@code /reload}）：从 ResourceManager 资源栈重读 pool.json。 */
+    private static void onAddReloadListener(net.neoforged.neoforge.event.AddReloadListenerEvent event) {
+        event.addListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+            try {
+                com.mcpack.dungeonmanager.raid.RaidPoolLoader.load(rm);
+            } catch (Throwable t) {
+                LOGGER.error("[dungeonmanager] failed to reload raid pool on resource reload", t);
+            }
+        });
+    }
+
+    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(TOOLS_TAB)) {
+            event.accept(RAID_REMOTE);
+            event.accept(PAIR_LINK);
+        }
+    }
+}

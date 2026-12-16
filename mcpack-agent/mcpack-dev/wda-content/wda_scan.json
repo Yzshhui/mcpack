@@ -1,0 +1,753 @@
+{
+ "abandoned_temple": {
+  "templates": 11,
+  "chests": {
+   "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance": 4,
+   "dungeons_arise:chests/abandoned_temple/abandoned_temple_map": 2,
+   "dungeons_arise:chests/abandoned_temple/abandoned_temple_top": 2
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:illusioner": 1,
+   "minecraft:skeleton": 2
+  },
+  "blocks_with_nothing": 0
+ },
+ "aviary": {
+  "templates": 32,
+  "chests": {
+   "dungeons_arise:chests/aviary/aviary_normal": 12,
+   "dungeons_arise:chests/aviary/aviary_barrels": 20,
+   "dungeons_arise:chests/aviary/aviary_treasure": 5
+  },
+  "spawners": {
+   "minecraft:creeper": 1,
+   "potential:minecraft:creeper": 1,
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {
+   "minecraft:painting": 16,
+   "minecraft:end_crystal": 15,
+   "minecraft:turtle": 1,
+   "minecraft:armor_stand": 8
+  },
+  "blocks_with_nothing": 2
+ },
+ "bandit_towers": {
+  "templates": 26,
+  "chests": {
+   "dungeons_arise:chests/bandit_towers/bandit_towers_supply": 4,
+   "dungeons_arise:chests/bandit_towers/bandit_towers_barrels": 42,
+   "dungeons_arise:chests/bandit_towers/bandit_towers_normal": 25,
+   "dungeons_arise:chests/desert_city_small": 1,
+   "dungeons_arise:chests/bandit_towers/bandit_towers_treasure": 10,
+   "dungeons_arise:chests/desert_city_medium": 2,
+   "dungeons_arise:chests/bandit_towers/bandit_towers_gardens": 2,
+   "dungeons_arise:chests/desert_city_big": 2,
+   "dungeons_arise:chests/bandit_towers/bandit_towers_rooms": 5
+  },
+  "spawners": {
+   "minecraft:firework_rocket": 3,
+   "potential:minecraft:firework_rocket": 3,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1,
+   "minecraft:skeleton": 6,
+   "potential:minecraft:skeleton": 6
+  },
+  "entities": {},
+  "blocks_with_nothing": 12
+ },
+ "bandit_village": {
+  "templates": 33,
+  "chests": {
+   "dungeons_arise:chests/bandit_village/bandit_village_tents": 4,
+   "dungeons_arise:chests/bandit_village/bandit_village_normal": 11,
+   "dungeons_arise:chests/bandit_village/bandit_village_barrels": 10,
+   "dungeons_arise:chests/bandit_village/bandit_village_supply": 3
+  },
+  "spawners": {
+   "minecraft:hoglin": 2,
+   "potential:minecraft:hoglin": 2,
+   "minecraft:firework_rocket": 1,
+   "potential:minecraft:firework_rocket": 1
+  },
+  "entities": {
+   "minecraft:skeleton": 1,
+   "minecraft:husk": 1
+  },
+  "blocks_with_nothing": 2
+ },
+ "bathhouse": {
+  "templates": 20,
+  "chests": {
+   "dungeons_arise:chests/bathhouse/bathhouse_barrels": 69,
+   "dungeons_arise:chests/bathhouse/bathhouse_normal": 22
+  },
+  "spawners": {
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1,
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:frog": 1,
+   "potential:minecraft:frog": 1
+  },
+  "entities": {
+   "minecraft:painting": 13,
+   "minecraft:item_frame": 43,
+   "minecraft:armor_stand": 9,
+   "minecraft:tropical_fish": 3,
+   "minecraft:area_effect_cloud": 1
+  },
+  "blocks_with_nothing": 3
+ },
+ "ceryneian_hind": {
+  "templates": 3,
+  "chests": {
+   "dungeons_arise:chests/ceryneian_hind/ceryneian_hind_treasure": 1
+  },
+  "spawners": {},
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "coliseum": {
+  "templates": 6,
+  "chests": {},
+  "spawners": {
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {
+   "minecraft:skeleton": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "fishing_hut": {
+  "templates": 2,
+  "chests": {
+   "dungeons_arise:chests/fishing_hut/fishing_hut_barrels": 3
+  },
+  "spawners": {
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "foundry": {
+  "templates": 47,
+  "chests": {
+   "dungeons_arise:chests/foundry/foundry_normal": 4,
+   "dungeons_arise:chests/foundry/foundry_chains": 1,
+   "dungeons_arise:chests/foundry/foundry_treasure": 2,
+   "dungeons_arise:chests/foundry/foundry_lava_pit": 3,
+   "dungeons_arise:chests/foundry/foundry_passage_normal": 2,
+   "dungeons_arise:chests/foundry/foundry_passage_exterior": 1
+  },
+  "spawners": {
+   "minecraft:blaze": 1,
+   "potential:minecraft:blaze": 1,
+   "minecraft:magma_cube": 2,
+   "potential:minecraft:magma_cube": 2,
+   "minecraft:piglin_brute": 1,
+   "potential:minecraft:piglin_brute": 1,
+   "minecraft:wither_skeleton": 2,
+   "potential:minecraft:wither_skeleton": 2,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 4
+ },
+ "giant_mushroom": {
+  "templates": 14,
+  "chests": {
+   "dungeons_arise:chests/giant_mushroom/red_giant_mushroom": 1,
+   "dungeons_arise:chests/giant_mushroom/twin_giant_mushroom": 2
+  },
+  "spawners": {
+   "minecraft:skeleton": 2,
+   "potential:minecraft:skeleton": 2
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "greenwood_pub": {
+  "templates": 37,
+  "chests": {
+   "dungeons_arise:chests/greenwood_pub/greenwood_pub_normal": 6,
+   "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_normal": 16,
+   "dungeons_arise:chests/greenwood_pub/greenwood_pub_barrels_hallways": 38
+  },
+  "spawners": {
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 1
+  },
+  "entities": {
+   "minecraft:villager": 18,
+   "minecraft:item_frame": 2,
+   "minecraft:vindicator": 2
+  },
+  "blocks_with_nothing": 1
+ },
+ "greenwood_towers": {
+  "templates": 2,
+  "chests": {
+   "orion_structures:chests/greenwood_towers/greenwood_towers_barrels": 6,
+   "orion_structures:chests/greenwood_towers/greenwood_towers_treasure": 1
+  },
+  "spawners": {},
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "heavenly_challenger": {
+  "templates": 14,
+  "chests": {
+   "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_supply": 2,
+   "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_normal": 3,
+   "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_treasure": 5,
+   "dungeons_arise:chests/heavenly_challenger/heavenly_challenger_theater": 2
+  },
+  "spawners": {
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 2,
+   "potential:minecraft:phantom": 2,
+   "minecraft:wither_skeleton": 3,
+   "potential:minecraft:wither_skeleton": 3
+  },
+  "entities": {
+   "minecraft:wither_skeleton": 2
+  },
+  "blocks_with_nothing": 0
+ },
+ "heavenly_conqueror": {
+  "templates": 8,
+  "chests": {
+   "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_normal": 4,
+   "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_barrels": 10,
+   "dungeons_arise:chests/heavenly_conqueror/heavenly_conqueror_treasure": 2
+  },
+  "spawners": {
+   "minecraft:wither_skeleton": 2,
+   "potential:minecraft:wither_skeleton": 2,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "heavenly_rider": {
+  "templates": 11,
+  "chests": {
+   "dungeons_arise:chests/heavenly_rider/heavenly_rider_treasure": 2,
+   "dungeons_arise:chests/heavenly_rider/heavenly_rider_barrels": 5,
+   "dungeons_arise:chests/heavenly_rider/heavenly_rider_normal": 2
+  },
+  "spawners": {
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1,
+   "minecraft:hoglin": 1,
+   "potential:minecraft:hoglin": 1,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "illager_campsite": {
+  "templates": 21,
+  "chests": {
+   "dungeons_arise:chests/illager_campsite/illager_campsite_supply": 4,
+   "dungeons_arise:chests/illager_campsite/illager_campsite_map": 1,
+   "dungeons_arise:chests/illager_campsite/illager_campsite_tent": 4
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:zombie_villager": 1,
+   "minecraft:pillager": 2,
+   "minecraft:vindicator": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "illager_castle": {
+  "templates": 8,
+  "chests": {},
+  "spawners": {},
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "illager_corsair": {
+  "templates": 5,
+  "chests": {
+   "dungeons_arise:chests/illager_corsair/illager_corsair_treasure": 3,
+   "dungeons_arise:chests/illager_corsair/illager_corsair_barrels": 8,
+   "dungeons_arise:chests/illager_corsair/illager_corsair_supply": 4
+  },
+  "spawners": {
+   "minecraft:vindicator": 1,
+   "potential:minecraft:vindicator": 1
+  },
+  "entities": {
+   "minecraft:evoker": 1,
+   "minecraft:pillager": 1
+  },
+  "blocks_with_nothing": 11
+ },
+ "illager_fort": {
+  "templates": 21,
+  "chests": {
+   "dungeons_arise:chests/illager_fort/illager_fort_barrels": 30,
+   "dungeons_arise:chests/illager_fort/illager_fort_normal": 6,
+   "dungeons_arise:chests/illager_fortress_small": 2,
+   "dungeons_arise:chests/illager_fort/illager_fort_treasure": 8
+  },
+  "spawners": {
+   "minecraft:cave_spider": 4,
+   "potential:minecraft:cave_spider": 4
+  },
+  "entities": {
+   "minecraft:evoker": 1,
+   "minecraft:illusioner": 1,
+   "minecraft:pillager": 1,
+   "minecraft:vindicator": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "illager_galley": {
+  "templates": 4,
+  "chests": {
+   "dungeons_arise:chests/illager_galley/illager_galley_supply": 5,
+   "dungeons_arise:chests/illager_galley/illager_galley_treasure": 2,
+   "dungeons_arise:chests/illager_galley/illager_galley_barrels": 4
+  },
+  "spawners": {
+   "minecraft:vindicator": 1,
+   "potential:minecraft:vindicator": 1
+  },
+  "entities": {
+   "minecraft:pillager": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "illager_hall": {
+  "templates": 4,
+  "chests": {
+   "dungeons_arise:chests/pillager_palace_treasure": 6,
+   "dungeons_arise:chests/house_tower_treasure": 2,
+   "dungeons_arise:chests/pillager_palace_supply": 1,
+   "minecraft:chests/stronghold_library": 1
+  },
+  "spawners": {
+   "minecraft:firework_rocket": 12,
+   "potential:minecraft:firework_rocket": 12
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "illager_windmill": {
+  "templates": 10,
+  "chests": {
+   "dungeons_arise:chests/illager_windmill/illager_windmill_treasure": 3,
+   "dungeons_arise:chests/illager_windmill/illager_windmill_barrels": 11
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:zombie_villager": 10,
+   "minecraft:pillager": 2,
+   "minecraft:vindicator": 1,
+   "minecraft:witch": 1
+  },
+  "blocks_with_nothing": 28
+ },
+ "infested_temple": {
+  "templates": 24,
+  "chests": {
+   "dungeons_arise:chests/infested_temple/infested_temple_room_normal": 5,
+   "dungeons_arise:chests/infested_temple/infested_temple_room_garden": 2,
+   "dungeons_arise:chests/infested_temple/infested_temple_room_table": 2,
+   "dungeons_arise:chests/infested_temple/infested_temple_room_forge": 1,
+   "dungeons_arise:chests/infested_temple/infested_temple_room_supply": 1,
+   "dungeons_arise:chests/infested_temple/infested_temple_room_bookshelf": 1
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:painting": 7
+  },
+  "blocks_with_nothing": 2
+ },
+ "jungle_tree_house": {
+  "templates": 4,
+  "chests": {
+   "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_barrels": 7,
+   "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_normal": 1,
+   "dungeons_arise:chests/jungle_tree_house/jungle_tree_house_treasure": 1
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:husk": 1,
+   "minecraft:skeleton": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "keep_kayra": {
+  "templates": 10,
+  "chests": {
+   "dungeons_arise:chests/keep_kayra/keep_kayra_normal": 24,
+   "dungeons_arise:chests/keep_kayra/keep_kayra_treasure": 12,
+   "dungeons_arise:chests/keep_kayra/keep_kayra_library_normal": 19,
+   "dungeons_arise:chests/keep_kayra/keep_kayra_library_treasure": 12,
+   "dungeons_arise:chests/keep_kayra/keep_kayra_garden_normal": 7,
+   "dungeons_arise:chests/keep_kayra/keep_kayra_garden_treasure": 10
+  },
+  "spawners": {
+   "minecraft:skeleton": 7,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:wither_skeleton": 1,
+   "minecraft:slime": 1
+  },
+  "entities": {
+   "minecraft:painting": 20,
+   "minecraft:frog": 23
+  },
+  "blocks_with_nothing": 28
+ },
+ "kisegi_sanctuary": {
+  "templates": 23,
+  "chests": {
+   "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_normal": 68,
+   "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_basement": 12,
+   "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_treasure": 15,
+   "dungeons_arise:chests/kisegi_sanctuary/kisegi_sanctuary_top": 43
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:painting": 38,
+   "minecraft:item_frame": 20,
+   "minecraft:armor_stand": 29,
+   "minecraft:chicken": 1,
+   "minecraft:item": 1
+  },
+  "blocks_with_nothing": 99
+ },
+ "lighthouse": {
+  "templates": 2,
+  "chests": {
+   "dungeons_arise:chests/lighthouse/lighthouse_top": 1
+  },
+  "spawners": {},
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "mechanical_nest": {
+  "templates": 160,
+  "chests": {
+   "dungeons_arise:chests/mechanical_nest/mechanical_nest_supply": 37,
+   "dungeons_arise:chests/mechanical_nest/mechanical_nest_equipment": 10,
+   "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal": 36,
+   "dungeons_arise:chests/mechanical_nest/mechanical_nest_treasure": 7
+  },
+  "spawners": {
+   "minecraft:potion": 6,
+   "potential:minecraft:potion": 6,
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:zombie": 1,
+   "potential:minecraft:zombie": 2,
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:ravager": 1,
+   "potential:minecraft:ravager": 1
+  },
+  "entities": {
+   "minecraft:area_effect_cloud": 4,
+   "minecraft:glow_item_frame": 23,
+   "minecraft:painting": 2,
+   "minecraft:item_frame": 101,
+   "minecraft:creeper": 8,
+   "minecraft:armor_stand": 3,
+   "minecraft:glow_squid": 3
+  },
+  "blocks_with_nothing": 100
+ },
+ "merchant_campsite": {
+  "templates": 12,
+  "chests": {
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_map": 1,
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_tent": 3,
+   "dungeons_arise:chests/merchant_campsite/merchant_campsite_supply": 5
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:villager": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "mining_complex": {
+  "templates": 61,
+  "chests": {
+   "dungeons_arise:chests/mining_complex/mining_complex_facility_normal": 17,
+   "dungeons_arise:chests/mining_complex/mining_complex_barrel": 147,
+   "dungeons_arise:chests/mining_complex/mining_complex_dripstone_normal": 14,
+   "dungeons_arise:chests/mechanical_nest/mechanical_nest_normal": 2,
+   "dungeons_arise:chests/mining_complex/mining_complex_lush_normal": 11
+  },
+  "spawners": {
+   "minecraft:skeleton": 6,
+   "potential:minecraft:skeleton": 6,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1
+  },
+  "entities": {
+   "minecraft:painting": 4,
+   "minecraft:armor_stand": 2,
+   "minecraft:item_frame": 24
+  },
+  "blocks_with_nothing": 60
+ },
+ "mining_system": {
+  "templates": 8,
+  "chests": {
+   "dungeons_arise:chests/mining_system/mining_system_treasure": 1,
+   "dungeons_arise:chests/mining_system/mining_system_barrels": 11
+  },
+  "spawners": {
+   "minecraft:skeleton": 4,
+   "potential:minecraft:skeleton": 4
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "monastery": {
+  "templates": 20,
+  "chests": {
+   "dungeons_arise:chests/monastery/monastery_bridges": 2,
+   "dungeons_arise:chests/monastery/monastery_barrels": 3,
+   "dungeons_arise:chests/monastery/monastery_map": 1
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:iron_golem": 1,
+   "minecraft:villager": 1
+  },
+  "blocks_with_nothing": 0
+ },
+ "mushroom_house": {
+  "templates": 13,
+  "chests": {
+   "dungeons_arise:chests/mushroom_house/mushroom_house_barrels": 9,
+   "dungeons_arise:chests/mushroom_village/mushroom_village_weaponry": 1,
+   "dungeons_arise:chests/mushroom_house/mushroom_house_barrel": 1,
+   "dungeons_arise:chests/mushroom_house/mushroom_house_treasure": 6,
+   "dungeons_arise:chests/mushroom_house/mushroom_house_normal": 3
+  },
+  "spawners": {
+   "minecraft:piglin_brute": 2,
+   "potential:minecraft:piglin_brute": 2,
+   "minecraft:piglin": 1,
+   "potential:minecraft:piglin": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "mushroom_mines": {
+  "templates": 11,
+  "chests": {
+   "dungeons_arise:chests/mines_treasure_small": 37,
+   "dungeons_arise:chests/mines_treasure_medium": 5,
+   "dungeons_arise:chests/mines_treasure_big": 2
+  },
+  "spawners": {},
+  "entities": {
+   "minecraft:skeleton": 1,
+   "minecraft:zombie": 2
+  },
+  "blocks_with_nothing": 3
+ },
+ "mushroom_village": {
+  "templates": 9,
+  "chests": {
+   "dungeons_arise:chests/mushroom_village/mushroom_village_treasure": 4,
+   "dungeons_arise:chests/mushroom_village/mushroom_village_barrels": 6
+  },
+  "spawners": {
+   "minecraft:piglin_brute": 3,
+   "potential:minecraft:piglin_brute": 3,
+   "potential:minecraft:piglin": 3,
+   "potential:minecraft:cow": 3
+  },
+  "entities": {
+   "minecraft:turtle": 1
+  },
+  "blocks_with_nothing": 4
+ },
+ "mushroom_village_old": {
+  "templates": 28,
+  "chests": {
+   "dungeons_arise:chests/mushroom_village/mushroom_village_barrels": 15,
+   "dungeons_arise:chests/mushroom_village/mushroom_village_normal": 2
+  },
+  "spawners": {
+   "minecraft:piglin_brute": 4,
+   "potential:minecraft:piglin_brute": 4,
+   "minecraft:cow": 2,
+   "potential:minecraft:cow": 2,
+   "minecraft:piglin": 1,
+   "potential:minecraft:piglin": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 1
+ },
+ "plague_asylum": {
+  "templates": 33,
+  "chests": {
+   "dungeons_arise:chests/plague_asylum/plague_asylum_cells": 8,
+   "dungeons_arise:chests/plague_asylum/plague_asylum_barrels": 6,
+   "dungeons_arise:chests/plague_asylum/plague_asylum_treasure": 2,
+   "dungeons_arise:chests/plague_asylum/plague_asylum_storage": 2,
+   "dungeons_arise:chests/plague_asylum/plague_asylum_normal": 2,
+   "dungeons_arise:chests/plague_asylum/plague_asylum_potions": 6
+  },
+  "spawners": {
+   "minecraft:evoker_fangs": 1,
+   "potential:minecraft:evoker_fangs": 1,
+   "minecraft:skeleton": 2,
+   "potential:minecraft:skeleton": 2,
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:witch": 1,
+   "potential:minecraft:witch": 1,
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 10
+ },
+ "scorched_mines": {
+  "templates": 21,
+  "chests": {
+   "dungeons_arise:chests/scorched_mines/scorched_mines_barrels": 7,
+   "dungeons_arise:chests/scorched_mines/scorched_mines_normal": 3,
+   "dungeons_arise:chests/scorched_mines/scorched_mines_housing": 7,
+   "dungeons_arise:chests/scorched_mines/scorched_mines_hub": 2,
+   "dungeons_arise:chests/scorched_mines/scorched_mines_treasure": 4
+  },
+  "spawners": {
+   "minecraft:wither_skeleton": 1,
+   "potential:minecraft:wither_skeleton": 1,
+   "minecraft:skeleton": 1,
+   "potential:minecraft:skeleton": 1,
+   "minecraft:husk": 1,
+   "potential:minecraft:husk": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 1
+ },
+ "shiraz_palace": {
+  "templates": 42,
+  "chests": {
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_gardens": 48,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_library": 18,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_supply": 14,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_normal": 6,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_towers": 14,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_elite": 7,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_rooms": 12,
+   "dungeons_arise:chests/shiraz_palace/shiraz_palace_treasure": 3
+  },
+  "spawners": {
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3,
+   "minecraft:pillager": 1,
+   "potential:minecraft:pillager": 1,
+   "minecraft:husk": 4,
+   "potential:minecraft:husk": 4,
+   "minecraft:cow": 2,
+   "potential:minecraft:cow": 2,
+   "minecraft:wither_skeleton": 3,
+   "potential:minecraft:wither_skeleton": 3,
+   "minecraft:cave_spider": 2,
+   "potential:minecraft:cave_spider": 2
+  },
+  "entities": {},
+  "blocks_with_nothing": 6
+ },
+ "small_blimp": {
+  "templates": 6,
+  "chests": {
+   "dungeons_arise:chests/small_blimp/small_blimp_treasure": 2,
+   "dungeons_arise:chests/small_blimp/small_blimp_coal_storage": 2,
+   "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber": 1
+  },
+  "spawners": {
+   "minecraft:skeleton": 3,
+   "potential:minecraft:skeleton": 3
+  },
+  "entities": {},
+  "blocks_with_nothing": 16
+ },
+ "thornborn_towers": {
+  "templates": 34,
+  "chests": {
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_barrels": 19,
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_treasure": 1,
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_top_rooms": 3,
+   "dungeons_arise:chests/thornborn_towers/thornborn_towers_rooms": 2
+  },
+  "spawners": {
+   "minecraft:skeleton": 5,
+   "potential:minecraft:skeleton": 5,
+   "minecraft:phantom": 1,
+   "potential:minecraft:phantom": 1,
+   "minecraft:witch": 1,
+   "potential:minecraft:witch": 1
+  },
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "typhon": {
+  "templates": 3,
+  "chests": {
+   "dungeons_arise:chests/typhon/typhon_treasure": 2
+  },
+  "spawners": {},
+  "entities": {},
+  "blocks_with_nothing": 0
+ },
+ "undead_pirate_ship": {
+  "templates": 7,
+  "chests": {
+   "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_barrels": 14,
+   "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_treasure": 4,
+   "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_enchants": 2,
+   "dungeons_arise:chests/undead_pirate_ship/undead_pirate_ship_supply": 8
+  },
+  "spawners": {
+   "minecraft:dolphin": 1,
+   "potential:minecraft:dolphin": 1,
+   "minecraft:skeleton": 2,
+   "potential:minecraft:skeleton": 2
+  },
+  "entities": {
+   "minecraft:skeleton": 2
+  },
+  "blocks_with_nothing": 0
+ },
+ "wishing_well": {
+  "templates": 7,
+  "chests": {},
+  "spawners": {},
+  "entities": {
+   "minecraft:area_effect_cloud": 5
+  },
+  "blocks_with_nothing": 0
+ }
+}

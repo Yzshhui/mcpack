@@ -1,0 +1,84 @@
+{
+ "goods": [
+  {
+   "item": "refinedstorage:basic_processor",
+   "price": 221
+  },
+  {
+   "item": "refinedstorage:improved_processor",
+   "price": 351
+  },
+  {
+   "item": "refinedstorage:advanced_processor",
+   "price": 1055
+  },
+  {
+   "item": "refinedstorage:1k_storage_part",
+   "price": 366
+  },
+  {
+   "item": "refinedstorage:4k_storage_part",
+   "price": 2148
+  },
+  {
+   "item": "refinedstorage:16k_storage_part",
+   "price": 8133
+  },
+  {
+   "item": "refinedstorage:64k_storage_part",
+   "price": 29318
+  },
+  {
+   "item": "refinedstorage:1k_storage_disk",
+   "price": 761
+  },
+  {
+   "item": "refinedstorage:4k_storage_disk",
+   "price": 2543
+  },
+  {
+   "item": "refinedstorage:16k_storage_disk",
+   "price": 8528
+  },
+  {
+   "item": "refinedstorage:64k_storage_disk",
+   "price": 29712
+  },
+  {
+   "item": "refinedstorage:cable",
+   "price": 27
+  },
+  {
+   "item": "refinedstorage:controller",
+   "price": 2375
+  },
+  {
+   "item": "refinedstorage:disk_drive",
+   "price": 2432
+  },
+  {
+   "item": "refinedstorage:grid",
+   "price": 2237
+  },
+  {
+   "item": "generatorgalore:gold_generator",
+   "price": 3716
+  },
+  {
+   "item": "generatorgalore:diamond_generator",
+   "price": 10391
+  },
+  {
+   "item": "generatorgalore:emerald_generator",
+   "price": 15401
+  },
+  {
+   "item": "generatorgalore:netherite_generator",
+   "price": 24764
+  },
+  {
+   "item": "dungeonmanager:pair_link",
+   "price": 50
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+		Dungeon Manager 1.0.0 (dungeonmanager)
+[1312月2026 20:30:07.873] [modloading-worker-0/INFO] [dungeonmanager/]: [dungeonmanager] init (skeleton: portal block + UI)
+[1312月2026 20:30:10.487] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/libx, mod/skyblockbuilder, mod/imblocker, mod/neoforge, mod/dungeonmanager, mod/distanthorizons, mod/defaultskyblock
+[1312月2026 20:37:38.328] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] start raid requested by TestPlayer
+[1312月2026 20:37:49.498] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] start raid requested by TestPlayer
+[1312月2026 20:38:57.706] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] start raid requested by TestPlayer

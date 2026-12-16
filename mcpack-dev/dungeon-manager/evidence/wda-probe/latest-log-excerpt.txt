@@ -1,0 +1,15 @@
+[1412月2026 00:59:02.525] [Server thread/INFO] [dungeonmanager/]: [wda-probe] armed (mode=border), running in 100 ticks
+[1412月2026 00:59:07.600] [Server thread/INFO] [dungeonmanager/]: [wda-border] overworld border size before = 5.9999968E7
+[1412月2026 00:59:07.665] [Server thread/INFO] [dungeonmanager/]: [wda-border] raid = dungeonmanager:raid_1
+[1412月2026 00:59:07.668] [Server thread/INFO] [dungeonmanager/]: [wda-border] raid border before = size 5.9999968E7 center 0.0,0.0
+[1412月2026 00:59:11.767] [Server thread/INFO] [dungeonmanager/]: [wda-border]   dungeons_arise:shiraz_palace -> not found (4094 ms)
+[1412月2026 00:59:12.354] [Server thread/INFO] [dungeonmanager/]: [wda-border]   dungeons_arise:bandit_towers -> not found (586 ms)
+[1412月2026 00:59:26.112] [Server thread/INFO] [dungeonmanager/]: [wda-border]   dungeons_arise:monastery -> 16, 0, 848 dist=848 (13746 ms)
+[1412月2026 00:59:35.765] [Server thread/INFO] [dungeonmanager/]: [wda-border]   dungeons_arise:plague_asylum -> 64, 0, 1600 dist=1601 (9651 ms)
+[1412月2026 00:59:35.779] [Server thread/INFO] [dungeonmanager/]: [wda-border] border set: center 16.5,848.5 size 512.0 -> minX -239 maxX 272 minZ 592 maxZ 1104
+[1412月2026 00:59:35.782] [Server thread/INFO] [dungeonmanager/]: [wda-border] overworld border size after = 5.9999968E7 (same instance? false)
+[1412月2026 00:59:48.222] [Server thread/INFO] [dungeonmanager/]: [wda-border] scanned 1024 chunks of the 512 box in 12433 ms
+[1412月2026 00:59:48.223] [Server thread/INFO] [dungeonmanager/]: [wda-border] structures inside box: {minecraft:mineshaft=7, dungeons_arise:monastery=1, minecraft:trial_chambers=2, minecraft:ruined_portal=1, minecraft:trail_ruins=1, minecraft:village_plains=1}
+[1412月2026 00:59:48.232] [Server thread/INFO] [dungeonmanager/]: [wda-border] target dungeons_arise:monastery bbox 54x65x84 minY=58 maxY=122 pieces=16 fullyInsideBorder=true
+[1412月2026 00:59:48.233] [Server thread/INFO] [dungeonmanager/]: [wda-border] terrain surface at structure center y=-64 (bbox minY 58, bbox maxY 122)
+[1412月2026 00:59:48.236] [Server thread/INFO] [dungeonmanager/]: [wda-border] wrote E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\saves\probe1\.\wda-border.txt

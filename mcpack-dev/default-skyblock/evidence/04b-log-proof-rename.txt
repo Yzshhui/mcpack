@@ -1,0 +1,5 @@
+		Default Skyblock 1.0.0 (defaultskyblock)
+[1312月2026 18:54:12.691] [modloading-worker-0/INFO] [defaultskyblock/]: [defaultskyblock] init: new worlds default to skyblockbuilder:skyblock
+[1312月2026 18:54:13.930] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: vanilla, mod_resources, mod/libx, mod/skyblockbuilder, mod/imblocker, mod/neoforge, mod/defaultskyblock
+[1312月2026 18:55:25.742] [Render thread/INFO] [defaultskyblock/]: [defaultskyblock] default world type = skyblockbuilder:skyblock (of 6 options)
+[1312月2026 18:56:15.449] [Server thread/INFO] [de.melanx.skyblockbuilder.SkyblockBuilder/]: Successfully generated spawn.

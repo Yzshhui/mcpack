@@ -1,0 +1,100 @@
+package com.mcpack.dungeonmanager.dimension;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+/**
+ * 撤离条件（D-036）。三类，见 knowledge/raid-pool-tuning.md：
+ *
+ * <ul>
+ *   <li>{@link Kind#KILL} —— 在本副本维度里击杀指定生物，累计到 {@code count} 只</li>
+ *   <li>{@link Kind#SUBMIT} —— 背包里带够，撤离时**扣掉**（通行费）</li>
+ *   <li>{@link Kind#CARRY} —— 背包里带够就放行，**不扣**（「拿到过」的证明）</li>
+ * </ul>
+ *
+ * <p>同一个副本的多条条件默认是**且**（全都要满足）。要「或」的关系以后加
+ * {@code group} 字段，现在先按且走。</p>
+ *
+ * @param kind  条件类型
+ * @param target 实体 id 或物品 id，带命名空间（{@code minecraft:pillager}）
+ * @param count  需要多少个
+ */
+public record RaidRequirement(Kind kind, String target, int count) {
+
+    public enum Kind {
+        KILL,
+        SUBMIT,
+        CARRY
+    }
+
+    public static RaidRequirement kill(String entityId, int count) {
+        return new RaidRequirement(Kind.KILL, entityId, count);
+    }
+
+    public static RaidRequirement submit(String itemId, int count) {
+        return new RaidRequirement(Kind.SUBMIT, itemId, count);
+    }
+
+    public static RaidRequirement carry(String itemId, int count) {
+        return new RaidRequirement(Kind.CARRY, itemId, count);
+    }
+
+    /** 物品 id 补上命名空间（写 {@code gunpowder} 也能用）。 */
+    public String fullTarget() {
+        return target.contains(":") ? target : "minecraft:" + target;
+    }
+
+    /** 条件的短描述，给日志用（英文 id，别拿去做 UI）。 */
+    public String describe() {
+        String name = fullTarget().substring(fullTarget().indexOf(':') + 1).replace('_', ' ');
+        return switch (kind) {
+            case KILL -> "击杀 " + name + " × " + count;
+            case SUBMIT -> "提交 " + name + " × " + count;
+            case CARRY -> "携带 " + name + " × " + count;
+        };
+    }
+
+    /** 目标的中文名（走客户端语言，掠夺者 / 火药）。查不到就退回 id。 */
+    public Component targetName() {
+        ResourceLocation id = ResourceLocation.parse(fullTarget());
+        if (kind == Kind.KILL) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+            return type == null ? Component.literal(target) : type.getDescription();
+        }
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == null ? Component.literal(target) : item.getDescription();
+    }
+
+    /**
+     * UI 用的描述：「击杀 掠夺者 3/10」。名字走翻译，客户端是中文就显示中文。
+     *
+     * @param have 当前进度
+     */
+    public Component describeComponent(int have) {
+        String verb = switch (kind) {
+            case KILL -> "击杀 ";
+            case SUBMIT -> "提交 ";
+            case CARRY -> "携带 ";
+        };
+        return Component.literal(verb).append(targetName())
+                .append(Component.literal(" " + have + "/" + count));
+    }
+
+    /** 只要名字 + 需求数量（报幕 / 任务清单用）：「击杀 掠夺者 × 10」。 */
+    public Component describeOnly() {
+        String verb = switch (kind) {
+            case KILL -> "击杀 ";
+            case SUBMIT -> "提交 ";
+            case CARRY -> "携带 ";
+        };
+        return Component.literal(verb).append(targetName())
+                .append(Component.literal(" × " + count));
+    }
+
+    /** 只要名字 + 进度，进度条那种一行放不下时用。 */
+    public Component shortComponent(int have) {
+        return targetName().copy().append(Component.literal(" " + have + "/" + count));
+    }
+}
