@@ -547,3 +547,8 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 状态：`active`（方向定，顺序和细节未定）
 理由：用户 2026-12-16 对三条方向回「都不错」。三条都接在现有循环上（局与局之间只靠余额一根线）：**副本词缀**最便宜（`pool.json` 已数据包化，D-066，限时/收益倍率/额外条件/夜袭这类每局随机挂一条，改数值不用重编）；**撤离阶段追猎**居中（有人起读条就放精英或低配灾变 boss 追进舱，把站 10 秒变成真事）；**长期目标线**最重（进度/收集解锁灾变二周目或新商店货，缺它打完 40 个副本就没了再进的理由）。
 代价：三条都没开工；词缀调参依赖 raid-log 真实样本（D-069 未实测，不能靠推算定倍率）；追猎要跟全队读条、到点处死、阵亡观战口径对齐（D-028/D-059）；目标线载体（任务书 / 进度 / 自定义收集）未定。顺序未定（我倾向词缀先行，追猎其次，目标线最后）；城市副本不在这一批里。
+
+### D-071 项目上 GitHub 私库协作（Yzshhui/mcpack）
+状态：`active`
+理由：用户 2026-12-16 定「上传到 github，我将与朋友协作」。仓库 `https://github.com/Yzshhui/mcpack`（**private**，默认分支 main），根目录 `E:\Hermes_Program_WorkSpace\`，一次提交 161 个文件：`mcpack-agent/`（知识库 + AGENTS/README）+ `mcpack-dev/`（三个 mod 源码、build.sh、价目表脚本、WDA 扫描脚本、基地模板脚本、evidence 截图/日志）。不入库（`.gitignore`）：所有 `*.jar`/`*.class`/`build/`（含 Mojang 官方 jar 与第三方 mod jar，Mojang jar 和 ARR mod 不能进仓库）、三个 `libs/`、`_backup_*/`、缓存与临时文件、`research/` 与 `lootrun-reference/trade-src/`（第三方 mod 反编译源码）。
+代价/待办：① 朋友要加 collaborator 才能访问，用户名还没给；② `build.sh` 里 `JDK_BIN`/`NF`/`LIB` 是这台机器的路径，换机器要改；③ 这台机器 `github.com` 的 https 直连被 reset（`api.github.com` 直连正常），所以本次是用 GitHub REST API（blobs→tree→commit→ref）推的，`git push` 走不通——本地 .git 的 HEAD 和远端 commit 内容相同但对象不同（远端 `17c1506`），以后推送要用 API 脚本或修好代理；④ 仓库目前 private，要公开得手动改。
