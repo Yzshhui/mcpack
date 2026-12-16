@@ -10,30 +10,57 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 商店购买页（D-053）：两列货单，点一行照样走 clickMenuButton（id = 100 + 序号），
- * 服务端扣余额发物品；ESC 回商店终端页。货单和价格来自 data/mcpack_economy/shop.json。
+ * 商店购买页（D-084）：点货单只选中，不发货；数量选择（-16 / -1 / +1 / +16）和「购买」在右下角，
+ * 按下购买才发一次 clickMenuButton（id = 100 + 序号 * 64 + 数量 - 1），服务端扣款发货。
+ * 面板 296x220，逻辑屏最小 320x240 时不会顶出；ESC 回商店终端页。
  */
 public class ShopBuyScreen extends Screen {
 
     private static final int COLUMNS = 2;
-    private static final int COL_WIDTH = 168;
-    private static final int COL_GAP = 8;
-    private static final int LIST_TOP = 24;
-    private static final int LIST_BOTTOM_GAP = 14;
-    private static final int PANEL_W = 360;
-    private static final int PANEL_H = 200;
+    private static final int PANEL_W = 296;
+    private static final int PANEL_H = 220;
+    private static final int MARGIN = 8;
+    private static final int COL_GAP = 6;
+    private static final int COL_WIDTH = (PANEL_W - MARGIN * 2 - COL_GAP) / COLUMNS;
+    private static final int LIST_TOP = 20;
+    private static final int LIST_H = 126;
 
     private static final int PANEL_BG = 0xFF202020;
     private static final int PANEL_BORDER = 0xFF8B8B8B;
     private static final int ROW_HOVER = 0xFF3A3A3A;
+    private static final int ROW_SELECTED = 0xFF4A4A4A;
+    private static final int SEPARATOR = 0xFF555555;
     private static final int TEXT_COLOR = 0xFFFFFF;
     private static final int PRICE_COLOR = 0xFFD700;
     private static final int MUTED_COLOR = 0xFF9A9A9A;
+    private static final int DANGER_COLOR = 0xFFFF5555;
+    private static final int BUTTON_BG = 0xFF4A4A4A;
+    private static final int BUTTON_BG_HOVER = 0xFF5E5E5E;
+    private static final int BUTTON_BG_OFF = 0xFF2E2E2E;
+    private static final int BUTTON_BORDER = 0xFF9A9A9A;
+    private static final int BUTTON_BORDER_OFF = 0xFF4A4A4A;
+    private static final int BUY_BG = 0xFF2E7D32;
+    private static final int BUY_BG_HOVER = 0xFF3C9440;
+    private static final int COUNT_BG = 0xFF101010;
+
+    /** 数量条：-16 / -1 / 数量 / +1 / +16，五个小格贴在右沿。 */
+    private static final int STEP_W = 18;
+    private static final int STEP_BIG_W = 26;
+    private static final int COUNT_W = 26;
+    private static final int BAR_H = 18;
+    private static final int BAR_W = STEP_BIG_W + STEP_W + COUNT_W + STEP_W + STEP_BIG_W;
+
+    private static final int BUY_W = 80;
+    private static final int BUY_H = 18;
 
     private final ShopTerminalMenu menu;
     private final Inventory inventory;
     private int leftPos;
     private int topPos;
+
+    /** 当前选中的货单序号，-1 = 没选。只在客户端，按下购买时随按钮 id 带过去。 */
+    private int selected = -1;
+    private int amount = 1;
 
     public ShopBuyScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(title);
@@ -45,6 +72,10 @@ public class ShopBuyScreen extends Screen {
     protected void init() {
         this.leftPos = (this.width - PANEL_W) / 2;
         this.topPos = (this.height - PANEL_H) / 2;
+        if (this.selected >= ShopCatalog.entries().size()) {
+            this.selected = -1;
+            this.amount = 1;
+        }
     }
 
     private int rowsPerCol() {
@@ -53,9 +84,88 @@ public class ShopBuyScreen extends Screen {
     }
 
     private int rowHeight() {
-        int available = PANEL_H - LIST_TOP - LIST_BOTTOM_GAP;
-        return Math.max(10, Math.min(20, available / rowsPerCol()));
+        return Math.max(10, Math.min(16, LIST_H / rowsPerCol()));
     }
+
+    /** 某个商品一次最多买几个：堆叠上限（铁剑、发电机、磁盘这类 = 1）。 */
+    private int maxAmount(int index) {
+        ItemStack stack = ShopCatalog.stack(index);
+        return stack.isEmpty() ? 1 : Math.max(1, stack.getMaxStackSize());
+    }
+
+    private void select(int index) {
+        if (index != this.selected) {
+            this.selected = index;
+            this.amount = 1;
+        }
+    }
+
+    private void step(int delta) {
+        if (this.selected < 0) {
+            return;
+        }
+        int max = maxAmount(this.selected);
+        this.amount = Math.max(1, Math.min(max, this.amount + delta));
+    }
+
+    private int totalCost() {
+        if (this.selected < 0) {
+            return 0;
+        }
+        return ShopCatalog.price(this.selected) * this.amount;
+    }
+
+    private long money() {
+        return this.menu.displayBalance();
+    }
+
+    private boolean canBuy() {
+        return this.selected >= 0 && this.amount >= 1 && totalCost() > 0 && totalCost() <= money();
+    }
+
+    // ── 布局 ────────────────────────────────────────────────────────────
+
+    private int barX() {
+        return this.leftPos + PANEL_W - MARGIN - BAR_W;
+    }
+
+    private int barY() {
+        return this.topPos + 152;
+    }
+
+    private int minus16X() {
+        return barX();
+    }
+
+    private int minus1X() {
+        return barX() + STEP_BIG_W;
+    }
+
+    private int countX() {
+        return barX() + STEP_BIG_W + STEP_W;
+    }
+
+    private int plus1X() {
+        return barX() + STEP_BIG_W + STEP_W + COUNT_W;
+    }
+
+    private int plus16X() {
+        return barX() + STEP_BIG_W + STEP_W + COUNT_W + STEP_W;
+    }
+
+    private int buyX() {
+        return this.leftPos + PANEL_W - MARGIN - BUY_W;
+    }
+
+    private int buyY() {
+        return this.topPos + PANEL_H - MARGIN - BUY_H;
+    }
+
+    private static boolean inside(int x, int y, int w, int h, double mx, double my) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    // ── 渲染 ────────────────────────────────────────────────────────────
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -65,11 +175,16 @@ public class ShopBuyScreen extends Screen {
         guiGraphics.fill(this.leftPos, this.topPos,
                 this.leftPos + PANEL_W, this.topPos + PANEL_H, PANEL_BG);
 
-        guiGraphics.drawString(this.font, this.title, this.leftPos + 10, this.topPos + 8, TEXT_COLOR, false);
+        guiGraphics.drawString(this.font, this.title, this.leftPos + 10, this.topPos + 7, TEXT_COLOR, false);
         Component balance = Component.translatable("gui.mcpack_economy.balance", this.menu.displayBalance());
         guiGraphics.drawString(this.font, balance,
-                this.leftPos + PANEL_W - 10 - this.font.width(balance), this.topPos + 8, PRICE_COLOR, false);
+                this.leftPos + PANEL_W - MARGIN - this.font.width(balance), this.topPos + 7, PRICE_COLOR, false);
 
+        renderEntries(guiGraphics, mouseX, mouseY);
+        renderFooter(guiGraphics, mouseX, mouseY);
+    }
+
+    private void renderEntries(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         List<ShopCatalog.Entry> entries = ShopCatalog.entries();
         int rows = rowsPerCol();
         int rh = rowHeight();
@@ -77,10 +192,15 @@ public class ShopBuyScreen extends Screen {
         for (int i = 0; i < entries.size() && i < COLUMNS * rows; i++) {
             int col = i / rows;
             int row = i % rows;
-            int x = this.leftPos + 10 + col * (COL_WIDTH + COL_GAP);
+            int x = this.leftPos + MARGIN + col * (COL_WIDTH + COL_GAP);
             int y = this.topPos + LIST_TOP + row * rh;
-            if (i == hovered) {
+            if (i == this.selected) {
+                guiGraphics.fill(x - 2, y, x + COL_WIDTH - 2, y + rh - 1, ROW_SELECTED);
+            } else if (i == hovered) {
                 guiGraphics.fill(x - 2, y, x + COL_WIDTH - 2, y + rh - 1, ROW_HOVER);
+            }
+            if (i == this.selected) {
+                guiGraphics.drawString(this.font, ">", x - 7, y + Math.max(0, (rh - 8) / 2), PRICE_COLOR, false);
             }
             ItemStack stack = ShopCatalog.stack(i);
             if (!stack.isEmpty()) {
@@ -102,10 +222,86 @@ public class ShopBuyScreen extends Screen {
             }
             guiGraphics.drawString(this.font, name, x + 20, textY, TEXT_COLOR, false);
         }
+    }
 
-        guiGraphics.drawString(this.font,
-                Component.translatable("gui.mcpack_economy.shop_hint"),
-                this.leftPos + 10, this.topPos + PANEL_H - 12, MUTED_COLOR, false);
+    private void renderFooter(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        int sepY = this.topPos + LIST_TOP + LIST_H + 4;
+        guiGraphics.fill(this.leftPos + MARGIN, sepY, this.leftPos + PANEL_W - MARGIN, sepY + 1, SEPARATOR);
+
+        // 选中行：名字
+        int nameY = this.topPos + 156;
+        if (this.selected < 0) {
+            guiGraphics.drawString(this.font, Component.translatable("gui.mcpack_economy.no_selection"),
+                    this.leftPos + MARGIN, nameY, MUTED_COLOR, false);
+        } else {
+            ItemStack stack = ShopCatalog.stack(this.selected);
+            String name = stack.isEmpty()
+                    ? ShopCatalog.entries().get(this.selected).itemId()
+                    : stack.getHoverName().getString();
+            int maxW = barX() - (this.leftPos + MARGIN) - 6;
+            if (this.font.width(name) > maxW && maxW > 0) {
+                while (name.length() > 1 && this.font.width(name + "…") > maxW) {
+                    name = name.substring(0, name.length() - 1);
+                }
+                name = name + "…";
+            }
+            guiGraphics.drawString(this.font, name, this.leftPos + MARGIN, nameY, TEXT_COLOR, false);
+        }
+
+        // 数量条
+        boolean hasSel = this.selected >= 0;
+        int max = hasSel ? maxAmount(this.selected) : 1;
+        boolean canDec = hasSel && this.amount > 1;
+        boolean canInc = hasSel && this.amount < max;
+        int by = barY();
+        drawButton(guiGraphics, minus16X(), by, STEP_BIG_W, BAR_H, "-16",
+                inside(minus16X(), by, STEP_BIG_W, BAR_H, mouseX, mouseY), canDec, false);
+        drawButton(guiGraphics, minus1X(), by, STEP_W, BAR_H, "-1",
+                inside(minus1X(), by, STEP_W, BAR_H, mouseX, mouseY), canDec, false);
+        // 数量显示格
+        guiGraphics.fill(countX() - 1, by - 1, countX() + COUNT_W + 1, by + BAR_H + 1, BUTTON_BORDER_OFF);
+        guiGraphics.fill(countX(), by, countX() + COUNT_W, by + BAR_H, COUNT_BG);
+        guiGraphics.drawCenteredString(this.font, Integer.toString(hasSel ? this.amount : 1),
+                countX() + COUNT_W / 2, by + (BAR_H - 8) / 2, hasSel ? TEXT_COLOR : MUTED_COLOR);
+        drawButton(guiGraphics, plus1X(), by, STEP_W, BAR_H, "+1",
+                inside(plus1X(), by, STEP_W, BAR_H, mouseX, mouseY), canInc, false);
+        drawButton(guiGraphics, plus16X(), by, STEP_BIG_W, BAR_H, "+16",
+                inside(plus16X(), by, STEP_BIG_W, BAR_H, mouseX, mouseY), canInc, false);
+
+        // 合计
+        if (hasSel) {
+            int total = totalCost();
+            boolean afford = total <= money();
+            guiGraphics.drawString(this.font,
+                    Component.translatable("gui.mcpack_economy.total", total),
+                    this.leftPos + MARGIN, buyY() + (BUY_H - 8) / 2, afford ? PRICE_COLOR : DANGER_COLOR, false);
+        }
+
+        // 购买按钮（右下角）
+        drawButton(guiGraphics, buyX(), buyY(), BUY_W, BUY_H,
+                Component.translatable("gui.mcpack_economy.buy"),
+                inside(buyX(), buyY(), BUY_W, BUY_H, mouseX, mouseY), canBuy(), true);
+    }
+
+    private void drawButton(GuiGraphics guiGraphics, int x, int y, int w, int h, Object label,
+                            boolean hovered, boolean enabled, boolean accent) {
+        int bg;
+        int border;
+        if (!enabled) {
+            bg = BUTTON_BG_OFF;
+            border = BUTTON_BORDER_OFF;
+        } else if (accent) {
+            bg = hovered ? BUY_BG_HOVER : BUY_BG;
+            border = BUTTON_BORDER;
+        } else {
+            bg = hovered ? BUTTON_BG_HOVER : BUTTON_BG;
+            border = BUTTON_BORDER;
+        }
+        guiGraphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, border);
+        guiGraphics.fill(x, y, x + w, y + h, bg);
+        Component text = label instanceof Component c ? c : Component.literal(String.valueOf(label));
+        guiGraphics.drawCenteredString(this.font, text, x + w / 2, y + (h - 8) / 2,
+                enabled ? TEXT_COLOR : MUTED_COLOR);
     }
 
     /** 屏幕坐标落在哪一行；不在任何一行返回 -1。 */
@@ -113,9 +309,9 @@ public class ShopBuyScreen extends Screen {
         List<ShopCatalog.Entry> entries = ShopCatalog.entries();
         int rows = rowsPerCol();
         int rh = rowHeight();
-        int relX = (int) mouseX - (this.leftPos + 10);
+        int relX = (int) mouseX - (this.leftPos + MARGIN);
         int relY = (int) mouseY - (this.topPos + LIST_TOP);
-        if (relX < 0 || relY < 0) {
+        if (relX < 0 || relY < 0 || relY >= rows * rh) {
             return -1;
         }
         int col = relX / (COL_WIDTH + COL_GAP);
@@ -139,11 +335,38 @@ public class ShopBuyScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
         int index = entryAt(mouseX, mouseY);
         if (index >= 0) {
-            if (this.minecraft != null && this.minecraft.gameMode != null) {
+            select(index);
+            return true;
+        }
+        if (this.selected >= 0) {
+            int by = barY();
+            if (inside(minus16X(), by, STEP_BIG_W, BAR_H, mouseX, mouseY)) {
+                step(-16);
+                return true;
+            }
+            if (inside(minus1X(), by, STEP_W, BAR_H, mouseX, mouseY)) {
+                step(-1);
+                return true;
+            }
+            if (inside(plus1X(), by, STEP_W, BAR_H, mouseX, mouseY)) {
+                step(1);
+                return true;
+            }
+            if (inside(plus16X(), by, STEP_BIG_W, BAR_H, mouseX, mouseY)) {
+                step(16);
+                return true;
+            }
+        }
+        if (inside(buyX(), buyY(), BUY_W, BUY_H, mouseX, mouseY)) {
+            if (canBuy() && this.minecraft != null && this.minecraft.gameMode != null) {
                 this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
-                        ShopTerminalMenu.BUTTON_BUY_BASE + index);
+                        ShopTerminalMenu.BUTTON_BUY_BASE + this.selected * ShopTerminalMenu.BUY_COUNT_RANGE
+                                + (this.amount - 1));
             }
             return true;
         }

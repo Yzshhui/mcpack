@@ -39,10 +39,20 @@ public enum RaidTier {
                 .toList();
     }
 
-    /** 在这一档里随机抽一个副本，这一局的参数就是抽中副本自己的。 */
+    /**
+     * 池子里现在有成员的档位（顺序 = 枚举顺序）。空档不列进终端左栏
+     * ——池子是数据包（D-066），难度改完某个档可能一个副本都不剩（如难度 1 只剩 campsite 时把它升到 2）。
+     */
+    public static List<RaidTier> active() {
+        return java.util.Arrays.stream(values())
+                .filter(tier -> !tier.members().isEmpty())
+                .toList();
+    }
+
+    /** 在这一档里随机抽一个副本，这一局的参数就是抽中副本自己的；空档返回 null。 */
     public RaidSpec pick(RandomSource random) {
         List<RaidSpec> members = members();
-        return members.get(random.nextInt(members.size()));
+        return members.isEmpty() ? null : members.get(random.nextInt(members.size()));
     }
 
     /** 按钮 id → 档位；越界回绕。 */

@@ -18,32 +18,39 @@ import net.minecraft.world.entity.player.Inventory;
  *
  * <p>左栏选副本：WDA 难度 1–4（每档进本时随机抽一个）+ 灾变副本逐个并列；
  * 右栏开场是空的，点了左栏才显示这一项的介绍（难度档 = 副本数 + 成员名单，
- * 灾变 = 限时 / 维度 / 撤离条件）。底下一个「开始探索」，没选时不做事。</p>
+ * 灾变 = 限时 / 维度 / 撤离条件）。「开始探索」固定在右栏右下角（不随简介滚动），
+ * 没选时不亮。</p>
  *
  * <p>选择状态存在 Screen 里（高亮 ▶），点一下就把 {@code BUTTON_SELECT_BASE + 序号}
  * 发给服务端记下来，所以不需要额外网络包。</p>
  */
 public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
 
-    private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 316;
-    private static final int ROW_HEIGHT = 18;
-    private static final int ROW_GAP = 20;
-    private static final int LIST_TOP = 22;
-    private static final int LIST_X = 8;
-    private static final int LIST_WIDTH = 110;
-    private static final int INTRO_X = 126;
-    private static final int INTRO_WIDTH = 156;
-    private static final int VIEW_TOP = LIST_TOP + 6;
+    /** 面板压到 272×236：原版 GUI 缩放后可视高度最小 240，原 300×316 在缩放 4 下会被裁掉。 */
+    private static final int PANEL_WIDTH = 272;
+    private static final int PANEL_HEIGHT = 236;
+    private static final int ROW_HEIGHT = 14;
+    private static final int ROW_GAP = 16;
+    private static final int LIST_TOP = 20;
+    private static final int LIST_X = 6;
+    private static final int LIST_WIDTH = 92;
+    private static final int INTRO_X = 108;
+    private static final int INTRO_WIDTH = 146;
+    private static final int VIEW_TOP = LIST_TOP;
     private static final int LINE_HEIGHT = 10;
     private static final int HEADER_GAP = 4;
     private static final int SCROLLBAR_WIDTH = 3;
+    private static final int BOTTOM_PAD = 8;
+    private static final int FOOTER_GAP = 4;
+    private static final int START_BTN_WIDTH = 80;
+    private static final int START_BTN_HEIGHT = 18;
     private static final String MARK = "\u25B6 ";
     private static final String BLANK = "    ";
 
     private int selected;
     /** 右栏滚动偏移（像素），内容超出可视高度才能滚；换选项时清零。 */
     private int scroll;
+    private Button startButton;
     private final List<Button> optionButtons = new ArrayList<>();
 
     /** 右栏的一行（已经按栏宽折好行）。{@code gapAfter} = 名字那行下面多留一点空。 */
@@ -69,6 +76,7 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         super.init();
         this.clearWidgets();
         this.optionButtons.clear();
+        this.startButton = null;
         this.selected = this.menu.selectedIndex();
 
         if (this.menu.isInRaid()) {
@@ -90,16 +98,21 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
             this.addRenderableWidget(option);
             y += ROW_GAP;
         }
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.dungeonmanager.start_raid"),
+        // 「开始探索」钉在右栏右下角（不随右栏内容滚动），没选时不亮
+        this.startButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.dungeonmanager.start_raid"),
                         b -> this.click(RaidPortalMenu.BUTTON_START_RAID))
-                .bounds(this.leftPos + LIST_X, this.topPos + PANEL_HEIGHT - 28, LIST_WIDTH, 20)
+                .bounds(this.leftPos + this.imageWidth - BOTTOM_PAD - START_BTN_WIDTH,
+                        this.topPos + this.imageHeight - BOTTOM_PAD - START_BTN_HEIGHT,
+                        START_BTN_WIDTH, START_BTN_HEIGHT)
                 .build());
+        this.startButton.active = this.selected >= 0;
     }
 
-    /** 左栏每一项的名字：WDA 难度 1–4 在前，灾变副本按 POOL 顺序逐个跟在后面（不合并）。 */
+    /** 左栏每一项的名字：有成员的 WDA 难度档（按难度升序）在前，灾变副本按 POOL 顺序逐个跟在后面（不合并）。 */
     private List<Component> optionLabels() {
         List<Component> out = new ArrayList<>();
-        for (RaidTier tier : RaidTier.values()) {
+        for (RaidTier tier : RaidTier.active()) {
             out.add(Component.translatable(tier.translationKey()));
         }
         for (RaidSpec spec : RaidSpec.cataclysmPool()) {
@@ -114,6 +127,9 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         List<Component> labels = this.optionLabels();
         for (int i = 0; i < this.optionButtons.size() && i < labels.size(); i++) {
             this.optionButtons.get(i).setMessage(this.label(labels.get(i), i == index));
+        }
+        if (this.startButton != null) {
+            this.startButton.active = true;
         }
         this.click(RaidPortalMenu.BUTTON_SELECT_BASE + index);
     }
@@ -132,12 +148,12 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
     /** 右栏内容：选中项的简介。第一行是名字，后面是数据行。没选就是空列表。 */
     private List<Component> introLines() {
         List<Component> lines = new ArrayList<>();
-        RaidTier[] tiers = RaidTier.values();
+        List<RaidTier> tiers = RaidTier.active();
         if (this.selected < 0) {
             return lines;
         }
-        if (this.selected < tiers.length) {
-            RaidTier tier = tiers[this.selected];
+        if (this.selected < tiers.size()) {
+            RaidTier tier = tiers.get(this.selected);
             List<RaidSpec> members = tier.members();
             lines.add(Component.translatable(tier.translationKey()));
             lines.add(Component.translatable("gui.dungeonmanager.intro_tier_summary", members.size()));
@@ -148,12 +164,16 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
             return lines;
         }
         List<RaidSpec> cataclysm = RaidSpec.cataclysmPool();
-        int index = this.selected - tiers.length;
+        int index = this.selected - tiers.size();
         if (index >= cataclysm.size()) {
             return lines;
         }
         RaidSpec spec = cataclysm.get(index);
         lines.add(spec.nameComponent());
+        if (!spec.story().isBlank()) {
+            lines.add(Component.literal(spec.story()));
+            lines.add(Component.literal(""));
+        }
         if (spec.kind() == RaidSpec.DimensionKind.NETHER) {
             lines.add(Component.translatable("gui.dungeonmanager.intro_dimension",
                     Component.translatable("gui.dungeonmanager.dimension.nether")));
@@ -207,8 +227,9 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         return rows;
     }
 
+    /** 右栏滚动区高度：底部留给固定的「开始探索」按钮条。 */
     private int viewHeight() {
-        return this.imageHeight - 14 - VIEW_TOP;
+        return this.imageHeight - BOTTOM_PAD - START_BTN_HEIGHT - FOOTER_GAP - VIEW_TOP;
     }
 
     private int introHeight() {
@@ -233,11 +254,14 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         guiGraphics.fill(this.leftPos, this.topPos + this.imageHeight - 1, this.leftPos + this.imageWidth,
                 this.topPos + this.imageHeight, edge);
         if (!inRaid) {
-            // 右栏：淡一点的底 + 一条竖线跟左栏隔开
+            // 右栏：淡一点的底 + 一条竖线跟左栏隔开；底部一条横线隔出固定的按钮条
             guiGraphics.fill(this.leftPos + INTRO_X - 6, this.topPos + LIST_TOP,
-                    this.leftPos + this.imageWidth - 8, this.topPos + this.imageHeight - 10, 0x50000000);
+                    this.leftPos + this.imageWidth - 8, this.topPos + this.imageHeight - BOTTOM_PAD, 0x50000000);
             guiGraphics.fill(this.leftPos + INTRO_X - 7, this.topPos + LIST_TOP,
-                    this.leftPos + INTRO_X - 6, this.topPos + this.imageHeight - 10, 0x40FFFFFF);
+                    this.leftPos + INTRO_X - 6, this.topPos + this.imageHeight - BOTTOM_PAD, 0x40FFFFFF);
+            int footer = VIEW_TOP + this.viewHeight() + 1;
+            guiGraphics.fill(this.leftPos + INTRO_X - 6, this.topPos + footer,
+                    this.leftPos + this.imageWidth - 8, this.topPos + footer + 1, 0x30FFFFFF);
         }
     }
 

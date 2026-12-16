@@ -48,9 +48,9 @@ public class RaidPortalMenu extends AbstractContainerMenu {
         return this.inRaid;
     }
 
-    /** 左栏一共几项：难度档数 + 灾变副本数。 */
+    /** 左栏一共几项：有成员的难度档数 + 灾变副本数。 */
     public static int optionCount() {
-        return RaidTier.values().length + RaidSpec.cataclysmPool().size();
+        return RaidTier.active().size() + RaidSpec.cataclysmPool().size();
     }
 
     /** 当前选中的序号（-1 = 未选）。 */
@@ -107,13 +107,13 @@ public class RaidPortalMenu extends AbstractContainerMenu {
         if (this.selected < 0 || this.selected >= optionCount()) {
             return;
         }
-        int tiers = RaidTier.values().length;
+        List<RaidTier> tiers = RaidTier.active();
         boolean started;
-        if (this.selected < tiers) {
-            started = RaidPreparation.begin(server, player, RaidTier.byIndex(this.selected));
+        if (this.selected < tiers.size()) {
+            started = RaidPreparation.begin(server, player, tiers.get(this.selected));
         } else {
             List<RaidSpec> cataclysm = RaidSpec.cataclysmPool();
-            started = RaidPreparation.begin(server, player, cataclysm.get(this.selected - tiers));
+            started = RaidPreparation.begin(server, player, cataclysm.get(this.selected - tiers.size()));
         }
         if (started) {
             // 准备期不需要界面：进度走 boss 栏，人可以走开去整理背包

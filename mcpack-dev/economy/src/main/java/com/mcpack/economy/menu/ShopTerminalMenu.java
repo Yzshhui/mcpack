@@ -23,8 +23,12 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_SELL = 0;
     public static final int BUTTON_WITHDRAW_COINS = 1;
-    /** 购买按钮起始 id：101 + 商品序号（D-053 商店购买页）。 */
+    /**
+     * 购买按钮起始 id（D-084）：{@code BUTTON_BUY_BASE + 商品序号 * BUY_COUNT_RANGE + (数量 - 1)}。
+     * 数量上限 64（堆叠上限），一次点击就带上序号和数量，服务端不用记状态。
+     */
     public static final int BUTTON_BUY_BASE = 100;
+    public static final int BUY_COUNT_RANGE = 64;
 
     public static final int INPUT_SLOTS = 9;
     private static final int WITHDRAW_MAX = 64;
@@ -90,7 +94,8 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             return super.clickMenuButton(player, id);
         }
         if (id >= BUTTON_BUY_BASE) {
-            this.buy(serverPlayer, id - BUTTON_BUY_BASE);
+            int code = id - BUTTON_BUY_BASE;
+            this.buy(serverPlayer, code / BUY_COUNT_RANGE, code % BUY_COUNT_RANGE + 1);
             return true;
         }
         switch (id) {
@@ -108,25 +113,29 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         }
     }
 
-    /** D-053 商店购买：按 shop.json 的买价扣余额、给 1 个物品。 */
-    private void buy(ServerPlayer player, int index) {
+    /** D-084 商店购买：按 shop.json 的买价 × 数量扣余额、给 count 个物品（数量夹在 1..堆叠上限）。 */
+    private void buy(ServerPlayer player, int index, int count) {
         ItemStack goods = ShopCatalog.stack(index);
         int price = ShopCatalog.price(index);
         if (goods.isEmpty() || price <= 0) {
             return;
         }
+        int max = Math.max(1, goods.getMaxStackSize());
+        count = Math.max(1, Math.min(max, count));
+        long total = (long) price * count;
         long balance = Balance.get(player);
-        if (balance < price) {
+        if (balance < total) {
             player.displayClientMessage(Component.translatable(
-                    "message.mcpack_economy.cannot_afford", goods.getHoverName(), price), true);
+                    "message.mcpack_economy.cannot_afford", goods.getHoverName(), total), true);
             return;
         }
-        long after = Balance.add(player, -price);
-        if (!player.getInventory().add(goods)) {
-            player.drop(goods, false);
+        long after = Balance.add(player, -total);
+        ItemStack out = goods.copyWithCount(count);
+        if (!player.getInventory().add(out)) {
+            player.drop(out, false);
         }
         player.displayClientMessage(Component.translatable(
-                "message.mcpack_economy.bought", goods.getHoverName(), price, after), true);
+                "message.mcpack_economy.bought", goods.getHoverName(), count, total, after), true);
         this.broadcastChanges();
     }
 

@@ -1,12 +1,17 @@
 package com.mcpack.dungeonmanager;
 
+import com.mcpack.dungeonmanager.block.GraveBlock;
 import com.mcpack.dungeonmanager.block.RaidPortalBlock;
+import com.mcpack.dungeonmanager.item.MusicBoxItem;
 import com.mcpack.dungeonmanager.item.PairLinkItem;
 import com.mcpack.dungeonmanager.item.RaidRemoteItem;
+import com.mcpack.dungeonmanager.item.SoulLanternItem;
 import com.mcpack.dungeonmanager.menu.RaidPortalMenu;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -84,6 +89,43 @@ public final class DungeonManager {
     public static final DeferredItem<Item> PAIR_LINK =
             ITEMS.registerItem("pair_link", PairLinkItem::new);
 
+    /** 墓碑（D-072）：副本里阵亡的人留在原地，空手右键起读条救人。不可破坏。 */
+    public static final DeferredBlock<GraveBlock> GRAVE = BLOCKS.register("grave",
+            () -> new GraveBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(-1.0F, 3600000.0F)
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 7)
+                    .noOcclusion()));
+
+    /** 保险匣（D-096）：商店售卖。副本里一手拿它、另一手拿一组物品右键 → 那组送出副本，回主世界时到手。 */
+    public static final DeferredItem<Item> INSURANCE_CASE =
+            ITEMS.registerItem("insurance_case", com.mcpack.dungeonmanager.item.InsuranceCaseItem::new);
+
+    /** 引魂灯（D-089 / D-091）：商店售卖。队友阵亡时灯里的星亮起（客户端染色）；手持时箭头指向墓碑；
+     *  墓碑 10 格内右键，星飞向墓碑、落地满血救起队友；耐久 1，用后星消失（切 spent 模型）、道具作废（不消失）。 */
+    public static final DeferredItem<Item> SOUL_LANTERN = ITEMS.registerItem("soul_lantern", SoulLanternItem::new,
+            new Item.Properties().durability(1));
+
+    /** 走调八音盒（D-093）：Curios「护符」槽社交小玩具，走动时放滑稽小调，附近的人也听得见，站住就停。 */
+    public static final DeferredItem<Item> MUSIC_BOX = ITEMS.registerItem("music_box", MusicBoxItem::new,
+            new Item.Properties().stacksTo(1));
+
+    /** 声音注册（sounds.json 里同名条目的 JSON 侧在 assets/dungeonmanager/sounds.json）。 */
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_1 = regTrinketMusic("trinket_music_1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_2 = regTrinketMusic("trinket_music_2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_3 = regTrinketMusic("trinket_music_3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_4 = regTrinketMusic("trinket_music_4");
+    /** 八音盒的曲库（D-096）：客户端每次起步随机挑一首，不连着放同一首。 */
+    public static final List<DeferredHolder<SoundEvent, SoundEvent>> TRINKET_MUSICS =
+            List.of(TRINKET_MUSIC_1, TRINKET_MUSIC_2, TRINKET_MUSIC_3, TRINKET_MUSIC_4);
+
+    private static DeferredHolder<SoundEvent, SoundEvent> regTrinketMusic(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
+                ResourceLocation.fromNamespaceAndPath(MODID, name)));
+    }
+
     /** 原版「工具与实用物品」创造页签的 key（1.21.1 常量是 private，这里手搓）。 */
     private static final ResourceKey<CreativeModeTab> TOOLS_TAB = ResourceKey.create(
             Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace("tools_and_utilities"));
@@ -94,6 +136,7 @@ public final class DungeonManager {
     public DungeonManager(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        SOUNDS.register(modBus);
         MENUS.register(modBus);
         modBus.addListener(this::addCreative);
         modBus.addListener(this::registerPayloads);
@@ -126,6 +169,24 @@ public final class DungeonManager {
                 com.mcpack.dungeonmanager.net.RaidAnnouncePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.mcpack.dungeonmanager.client.ClientRaidHud.acceptAnnounce(payload)));
+        // 墓碑方向箭头（D-072 / D-089）：手持引魂灯时服务端下发墓碑坐标，客户端画箭头 + 灯里的星亮起
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidGravePayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidGravePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientRaidGrave.accept(payload)));
+        // 引魂灯之星飞向墓碑（D-089）：右键后一发，客户端画星飞过去
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidSoulFlightPayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidSoulFlightPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientSoulFlight.accept(payload)));
+        // 走调八音盒（D-093）：佩戴者附近每 3 tick 一包，客户端自己起循环音轨
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.TrinketMusicPayload.TYPE,
+                com.mcpack.dungeonmanager.net.TrinketMusicPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientTrinketMusic.accept(payload)));
     }
 
 
@@ -144,6 +205,9 @@ public final class DungeonManager {
         if (event.getTabKey().equals(TOOLS_TAB)) {
             event.accept(RAID_REMOTE);
             event.accept(PAIR_LINK);
+            event.accept(SOUL_LANTERN);
+            event.accept(INSURANCE_CASE);
+            event.accept(MUSIC_BOX);
         }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "tiers": [
+    {"difficulty": 0, "chance": 0.50, "min": 12, "max": 48, "jackpotChance": 0.03, "jackpotMin": 64, "jackpotMax": 160},
+    {"difficulty": 1, "chance": 0.20, "min": 4, "max": 12, "jackpotChance": 0.005, "jackpotMin": 24, "jackpotMax": 48},
+    {"difficulty": 2, "chance": 0.30, "min": 6, "max": 24, "jackpotChance": 0.01, "jackpotMin": 40, "jackpotMax": 80},
+    {"difficulty": 3, "chance": 0.40, "min": 10, "max": 40, "jackpotChance": 0.02, "jackpotMin": 64, "jackpotMax": 128},
+    {"difficulty": 4, "chance": 0.50, "min": 12, "max": 48, "jackpotChance": 0.03, "jackpotMin": 64, "jackpotMax": 160}
+  ]
+}

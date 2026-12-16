@@ -69,6 +69,7 @@ public final class EconomyMod {
         Balance.setup();
         ShopCatalog.loadBundled();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EconomyMod::onAddReloadListener);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EconomyMod::onPlayerClone);
         LOGGER.info("[mcpack_economy] init: {} prices, {} shop goods, coin value {}",
                 PriceTable.size(), ShopCatalog.entries().size(), Balance.COIN_VALUE);
     }
@@ -82,6 +83,14 @@ public final class EconomyMod {
                 LOGGER.error("[mcpack_economy] failed to reload economy data on resource reload", t);
             }
         });
+    }
+
+    /**
+     * 死亡重生 / 换维度时 NeoForge 会克隆玩家实体，根上的持久 NBT 不跟着走（见 Balance.copy），
+     * 余额得自己搬过去：不搬的话死一次余额清零。
+     */
+    private static void onPlayerClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
+        Balance.copy(event.getOriginal(), event.getEntity());
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

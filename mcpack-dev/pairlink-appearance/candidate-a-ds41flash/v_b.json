@@ -1,0 +1,329 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/amethyst_block",
+    "gold": "minecraft:block/gold_block",
+    "amethyst": "minecraft:block/amethyst_block"
+  },
+  "elements": [
+    {
+      "name": "g_top",
+      "from": [
+        1.2000000000000002,
+        11.5,
+        6.2
+      ],
+      "to": [
+        9.2,
+        12.8,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "g_bottom",
+      "from": [
+        1.2000000000000002,
+        4.800000000000001,
+        6.2
+      ],
+      "to": [
+        9.2,
+        6.1000000000000005,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "g_left",
+      "from": [
+        1.2000000000000002,
+        6.1000000000000005,
+        6.2
+      ],
+      "to": [
+        2.5,
+        11.5,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "g_right",
+      "from": [
+        7.8999999999999995,
+        6.1000000000000005,
+        6.2
+      ],
+      "to": [
+        9.2,
+        11.5,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "name": "a_top",
+      "from": [
+        6.199999999999999,
+        9.899999999999999,
+        6.2
+      ],
+      "to": [
+        14.2,
+        11.2,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#amethyst"
+        },
+        "south": {
+          "texture": "#amethyst"
+        },
+        "east": {
+          "texture": "#amethyst"
+        },
+        "west": {
+          "texture": "#amethyst"
+        },
+        "up": {
+          "texture": "#amethyst"
+        },
+        "down": {
+          "texture": "#amethyst"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2,
+          7.2,
+          6.9
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "a_bottom",
+      "from": [
+        6.199999999999999,
+        3.2,
+        6.2
+      ],
+      "to": [
+        14.2,
+        4.5,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#amethyst"
+        },
+        "south": {
+          "texture": "#amethyst"
+        },
+        "east": {
+          "texture": "#amethyst"
+        },
+        "west": {
+          "texture": "#amethyst"
+        },
+        "up": {
+          "texture": "#amethyst"
+        },
+        "down": {
+          "texture": "#amethyst"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2,
+          7.2,
+          6.9
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "a_left",
+      "from": [
+        6.199999999999999,
+        4.5,
+        6.2
+      ],
+      "to": [
+        7.499999999999999,
+        9.899999999999999,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#amethyst"
+        },
+        "south": {
+          "texture": "#amethyst"
+        },
+        "east": {
+          "texture": "#amethyst"
+        },
+        "west": {
+          "texture": "#amethyst"
+        },
+        "up": {
+          "texture": "#amethyst"
+        },
+        "down": {
+          "texture": "#amethyst"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2,
+          7.2,
+          6.9
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "a_right",
+      "from": [
+        12.899999999999999,
+        4.5,
+        6.2
+      ],
+      "to": [
+        14.2,
+        9.899999999999999,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#amethyst"
+        },
+        "south": {
+          "texture": "#amethyst"
+        },
+        "east": {
+          "texture": "#amethyst"
+        },
+        "west": {
+          "texture": "#amethyst"
+        },
+        "up": {
+          "texture": "#amethyst"
+        },
+        "down": {
+          "texture": "#amethyst"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.2,
+          7.2,
+          6.9
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2.5,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    }
+  }
+}

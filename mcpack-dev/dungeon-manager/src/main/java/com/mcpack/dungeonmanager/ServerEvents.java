@@ -22,6 +22,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,16 +33,23 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -271,6 +281,37 @@ public final class ServerEvents {
     }
 
     /**
+     * D-087：副本维度里村民不交易。右键村民（普通/流浪商人都算）直接取消，交易界面不打开，
+     * 动作栏给一句「村民拒绝交易」。两个事件都挂：不同点击路径各走一个。
+     */
+    @SubscribeEvent
+    public static void onVillagerInteract(PlayerInteractEvent.EntityInteract event) {
+        if (refuseVillagerTrade(event.getTarget(), event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** D-087：同上（EntityInteractSpecific 那条点击路径）。 */
+    @SubscribeEvent
+    public static void onVillagerInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (refuseVillagerTrade(event.getTarget(), event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean refuseVillagerTrade(Entity target, Player actor) {
+        if (!(target instanceof AbstractVillager) || !(actor instanceof ServerPlayer player)
+                || player.level().isClientSide()) {
+            return false;
+        }
+        if (!RaidDimensions.isRaidDimension(player.level().dimension())) {
+            return false;
+        }
+        player.displayClientMessage(Component.translatable("gui.dungeonmanager.villager_refuses"), true);
+        return true;
+    }
+
+    /**
      * D-058：空手右键队友 = 确认连结请求；潜行空手右键已连结的队友 = 解除。
      */
     @SubscribeEvent
@@ -299,36 +340,52 @@ public final class ServerEvents {
         }
     }
 
-    /** D-058：潜行右键方块 = 尝试救助 4 格内的阵亡队友。 */
+    /** D-073：手持复活图腾 → 墓碑 10 格内右键满血救起；否则 2 格内右键墓碑 = 持续右键读条。 */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (tryRescue(event)) {
+        if (tryTokenRevive(event)) {
+            event.setCanceled(true);
+            return;
+        }
+        if (tryGraveClick(event)) {
             event.setCanceled(true);
         }
     }
 
-    /** D-058：潜行右键空气 = 同上。 */
-    @SubscribeEvent
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (tryRescue(event)) {
-            event.setCanceled(true);
-        }
-    }
-
-    private static boolean tryRescue(PlayerInteractEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return false;
-        }
-        if (player.level().isClientSide()) {
-            return false;
-        }
-        if (!player.isShiftKeyDown()) {
+    /** D-073：右键墓碑 = 不用道具的救助（2 格内、要一直点着，见 RaidDown.onGraveClicked）。 */
+    private static boolean tryGraveClick(PlayerInteractEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
             return false;
         }
         if (!RaidDimensions.isRaidDimension(player.level().dimension())) {
             return false;
         }
-        return RaidDown.tryStartRescue(player);
+        if (!event.getLevel().getBlockState(event.getPos()).is(DungeonManager.GRAVE.get())) {
+            return false;
+        }
+        return RaidDown.onGraveClicked(player, event.getPos());
+    }
+
+    /** D-073：手持复活图腾右键空气 = 同上。 */
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (tryTokenRevive(event)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean tryTokenRevive(PlayerInteractEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) {
+            return false;
+        }
+        if (!RaidDimensions.isRaidDimension(player.level().dimension())) {
+            return false;
+        }
+        ItemStack stack = player.getItemInHand(event.getHand());
+        if (!stack.is(DungeonManager.SOUL_LANTERN.get())) {
+            return false;
+        }
+        return RaidDown.reviveWithSoulLantern(player, stack);
     }
 
     /**
@@ -346,6 +403,116 @@ public final class ServerEvents {
         }
         event.setCanceled(true);
         player.displayClientMessage(Component.translatable("gui.dungeonmanager.pod_protected"), true);
+    }
+
+    /**
+     * 禁用下界传送门（D-073）：点亮黑曜石框时拦下传送门生成。
+     * BaseFireBlock.onPlace → EventHooks.onTrySpawnPortal → 这里取消 → 不生成 portal 方块。
+     */
+    @SubscribeEvent
+    public static void onPortalSpawn(BlockEvent.PortalSpawnEvent event) {
+        event.setCanceled(true);
+        if (event.getLevel() instanceof ServerLevel level) {
+            Vec3 center = Vec3.atCenterOf(event.getPos());
+            for (ServerPlayer player : level.players()) {
+                if (player.position().distanceToSqr(center) <= 64.0) {
+                    notifyPortalDisabled(player);
+                }
+            }
+        }
+        DungeonManager.LOGGER.info("[dungeonmanager] blocked nether portal at {}", event.getPos());
+    }
+
+    /**
+     * 禁用下界传送门（D-073）：已经摆好的门、别的 mod 生成的门也传不过去——
+     * 任何实体要去 minecraft:the_nether 一律取消。
+     */
+    @SubscribeEvent
+    public static void onTravelToDimension(EntityTravelToDimensionEvent event) {
+        if (!Level.NETHER.equals(event.getDimension())) {
+            return;
+        }
+        event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            notifyPortalDisabled(player);
+        }
+    }
+
+    private static final Map<UUID, Long> LAST_PORTAL_NOTICE = new ConcurrentHashMap<>();
+
+    /** 站在门里每 tick 都会重试传送，提示按 3 秒节流。 */
+    private static void notifyPortalDisabled(ServerPlayer player) {
+        long now = System.currentTimeMillis();
+        Long prev = LAST_PORTAL_NOTICE.get(player.getUUID());
+        if (prev != null && now - prev < 3000L) {
+            return;
+        }
+        LAST_PORTAL_NOTICE.put(player.getUUID(), now);
+        player.displayClientMessage(Component.translatable("gui.dungeonmanager.portal_disabled"), true);
+    }
+
+    /**
+     * 副本里不能设出生点（D-077）：床照常能睡，但任何想把出生点记进副本维度的调用
+     * （睡觉——白天点床也会先设点、/spawnpoint）一律取消。NeoForge 在
+     * {@code ServerPlayer.setRespawnPosition} 开头触发本事件，取消 = 整个方法直接 return，
+     * 玩家的出生点保持原样。清空出生点（新位置 null）时 NeoForge 传进来的维度是 overworld，
+     * 不会被这里拦。下界/末地族的副本维度本来就睡不了（dimension type natural=false）。
+     */
+    @SubscribeEvent
+    public static void onSetSpawn(PlayerSetSpawnEvent event) {
+        if (event.getNewSpawn() == null || !(event.getEntity() instanceof ServerPlayer player)
+                || !RaidDimensions.isRaidDimension(event.getSpawnLevel())) {
+            return;
+        }
+        event.setCanceled(true);
+        player.displayClientMessage(Component.translatable("gui.dungeonmanager.spawn_blocked"), false);
+        DungeonManager.LOGGER.info("[dungeonmanager] blocked respawn point in {} at {} (by {})",
+                event.getSpawnLevel().location(), event.getNewSpawn(), player.getName().getString());
+    }
+
+    /** 进世界时清掉指向副本维度的脏出生点记录（D-077：副本里的出生点不算数）。 */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isRaidRespawn(player)) {
+            DungeonManager.LOGGER.info("[dungeonmanager] cleared stale raid respawn point of {} ({})",
+                    player.getName().getString(), player.getRespawnDimension().location());
+            clearRaidRespawn(player);
+        }
+    }
+
+    /**
+     * 兜底（D-077）：存档里带着脏记录时，重生算出来的落点可能是副本维度——改成回主世界
+     * 世界出生点，并且不把旧出生点抄给新身体（新的 ServerPlayer 出生点就是「没设过」）。
+     */
+    @SubscribeEvent
+    public static void onRespawnPosition(PlayerRespawnPositionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        DimensionTransition transition = event.getDimensionTransition();
+        if (transition == null || transition.newLevel() == null
+                || !RaidDimensions.isRaidDimension(transition.newLevel().dimension())) {
+            return;
+        }
+        ServerLevel overworld = player.server.overworld();
+        if (overworld == null) {
+            return;
+        }
+        event.setDimensionTransition(new DimensionTransition(overworld, player, DimensionTransition.DO_NOTHING));
+        event.setCopyOriginalSpawnPosition(false);
+        clearRaidRespawn(player);
+        DungeonManager.LOGGER.info("[dungeonmanager] redirected respawn of {} out of raid dimension {}",
+                player.getName().getString(), transition.newLevel().dimension().location());
+    }
+
+    private static boolean isRaidRespawn(ServerPlayer player) {
+        return player.getRespawnDimension() != null
+                && RaidDimensions.isRaidDimension(player.getRespawnDimension());
+    }
+
+    /** 清回「没设过」（位置 null、维度 overworld，是原版 setRespawnPosition(null) 的语义）。 */
+    private static void clearRaidRespawn(ServerPlayer player) {
+        player.setRespawnPosition(null, null, 0.0F, false, false);
     }
 
     /**

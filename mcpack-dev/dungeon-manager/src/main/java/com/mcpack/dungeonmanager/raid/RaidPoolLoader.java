@@ -5,13 +5,16 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mcpack.dungeonmanager.DungeonManager;
+import com.mcpack.dungeonmanager.dimension.RaidCoins;
 import com.mcpack.dungeonmanager.dimension.RaidRequirement;
 import com.mcpack.dungeonmanager.dimension.RaidSpec;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -40,14 +43,26 @@ public final class RaidPoolLoader {
     public static final ResourceLocation POOL_ID = ResourceLocation.fromNamespaceAndPath(
             DungeonManager.MODID, "raid/pool.json");
 
+    /** 硬币掉落表（D-092）：{@code data/dungeonmanager/raid/coins.json}，跟副本表同一套数据包覆盖。 */
+    public static final ResourceLocation COINS_ID = ResourceLocation.fromNamespaceAndPath(
+            DungeonManager.MODID, "raid/coins.json");
+
+    /** jar 自带硬币表的 classpath 位置。 */
+    private static final String COINS_BUNDLED = "/data/dungeonmanager/raid/coins.json";
+
     private RaidPoolLoader() {
     }
 
     /**
-     * 读 jar 自带的默认 pool（classpath），填充 {@link RaidSpec#POOL}。
+     * 读 jar 自带的默认 pool（classpath），填充 {@link RaidSpec#POOL}，再读硬币掉落表。
      * 客户端构造时、服务端构造时各调一次，保证两边都有可用池子。永不抛异常。
      */
     public static void loadBundled() {
+        loadBundledPool();
+        loadBundledCoins();
+    }
+
+    private static void loadBundledPool() {
         try (InputStream in = RaidPoolLoader.class.getResourceAsStream(BUNDLED)) {
             if (in == null) {
                 DungeonManager.LOGGER.warn("[dungeonmanager] bundled pool.json not found on classpath, pool left as-is");
@@ -61,11 +76,29 @@ public final class RaidPoolLoader {
         }
     }
 
+    private static void loadBundledCoins() {
+        try (InputStream in = RaidPoolLoader.class.getResourceAsStream(COINS_BUNDLED)) {
+            if (in == null) {
+                DungeonManager.LOGGER.warn("[dungeonmanager] bundled coins.json not found on classpath, using builtin tiers");
+                RaidCoins.setTiers(RaidCoins.builtinTiers());
+                return;
+            }
+            String json = new String(readAll(in), StandardCharsets.UTF_8);
+            Map<Integer, RaidCoins.Tier> tiers = parseCoins(json);
+            RaidCoins.setTiers(tiers);
+            DungeonManager.LOGGER.info("[dungeonmanager] loaded bundled coin tiers ({} tiers)", tiers.size());
+        } catch (Exception e) {
+            DungeonManager.LOGGER.error("[dungeonmanager] failed to load bundled coins.json, keeping current", e);
+        }
+    }
+
     /**
-     * 服务端：从资源栈读 {@code dungeonmanager:raid/pool.json}（数据包覆盖 → jar 自带，按优先级取最上面那份）。
+     * 服务端：从资源栈读 {@code dungeonmanager:raid/pool.json} 与 {@code raid/coins.json}
+     * （数据包覆盖 → jar 自带，按优先级取最上面那份）。
      * 服务端资源重载（首启 / {@code /reload}）各调一次；资源栈里没有就退回 classpath 的出厂值。
      */
     public static void load(ResourceManager resources) {
+        boolean poolLoaded = false;
         Optional<Resource> res = resources.getResource(POOL_ID);
         if (res.isPresent()) {
             try (InputStream in = res.get().open()) {
@@ -73,14 +106,67 @@ public final class RaidPoolLoader {
                 RaidSpec.setPool(parse(json));
                 DungeonManager.LOGGER.info("[dungeonmanager] raid pool loaded from pack '{}' ({} entries)",
                         res.get().sourcePackId(), RaidSpec.POOL.size());
-                return;
+                poolLoaded = true;
             } catch (Exception e) {
                 DungeonManager.LOGGER.error("[dungeonmanager] raid pool resource present but failed to parse, falling back to bundled", e);
             }
         } else {
             DungeonManager.LOGGER.info("[dungeonmanager] raid pool not in resource packs, using bundled");
         }
-        loadBundled();
+        if (!poolLoaded) {
+            loadBundledPool();
+        }
+
+        boolean coinsLoaded = false;
+        Optional<Resource> cres = resources.getResource(COINS_ID);
+        if (cres.isPresent()) {
+            try (InputStream in = cres.get().open()) {
+                String json = new String(readAll(in), StandardCharsets.UTF_8);
+                Map<Integer, RaidCoins.Tier> tiers = parseCoins(json);
+                RaidCoins.setTiers(tiers);
+                DungeonManager.LOGGER.info("[dungeonmanager] coin tiers loaded from pack '{}' ({} tiers)",
+                        cres.get().sourcePackId(), tiers.size());
+                coinsLoaded = true;
+            } catch (Exception e) {
+                DungeonManager.LOGGER.error("[dungeonmanager] coin tiers resource present but failed to parse, falling back to bundled", e);
+            }
+        } else {
+            DungeonManager.LOGGER.info("[dungeonmanager] coin tiers not in resource packs, using bundled");
+        }
+        if (!coinsLoaded) {
+            loadBundledCoins();
+        }
+    }
+
+    /**
+     * 解析 coins.json：{@code {"tiers":[{"difficulty":1,"chance":0.2,"min":4,"max":12,
+     * "jackpotChance":0.005,"jackpotMin":24,"jackpotMax":48}, ...]}}。
+     * 每条至少要 difficulty + chance + min + max；大把四个字段缺省 = 不掉大把。
+     */
+    public static Map<Integer, RaidCoins.Tier> parseCoins(String json) {
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        JsonArray arr = root.getAsJsonArray("tiers");
+        Map<Integer, RaidCoins.Tier> out = new LinkedHashMap<>();
+        for (JsonElement el : arr) {
+            JsonObject o = el.getAsJsonObject();
+            int difficulty = o.get("difficulty").getAsInt();
+            RaidCoins.Tier tier = new RaidCoins.Tier(
+                    o.get("chance").getAsDouble(),
+                    o.get("min").getAsInt(),
+                    o.get("max").getAsInt(),
+                    o.has("jackpotChance") ? o.get("jackpotChance").getAsDouble() : 0.0,
+                    o.has("jackpotMin") ? o.get("jackpotMin").getAsInt() : 1,
+                    o.has("jackpotMax") ? o.get("jackpotMax").getAsInt() : 1);
+            if (tier.valid()) {
+                out.put(difficulty, tier);
+            } else {
+                DungeonManager.LOGGER.warn("[dungeonmanager] coin tier for difficulty {} invalid, skipped", difficulty);
+            }
+        }
+        if (out.isEmpty()) {
+            throw new IllegalArgumentException("coins.json has no valid tiers");
+        }
+        return out;
     }
 
     /** 解析 pool.json（一个 entry 数组）成 {@code List<RaidSpec>}。缺字段的 entry 用默认值补。 */
@@ -107,8 +193,9 @@ public final class RaidPoolLoader {
                 int count = ro.get("count").getAsInt();
                 reqs.add(new RaidRequirement(rk, target, count));
             }
+            String story = o.has("story") && !o.get("story").isJsonNull() ? o.get("story").getAsString() : "";
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
-                    entryTime, holdTime, List.copyOf(reqs), kind));
+                    entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), story));
         }
         return out;
     }

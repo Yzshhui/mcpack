@@ -9,7 +9,10 @@
   "message.mcpack_economy.no_balance": "余额不足",
   "message.mcpack_economy.withdrawn": "取出了 %s 枚硬币，余额 %s",
   "gui.mcpack_economy.open_shop": "商店",
-  "gui.mcpack_economy.shop_hint": "点击购买 1 个",
-  "message.mcpack_economy.bought": "已购买：%s，花费 %s，余额 %s",
-  "message.mcpack_economy.cannot_afford": "余额不足：%s 需要 %s"
+  "gui.mcpack_economy.buy": "购买",
+  "gui.mcpack_economy.total": "合计 %s",
+  "gui.mcpack_economy.no_selection": "未选中商品",
+  "message.mcpack_economy.bought": "已购买：%s ×%s，花费 %s，余额 %s",
+  "message.mcpack_economy.cannot_afford": "余额不足：%s 需要 %s",
+  "tooltip.mcpack_economy.recycle_price": "回收 %s"
 }

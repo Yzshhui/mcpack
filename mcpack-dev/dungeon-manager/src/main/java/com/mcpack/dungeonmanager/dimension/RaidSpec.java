@@ -33,7 +33,11 @@ public record RaidSpec(
         /** 撤离条件（D-036）。空表 = 不检查，活着上船就走。 */
         List<RaidRequirement> requirements,
         /** 维度地形族（D-045）：灾变有下界/末地群系要求的建筑，要换对应维度类型才生成得出来。 */
-        DimensionKind kind) {
+        DimensionKind kind,
+        /** 进本时在撤离舱周围补刷的敌对铁傀儡数量（D-087；0 = 不刷）。 */
+        int extraGolems,
+        /** 终端右侧详情页里的副本故事（D-096）；空串 = 不显示。 */
+        String story) {
 
     /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
     public enum DimensionKind {
@@ -76,27 +80,27 @@ public record RaidSpec(
     /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
-                DimensionKind.OVERWORLD);
+                DimensionKind.OVERWORLD, 0, "");
     }
 
     /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     DimensionKind kind) {
-        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind);
+        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, "");
     }
 
     /** 有撤离条件但还没评难度、不锁时间。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
-                DimensionKind.OVERWORLD);
+                DimensionKind.OVERWORLD, 0, "");
     }
 
     /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
-                DimensionKind.OVERWORLD);
+                DimensionKind.OVERWORLD, 0, "");
     }
 
     /**
@@ -187,16 +191,18 @@ public record RaidSpec(
     }
 
     public RaidSpec withDuration(int ticks) {
-        return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind);
+        return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind,
+                extraGolems, story);
     }
 
     public RaidSpec withBorderMargin(int margin) {
-        return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind);
+        return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind,
+                extraGolems, story);
     }
 
     public RaidSpec withRequirements(List<RaidRequirement> reqs) {
         return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
-                List.copyOf(reqs), kind);
+                List.copyOf(reqs), kind, extraGolems, story);
     }
 
     /** 要不要管这一局的时间。 */

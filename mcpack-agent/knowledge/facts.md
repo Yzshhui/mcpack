@@ -302,6 +302,8 @@ Modrinth 上标记支持该组合的 mod 项目总数（含只标了兼容的）
   来源：Modrinth `/v2/project/tyco` `/version` + 项目页说明（2026-12-15 查）
 - **Kuro's Economy 4.1.1（1.21.1 NeoForge，ARR，1.18MB，下载 7,069）**：ATM（存取现金/支票）、六档现金纸币（1 元硬币 + 5/10/50/100/500 纸币）、银行账户、PayDay 利息（默认 2%、最低余额 500）、自动售货机/商店（Server Shop 无限库存，只卖不收）、`/price` 给物品标价。**没有系统回收页**，价格靠 `/price` 标在物品上，不适合我们 1000 条价目表。
   来源：Modrinth 项目页 + 官方文档 kurodocs.gitbook.io（Blocks / PayDay / Items 页，2026-12-15 查）
+- **「物品显示价值」没找到能直接用的现成 mod（2026-12-17，用户提「可以找现成 mod」）**：Modrinth 搜 `item value / item worth / price tooltip / value display / sell price tooltip / rarity tooltip` 等词，限 `versions:1.21.1` + `categories:neoforge`——没有「读自定义价目表、把价格写进物品提示框」的 mod。命中的全是 Paper/Spigot 插件（Simple Worth、HoverWorth、SellWorth、Worthify 等，要 ProtocolLib / EconomyShopGUI 那套插件环境）或自带价格表的服务端经济 mod（EconomyCraft 无提示框/EMI 查价见上，Kuro's Economy 的 `/price` 是手标价）。LootRun 的 RarityCore 联动是把卖价映射成 7 档稀有度，不显示价格，且 LootRun 只有 1.20.1 Forge。→ 自己加的代价很低：`mcpack_economy` 里 `PriceTable` 已有（D-066 数据包化），挂 `ItemTooltipEvent` 追加一行即可，跟回收终端同一份表同一个 `/reload`。
+  来源：Modrinth API `/v2/search` + `/v2/project`（2026-12-17 查）
 - **`mcpack_economy` 1.0.0 第一版（2026-12-15 写好、编译通过并部署）**：工程 `E:\Hermes_Program_WorkSpace\mcpack-dev\economy\`（无 Gradle，`build.sh` → `build/mcpack_economy-1.0.0.jar`，30KB，jar 已拷入实例 `mods/`，`lightmanscurrency` jar 已删）。modid `mcpack_economy`；方块 `shop_terminal`（贴图借金块占位，右键开菜单）、物品 `coin`（借金粒占位）、菜单 `shop_terminal`（上面 9 格回收格 + 两个按钮：回收全部 / 取出硬币（一次最多 64））；余额存玩家 `getPersistentData()` 的 `mcpack_economy:balance`（long），`Balance.COIN_VALUE = 1`；**硬币不需要单独的存入按钮**——直接扔回收格，按面值一起回收（用户 2026-12-15 定）；价目表打包在 `data/mcpack_economy/prices.json`（复制自 `price-baseline/prices.json`，支持精确 id / 通配 / tag 键），0 价禁卖、带内容物容器禁卖、耐久按剩余比例折（下限 5%）；**没做**附魔加价、商店购买页。未进游戏实测。
   来源：工程实跑 `bash build.sh` exit=0 + jar 内容核对 + 部署 md5 一致（2026-12-15）
 - **`mcpack_economy` 1.0.0 模型重做（2026-12-15，D-049）**：`shop_terminal` 改成 21 元素的方块模型（`assets/mcpack_economy/models/block/shop_terminal.json`，贴图键全部指向 `minecraft:block/*`：deepslate_tiles / copper_block / cut_copper / black_concrete / diamond_block / gold_block / iron_block / light_gray_concrete / lime_concrete / sea_lantern / chiseled_copper），blockstate 改为 4 个 `facing=north|east|south|west` 变体（y 0/90/180/270）；`coin` 改成 3D 硬币堆（4 元素，`parent: minecraft:block/block`，三层金币 + 菱形压纹，uv 铺满 gold_block 整图）；`ShopTerminalBlock` 加 `FACING` 属性。jar 32,051 字节，md5 `53f8e8deffe328f5b9640a24708629dc`，已拷入实例 `mods/`（md5 一致）。无新贴图文件。
@@ -463,6 +465,16 @@ QoL / 性能层 13 个 jar 已于 2026-12-14 凌晨全部拷入 `mods/`（原 7 
   来源：同上（2026-12-14 查）
 - 许可注意：Jade 是 **CC-BY-NC-SA**（收费变现就不能用）、Xaero 两件是 **ARR**（只能原样装）、Sodium 是 Polyform Shield、EntityCulling 是 tr7zw 保护性许可——都按 D-028 的口径判定。
   来源：Modrinth `/v2/project/{slug}` license 字段（2026-12-14 查）
+
+### 装备耐久显示 mod（2026-12-17 查，Modrinth API）
+- **Durability Viewer Continuation** 1.2.0-neoforge-1.21.1（modid `durabilityviewer`，GPL-3.0，95,276 字节，sha1 `e76e17c121f9b443ab4925241ba031b3ee8a7878`，2026-11-04 发布，44,019 下载）：HUD 常驻显示护甲/工具耐久、弓的箭数、空背包格数、状态效果剩余时间；要求 neoforge ≥21.1.0、minecraft [1.21.1,1.22)；自带 zh_cn。
+  来源：Modrinth API + 已装 jar（2026-12-17）
+- **Durability Tooltip** 1.2.0-neoforge-mc1.21（modid `durabilitytooltip`，ARR，20,821 字节，sha1 `27015a66698570f06e5fa164433e4d80e7506ac7`，2026-09-07 发布，15,756,688 下载）：鼠标悬停物品显示耐久数值；要求 neoforge ≥21.0.78-beta、minecraft [1.21,1.21.11)、必选依赖 `supermartijn642configlib` ≥1.1.6；lang 仅 en_us 等、无 zh_cn。
+  来源：Modrinth API + 已装 jar（2026-12-17）
+- **SuperMartijn642's Config Lib** 1.1.8-neoforge-mc1.21（modid `supermartijn642configlib`，ARR，207,514 字节，sha1 `07452242e389975e8a88b97066f4bae6a4ebe574`）：Durability Tooltip 的必选前置。
+  来源：Modrinth API（2026-12-17）
+- 实测（2026-12-17，`tools/launch-instance.py` 启动到主菜单）：三个 jar 都在加载的 mod 列表里（`mod/durabilityviewer`、`mod/durabilitytooltip`、`mod/supermartijn642configlib`）、无报错；未进世界看 HUD/tooltip 实际观感。
+  来源：实测（实例 `latest.log`）
 
 ## 结构包许可（借建筑前必须过这一关）
 
@@ -888,3 +900,81 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
   来源：CurseForge / GitHub（2026-12-16 查）
 - 内容与 1.0 改动（release notes）：大量 Curios 饰品（机动靴子 / 战斗戒指 / 工具 / 单筒·双筒·四筒夜视仪），唯一套装「赌徒」（3/5 件触发）；1.0 修复：亵渎契约不再翻倍玩家死亡掉落、光击/魔刃只响应直接近战伤害、新手保护伞改用 Curios 原生饰品保留流程 + 清过期死亡缓存；作者注明该版修复与验证由 AI（OpenAI Codex）完成；自带 zh_cn。
   来源：GitHub 1.0.0.0 release notes（2026-12-16 查）
+
+## 新发 mod 扫描（2026-12-16，Modrinth `index=newest`，1.21.1 + neoforge + mod，前 500 条 = 发布日 2026-11-23 → 12-16）
+
+- **Pocket Dungeons**（`mazmorras`，MIT，neoforge **仅 1.21.1**，12-04 发，76 下载）：把**自己搭的结构**做成可重复的实例副本——等候室排队、私有副本、按房间的 trial spawner、清完即毁；不走 worldgen，撞 D-003 手工摆建筑，只能当机制参考。
+  来源：Modrinth API 项目页（2026-12-16）
+- **Understructure: Liminal & Nostalgic Structures**（`understructure-liminal-nostalgic-builds`，MIT，1.20–1.21.1，neoforge + datapack，**全地下**，12-05 更新，1,128 下载）：**拆包实测**（`understructure-1.1.0+mc1.21.1.jar`，737,545 字节，sha1 `c311cd6d47ecb7998fd4eccb51cb7ff90101529d`，无源码仓库）：50 个结构全是**手搭小屋尺寸**（大多数 5–10 格，最大 abstract_library 33×15×11 / abstract_big_base 29×22×14、floor 长条 37×25×50），`start_height` -56…17、biome tag 全 `#minecraft:is_overworld`、`terrain_adaptation: bury`；**无刷怪笼**，实体只有 abstract_big_base 里 6 只鸡+3 个掉落物、dog_house 1 只狼；loot 表只有 1 张 `understructure:chests/old_player`（+ gear/armor 96 条目、gear/tools 40 条目，80 处带附魔，rolls 1）+ 箱子基本每结构 1 个（big_base 3、brick_house 8、faction_base 8）——产出偏肥（钻石/钻石矿 + 附魔皮甲链甲铁装）且风格是「旧玩家存档残骸」，不是副本料。
+  来源：Modrinth API + 拆 jar 解析 NBT（2026-12-16）
+- **Remnantia**（`remnantia`，ARR，1.18.2–1.21.1 neoforge，12-16 当天发）：结构 mod，简介写小/中/巨三级 + 「boss spires」；ARR 只能原样装（同 WDA 口径）。**拆包实测**（`Remnantia-1.21.1-1.01.jar`，1,998,184 字节，sha1 `18e5b5a83ea53eda99d2905b4c15f5a5a931635b`，MCreator 生成、v1.0.0，硬依赖 neoforge `[21.1.65,)`（本机 21.1.268 满足）、无其它依赖、无源码/仓库链接）：10 个 jigsaw 单块结构、全是 `surface_structures` + `beard_thin` + `WORLD_SURFACE_WG`、只挂原版主世界群系；**没有 loot_table、没有箱子、没有刷怪笼**，NBT 里预置的怪只有 remnant_evoker_spire 1 只 evoker、remnant_outpost 8 pillager + 3 vindicator、remnant_stage 4 个 armor_stand；全部原版方块，没有自有方块/物品（`textures/block/ddd.png` 无模型，孤立）；`ruined_bridge2.nbt`、`test_height.nbt`（1×300×1）是没被引用的残料。NBT 尺寸/方块数：verdant_citadel 67×151×67 / 671,148、remnant_evoker_spire 118×196×106 / 2,447,435、oculus_momolith 69×133×66 / 602,692、titan_column 56×158×56 / 456,430、ruined_bridge 125×75×29 / 266,803、tri_ruined_bridge 128×75×27 / 251,743、remnant_stage 54×28×43 / 64,179、remnant_rune_pillar 25×134×25 / 37,644、remnant_outpost 48×17×38 / 27,944、stone_circle 31×4×29 / 2,125；structure_set spacing/separation 55/40–178/135。
+  来源：Modrinth API 项目页（2026-12-16）+ 拆 jar 解析 NBT 实测（2026-12-16）
+- **Mountain Giant**（`mountain-giant`，MIT，仅 1.21.1 neoforge，11-25 发，90 下载）：世界唯一一只 28 格高石头巨人，夜间从雾里走出来在平原游荡到天亮；单 boss 遭遇，能否在副本维度触发未验。
+  来源：同上
+- **Bonded Pairs**（`bonded-pairs`，GPL-3.0-only，1.20.1/1.21.1 等，11-23，249 下载）：同组刷出的两只怪绑定成对、共享伤害、死后同伴加速并无视盾牌 + 双倍掉落——词缀向小机制。
+  来源：同上
+- **Zombie Sieges**（`zombie-sieges`，GPL-3.0-only，1.20.1/1.21.1 等，11-23，476 下载）：把原版僵尸围城改成有钟声、boss 栏、两波怪的正式事件——不新增围城，只改原版围城；副本维度没村庄触发不了。
+  来源：同上
+- **Ghost Crews**（`ghost-crews`，GPL-3.0-only，1.20.1/1.21.1 等，11-23，320 下载）：每个沉船结构生成一支溺尸船员守到箱子被搜空，船长掉航海日志 / 稀有大副帽——挂在 `shipwreck` 结构上，白名单不在池里就用不上。
+  来源：同上
+- **Hidden Spoils**（`hidden-spoils`，MIT，1.21–1.21.11，11-26，489 下载）：每玩家独立箱子 loot（每人的表首次开箱各 roll 一份，不换方块）——和 D-059 全队一份的口径冲突（双人局收益翻倍），暂不收。
+  来源：同上
+- **Echo Warrior**（`echo-warrior`，混合许可需细看，1.20.1/1.21.1 等，11-24，2,905 下载）：考古 + 召唤多动画战士同伴；细节/依赖/许可能不能进包未核。
+  来源：同上
+- 同批里纯客户端 / 装饰 / QoL 占大头（Squall、Colored Light、Wick、Starlit、Lidless 等），与本包玩法无关，未展开。
+
+### 自带大型图 / 维度候选拆包（2026-12-16，1.21.1 neoforge）
+
+- **Dungeon Descent**（`dungeon-descent`，ARR，v1.0.2 2026-08-21，920 下载，`Dungeon Descent-1.0.2 For NeoForge 1.21.1.jar` 19,344,310 字节，无前置依赖，1.21.1 只有 2 个版本）：**无 structure nbt、无箱子 loot 表**，全代码生成——`CursedUnderholdStructure` + `LevelOneTestGenerator`(140KB 类，走廊/房间/房型权重) + `DungeonSpawnerManager` + `DungeonLoot` + `DungeonGateBlock`/`DungeonTeleporterBlock` + `Soulforge`/`SoulShop` + `UnderholdJournal`（章节/图鉴）+ boss 血条 HUD；**5 个 boss**：The Twinbone Sentinel / The Iron Gaoler / The Rotbound / The Deepstone Colossus / The Ashen King（各带护甲+武器+神器+碎片，level_1..5_key 逐层钥匙）；loot_table 只有 5 张 boss 实体表；worldgen 结构 `dungeon_descent:cursed_underhold`（code 类型）挂 `#minecraft:is_overworld`、step `surface_structures`、structure_set random_spread **spacing 36 / separation 24**（很密）→ 会自然生成进所有用主世界群系的副本维度。
+  来源：拆 jar 看类清单 + data json（2026-12-16）
+- **Eternal Starlight**（`eternal-starlight`，MIT，0.9.2-hotfix+1.21.1，2026-11-30，60.0MB，78.5 万下载，无依赖，46 个 1.21.1 版本）：自带维度 `eternal_starlight:starlight` + **33 个自有群系**；11 个 worldgen 结构中 `golem_forge`（jigsaw size 20，`underground_structures`，above_bottom 48，24 个 nbt 小房间含 boss 房）、`cursed_garden`、`stranghoul_den`、`portal_ruins_{cold,common,desert,forest,jungle}`、`boss_landmarks`、`terrain_adaptive`；loot_table **834 张**（blocks 783 / entities 35 / game 6 / bosses 5 / chests 5），boss 表 `bosses/lunar_monstrosity`、`permafrost`、`starlight_golem`、`the_gatekeeper`；80 个实体。
+  来源：拆 `eternalstarlight-0.9.2-hotfix+1.21.1-neoforge.jar`（59,963,322 字节）（2026-12-16）
+- **Grandia Dungeons**（`grandia-dungeons`，ARR，0.3-beta 2026-06-06，175.0MB，1,131 下载，作者 Mo-Mo，无前置声明依赖）：jar **无 structure/worldgen/loot_table json**，全代码——`ru/grandiarena/dungeons` 227 个类（dungeon 67 / inventory 29 / network 27 / client 25 / system 19 / data 15 / item 15…）；787 条 lang 显示像素地牢式 roguelike：职业/子职业选择屏 + 技能屏、银/金/白金钥匙、未鉴定药水/卷轴/戒指/魔杖/神器、诅咒、背包 I–V、Ankh、陷阱方块 `DungeonTrapBlock`、传送门 `DungeonPortalBlock`、boss 血条 overlay、全屏地图 `GrandiaFullMapScreen`；jar 内 `data/{arphex,cataclysm,simplyswords,epicfight,born_in_chaos_v1}/capabilities` 有集成数据。
+  来源：拆 `grandia-dungeons-0.3-beta.jar`（174,926,044 字节）（2026-12-16）
+- **Trek**（`trek`，MIT，B0.6.2 2026-06-16，12.5MB，1,313 万下载，无依赖）：903 个结构 nbt（合计 10.8MB，最大 `trek/structure/overworld/very_rare/coves/coves_1.nbt` 743KB）+ 141 个 worldgen 结构 + 104 张 loot 表（overworld 93 / pillagers 7 / village 4）——量大但基本是中小建筑，不是大型地牢，无 boss 类。
+  来源：拆 `trek-B0.6.2.jar`（12,461,621 字节）（2026-12-16）
+
+### 灾厄营地（illager_campsite）箱子来源（2026-12-17 解包 WDA jar）
+- 9 个池箱：`supply` 4（street_2 1 / street_3 1 / street_4 2）、`map` 1（**只在 `illager_campsite_street_6_main`，它是 `illager_campsite_start` 池唯一元素 = jigsaw 起始块、必生成**）、`tent` 4（tent_0 2 / tent_1 1 / tent_2 0 / tent_3 1；帐篷由街道模板的 `campsite_tent` 关节挂 `illager_campsite_tents` 池）。
+- 铁锭唯一来源 = 地图箱那一池（`rolls 1–2`，木炭 8–24 / 煤炭 8–24 / 铁锭 8–16 权重各 1）→ 「局里铁锭 ≥4」约 44%（P(rolls=1)×1/3 + P(rolls=2)×(1−(2/3)²)=1/6+5/18）。
+- 量最大的两种：羊毛（tent 表，单箱期望 ≈9.56，4 箱池计 4.40/箱）、小麦（supply 表 pool3 权重 20/72，池计 4.72/箱）。地图箱末尾还有 `minecraft:loot_table → chests/pillager_outpost`（原版表，未折算进 `wda_perchest.json`）。
+  来源：解包 `DungeonsArise-1.21.1-2.1.68-release.jar`（structure nbt 的 jigsaw/LootTable + loot_table json；2026-12-17）
+
+### 灾变物品在 prices.json 的覆盖（2026-12-17 对 jar + 表核对）
+- `prices.json` 910 条里 `cataclysm:` 只有 18 条，其中 4 条是通配：`*_bucket` 420 / `*_head` 1400 / `*_skull` 1400 / `cursium_*` 6200 / `ignitium_*` 6200（另 14 条是单件：abyssal_egg 5200、amethyst_crab_meat 140、amethyst_crab_shell 280、black_steel_ingot 980、coral_chunk 320、crystallized_coral 1300、crystallized_coral_fragments 260、koboleton_bone 120、monstrous_eye 1600、sticky_gloves 900、strange_key 3600、void_core 4800、void_jaw 320）。
+- 灾变 jar 的 item 名（`lang/en_us.json` 的 `item.cataclysm.*` ∪ `models/item/*.json`，含 `.desc` 等非物品键）约 385 个，落到价目表上的约 56 个 → **绝大多数无价**：全部 boss 武器（the_incinerator、void_forge、cursed_bow、wrath_of_the_desert、soul_render、zweiender、astrape、ceraunus、brontes、coral_bardiche、wither/void_assault_shoulder_weapon…）、锭（ancient_metal_ingot、enderite_ingot、witherite_ingot、black_steel_nugget…）、Curios 饰品（ring_of_grudged、belt_of_monstrosity、vitality_ankh、berserker_soul_amulet、chitin_claw、gauntlet_of_guard/maelstrom/bulwark…）、建筑/装饰方块（azure_seastone 全族、obsidian_* 装饰、chorus_* 木、purpur_tiles…）、boss 蛋、音乐唱片。
+- 实现在 `PriceTable.lookup` 找不到就返回 0 → `unitSell` 0 → `isSellable` false：回收口不显示、不能卖，提示框也不显示「回收 N」（`TooltipEvents` 同样过 `isSellable`）。
+- 这 18 条**不是自己定的**，是原样抄 LootRun 1.0.6 自带的 `BASE_MATERIAL_PRICES.md`（本机副本在 `mcpack-dev/lootrun-reference/BASE_MATERIAL_PRICES.md`，同内容在 `price-baseline/BASE_MATERIAL_PRICES.md`）：black_steel_ingot 980、void_core 4800 都是那张表里逐项列的；`cursium_*`/`ignitium_*` 6200 = 那张表「Rarity Floors」的 tier 6 地板（90/220/900/2800/6200/12000）当兜底通配（原文 "Any `cataclysm:ignitium_*` or `cataclysm:cursium_*` fallback"），所以块、锭、胸甲同价 6200——它是兜底值不是锭价。同一张表里同族的 `iceandfire:dragonsteel_*_ingot` 是 4900。
+- 口径差：LootRun 那张表写的是 **unit sell value**（直接卖价），我们把它当「价值」又乘了一次 0.5 回收（D-065）→ 980 实际回收 490、4800 实际回收 2400、6200 实际 3100。
+  来源：`mcpack-dev/price-baseline/{anchors.json,BASE_MATERIAL_PRICES.md}`、`lootrun-reference/BASE_MATERIAL_PRICES.md` 对照（2026-12-17）。
+
+### 灾变 3.33 装备/武器数值（2026-12-17 拆 jar：javap `Armortier`/`ModItems`/`CMCommonConfig$*`）
+- 盔甲材质（护甲点 头/胸/腿/靴，韧性，击退抗性，附魔能力，耐久倍率）：**ignitium（腾炎）6/11/9/6=32，4.0，0.15，15，45**；**cursium（咒魂）5/10/8/5=28，4.0，0.05，15，45**；crab 4/9/7/4=24，2.0，0.10，25；bone_reptile 6/11/7/4=28，2.5，0.25，15，35。对照原版下界合金 3/8/6/3=20，3.0，0.10，15，37；钻石 3/8/6/3=20，2.0，0，10（下界合金附魔能力 15 同腾炎/咒魂）。耐久 = 倍率 × 部位基数（11/16/15/13）：ignitium 头 495 胸 720 腿 675 靴 585；cursium 同；bone_reptile 385/560。腾炎鞘翅胸甲也用 45 倍（720）。盾：azure_sea_shield 514、black_steel_targe 840。
+- 武器基础（attackDamage / attackSpeed，原版下界合金剑 8 / 1.6、钻石剑 7/1.6）：the_incinerator 14/1.4；soul_render 15/1.05（幻影戟 12）；brontes 13/1.0（风暴 10、范围 1）；void_forge 13/1.0（符文 7，CD 100t）；infernal_forge 13/1.0（CD 80t）；astrape 10.5/1.4（投掷 11、范围 2、CD 60t）；ceraunus 16/0.7（波 6、CD 150t）；gauntlet_of_guard 11/1.6；annihilator 8.5/1.6；immolator 8.5/1.6（CD 250t）；meat_shredder 8.5/1.4；tidal_claws 8/1.6；cursed_bow 箭伤 8（一弓 3 箭）；wrath_of_the_desert 7.5×3。
+- 盔甲特效（lang zh `.desc`）：cursium 头 幽灵视觉（按 G 标记墙后实体）；胸 死亡回 7 血 + 5 秒无敌，之后削弱 6 分钟不能再触发；腿 低概率免伤（弹射物更高）；靴 减摔伤 + 按键后跳；ignitium 头 按键上炽热烙印；胸 可与鞘翅合；腿 灼烧攻击者；靴 熔岩行者（岩浆上走）；monstrous_helm 半血以下自动爆炸击退。
+  来源：`L_Ender's Cataclysm 1.21.1-3.33.jar` 字节码 + `lang/zh_cn.json`（2026-12-17）。
+
+### 灾变没有官方世界观文本（2026-12-17 查）
+- `L_Ender's Cataclysm 1.21.1-3.33.jar` 的 `assets/cataclysm/lang/zh_cn.json` 730 条：`item.cataclysm.*.desc` 全是机制/用法说明，`advancements.cataclysm.*` 42 条只有成就标题 + 一行「找到/击败 XX」，**没有任何世界观/lore 长文本**；jar 内无 wiki/patchouli/book 类文件。
+- 官方 wiki（lendercataclysm.wiki.gg）的结构页/ boss 页是数据表 + stub（Cursed Pyramid 两行话、Ancient Remnant 只有数值和攻击名），也没有 lore 章节。
+- 能借的官方味只有成就标题，例：acropolis「为什么在天上？」、kill_monstrosity「损坏的下界战争机器」、kill_remnant「死亡自有来路」、kill_all_bosses「灾变行者」。
+- 全网也没现成故事：MC百科 `class/5214` 的「游戏设定」4 条是机制资料（饰品栏槽位 / 远程保护 / 动态减伤 / DPS 限制）；TV Tropes 页只有 tropes 条目（如「末影守卫是潜影贝驾驶的机甲」）；namu.wiki 结构/Boss 页是数值攻略 + 少量粉丝推测（脚注写「In fandom...」）；CurseForge 页只有一句「Discover mythical structures...」；WDA 是纯结构包，没有任何故事文本。
+  来源：解包灾变 3.33 jar + 查 mcmod / tvtropes / en.namu.wiki / wiki.gg / CurseForge（2026-12-17）
+- **网友二创只有英文侧、且是视频**：YouTube 频道 The Theory Crafters（@CraftingTheories）的「Game Theory」系列做了 7 条灾变故事向解读（每个 boss 一条，5–8K 播放，2025 年前后）：卫城/斯库拉 `O6ANxXWZ0Ak`、沉沦之城/利维坦 `PXw40rhYzJ0`、诅咒金字塔/远古遗魂 `-6z9QHz31f0`、苦寒监牢/咒翼灵骸 `iqTO7DfDcAM`、废弃堡垒 `bFKTWKiuQ8U`、古代工厂 `6CnrMOHqiDQ`、十字军/斗士 `TRjT7o270Fc`；是把现实神话 + 模组设定缝起来的粉丝考据，非官方。缺紫水晶巢、灵魂锻造厂两条，中文侧无剧情二创（B 站只有攻略实况）。
+  来源：YouTube 频道页与播放列表抓取（2026-12-17）
+
+
+### 现有 prices.json 的审计发现（2026-12-17 复跑 gen_prices.py 与现表比对）
+- **锻造模板被复制配方自举**：锚点 `netherite_upgrade_smithing_template` = 850，表里却是 4289（21 条 `*_armor_trim_smithing_template`/`netherite_upgrade` 落在 4284–4547，锚点全是 850）。根因：`gen_prices.py` 的 `ingredient_value` 每次都传新的 `set()` 给 `unit_value`，`visiting` 防环形同虚设；复制配方「1 个模板 → 2 个同款模板」里输入含输出自身，于是自己给自己推高价。
+- 连带：每件下界合金装备 smithing 都含 1 个模板（4289）→ 现表 头盔 12124 / 胸 14064 / 腿 13417 / 靴 11477 / 剑 10185；按模板 850 重算应为 8340 / 10280 / 9634 / 7693 / 6410。
+- `generatorgalore:*_generator_64x` 表内 45 万–110 万（8x 为 2.5 万–13.7 万）——64 倍乘法的产物，表内存在但不在商店。
+- 灾变 3.33 配方共 210 条：156 个有中文名的物品里 161 个有配方出口、92 个没有（掉落/饰品/武器/蛋/唱片…）。锭类（ignitium/cursium/witherite/ancient_metal/enderite）在表里无锚点就推不出来（配方只有 block↔9 ingot 的自环）。
+  来源：`gen_prices.py` + `mcpack-dev/price-baseline/cataclysm-pricing-draft.md` 复跑（2026-12-17）。
+
+
+### 2026-12-17 价格表改版落地（D-097）
+- `prices.json` 911 → 964 条（灾变 101 条；`cataclysm:` 通配 `*_head/*_skull/*_bucket/cursium_*/ignitium_*` 全部删掉换逐条价）。
+- 锻造模板 21 条 4284–4547 → 850；下界合金 9 件重算（头 8341 / 胸 10281 / 腿 9634 / 靴 7694 / 剑 6403 / 斧镐 7052 / 铲 5758 / 锄 6405）；generatorgalore `netherite_generator` 12726、`diamond_to_netherite_upgrade` 10037；删 `generatorgalore:*_8x`、`*_64x` 30 条。
+- 脚本 `mcpack-dev/price-baseline/apply_cataclysm_prices.py`（锚点 + 数值公式 + 自写配方求解：锚点优先、深度 8、防环，系数同 gen_prices）；表 `cataclysm-pricing.md`；备份 `prices.json.bak-before-cataclysm-2026-12-17`。
+- `mcpack_economy-1.0.0.jar` 56,778 字节 md5 `994e794a49b230b43d8846c96453e681` 已部署实例 mods；`tools/launch-instance.py` 起到主菜单，日志 `prices loaded bundled: 964 entries` / `init: 964 prices, 18 shop goods`，无新报错。
+  来源：实跑（2026-12-17）。

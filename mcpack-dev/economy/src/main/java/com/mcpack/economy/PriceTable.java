@@ -12,17 +12,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /**
  * 价目表：数值真源是数据包里的 data/mcpack_economy/prices.json（price-baseline/gen_prices.py 的产物），
@@ -30,11 +35,32 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * （换表是整个快照引用换掉，读线程不会看到半张表）。
  * 键有三种：物品 id（minecraft:diamond）、通配（cataclysm:*_head）、tag（c:ingots/copper）。
  * 表里是「价值」口径（配方推出的单位价值）；玩家回收价 = ceil(价值 × RECYCLE_RATE)（二手狠折，D-065），
- * 耐久再按剩余比例折（下限 5%）；0 价 = 不收。硬币走面值不打折。
+ * 耐久再按剩余比例折（下限 5%；耐久打空但物品还在的一次性道具按原回收价 1/4，D-092）；0 价 = 不收。硬币走面值不打折。
  */
 public final class PriceTable {
     /** 回收折扣：玩家卖物品只给价值的这个比例（ceil 取整，1 价值的东西不会变 0）。 */
     public static final double RECYCLE_RATE = 0.5;
+
+    /** 损坏物品残值地板：按剩余耐久比例折，最多折到 5% 为止（D-065 口径）。 */
+    public static final double MIN_DURABILITY_RATE = 0.05;
+
+    /** 耐久打空但物品还在（一次性道具，如引魂灯 D-091）：残值 = 原回收价的 1/4（D-092）。 */
+    public static final double SPENT_DURABILITY_RATE = 0.25;
+
+    /**
+     * 附魔加价（D-088）：按原版的「附魔经验等级消耗」分档计价，不是一刀切每级同价。
+     * 原版每条附魔在附魔台的消耗是一个 [minCost(L), maxCost(L)] 区间（数据包 data/minecraft/enchantment/*.json
+     * 的 min_cost / max_cost），取区间中点再折半 = 该等级的需求经验等级；乘本系数得到「价值」口径（回收时再打 RECYCLE_RATE）。
+     * 1 经验等级 = 10 价值（回收到手 5）。
+     */
+    public static final double ENCHANT_PRICE_PER_XP_LEVEL = 10.0;
+
+    /** 多条附魔的协同加成（1+1>2）：每多一条，附魔总价值 × (1 + 0.15 × (条数 − 1))。 */
+    public static final double ENCHANT_SYNERGY = 0.15;
+
+    /** 物品上的附魔挂这两个组件之一：装备/附魔书各一个。 */
+    private static final List<DataComponentType<ItemEnchantments>> ENCHANT_COMPONENTS =
+            List.of(DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS);
     private record Wildcard(Pattern pattern, int literalLength, int value) {}
     private record TagPrice(TagKey<Item> tag, int value) {}
 
@@ -149,6 +175,41 @@ public final class PriceTable {
         return 0;
     }
 
+    /**
+     * 这件物品上所有附魔的加价（价值口径、未打折、未算耐久）；0 = 没附魔或只有诅咒。
+     * 每条附魔：经验等级消耗 = (minCost(L)+maxCost(L)) / 4；乘 ENCHANT_PRICE_PER_XP_LEVEL 进「价值」；
+     * 多条时整体再乘协同系数（ENCHANT_SYNERGY）。诅咒不计价也不计入条数。
+     */
+    public static int enchantValue(ItemStack stack) {
+        double sum = 0;
+        int count = 0;
+        for (DataComponentType<ItemEnchantments> type : ENCHANT_COMPONENTS) {
+            ItemEnchantments ench = stack.get(type);
+            if (ench == null || ench.isEmpty()) {
+                continue;
+            }
+            for (Holder<Enchantment> holder : ench.keySet()) {
+                int level = ench.getLevel(holder);
+                if (level <= 0) {
+                    continue;
+                }
+                if (holder.is(EnchantmentTags.CURSE)) {
+                    continue;
+                }
+                Enchantment def = holder.value();
+                double midCost = (def.getMinCost(level) + def.getMaxCost(level)) / 2.0;
+                double xpLevels = midCost / 2.0;
+                sum += xpLevels * ENCHANT_PRICE_PER_XP_LEVEL;
+                count++;
+            }
+        }
+        if (count == 0) {
+            return 0;
+        }
+        double synergy = 1.0 + ENCHANT_SYNERGY * (count - 1);
+        return (int) Math.round(sum * synergy);
+    }
+
     /** 这件东西的回收单价；0 = 不收。硬币本身也走回收，按面值算。 */
     public static int unitSell(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -159,8 +220,10 @@ public final class PriceTable {
             base = (int) Balance.COIN_VALUE;
         } else {
             int lookup = lookup(stack);
+            int enchanted = enchantValue(stack); // 附魔加价（D-088），与表里价值同口径
+            int value = lookup + enchanted;
             // 回收二手折扣：只对物品打，硬币按面值
-            base = lookup > 0 ? (int) Math.ceil(lookup * RECYCLE_RATE) : 0;
+            base = value > 0 ? (int) Math.ceil(value * RECYCLE_RATE) : 0;
         }
         if (base <= 0) {
             return 0;
@@ -168,8 +231,14 @@ public final class PriceTable {
         if (stack.isDamageableItem()) {
             int max = stack.getMaxDamage();
             if (max > 0) {
-                double remaining = 1.0 - (double) stack.getDamageValue() / (double) max;
-                remaining = Math.max(0.05, Math.min(1.0, remaining));
+                double remaining;
+                if (stack.getDamageValue() >= max) {
+                    // 耐久打空但物品没消失（一次性道具，D-091/D-092）：残值按原回收价 1/4
+                    remaining = SPENT_DURABILITY_RATE;
+                } else {
+                    remaining = 1.0 - (double) stack.getDamageValue() / (double) max;
+                    remaining = Math.max(MIN_DURABILITY_RATE, Math.min(1.0, remaining));
+                }
                 base = (int) Math.floor(base * remaining);
             }
         }

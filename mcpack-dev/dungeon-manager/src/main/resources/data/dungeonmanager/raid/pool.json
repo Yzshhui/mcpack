@@ -112,15 +112,20 @@
     "structure": "dungeons_arise:illager_campsite",
     "durationTicks": 36000,
     "borderMargin": 40,
-    "difficulty": 1,
+    "difficulty": 2,
     "entryTime": -1,
     "holdTime": -1,
     "kind": "overworld",
     "requirements": [
       {
-        "kind": "CARRY",
-        "target": "minecraft:iron_ingot",
-        "count": 4
+        "kind": "SUBMIT",
+        "target": "minecraft:white_wool",
+        "count": 16
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:wheat",
+        "count": 16
       }
     ]
   },
@@ -817,8 +822,49 @@
     ]
   },
   {
+    "id": "monastery",
+    "structure": "dungeons_arise:monastery",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 1,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:iron_golem",
+        "count": 1
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:honeycomb",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "merchant_campsite",
+    "structure": "dungeons_arise:merchant_campsite",
+    "durationTicks": 18000,
+    "borderMargin": 40,
+    "difficulty": 1,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "extraGolems": 3,
+    "requirements": [
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:iron_ingot",
+        "count": 4
+      }
+    ]
+  },
+  {
     "id": "cursed_pyramid",
     "structure": "cataclysm:cursed_pyramid",
+    "story": "沙丘底下埋着一座被诅咒的金字塔，主人是一具棘龙的骨架。它的奴仆还在替它收集东西，用一把项链能把它叫醒。醒来以后，它只记得怎么把闯进来的人埋回沙里。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -836,6 +882,7 @@
   {
     "id": "frosted_prison",
     "structure": "cataclysm:frosted_prison",
+    "story": "这座监牢建在雪原下面，关着的犯人早就不用吃喝了，守卫也一样。牢底躺着一位披甲的咒翼灵骸，有人管它叫囚犯，也有人管它叫典狱长。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -853,6 +900,7 @@
   {
     "id": "acropolis",
     "structure": "cataclysm:acropolis",
+    "story": "暖海上方悬着一座用希腊石砌的卫城，离海很远，离天也不近。斯库拉是从海里爬上来的，如今坐在风做的王座上，谁想靠近她的城，先得穿过整片风暴。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -870,6 +918,7 @@
   {
     "id": "sunken_city",
     "structure": "cataclysm:sunken_city",
+    "story": "海底压着一座仍然亮着灯的城，居民像末影人，却不怕水。城心的祭坛能给某些东西赐福，外头的黑水里，利维坦等着被叫出来。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -887,6 +936,7 @@
   {
     "id": "ancient_factory",
     "structure": "cataclysm:ancient_factory",
+    "story": "地底藏着一座还在运转的工场，像不知道造它的文明早已不在。工人们最后造出来的东西叫先驱者，一具照着凋灵打的机械，专门用来把来客拦在门外。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -904,6 +954,7 @@
   {
     "id": "amethyst_nest",
     "structure": "cataclysm:amethyst_nest",
+    "story": "繁茂洞穴深处长出一整片紫水晶，壳一样的晶簇围成了巢。巢主是只背镶紫晶的巨蟹，不把人当食物，只是碾过去。它的肉带着祝福，沉沦之城的祭坛认这个味道。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -921,6 +972,7 @@
   {
     "id": "burning_arena",
     "structure": "cataclysm:burning_arena",
+    "story": "下界正中央摆着一座空竞技场，看台上还留着上一批观众的灰。两个被火点燃的亡魂守着火种，集齐它们掉的灰烬就能把场主叫回来。焰魔没有腿，盔甲底下一直是烧着的。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -938,6 +990,7 @@
   {
     "id": "soul_black_smith",
     "structure": "cataclysm:soul_black_smith",
+    "story": "灵魂沙上立着一座没熄过炉火的铁匠铺。坏掉的下界战争机器就是在那些砧子上打出来的，锻造它的工匠没留下名字。它倒下以后，旁边的暗门会开，里头还有一只照它样子捏的小东西。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,
@@ -955,6 +1008,7 @@
   {
     "id": "ruined_citadel",
     "structure": "cataclysm:ruined_citadel",
+    "story": "末地外岛立着一座比原版堡垒更结实的城堡，门口先站着的是末影傀儡。最深处的末影守卫是台机器；等它被打坏，里面坐着的潜影贝早跑没影了。",
     "durationTicks": -1,
     "borderMargin": 40,
     "difficulty": 0,

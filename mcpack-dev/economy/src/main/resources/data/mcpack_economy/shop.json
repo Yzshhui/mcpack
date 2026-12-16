@@ -1,48 +1,12 @@
 {
  "goods": [
   {
-   "item": "refinedstorage:basic_processor",
-   "price": 221
+   "item": "minecraft:coal",
+   "price": 29
   },
   {
-   "item": "refinedstorage:improved_processor",
-   "price": 351
-  },
-  {
-   "item": "refinedstorage:advanced_processor",
-   "price": 1055
-  },
-  {
-   "item": "refinedstorage:1k_storage_part",
-   "price": 366
-  },
-  {
-   "item": "refinedstorage:4k_storage_part",
-   "price": 2148
-  },
-  {
-   "item": "refinedstorage:16k_storage_part",
-   "price": 8133
-  },
-  {
-   "item": "refinedstorage:64k_storage_part",
-   "price": 29318
-  },
-  {
-   "item": "refinedstorage:1k_storage_disk",
-   "price": 761
-  },
-  {
-   "item": "refinedstorage:4k_storage_disk",
-   "price": 2543
-  },
-  {
-   "item": "refinedstorage:16k_storage_disk",
-   "price": 8528
-  },
-  {
-   "item": "refinedstorage:64k_storage_disk",
-   "price": 29712
+   "item": "minecraft:iron_sword",
+   "price": 213
   },
   {
    "item": "refinedstorage:cable",
@@ -59,6 +23,26 @@
   {
    "item": "refinedstorage:grid",
    "price": 2237
+  },
+  {
+   "item": "refinedstorage:crafting_grid",
+   "price": 3377
+  },
+  {
+   "item": "refinedstorage:1k_storage_disk",
+   "price": 761
+  },
+  {
+   "item": "refinedstorage:4k_storage_disk",
+   "price": 2543
+  },
+  {
+   "item": "refinedstorage:16k_storage_disk",
+   "price": 8528
+  },
+  {
+   "item": "refinedstorage:64k_storage_disk",
+   "price": 29712
   },
   {
    "item": "generatorgalore:gold_generator",
@@ -79,6 +63,14 @@
   {
    "item": "dungeonmanager:pair_link",
    "price": 50
+  },
+  {
+   "item": "dungeonmanager:soul_lantern",
+   "price": 3900
+  },
+  {
+   "item": "dungeonmanager:insurance_case",
+   "price": 3000
   }
  ]
 }

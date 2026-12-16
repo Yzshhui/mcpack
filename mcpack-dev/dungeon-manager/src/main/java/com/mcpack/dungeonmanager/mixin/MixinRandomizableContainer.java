@@ -1,5 +1,6 @@
 package com.mcpack.dungeonmanager.mixin;
 
+import com.mcpack.dungeonmanager.dimension.RaidCoins;
 import com.mcpack.dungeonmanager.dimension.RaidStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.RandomizableContainer;
@@ -23,6 +24,18 @@ public interface MixinRandomizableContainer {
     private void dungeonmanager$countLootContainer(Player player, CallbackInfo ci) {
         if (player instanceof ServerPlayer && ((RandomizableContainer) this).getLevel() != null) {
             RaidStats.onBoxOpened(((RandomizableContainer) this).getLevel());
+        }
+    }
+
+    /**
+     * 概率硬币（D-092）：原版 loot 掷完（TAIL）后再掷一次按难度的硬币，塞进容器空槽。
+     * 只有服务端玩家打开、且在副本维度里（RaidCoins 里按 {@code specOf} 判）才生效。
+     */
+    @Inject(method = "unpackLootTable", at = @At("TAIL"))
+    private void dungeonmanager$injectCoins(Player player, CallbackInfo ci) {
+        if (player instanceof ServerPlayer && ((RandomizableContainer) this).getLevel() != null) {
+            RandomizableContainer self = (RandomizableContainer) this;
+            RaidCoins.onContainerUnpacked(self.getLevel(), self);
         }
     }
 }

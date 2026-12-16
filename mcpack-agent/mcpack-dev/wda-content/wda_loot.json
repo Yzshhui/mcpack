@@ -29,7 +29,7 @@
    "chests/kisegi_sanctuary/kisegi_sanctuary_normal.json": {
     "pools": 4,
     "items": 9.9,
-    "val": 1736,
+    "val": 1735,
     "best_unit": 4116,
     "rares": {
      "minecraft:diamond_leggings": 1
@@ -38,7 +38,7 @@
    "chests/kisegi_sanctuary/kisegi_sanctuary_top.json": {
     "pools": 4,
     "items": 11.5,
-    "val": 3284,
+    "val": 3283,
     "best_unit": 11477,
     "rares": {
      "minecraft:netherite_boots": 1,
@@ -48,7 +48,7 @@
    "chests/kisegi_sanctuary/kisegi_sanctuary_treasure.json": {
     "pools": 5,
     "items": 18.7,
-    "val": 4794,
+    "val": 4793,
     "best_unit": 12124,
     "rares": {
      "minecraft:netherite_helmet": 1,
@@ -139,21 +139,21 @@
    "chests/abandoned_temple/abandoned_temple_entrance.json": {
     "pools": 2,
     "items": 14.0,
-    "val": 1116,
+    "val": 1115,
     "best_unit": 420,
     "rares": {}
    },
    "chests/abandoned_temple/abandoned_temple_map.json": {
     "pools": 4,
     "items": 20.1,
-    "val": 1690,
+    "val": 1689,
     "best_unit": 420,
     "rares": {}
    },
    "chests/abandoned_temple/abandoned_temple_top.json": {
     "pools": 3,
     "items": 18.3,
-    "val": 1307,
+    "val": 1306,
     "best_unit": 420,
     "rares": {}
    }
@@ -232,7 +232,7 @@
    "chests/bandit_towers/bandit_towers_barrels.json": {
     "pools": 4,
     "items": 44.9,
-    "val": 12275,
+    "val": 12273,
     "best_unit": 945,
     "rares": {}
    },
@@ -296,14 +296,14 @@
    "chests/bandit_village/bandit_village_barrels.json": {
     "pools": 4,
     "items": 44.9,
-    "val": 12281,
+    "val": 12279,
     "best_unit": 945,
     "rares": {}
    },
    "chests/bandit_village/bandit_village_normal.json": {
     "pools": 4,
     "items": 44.9,
-    "val": 12281,
+    "val": 12279,
     "best_unit": 945,
     "rares": {}
    },
@@ -319,7 +319,7 @@
    "chests/bandit_village/bandit_village_tents.json": {
     "pools": 4,
     "items": 44.9,
-    "val": 12281,
+    "val": 12279,
     "best_unit": 945,
     "rares": {}
    }
@@ -425,7 +425,7 @@
    "chests/foundry/foundry_chains.json": {
     "pools": 2,
     "items": 14.3,
-    "val": 7932,
+    "val": 7928,
     "best_unit": 945,
     "rares": {}
    },
@@ -449,7 +449,7 @@
    "chests/foundry/foundry_passage_exterior.json": {
     "pools": 3,
     "items": 16.2,
-    "val": 9918,
+    "val": 9900,
     "best_unit": 945,
     "rares": {}
    },
@@ -491,7 +491,7 @@
    "chests/greenwood_pub/greenwood_pub_barrels_hallways.json": {
     "pools": 4,
     "items": 7.2,
-    "val": 3023,
+    "val": 3020,
     "best_unit": 7563,
     "rares": {
      "minecraft:glistering_melon_slice": 1
@@ -500,7 +500,7 @@
    "chests/greenwood_pub/greenwood_pub_barrels_normal.json": {
     "pools": 3,
     "items": 6.9,
-    "val": 3939,
+    "val": 3937,
     "best_unit": 7563,
     "rares": {
      "minecraft:glistering_melon_slice": 1
@@ -509,7 +509,7 @@
    "chests/greenwood_pub/greenwood_pub_normal.json": {
     "pools": 4,
     "items": 18.5,
-    "val": 7678,
+    "val": 7672,
     "best_unit": 7563,
     "rares": {
      "minecraft:glistering_melon_slice": 1
@@ -691,21 +691,21 @@
    "chests/illager_campsite/illager_campsite_map.json": {
     "pools": 8,
     "items": 34.9,
-    "val": 2276,
+    "val": 2157,
     "best_unit": 560,
     "rares": {}
    },
    "chests/illager_campsite/illager_campsite_supply.json": {
     "pools": 4,
     "items": 27.3,
-    "val": 288,
+    "val": 281,
     "best_unit": 1210,
     "rares": {}
    },
    "chests/illager_campsite/illager_campsite_tent.json": {
     "pools": 6,
     "items": 28.4,
-    "val": 1755,
+    "val": 1723,
     "best_unit": 1050,
     "rares": {}
    }
@@ -727,7 +727,7 @@
    "chests/illager_corsair/illager_corsair_barrels.json": {
     "pools": 3,
     "items": 4.0,
-    "val": 178,
+    "val": 172,
     "best_unit": 202,
     "rares": {}
    },
@@ -808,7 +808,7 @@
    "chests/illager_galley/illager_galley_barrels.json": {
     "pools": 3,
     "items": 4.0,
-    "val": 178,
+    "val": 172,
     "best_unit": 202,
     "rares": {}
    },
@@ -891,7 +891,7 @@
    "chests/infested_temple/infested_temple_room_normal.json": {
     "pools": 4,
     "items": 19.3,
-    "val": 12009,
+    "val": 12008,
     "best_unit": 7566,
     "rares": {
      "minecraft:golden_carrot": 1
@@ -900,7 +900,7 @@
    "chests/infested_temple/infested_temple_room_supply.json": {
     "pools": 5,
     "items": 29.4,
-    "val": 14226,
+    "val": 14225,
     "best_unit": 7566,
     "rares": {
      "minecraft:golden_carrot": 1
@@ -1040,7 +1040,7 @@
    "chests/keep_kayra/keep_kayra_garden_normal.json": {
     "pools": 4,
     "items": 29.6,
-    "val": 9130,
+    "val": 9129,
     "best_unit": 4704,
     "rares": {
      "minecraft:diamond_chestplate": 1,
@@ -1050,7 +1050,7 @@
    "chests/keep_kayra/keep_kayra_garden_treasure.json": {
     "pools": 5,
     "items": 34.3,
-    "val": 15257,
+    "val": 15256,
     "best_unit": 13417,
     "rares": {
      "minecraft:netherite_leggings": 1,
@@ -1069,7 +1069,7 @@
    "chests/keep_kayra/keep_kayra_library_treasure.json": {
     "pools": 5,
     "items": 31.9,
-    "val": 9779,
+    "val": 9777,
     "best_unit": 12124,
     "rares": {
      "minecraft:diamond_chestplate": 1,
@@ -1107,7 +1107,7 @@
    "chests/lighthouse/lighthouse_top.json": {
     "pools": 2,
     "items": 8.1,
-    "val": 2366,
+    "val": 2363,
     "best_unit": 945,
     "rares": {}
    }
@@ -1191,21 +1191,21 @@
    "chests/merchant_campsite/merchant_campsite_map.json": {
     "pools": 6,
     "items": 16.5,
-    "val": 1334,
+    "val": 1302,
     "best_unit": 512,
     "rares": {}
    },
    "chests/merchant_campsite/merchant_campsite_supply.json": {
     "pools": 3,
     "items": 10.6,
-    "val": 73,
+    "val": 70,
     "best_unit": 39,
     "rares": {}
    },
    "chests/merchant_campsite/merchant_campsite_tent.json": {
     "pools": 5,
     "items": 17.5,
-    "val": 652,
+    "val": 628,
     "best_unit": 214,
     "rares": {}
    }
@@ -1221,7 +1221,7 @@
    "chests/mines_treasure_big.json": {
     "pools": 5,
     "items": 28.5,
-    "val": 8085,
+    "val": 8076,
     "best_unit": 4704,
     "rares": {
      "minecraft:diamond_chestplate": 1,
@@ -1231,7 +1231,7 @@
    "chests/mines_treasure_medium.json": {
     "pools": 5,
     "items": 30.3,
-    "val": 2189,
+    "val": 2183,
     "best_unit": 1768,
     "rares": {}
    },
@@ -1334,7 +1334,7 @@
    "chests/mining_system/mining_system_treasure.json": {
     "pools": 5,
     "items": 28.5,
-    "val": 8085,
+    "val": 8076,
     "best_unit": 4704,
     "rares": {
      "minecraft:diamond_chestplate": 1,
@@ -1426,7 +1426,7 @@
    "chests/mushroom_mines/mushroom_mines_barrels.json": {
     "pools": 5,
     "items": 30.3,
-    "val": 2189,
+    "val": 2183,
     "best_unit": 1768,
     "rares": {}
    },
@@ -1447,7 +1447,7 @@
    "chests/mushroom_mines/mushroom_mines_treasure.json": {
     "pools": 5,
     "items": 28.5,
-    "val": 8085,
+    "val": 8076,
     "best_unit": 4704,
     "rares": {
      "minecraft:diamond_chestplate": 1,
@@ -1509,7 +1509,7 @@
    "chests/plague_asylum/plague_asylum_barrels.json": {
     "pools": 4,
     "items": 61.8,
-    "val": 2361,
+    "val": 2291,
     "best_unit": 588,
     "rares": {}
    },
@@ -1542,7 +1542,7 @@
    "chests/plague_asylum/plague_asylum_storage.json": {
     "pools": 3,
     "items": 6.0,
-    "val": 723,
+    "val": 717,
     "best_unit": 405,
     "rares": {}
    },
@@ -1727,14 +1727,14 @@
    "chests/small_blimp/small_blimp_coal_storage.json": {
     "pools": 3,
     "items": 6.0,
-    "val": 723,
+    "val": 717,
     "best_unit": 405,
     "rares": {}
    },
    "chests/small_blimp/small_blimp_redstone_chamber.json": {
     "pools": 3,
     "items": 49.3,
-    "val": 4289,
+    "val": 4225,
     "best_unit": 405,
     "rares": {}
    },
@@ -1771,7 +1771,7 @@
    "chests/thornborn_towers/thornborn_towers_rooms.json": {
     "pools": 4,
     "items": 43.5,
-    "val": 8871,
+    "val": 8870,
     "best_unit": 7566,
     "rares": {
      "minecraft:golden_carrot": 1
@@ -1828,14 +1828,14 @@
    "chests/undead_pirate_ship/undead_pirate_ship_barrels.json": {
     "pools": 4,
     "items": 16.6,
-    "val": 1156,
+    "val": 1123,
     "best_unit": 588,
     "rares": {}
    },
    "chests/undead_pirate_ship/undead_pirate_ship_enchants.json": {
     "pools": 2,
     "items": 5.5,
-    "val": 497,
+    "val": 495,
     "best_unit": 275,
     "rares": {}
    },

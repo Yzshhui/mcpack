@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -67,6 +69,8 @@ public final class RaidTimeoutHandler {
         if (now % CHECK_INTERVAL != 0) {
             return;
         }
+        // 保险匣（D-096）：已经回到主世界的玩家，把寄存账上的东西还给他
+        RaidInsurance.deliverAll(server);
         List<ServerLevel> raids = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             if (RaidDimensions.isRaidDimension(level.dimension())) {
@@ -87,6 +91,9 @@ public final class RaidTimeoutHandler {
         if (players.isEmpty()) {
             return;
         }
+
+        // 铁傀儡默认敌对（D-083）：副本里没有村庄声望这套逻辑，原版铁傀儡是中立——这里每秒给它拉仇恨
+        angerIronGolems(level, players);
 
         for (ServerPlayer player : players) {
             // 阵亡观战中的队友（spectator）不参与越界/扣血判定（D-058）
@@ -274,6 +281,46 @@ public final class RaidTimeoutHandler {
                 }
             }
             PacketDistributor.sendToPlayer(player, new RaidHudPayload(seconds, warning, lines));
+        }
+    }
+
+    /** 铁傀儡够得着的距离（格）：这个范围内有活人才拉仇恨，不跨半张地图追。 */
+    private static final double GOLEM_AGGRO_RANGE = 48.0;
+
+    /**
+     * 铁傀儡默认敌对（D-083）：副本维度里没有村庄声望这套逻辑，原版铁傀儡是中立。
+     * 每秒给够得着的铁傀儡钉一个最近的活人玩家当目标——{@code setTarget} 之后它每 tick 的
+     * {@code updatePersistentAnger} 会把中立怪的仇恨目标记成该玩家（目标是在场玩家时仇恨计时
+     * 不递减），失去目标后下一轮这里再补。观战/阵亡的队友不算目标。
+     */
+    private static void angerIronGolems(ServerLevel level, List<ServerPlayer> players) {
+        for (Entity entity : level.getAllEntities()) {
+            if (!(entity instanceof IronGolem golem) || !golem.isAlive()) {
+                continue;
+            }
+            LivingEntity current = golem.getTarget();
+            if (current instanceof ServerPlayer p && p.isAlive() && !p.isDeadOrDying() && !p.isSpectator()) {
+                continue;
+            }
+            ServerPlayer nearest = null;
+            double best = GOLEM_AGGRO_RANGE * GOLEM_AGGRO_RANGE;
+            for (ServerPlayer p : players) {
+                if (!p.isAlive() || p.isDeadOrDying() || p.isSpectator()) {
+                    continue;
+                }
+                double d = p.distanceToSqr(golem);
+                if (d <= best) {
+                    best = d;
+                    nearest = p;
+                }
+            }
+            if (nearest == null) {
+                continue;
+            }
+            golem.setPlayerCreated(false);
+            golem.setPersistentAngerTarget(nearest.getUUID());
+            golem.setRemainingPersistentAngerTime(1200);
+            golem.setTarget(nearest);
         }
     }
 

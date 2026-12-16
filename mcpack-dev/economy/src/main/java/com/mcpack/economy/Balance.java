@@ -1,5 +1,6 @@
 package com.mcpack.economy;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -36,5 +37,21 @@ public final class Balance {
         long v = Math.max(0L, get(player) + delta);
         set(player, v);
         return v;
+    }
+
+    /**
+     * 重生 / 换维度时把余额从旧实体搬到新实体。
+     * 根上的持久 NBT 不会自动跟着走：NeoForge 的 {@code ServerPlayer.restoreFrom} 只把
+     * "PlayerPersisted" 这个子标签抄过去（21.1.268 字节码核实），其它键在玩家死亡重生后全丢。
+     * 由 {@code EconomyMod.onPlayerClone}（PlayerEvent.Clone）调用。
+     */
+    public static void copy(Player from, Player to) {
+        if (from == null || to == null) {
+            return;
+        }
+        CompoundTag old = from.getPersistentData();
+        if (old.contains(KEY)) {
+            to.getPersistentData().putLong(KEY, Math.max(0L, old.getLong(KEY)));
+        }
     }
 }

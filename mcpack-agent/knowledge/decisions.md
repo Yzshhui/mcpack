@@ -120,7 +120,7 @@
 待定：处死方式（`/kill` 走正常死亡流程 = 会弹死亡屏、记死亡统计，还是直接移除）；计时粒度（维度级共享一个钟 vs 每人一份）。
 
 ### D-023 保险机制暂不做，到点死亡即全损
-状态：`active`（暂定，用户原话「暂且不给」，以后可能捡回来）
+状态：`active`（暂定，用户原话「暂且不给」，以后可能捡回来；**2026-12-17 部分修订：D-098 保险匣可在副本里把一组物品提前送出，其余照旧全损**）
 理由：用户定。到点处死 + 维度销毁 = 物资全损，不给保险、不给尸体、不倒扣补偿。撤离成败只剩一条判定：活着上飞船，其余全算失败。
 代价：容错为零，一次读秒失误就是整局白打，新玩家挫败感会比「死一次掉点东西」强得多；以后真要加保险，玩家会觉得是「本该有的东西被砍了」而不是「新增便利」。
 做法要求：处死入口现在就得留干净——把「到点处置」写成单独一个方法（如 `RaidTimeoutHandler.killAndDestroy(level)`），别把死亡逻辑散进 tick 里。以后加保险只改这一处，不用翻整个生命周期代码。
@@ -552,3 +552,292 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 状态：`active`
 理由：用户 2026-12-16 定「上传到 github，我将与朋友协作」。仓库 `https://github.com/Yzshhui/mcpack`（**private**，默认分支 main），根目录 `E:\Hermes_Program_WorkSpace\`，一次提交 161 个文件：`mcpack-agent/`（知识库 + AGENTS/README）+ `mcpack-dev/`（三个 mod 源码、build.sh、价目表脚本、WDA 扫描脚本、基地模板脚本、evidence 截图/日志）。不入库（`.gitignore`）：所有 `*.jar`/`*.class`/`build/`（含 Mojang 官方 jar 与第三方 mod jar，Mojang jar 和 ARR mod 不能进仓库）、三个 `libs/`、`_backup_*/`、缓存与临时文件、`research/` 与 `lootrun-reference/trade-src/`（第三方 mod 反编译源码）。
 代价/待办：① 已发 collaborator 邀请给 GitHub 用户 `Eliotoliver`（write 权限，邮箱 210070142@qq.com，2026-12-16），待对方接受；② `build.sh` 里 `JDK_BIN`/`NF`/`LIB` 是这台机器的路径，换机器要改；③ 这台机器 `github.com` 的 https 直连被 reset（`api.github.com` 直连正常），所以本次是用 GitHub REST API（blobs→tree→commit→ref）推的，`git push` 走不通——本地 .git 的 HEAD 和远端 commit 内容相同但对象不同（远端 `17c1506`），以后推送要用 API 脚本或修好代理；④ 仓库目前 private，要公开得手动改。
+
+### D-075 物品提示框加一行「回收 X」到手价（没有现成 mod，自己加在 mcpack_economy）
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 提「鼠标悬浮到物品上显示物品详情，加一行价格」；Modrinth 没有能读自定义价目表往提示框写价的现成 mod（扫过，见 facts），自己加的代价是一行监听。口径定「显示到手价（回收价）」——跟回收终端同一份 `PriceTable`，玩家看到的数就是卖出去拿到的数；表里的「价值」不露出来。
+落地：`mcpack_economy` 新增 `client/TooltipEvents`（`@EventBusSubscriber(modid = ..., value = Dist.CLIENT)` 监听 `ItemTooltipEvent`，在提示框末尾追加 `Component.translatable("tooltip.mcpack_economy.recycle_price", 金色数字)`）；取值走 `PriceTable.unitSell` + `isSellable` 过滤（含五折、耐久折价、硬币面值；0 价物品和带内容物容器不显示）。lang 加 `tooltip.mcpack_economy.recycle_price`：zh「回收 %s」/ en「Sells for %s」。jar 45,942 字节，md5 `7917c0a22274cb87700d70a34d6bad38`，已部署实例 `mods/`。
+代价/待验：① 未进游戏看（位置、颜色、EMI 物品列表里会不会一起显示都要实测）；② 独立服务器上客户端价目表还是 jar 自带那份（D-066 口径），服务端 `/reload` 改过表后提示框的数会和服务端不一致——单机集成服共用静态表不受影响；③ 提示框悬停期间反复重建会反复调 `unitSell`（通配匹配有开销，量小、未测）。
+
+### D-072 基地（主世界空岛）不刷怪：靠 SkyblockBuilder 的 spawn protection，只留刷怪这一类
+状态：`active`（2026-12-17 已改配置，未进游戏实测）
+理由：用户 2026-12-17 提「基地需要不生成怪物」。5×5 石英平台夜里就是合法刷怪面，空岛基地只是仓库，不该有怪。不写代码、不碰 gamerule：SkyblockBuilder 自带 `spawnProtectionEvents`（含 `mobs_spawn`）+ `spawnProtectionRadius`（chunk 半径、以原点 0,0 为中心、`|chunkX| < 半径` 且 `|chunkZ| < 半径`），`isOnSpawn` 还要求该维度是 skyblock 且是 spawnDimension（overworld）→ 副本维度（`dungeonmanager:raid_*`）完全不受影响。
+改法（`config/skyblockbuilder/spawn.json5`，备份 `spawn.json5.bak-before-nospawn`）：`spawnProtectionEvents` 从 10 项砍到只剩 `mobs_spawn` + `mobs_spawn_egg`，`spawnProtectionRadius` 0 → 4（7×7 chunk ≈ 112×112 格）。砍其它 8 项是必须的——半径一开，`interact_blocks` 会连放/拆方块一起禁（非 op），`explosions`/`damage`/`healing` 也在圈里生效，基地直接没法用。**`mobs_spawn_egg` 必须留着**：`SpawnProtectionEvents.mobSpawn` 的开关判的是 `Type.MOBS_SPAWN_EGG`（javap 反查 SkyblockBuilder-21.1.39.jar 确认，像是 mod 写串了），只有 `mobs_spawn` 时处理器直接返回、什么都不拦；加上它之后天然刷怪会被取消，而刷怪蛋（SPAWN_EGG）/铁桶（BUCKET）/召唤（MOB_SUMMONED）/命令（COMMAND）四种 spawnType 仍放行。
+代价：① 保护圈是硬边界，岛扩到 112 格以外就会重新刷怪，改 `spawnProtectionRadius` 一个数即可；② 只拦走 `SpawnPlacementCheck` 的刷怪，**幻翼（PhantomSpawner 走 finalizeSpawn）大概率不在内**，夜里三天不睡可能还会来；③ 未进游戏实测，要重启游戏才读配置。
+
+### D-073 阵亡救助可见化：阵亡点立墓碑，复活图腾（商店道具）手持时前方 3D 箭头指向墓碑
+状态：`active`（2026-12-17 已实现、两 jar 已部署实例，**未进游戏实测**）
+理由：2026-12-17 实测反馈 D-059 的阵亡救助不可发现——切 spectator 后人从世界消失、只剩一条带坐标的聊天消息，救助入口「4 格内潜行右键方块/空气」也没提示。用户定：阵亡点摆个尸体或墓碑；指示箭头做成商店道具卖（例「满血复活队友」），手持时屏幕出现 3D 箭头指向尸体。
+落地（`mcpack-dev/dungeon-manager/` + `economy/`）：
+- 新方块 `dungeonmanager:grave`「墓碑」（`strength(-1)` 不可破坏 + `noOcclusion` + 光 7；多元素模型借原版 deepslate_tiles / polished_deepslate / gold_block 贴图，无 BlockItem、不进创造页）；阵亡时立在阵亡点（原地 air 就原地，被占往上挪 ≤4 格，再不成就硬放），救起 / 失救 / 维度被拆时移除。
+- 不用道具（用户 2026-12-17 晚再次改口）：「墓碑 2 格内**持续右键墓碑**」读满 5 秒救起、回 3 心（`REVIVE_RANGE = 2`、`REVIVE_TICKS = 100`、`REVIVE_IDLE_TICKS = 12` tick 没再点到墓碑就断、进度归零重来）。实现：`ServerEvents.onRightClickBlock` 先走图腾，不是图腾且点的是 GRAVE 方块 → `RaidDown.onGraveClicked(player, pos)` 建/续读条（`Channel.lastClickTick`）；`RaidDown.tick` 推剩余、检查距离/右键间隔，超了就 `cancelChannel`。墓碑方块本身（GraveBlock）仍无方块交互。
+- 新道具 `dungeonmanager:revive_token`「复活图腾」（贴图借原版不死图腾）；`shop.json` 加 1 条 **3900 余额**（20 → 21 条）——用户 2026-12-17 定「照着不死图腾定价」：prices.json 里 `minecraft:totem_of_undying` 价值 2600，`shop.json` 统一口径买价 = 价值 × 1.5 → ceil(2600 × 1.5) = 3900；手持（主手或副手）且在副本维度 → 服务端每 10 tick 发 `RaidGravePayload`（墓碑坐标；同维度没人等救就发 clear）→ 客户端 `RaidGraveArrowRenderer` 在视平面前方 2.6 格画金色 3D 箭头指向墓碑。
+- 道具救（用户 2026-12-17 晚改口）：**墓碑 10 格内右键一下**（右键方块/空气都算，`ServerEvents.onRightClickBlock/Item` → `RaidDown.reviveWithTokenNear` 找同维度 10 格内最近的墓碑）立刻满血救起、消耗 1 个图腾；10 格内没有墓碑时右键**没有任何反应**（不取消事件、不给提示）。不再是「必须右键到墓碑方块」。旧的「潜行右键方块/空气」救助钩子已删。
+- `downed_teammate` 文案去坐标改成「%s 阵亡了 · 墓碑留在原地」；downed 日志加墓碑坐标。
+验证：两个 jar 编译 exit=0、已拷入实例 `mods/`（dungeon-manager md5 `1d4763879f77dc5a0d8529fd5df5728c`（2 格 / 持续右键改后重编）、mcpack_economy 现为 `7917c0a22274cb87700d70a34d6bad38`（另一会话后来重编，shop.json 仍是 21 条含 revive_token 3900））；用 `tools/launch-instance.py` 启动到主菜单正常（`Game took 70.684 s`，shop catalog 21 entries）。（有一次启动日志出现 `raid pool ... failed to parse (EOFException: Unexpected end of ZLIB input stream)`——那是读 jar 时撞上另一个会话正在重编覆盖同一个 jar，不修也恢复了，不是代码问题。）
+代价/待验：① **没进游戏实测**（墓碑观感/位置/光、箭头大小角度、2 格内持续右键墓碑 5 秒是否救起、10 格内右键图腾满血救是否生效）；② 单人局仍直接原版死亡、不立墓碑（只有「维度里还有能救的人」才拦死亡）；③ 聊天消息去掉了坐标，玩家靠箭头找；④ 没拿图腾就没有方向指引（靠跑图看见墓碑）；⑤ 持续右键的间隔阈值 `REVIVE_IDLE_TICKS = 12`（0.6 秒）是估的——「按住右键时 vanilla 多久重发一次 use」没实测，太短容易点断、太长变宽，要进游戏调。
+
+### D-076 装备显示耐久：装 Durability Viewer Continuation + Durability Tooltip 两个
+状态：`active`（2026-12-17 三个 jar 已装实例、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 提「装备显示耐久（可以找现成 mod）」，问装哪个，用户「都要吧」。
+落地：三个 jar 从 Modrinth 下载（sha1 与 API 一致）拷入实例 `mods/`，staging 在 `mcpack-dev/durability-staging/`——Durability Viewer Continuation 1.2.0-neoforge-1.21.1（HUD 常驻显示护甲/工具耐久 + 箭数 + 空格数 + 状态效果时长，GPL-3.0，md5 `52f4bdb4d48af1ca53d90989669059ba`）、Durability Tooltip 1.2.0-neoforge-mc1.21（鼠标悬停显示耐久数值，ARR 只能原样装，md5 `b9376510a3bd6c40b8b5de3f75722eff`）+ 它的必选前置 SuperMartijn642's Config Lib 1.1.8-neoforge-mc1.21（ARR，md5 `0428149c5db7bad43d75e6f758f47678`）。
+待验：进游戏看 HUD 位置/字号、跟副本左侧倒计时 HUD 会不会叠；tooltip 耐久数字；config lib 首次启动生成的配置。
+
+### D-074 禁用下界传送门：取消传输门生成 + 取消任何实体去 the_nether 的维度旅行
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 说「禁用下界传送门」。主世界空岛只是仓库、游玩全在一次性副本维度（D-004/D-005），原版下界一开就能无限采集，把搜打撤的稀缺性整个绕过去；已经存在的门（命令/别的机制生成的）也要堵死。走 dungeonmanager 里两个事件，不装新 mod。
+落地（`ServerEvents`）：① `BlockEvent.PortalSpawnEvent` 取消——`BaseFireBlock.onPlace → EventHooks.onTrySpawnPortal`，点亮黑曜石框时不生成传送门方块（火照点，框不变成门）；② `EntityTravelToDimensionEvent` 目标 `Level.NETHER` 取消——已存在的门、别的 mod 生成的门都传不过去（对所有实体生效）；③ 玩家在门边 8 格内 / 撞门时发 actionbar「下界传送门已禁用」（`gui.dungeonmanager.portal_disabled`；站在门里每 tick 都会重试传送，提示按 3 秒节流）；④ 日志 `blocked nether portal at <pos>` 可验证。
+事实（javap 反查 21.1.268 的 `BaseFireBlock`）：`inPortalDimension` 只认 `Level.OVERWORLD` / `Level.NETHER` 两个维度 key，副本维度 key 是 `dungeonmanager:raid_N` 本来就不在列——副本里点火本来就生不成下界门，这条禁的实际是主世界基地（以及以后任何真下界门）。
+事实（下界系灾变副本不受影响）：`burning_arena` / `soul_black_smith` 是运行时维度 `dungeonmanager:raid_N`（只借了 the_nether 的 dimension_type + 噪声/群系预设），进本走 `RaidPreparation.enter` 的 `teleportTo`，`EntityTravelToDimensionEvent` 比对的是目标 key 是否等于 `Level.NETHER` → 不等，不拦；副本里点火也生不成门。禁下界只堵「去真的 minecraft:the_nether」这一条路。
+代价/待验：① 未进游戏实测（点火 → 不出门只见火、已有门走进不传 + 提示）；② 只禁下界，末地传送门和其它 mod 的传送门不管；③ 已存在的 `nether_portal` 方块不删，只拦传送；④ 这次构建把 D-073 的墓碑/复活图腾一起编进了 jar，D-073 记的 dungeon-manager md5 `f246fbf5` 已被覆盖，当前部署 md5 `84efa3c4`（172,352 字节）。
+
+### D-078 副本内不能设置出生点：睡觉/命令把 respawn 设进副本维度一律不算数
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 定「副本内复活点不算数，在副本内不能设置出生地」。原版 `ServerPlayer.startSleepInBed` 在判白天之前就调 `setRespawnPosition`（白天点床也设点），把出生点绑进副本维度会出四件事：死在副本里被床拉回副本（D-023/D-024 全损口径失效）、到点处死后复活又被 `RaidTimeoutHandler` 处死成死循环、撤离后主世界死亡被拉回旧副本、维度销毁后落主世界世界出生点且旧记录不清（`missingRespawnBlock=false` 分支会 `copyRespawnPosition` 抄旧点）+ 跨重启 `RaidDimensions.NEXT_ID` 从 1 重来导致 `raid_1` key 复用会撞上新局。机制逐条核过 1.21.1 官方 jar 字节码。
+落地（`ServerEvents` 三个钩子 + 2 个方法，lang 加 `gui.dungeonmanager.spawn_blocked` zh「副本内不能设置出生点」/ en「Spawn points cannot be set inside a raid」）：
+- `onSetSpawn` 拦 `PlayerSetSpawnEvent`（NeoForge 在 `ServerPlayer.setRespawnPosition` 开头调 `EventHooks.onPlayerSpawnSet`，可 cancel；取消 = 整个方法直接 return）：`getSpawnLevel()` 是 raid 维度且 `getNewSpawn() != null` → 取消 + 聊天栏提示 + 日志 `blocked respawn point in <dim> at <pos> (by <name>)`。床照常能睡（只是不算数）；清出生点（新位置 null）时 NeoForge 传进来的维度是 overworld，不会被拦。下界/末地族副本维度本来 `natural=false` 睡不了、床还会炸（`BedBlock.canSetSpawn = dimensionType.bedWorks()`）。
+- `onPlayerLoggedIn` 清脏记录：`getRespawnDimension()` 是 raid 维度 → `setRespawnPosition(null, null, 0, false, false)`（= 没设过），日志 `cleared stale raid respawn point of ...`。
+- `onRespawnPosition` 兜底：`PlayerRespawnPositionEvent` 里 `DimensionTransition.newLevel()` 是 raid 维度 → 换 `new DimensionTransition(overworld, player, DimensionTransition.DO_NOTHING)`（主世界世界出生点）+ `setCopyOriginalSpawnPosition(false)`（旧点不抄给新身体）+ 清旧记录，日志 `redirected respawn of ... out of raid dimension ...`。
+验证：build exit=0（只有既有 deprecation 警告）；`dungeon-manager-1.0.0.jar` 173,729 字节 md5 `96a5e0801286d73b8471a543e113253a` 已拷入实例 `mods/`（这次构建的源码已含 D-077 的终端面板 272×236 改动，覆盖 D-077 记的 `4550277b`）；`tools/launch-instance.py` 启动到主菜单，dungeonmanager 正常加载（`loaded bundled raid pool (40 entries)` / `init`）、无新报错，启动后已关掉。D-073/D-074 记的旧 md5 被本次覆盖。
+代价/待验：① 未进游戏实测（副本里点床 → 聊天栏出提示 + 日志 blocked；之后死一次回主世界且不再回副本；重进世界清脏记录）；② 不拦「睡」本身——床还能睡（跳夜），只是不算出生点；③ 老存档里已指向 raid 的 respawn 记录进世界时自动清掉，玩家原来的主世界床早已被覆盖、回不去；④ `/spawnpoint` 在副本里同样被拦。
+
+### D-077 副本终端面板缩到 272×236，「开始探索」钉在右栏右下角
+状态：`active`（2026-12-17 已改、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 提「副本终端 UI 太大，可能显示不完全」+「进入副本的按钮放到右侧详情页右下角固定（不随滚动滚动）」。原面板 300×316 在小窗口 / GUI 缩放 4 下会顶出屏幕：javap 反查 21.1.268 `com.mojang.blaze3d.platform.Window.calculateScale`，缩放循环条件是 `width/(scale+1) ≥ 320 && height/(scale+1) ≥ 240`，逻辑屏最小 320×240。
+落地（`mcpack-dev/dungeon-manager/.../client/RaidPortalScreen.java`）：`PANEL_WIDTH/PANEL_HEIGHT` 300×316 → 272×236；左栏 13 项 `ROW_HEIGHT/ROW_GAP` 18/20 → 14/16、`LIST_TOP` 22→20、`LIST_X` 8→6、`LIST_WIDTH` 110→92；右栏 `INTRO_X` 126→108、`INTRO_WIDTH` 156→146、`VIEW_TOP` = LIST_TOP = 20；「开始探索」从左栏底部移到右栏右下角（80×18，贴 `BOTTOM_PAD` 8 → y=210..228），固定不随滚动，滚动区在它上方结束（`viewHeight() = imageHeight − 8 − 18 − 4 − VIEW_TOP = 186`），中间加一条横线隔开；没选中时 `startButton.active = false`（点选项后变亮）。副本内撤离面板 190×120 没动；滚轮判定/剪裁/滚动条都跟着 `viewHeight()` 走，无需另改。
+几何核对：13 行末行底 226 < 236；左栏按钮右沿 98 < 竖线 101；右栏文字右沿 254、滚动条 261..264、按钮 184..264 × 210..228。
+验证：`build.sh` exit=0（只有既有警告）；`dungeon-manager-1.0.0.jar` 172,291 字节 md5 `4550277bdae9e8c23ddab8360ebc3c79` 已拷入实例 `mods/`（覆盖 D-074 记的 `84efa3c4`）。
+代价/待验：① 未进游戏看画面（14 高的左栏按钮字是否完整、右栏 146 宽折行、固定按钮条观感）；② 面板 236 高在逻辑屏 240 时表头上只剩 2px 余量，比原来紧。
+
+### D-081 动态光源装 Sodium Dynamic Lights（+ TxniLib、Sodium Options API 两个前置）
+状态：`superseded` → 同一天改按「最轻量」口径换成 Wick（见 D-083）
+理由：用户 2026-12-17 提「需要动态光源」。包里已有 Sodium 0.8.15，选 LambDynLights 系的 Sodium 移植版最省事——手举火把 / 燃烧生物 / 发光掉落物照亮周围，跟现有 Sodium+Iris 渲染管线走同一套 light data。
+落地（Modrinth API 2026-12-17 查，版本均为 1.21.1 neoforge 的最新构建，sha1 与 API 一致）：`sodium_dynamic_lights-2.0.1+1.21.1-neoforge.jar`（510,312 字节，sha1 `852dd14306bbe67f89da9ec7d8edb6f71a08c975`，MIT，20.9M 下载，2026-12-14 发布）+ 必选前置 `txnilib-2.1.0+1.21.1-neoforge.jar`（718,922 字节，sha1 `5e1bf8d61cb1f7af8d13adda8913770066e7ae45`，MIT）+ `sodium_options_api-2.0.0+1.21.1-neoforge.jar`（404,846 字节，sha1 `d5dd256b2dad4860366a9712a31c9531c3f1ebab`，LGPL-3.0-only）。三个 jar 已拷入实例 `mods/`，staging 在 `mcpack-dev/dynamiclights-staging/`。
+验证：`tools/launch-instance.py` 启动到主菜单 41.5 s 正常，日志 `[LambDynLights] Initializing SodiumDynamicLights...`、`Sodium Options API: Gave the settings of 1 mod(s) to Sodium`，生成 `config/sodiumdynamiclights-client.toml`，无崩溃；`mixins.json` 的 minVersion 0.8、`sodium.*` 三个 mixin 同时带 `me.jellysquid`（旧包名）和 `net.caffeinemc`（Sodium 0.8 的包名）两套目标，启动日志里只有旧的 `me/jellysquid/...` ClassNotFound 警告（Sodium 0.8 已改名，预期内无害）。
+代价/待验：① 未进游戏实测（手持火把/火把丢地上/燃烧的怪是否照出光、跟 Iris 光影同开有没有冲突、DH 远景亮度）；② 没装它之前包里没有任何动态光，这是新增的客户端渲染层；③ 换 Sodium 版本要重查 mixin 目标包名；④ 顺带发现 `lovely_sparkle_pieces` 有个 `new_item` 模型加载失败（既有问题，非本次引入）。
+
+### D-079 商店货单重排：下架 RS 合成中间件，上架合成终端 / 煤炭 / 木炭 / 铁剑
+状态：`active`（2026-12-17 已改、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 定「商店卖铁剑、合成终端和用于发电的煤炭；RS 的基础组件不要卖了没啥用」（附一句：不了解 RS 怎么用才会卖这么离谱）。按 D-052 搜打撤口径——商店卖的是能直接用的成品，不是合成链中间件：三档处理器（basic/improved/advanced_processor）和四档存储元件（1k/4k/16k/64k_storage_part）买回去还要自己搓，下架 7 条。
+落地：`data/mcpack_economy/shop.json` 21 → 18 条。
+- 下架：refinedstorage 的 basic_processor / improved_processor / advanced_processor / 1k_storage_part / 4k_storage_part / 16k_storage_part / 64k_storage_part
+- 新增：minecraft:coal 29（价值 19 ×1.5，发电机燃料）、minecraft:charcoal 5（价值 3 ×1.5）、minecraft:iron_sword 213（价值 142 ×1.5）、refinedstorage:crafting_grid 3377（「合成终端」，RS jar zh_cn 确认 name 就是「合成终端」，价值 2251 ×1.5）
+- 保留：cable 27、controller 2375、disk_drive 2432、grid 2237（终端）、1k/4k/16k/64k 存储磁盘 761/2543/8528/29712、4 档发电机 3716/10391/15401/24764、pair_link 50、revive_token 3900
+定价口径沿用 D-055/D-065：买价 = ceil(prices.json 价值 × 1.5)；crafting_grid 的 2251 本来就在 D-055 加的 76 条 refinedstorage 价里，不用动 prices.json。
+验证：`build.sh` exit=0；jar 内 `shop.json` 18 条、`prices.json` 948 条（未动）；`mcpack_economy-1.0.0.jar` 45,917 字节 md5 `5b6ac4ae8dff87446068194e1cbc860d` 已拷入实例 `mods/`；未启动游戏。
+代价/待验：① 未进游戏看商店页（两列 18 行、物品名和价格显示、扣款发货）；② 铁剑按满耐久价值卖 213（没做耐久折价），回收只给 71（142×0.5）；③ 木炭 5 是自家「烧制燃料费」价值（D-064）推出来的，等于变相卖燃料；④ 线缆还留着（网络必需消耗品，不算合成中间件），要一起下架就删这一条；⑤ 显示顺序改成煤炭→铁剑→RS 套装→磁盘→发电机→道具，ShopBuyScreen 按 shop.json 顺序排。
+
+### D-084 紫水晶系降价：碎片 45→15，派生的块 / 染色玻璃 / 望远镜 / 校准幽匿感测体跟着算
+状态：`active`（2026-12-17 已改、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 提「紫水晶适当降价，玩家找到一个紫水晶洞就大发特发」。原价碎片 45（回收 23/片）：副本维度里紫水晶洞可挖（紫水晶块 = 4 碎片，晶簇也掉 4 片），一洞几百片 → 四五千余额，比一局副本其他收益都肥，风险却只有运气。
+落地（`prices.json` 价值表，回收仍 = ceil(价值 × 0.5)）：
+- `minecraft:amethyst_shard` 45 → **15**（回收 23 → 8，跟铜锭回收 14、煤回收 10 相比低一档）
+- `minecraft:amethyst_block` 180 → **60**（4 碎片 = 1 块，同步；回收 90 → 30）
+- `minecraft:tinted_glass` 92 → **32**（4 碎片 + 1 玻璃 = 2 块，ceil((4×15+3)/2)）
+- `minecraft:spyglass` 101 → **71**（2 铜 28×2 + 1 碎片 15）
+- `minecraft:calibrated_sculk_sensor` 135 → **45**（3 碎片；sculk_sensor 本身无价）
+后三条必须一起改，不然「碎片便宜 → 搓成 tinted_glass 卖回去」会套利。配方按 `mc-1.21.1-official-client.jar` 的 `data/minecraft/recipe/*.json` 核过。
+落地方式：直接改 `mcpack-dev/economy/src/main/resources/data/mcpack_economy/prices.json`；补丁脚本 `mcpack-agent/mcpack-dev/price-baseline/apply_amethyst_price.py`（幂等）——`gen_prices.py` 的锚点 `minecraft:amethyst_shard` 仍是 45，**重跑生成脚本后要再跑一次补丁**，不然退回原价。
+验证：jar 内 prices.json 948 条、五条新值核对（15/60/32/71/45）、shop.json 18 条不变；`mcpack_economy-1.0.0.jar` 46,177 字节 md5 `40f493a9fe124deb63111e7729baaabd` 已拷入实例 `mods/`（覆盖 D-079 的 `5b6ac4ae` 和 D-080 修 的 `a11aca1c`，本次构建含 `Balance.copy` 余额修复）；未启动游戏。
+代价/待验：① WDA 箱子里也会出紫水晶碎片（`wda_perchest.json` 0.13/箱），开箱收益跟着略降，量很小；② 紫水晶蟹掉落物 `cataclysm:amethyst_crab_meat 140` / `_shell 280` 没动（boss 掉落，不是晶洞货）；③ 紫水晶簇/芽/母岩本来就无价；④ 15 是拍的，真手感要看实测（一洞现在约千五余额）；⑤ 未进游戏看回收口/提示框数值。
+
+### D-080 修：玩家死亡后余额清零（持久 NBT 根键不随玩家实体克隆）
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 反馈「阵亡时候银行里面的钱也会清零什么鬼」。根因（javap 反查 neoforge-21.1.268-client.jar 字节码）：余额存在玩家 `getPersistentData()` 的根键 `mcpack_economy:balance`，而 `ServerPlayer.restoreFrom`（只有 `PlayerList.respawn` 在死亡重生时调）只把持久 NBT 里的 `"PlayerPersisted"` 子标签抄给新实体（字节码偏移 362–394），其它根键全丢 → 死一次余额归 0。换维度（进/离副本走 `changeDimension`）不克隆实体、不经过 `restoreFrom`，所以只有死亡这条路丢钱。
+落地：`Balance.copy(from, to)`（旧实体有该键就拷到新实体，值仍 clamp ≥0）；`EconomyMod` 构造器挂 `NeoForge.EVENT_BUS.addListener(EconomyMod::onPlayerClone)`，`PlayerEvent.Clone` 里无条件调 `Balance.copy(event.getOriginal(), event.getEntity())`（不依赖 `isWasDeath()`）。键名/位置不变，老存档余额不用迁移。
+验证：`build.sh` exit=0（只有既有警告）；`mcpack_economy-1.0.0.jar` 46,173 字节 md5 `a11aca1c5649e192fd2c1ac103922799` 已拷入实例 `mods/`（覆盖 D-079 的 `5b6ac4ae`）；javap 确认 `onPlayerClone` 已编译进 jar、`<init>` 里注册；**未启动/未进游戏实测**（游戏当时还开着，要重启才加载新 jar）。
+代价/待验：① 已经丢掉的余额没得救（旧存档里那些玩家余额已是 0）；② 待验：进世界记下余额 → 死一次（主世界或副本到点处死）→ 重生后余额还在；③ 顺带确认 `PlayerEvent.Clone` 在「难度锁困难 / 双人阵亡取消死亡事件」这些路径上不互相干扰（阵亡被取消时不走 restoreFrom，不触发 Clone）；④ 持久 NBT 里其它根键若以后有人存东西，同样会丢，要存就存 `PlayerPersisted` 子标签或也挂 Clone。
+
+### D-083 动态光源改选 Wick（单 jar、无前置、客户端），撤掉 Sodium Dynamic Lights 三件
+状态：`active`（2026-12-17 已换 jar 实装、启动加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 在 D-081 装完后提「要求最轻量」。已装的 Sodium Dynamic Lights 要拖 3 个 jar（SDL + TxniLib + Sodium Options API，约 1.6MB）和两个额外 mod；Wick 是 1 个 jar、101,847 字节、零依赖、纯客户端，声明支持 Sodium/Embeddium/Iris，还带配置能关掉别的玩家和怪的光源省性能。
+对比过的候选（Modrinth API 2026-12-17）：Wick 1.1.2+neoforge-mc1.21-1.21.1（`wick-neoforge-1.1.2+mc1.21-1.21.1.jar`，101,847 字节，sha1 `3b02017cd2d7a7a9868933d9df8a3d8ded3a40e9`，MIT，2026-12-16 发布，下载量只有 89，很新）；CreepermeYT 的 Dynamic Lights 是服务端 datapack 打包成 mod（347KB，无依赖，但要走每 tick 的 function/predicate 占服务端 tick、跟副本/保护逻辑抢世界，排除）；Lightweight Lights 只有 4 种手持物、24KB datapack；Tschipcraft 的 Dynamic Lights 在 neoforge 上还要求 Fabric API/QFAPI，排除。
+落地：从实例 `mods/` 删掉 `sodium_dynamic_lights-2.0.1+1.21.1-neoforge.jar`、`txnilib-2.1.0+1.21.1-neoforge.jar`、`sodium_options_api-2.0.0+1.21.1-neoforge.jar`，删 `config/sodiumdynamiclights-client.toml`，拷入 Wick 到 `mods/`；staging `mcpack-dev/dynamiclights-staging/` 里两份 jar 都留着可回退。
+验证：`tools/launch-instance.py` 启动（进程 36876），日志 `Found mod file "wick-neoforge..."`、mod 列表含 `Wick 1.1.2+mc1.21-1.21.1 (wick)`、无 Wick 相关报错/Mixin 报错；生成 `config/wick.json`（默认 enabled/heldItems/others/droppedItems/burning/glowingMobs true，enchantedGlow false，range 64，maxSources 48）；跑到资源重载后被手动结束，日志无异常。**没在游戏里看过光**。
+代价/待验：① 很新（1.1.2 发布仅一天、下载 89），混入 mixin 插件按 Sodium 是否存在决定是否挂 `sodium.AoFaceDataMixin`，启动无报错但不能替代实测；② 用户当时还开着的那局游戏（进程 24116，02:29 启动）里加载的仍是旧 SDL、要重启才换成 Wick；③ 待验：手持火把/丢地上/燃烧怪发光、跟 Iris 光影同开、DH 远景；④ 配置 `config/wick.json` 可整体关动态光或只留自己的光。
+
+### D-082 灾厄营地（illager_campsite）难度 1 → 2，撤离条件换提交羊毛×16 + 小麦×16；终端空难度档不列
+状态：`active`（2026-12-17 已改池子数据 + RaidTier 空档过滤，jar 已部署、启动加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 定「现有的难度1灾厄营地升级为难度2，撤离条件也相应修改」。原条件「携带铁锭 ×4」有硬伤——营地 9 个池箱里只有主街 `illager_campsite_street_6_main`（`start_pool` 唯一元素、必生成）那 1 个地图箱给铁，其 `rolls 1–2` 一池三选一（木炭 8–24 / 煤炭 8–24 / 铁锭 8–16，各权 1），所以任何铁锭门槛约 44% 的局才凑得够，不合 D-036「一定凑够」口径（全结构铁期望 0.67/箱 ×9 = 6 正好只来自这一个箱）。新条件取营地最稳的两类货、从「不扣的携带」变「要交的通行费」：羊毛 16（帐篷表，每箱期望 4.40，池 39.6）+ 小麦 16（补给表，4.72，池 42.5）。
+改法：`data/dungeonmanager/raid/pool.json` illager_campsite → difficulty 2、requirements = SUBMIT white_wool 16 + SUBMIT wheat 16（限时 30 分钟 / 余量 40 / 不锁时间不动）；难度 1 档因此空掉 → `RaidTier.active()` 只列有成员的档（终端左/右栏、按钮计数全改走它），`RaidTier.pick` 空档回 null、`RaidPreparation.begin` 记 warn 返回 false；左栏 4 档变 3 档（难度 2/3/4，成员 7/12/12），总项 13 → 12。
+验证：build exit=0；jar 173,964 字节 md5 `9d72b5df7bf9300a20364ef302a6f8d0` 已拷入实例 `mods/`（覆盖 D-078 记的 `96a5e080`）；`launch-instance.py` 起到主菜单，日志 `raid pool loaded from pack 'mod/dungeonmanager' (40 entries)`，dungeonmanager 无报错，已关。
+代价/待验：① 未进游戏实测（左栏是否只剩难度 2/3/4 + 9 个灾变 = 12 行、点难度 2 右栏 7 个成员含灾厄营地、两条提交条件名字正常）；② 16/16 按模板池上界估（帐篷箱 4 + 补给箱 4），单局实际生成几个帐篷/补给箱没实测，凑不够就降；③ 难度 1 档没了，以后要难度 1 得往池子里加条目。
+
+### D-085 难度 1 档补上：修道院（monastery）+ 旅商营地（merchant_campsite）入池；副本里铁傀儡默认敌对
+状态：`active`（2026-12-17 已改 pool.json + 铁傀儡拉仇恨，jar 已部署、启动加载通过 42 条，**未进游戏实测**）
+理由：用户 2026-12-17 定「难度1换成那个村庄或者修道院，并且铁傀儡默认敌对」——D-082 把灾厄营地升到难度 2 后难度 1 空档，现在用两个之前判「太穷没进池」的补上，两个都放（难度 1 随机），想只留一个删一条即可。修道的静态实体是 1 铁傀儡 + 1 村民（无刷怪笼），原版铁傀儡中立，所以把副本维度里的铁傀儡改成默认敌对，它的「打」才算数（击杀铁傀儡 1 当条件）。
+改法：
+- `pool.json` 追加两条（放在 WDA 段末尾、灾变之前，池子 40 → 42）：`monastery` 20 分钟 / 难度 1 / 不锁 / 击杀铁傀儡 1 + 提交蜜脾 3（每箱期望 1.03）；`merchant_campsite` 15 分钟 / 难度 1 / 不锁 / 提交铁锭 4（帐篷表 4.33/箱 + 地图箱 2.25/箱，9 箱池合计 ~15）。两条都 borderMargin 40、overworld。
+- `RaidTimeoutHandler.angerIronGolems`：每秒（`check` 里、有玩家时）遍历副本维度所有 `IronGolem`，目标不是活人玩家就在 48 格内找最近的活人玩家（跳过观战/阵亡），`setPlayerCreated(false)` + `setPersistentAngerTarget(uuid)` + `setRemainingPersistentAngerTime(1200)` + `setTarget(player)`。依据（javap 核过 1.21.1 字节码）：`IronGolem` 实现 `NeutralMob`，`aiStep` 每 tick 调 `updatePersistentAnger(level, true)`；目标是玩家且 flag=true 时仇恨计时**不递减**，所以一旦钉上就持续敌对，丢目标后下一轮补。击杀条件按 `minecraft:iron_golem` 走现有 `RaidObjectives.onKill`。
+- `zh_cn/en_us` lang 补 `gui.dungeonmanager.raid.merchant_campsite`（旅商营地 / Merchant Campsite，WDA zh_cn 地图名来源）；monastery 的 key 早就有。`RaidTier` 成员现数 **2/7/12/12**，终端左栏 13 项（原先 D-082 的空档过滤保留，以后再有空档照样不列）。
+验证：build exit=0；`dungeon-manager-1.0.0.jar` 174,690 字节 md5 `0f204b2f3713d19781306f0685f0c9b6` 已拷入实例 `mods/`（覆盖 D-082 的 `9d72b5df`）；`launch-instance.py` 起到主菜单 44 s，日志 `loaded bundled raid pool (42 entries)`，无 ERROR，已关。
+代价/待验：① 未进游戏实测（左栏 13 项 = 难度 1–4 + 9 灾变、点难度 1 右栏 2 个成员；修道院铁傀儡是否主动追人、击杀计数是否 +1、`提交蜜脾 3` 够不够；旅商营地能否 locate 到、9 箱实际开几箱）；② 「那个村庄」我按 `merchant_campsite`（旅商营地，之前说它是小村庄那个）理解——若要的是疆盗村落/蘑菇村落（已在难度 3 池里）得挪；③ 修道院 jigsaw 的 villagers 关节每次还会再抽鬼/村民（`iron_golem_normal_0` / `villager_normal_0`），实际可能不止 1 只敌对铁傀儡，实测若太狠可把拉仇恨范围再收小；④ `merchant_campsite_iron_golem_normal_0.nbt` 里只有 1 个 jigsaw 块没有实体，所以旅商营地实际可能一只铁傀儡都不出（WDA 自己的怪）；⑤ 阈值都是按池上界估，凑不够就降。
+
+### D-086 商店购买页改成「选中 + 右下角购买」，加数量选择（防误点即买）
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 提「不能点击即购买，误触怎么办？在右下角添加购买按键和数量选项」。原来点一行货单直接发 `clickMenuButton(100+序号)` 扣款发货，点歪一下钱就没了。参考：LootRun 官方指南第 6 节（左栏货单 → Select entry → Select amount → Press **Buy**，同一套经济来源的参考实现）；SimpleShop 插件把数量做成 `-64/-16/-1/+1/+16/+64` 一排快捷按钮。
+改法（`mcpack_economy/client/ShopBuyScreen` 重写 + `ShopTerminalMenu`）：
+- 点货单只设 `selected`（客户端本地状态），选中行深色底 + 左侧 `>`，再点同一行不动、换行数量重置 1。ESC 仍回商店终端页。
+- 右下角：`-16 / -1 / [数量] / +1 / +16` 数量条 + 绿色「购买」按钮（80×18），合计金额在按钮左边（够钱金色、不够红色），没选商品/不够钱时购买按钮灰掉点不动。
+- 数量上限 = 该物品堆叠上限（铁剑、发电机、磁盘、连结石、复活图腾 → 1，煤炭/线缆/煤炭一类 64）；`ShopTerminalMenu.BUY_COUNT_RANGE = 64`，按钮 id = `100 + 序号*64 + (数量-1)`，服务端一次解出 index+count（不记状态、不加网络包）；`buy()` 按 `price × count` 扣款、`copyWithCount` 发货、数量夹到 1..堆叠上限（服务端也校验，防改包）。
+- 面板 360×200 → **296×220**：逻辑屏最小 320×240（`Window.calculateScale`），原来 360 宽在高 GUI 缩放下会被裁。两列各 137 宽、行高 14（18 条 = 9 行），列表到 y146，分隔线 y150，数量条 y152，购买按钮 x208..288 / y194..212。
+- 删 `gui.mcpack_economy.shop_hint`（「点击购买 1 个」），新增 `buy`「购买」/ `total`「合计 %s」/ `no_selection`「未选中商品」（中英）；`message.mcpack_economy.bought` 参数变 4 个（名 × 数量，花费，余额）。
+验证：build exit=0；jar `mcpack_economy-1.0.0.jar` 48,596 字节 md5 `078a443a4bfe9ccaeb521ea067b16e43` 已拷入实例 `mods/`（覆盖 `40f493a9`），jar 内 shop.json 18 条 / lang 新键在 / class 条目与上一份一一对应；流水核对过 18×64 个按钮 id 无撞号（100..1251）、几何不重叠。未启动游戏（当时另一个会话在用实例）。
+代价/待验：① 未进游戏看画面（行高 14 的图标是否挤、数量条 5 个小格的字、按钮灰色态、点击区域）；② 货单加到超过 18 条时没滚动条、行高会压到 10 下限后溢出（原来也一样，要加滚动再说）；③ 每次购买数量不记住（换行重置 1），要连买多个非堆叠物得点多次；④ 数量步进只做了 ±1/±16 按钮，没做右键/滚轮。
+
+### D-088 连结石外观重做：两个模型各出一版，用户挑（候选 A = ds4.1-flash 版已出，未部署）
+状态：`active`（2026-12-17 用户「用ds的吧」选了候选 A = ds4.1-flash 版，**已写进 mod + 重编 jar + 拷进实例 mods**；B = minimax-m3 版不用，文件留在 staging 备查）
+落地：`dungeon-manager/src/main/resources/assets/dungeonmanager/models/item/pair_link.json` 换成候选 A（md5 `b244f822`）；`dungeon-manager-1.0.0.jar` 188,028 字节 md5 `fe52a81e`（覆盖上一版 `76c19012`）已拷入实例 `mods/`，jar 内该文件与 staging 一致；`launch-instance.py` 起到主菜单（168 s），日志无 pair_link 模型报错/无 Invalid rotation/无新 ERROR，已杀进程。未进游戏翻背包看真实图标。
+理由：用户 2026-12-17 定「连接石的外观需要弄，让 ds4.1fl 和 minimaxm3 弄，我选」。原外观是占位（`models/item/pair_link.json` 直接引用 `minecraft:item/amethyst_shard` 平面贴图，D-059 那版就没做过模型）。
+候选 A（ds4.1-flash，`mcpack-dev/pairlink-appearance/candidate-a-ds41flash/`，`final.py` 生成 `pair_link.json` + `preview.png` + `preview_icon32.png`）：parent `minecraft:block/block` 的多元素模型，不新画贴图、全借原版——金环（`gold_block`，左上、平面内 −22.5°）+ 紫晶环（`amethyst_block`，右下、平面内 +22.5°）斜扣，两环下方 V 口塞一块 4 片错落的闪长岩（`diorite`）石头；12 个元素；display 里 gui 旋转 [30,225,0]、scale 0.72。试过并否掉的：两环同向平行（只读成前后叠的两个框）、把一环转 45°/90° 立起来（GUI 视角里那环缩成一根竖条）、中央金扣/金箍（把相扣处盖乱）。预览用 `mcpack-dev/tools/model-preview/render_model.py`（本机 PIL 装坏了缺 Image.py，临时用 uv 装的 Pillow 3.12 + PYTHONPATH 跑的）。
+候选 B（minimax-m3，`mcpack-dev/pairlink-appearance/candidate-b-minimaxm3/`）：派发方式是直接走 opencode-go 网关调 minimax-m3（`delegate_task` 的子代理只会继承我的模型，不能按子代理指定模型）；它回了 10 个元素——竖着的青金石环（`lapis_block`）+ 横着的金环（`gold_block`），中间深板岩/红石小方块 45° 转角当结点，JSON 校验全过（角度合法、贴图原版存在），预览同目录 `preview.png`。
+代价/待验：① 没进游戏看真实观感（GUI 图标、手持、掉地上）；② 贴图是原版方块像素纹，不是画的材质；③ 用户挑完才写进 dungeonmanager 资源目录并重编 jar。
+
+### D-087 旅商营地进本补刷 3 只敌对铁傀儡；副本维度里村民拒绝交易
+状态：`active`（2026-12-17 已实现、jar 已部署、启动加载通过 42 条，**未进游戏实测**）
+理由：用户 2026-12-17「三只吧，然后这两个副本的村民都拒绝交易」——旅商营地（merchant_campsite）在难度 1 池里，用户反馈「这营地又肥又安全」（9 箱、单箱 13.6 件，全是铁/煤/羊毛/粮，原结构一只敌怪都没有）。铁傀儡前一步已改成副本内默认敌对（D-085），补刷数量直接变压力；村民交易会绕开搜打撤的经济（副本里拿绿宝石换物资），统一禁掉。
+改法：
+- `pool.json` 的 merchant_campsite 加 `"extraGolems": 3`；`RaidSpec` 加 record 分量 `int extraGolems`（默认 0，四个简构造 + with* 都带过去，`RaidPoolLoader` 读 `extraGolems` 缺省 0）；`RaidPreparation.enter` 进本后 `spawnExtraGolems` 绕撤离舱 10–15 格、按角度均分 + 随机抖动取 WORLD_SURFACE 落点（先 `raid.getChunk` 载区块），`EntityType.IRON_GOLEM.create` + `setPlayerCreated(false)` + `setPersistenceRequired()` + `addFreshEntity`，日志 `spawned N extra iron golem(s) for <id> around pod <pos>`。
+- `ServerEvents.onVillagerInteract` / `onVillagerInteractSpecific` 两个事件都挂（不同点击路径）：目标是 `AbstractVillager`（村民 + 流浪商人）、玩家在副本维度 → `setCanceled(true)` + 动作栏 `gui.dungeonmanager.villager_refuses`（zh「村民拒绝交易」/ en「The villagers refuse to trade」）。规则对**全部副本维度**生效，不只难度 1 这两本（池里有村民的还有绿荫酒吧）。
+验证：build exit=0（Heightmap 在 `net.minecraft.world.level.levelgen`）；jar 175,977 字节 md5 `3ffdf95d8d7ba88b5d49817a50511776` 已拷入实例 `mods/`（覆盖 D-085 的 `0f204b2f`）；`launch-instance.py` 起到主菜单，日志 `loaded bundled raid pool (42 entries)`、无 ERROR，已关；jar 内 pool.json merchant_campsite extraGolems=3、zh_cn 有 villager_refuses 键。
+代价/待验：① 未进游戏实测（开一局旅商营地看日志 `spawned 3 extra iron golem(s)`、三只是否追人、落点在地面还是悬空/落水；右键村民只出动作栏「村民拒绝交易」且交易界面不打开，修道院/绿荫酒吧同理）；② 3 只一起上对难度 1 可能偏狠（100 血、15 伤、48 格仇恨）；③ 落点只看高度图，悬崖/水里会摔/泡水；④ 补刷在 `enter` 一次做完，双人局共用同一批 3 只。
+
+### D-088 0 价范围扩到「随手捡到的杂碎」；附魔物品价值要显著更高
+状态：`active`（2026-12-17 已实现、economy jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 指出。D-063 的 0 价只砍了泥土/石头/木头那一族，`prices.json` 里现在仍有 granite 76、diorite 42、andesite 25、smooth_basalt 3、snowball 1、snow_block 4、wheat_seeds 3 / beetroot_seeds 3 / melon_seeds 3 / pumpkin_seeds 5 这类杂碎；`minecraft:enchanted_book` 在价目表里**没有条目**（不收、不显示）；附魔装备/工具只按物品 id 算价不看附魔（`PriceTable.unitSell` 只按耐久折一次）。
+口径：能随手挖到/种出来的碎货一律 0 价（岩石族含磨制/台阶/楼梯/墙、砂岩族、雪球/雪块/雪、各类种子、黏土球……）；附魔是价值来源——附魔书有底价 + 每条附魔按等级加价，附魔的工具/装备同样在耐久折价之前加。
+定稿（用户 2026-12-17）：**羊毛 / 砖 / 纸 / 线 / 蘑菇这类不归零**（「不归零」）；附魔**分档**，按原版附魔的「经验等级消耗」计价 + 多附魔协同 1+1>2。
+落地：
+- 0 价：`price-baseline/apply_junk_zero.py` 从 `prices.json` 删 39 条（花岗岩/闪长岩/安山岩三族各 7 条含磨制·台阶·楼梯·墙、平滑砂岩族 6 条、平滑玄武岩、雪/雪块/雪球、黏土/黏土球、6 种种子）→ 948 → **909 条**；羊毛 12 / 纸 4 / 线 12 / 砖 7 没动。
+- 附魔加价（`PriceTable.enchantValue(stack)` + `unitSell`）：每条附魔取 `(getMinCost(L) + getMaxCost(L)) / 4` = 该等级的需求经验等级（原版附魔台 cost 区间中点折半），× `ENCHANT_PRICE_PER_XP_LEVEL = 10.0` 进「价值」口径；多条附魔整体再 × `1 + 0.15 × (条数 − 1)`（`ENCHANT_SYNERGY`，1+1>2）；诅咒（`EnchantmentTags.CURSE`）不计价也不计入条数；装备挂 `DataComponents.ENCHANTMENTS`、附魔书挂 `STORED_ENCHANTMENTS` 两个都读。`value = lookup + enchantValue` 后照旧 × 0.5 回收、再按耐久折——附魔书表里没条目（lookup 0），现在单靠附魔可卖。
+- 示例（价值 → 回收）：锋利 V 275→138、效率 V 330→165、经验修补 250→125、抢夺 III / 时运 III 290→145、耐久 III 230→115、保护 IV 198→99、精准采集 200→100、荆棘 III 375→188、迅捷潜行 III 500→250、水下亲和 105→53。钻石剑（锋利 V + 抢夺 III + 耐久 III）：附魔 795 × 1.3 = 1034，加剑 1178 = 2212 → 回收 1106（素剑 589）。经验修补/锋利 V 附魔书回收 125/138。
+- 验证：build exit=0；`mcpack_economy-1.0.0.jar` 49,075 字节 md5 `9fa401f99704d9a1821bb04fab3f3489` 已拷入实例 `mods/`（覆盖 D-086 的 `078a443a`）；jar 内 prices 909 条、granite/diorite/andesine/snowball/wheat_seeds/clay_ball 已无、白羊毛 12 仍在；未启动游戏。
+- 坑：`ItemEnchantments.entrySet()` 返回 fastutil `Object2IntMap.Entry`，economy 的 build classpath 没有 fastutil → 编译失败，改走 `ench.keySet()` + `ench.getLevel(holder)`。
+代价/待验：① 未进游戏看（附魔书/附魔装备提示框回收价、等级数字）；② 两个系数是我拍的（10 价值/经验等级、协同 15%/条），要调改 `PriceTable` 两个常量重编；③ 附魔书只有附魔值、没有「书」本身底价 76；④ 0 价物品若带附魔仍可卖（value = 附魔值）；⑤ 诅咒书 0 价不收。
+
+### D-089 墓碑正面去掉金铭牌改雕纹深板岩刻面；复活图腾概念要换（3 个候选待选）
+状态：`active`（墓碑已改、jar 已部署，未进游戏看；复活图腾新概念未定）
+理由：用户 2026-12-17 看离线预览图反馈「金色的牌子太突兀了」「图腾不好，换个概念」。
+落地（墓碑，`dungeon-manager` `models/block/grave.json`）：plate `gold_block` → `inscription` `chiseled_deepslate`，尺寸 4.5×5×0.3 → 4×5×0.15（x 6..10 / y 5.5..10.5 / z 6.35..6.5，贴齐碑面只凸 0.15），正面 uv 裁 [4,3,12,13] 取刻纹中心；其余（底座 polished_deepslate、碑身 deepslate_tiles、压顶 polished_deepslate）不动。`dungeon-manager-1.0.0.jar` 175,989 字节 md5 `8e32043e60af053762caa59d4b2d6ad1` 已拷入实例 `mods/`（覆盖 D-087 的 `3ffdf95d`）。代价：整碑现在是深灰到黑一片，暗副本里远看辨识度低（靠自带光 7 + 手持图腾的箭头），嫌不够显眼可把刻面换成抛光深板岩（浅一档）。
+复活图腾候选（离线预览 `evidence/2026-12-17-revive-token-concepts.png`，都借原版贴图、未做模型）：A 引魂灯（提灯，建议做 3D 小提灯：铁架 + 灯芯贴图，概念「提灯引路领回魂」）/ B 归魂星（下界之星贴图，概念「封着魂魄的星」）/ C 回响晶体（回响碎片贴图，概念「阵亡者的回响」）。换概念要改 item id、lang 名、模型、shop.json 那条（现在 id `dungeonmanager:revive_token`、名「复活图腾」、3900 余额——3900 是照不死图腾价值 2600×1.5 定的，换概念后价要不要动未定）。
+
+### D-090 救助道具定稿为「引魂灯」（soul_lantern）：队友阵亡时灯里的星亮起，右键墓碑星飞过去救起
+状态：`active`（2026-12-17 已实现、两 jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 在 D-089 三个候选里选 A 灯，并补玩法「队友死亡后里面星亮起，右键星飞向坟墓」。
+落地（`dungeon-manager` + `mcpack_economy`）：
+- 物品改名：`dungeonmanager:revive_token`「复活图腾」→ **`dungeonmanager:soul_lantern`「引魂灯」**（`SoulLanternItem` 取代 `ReviveTokenItem`、lang `item.dungeonmanager.soul_lantern(.tooltip)`、商店 `shop.json` 那条同步改 id、价仍 3900——照旧是不死图腾价值 2600×1.5，用户没让改价）；老存档里发过的 revive_token 会变无效物品（未实测阶段没人正式拿过）。
+- 模型 `models/item/soul_lantern.json`（单模型，parent `minecraft:block/block`）：深色提灯——`netherite_block` 底座/顶板/阶梯顶/顶钮/提手 + 四角立柱，无玻璃（四面开口看得到灯芯）；灯芯是 3D 六芒星（核心 + 上下左右前后六根尖刺，贴图借 `minecraft:block/quartz_block_top`，面标 `tintindex: 1`）。
+- 星亮起：客户端 `ClientEvents.registerItemColors`（`RegisterColorHandlersEvent.Item`）给 `tintindex==1` 的面按 `ClientRaidGrave.current() != null` 染色——有墓碑坐标（手持灯 + 同维度有人阵亡，服务端每 10 tick 的 `RaidGravePayload`）→ 暖金 `0xFFE9A8`，否则暗蓝灰 `0x8C9CBF`；其余面 `0xFFFFFF` 不染。**这是推断（tintindex 在 block/block 派生的物品模型上生效），离线预览用 PIL 模拟染色，未进游戏看。**
+- 右键星飞向墓碑：`RaidDown.reviveWithSoulLantern`（原 `reviveWithTokenNear`）改为找到 10 格内墓碑后**不立刻救**：发 `RaidSoulFlightPayload(sx,sy,sz, gravePos.asLong(), 12 tick)` 给维度里所有人、扣 1 个灯、记 `PendingFlight`；`RaidDown.tick` 里倒计时到 0 才调 `revive(rescuer, target, 满血)`（rescuer 掉线为 null 也照样救起）。客户端 `ClientSoulFlight`（收到包记飞行、到点清掉并在墓碑处放 12 个 `END_ROD` + 1 个 `FLASH` 粒子）+ `SoulFlightRenderer`（`RenderLevelStageEvent.AFTER_TRANSLUCENT_BLOCKS` 用 `debugQuads` 画面向相机的菱形星：外圈金 0.30、内圈白 0.13，沿弧线抛物线抬 1.1 格，尺寸随时间 sin 脉冲）。
+- 箭头渲染 `RaidGraveArrowRenderer` 未动（仍指墓碑）；`ServerEvents.tryTokenRevive` 改成判 `SOUL_LANTERN`。
+验证：两工程 build exit=0；`dungeon-manager-1.0.0.jar` 185,986 字节 md5 `8a10b204a77fbc1b94b95c254db4ac48`、`mcpack_economy-1.0.0.jar` 49,074 字节 md5 `306ab231cff3dfdd45f4dbb55cb8889f`，已拷入实例 `mods/`（覆盖 `8e32043e` / `9fa401f9`）；`tools/launch-instance.py` 启动到主菜单（`shop catalog loaded bundled: 18 entries`、`loaded bundled raid pool (42 entries)`、无新模型/mixin 报错、无 soul_lantern 相关加载失败），启动后已关掉。离线预览图 `evidence/2026-12-17-soul-lantern-model-v5.png`（PIL 模拟染色，v1–v4 是迭代过程）。
+代价/待验：① **全部未进游戏实测**：图标/手持/掉落观感、星亮起染色是否生效（ItemColor + tintindex 推断）、右键后星从手里飞到墓碑的轨迹/大小/颜色/落地粒子、12 tick 延迟救起的手感、rescuer 中途掉线仍救起；② 模型贴图全借原版方块纹（netherite/quartz），没画新贴图；③ 星飞行包发给维度里所有人（双人局两人都看得见），没有跨维度；④ 商店里引魂灯图标是 3D 提灯，名称/价格 3900 没动；⑤ 停顿阈值 `SOUL_FLIGHT_TICKS`/`pending` 期间到点会怎样：`RaidTimeoutHandler` 到点处死不受影响（阵亡者走 fail 真死，pending 下一 tick 发现 `DOWNED.get == null` 直接丢弃），未实测。
+
+### D-091 引魂灯改耐久 1：用掉后星消失（spent 模型）、道具作废但留在背包
+状态：`active`（2026-12-17 已实现、jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 定「使用后里面的星星消失，表示道具作废，耐久为 1」——取代 D-090 里「右击消耗 1 个灯（`stack.shrink(1)`）」。
+落地（`dungeon-manager`）：
+- `SOUL_LANTERN` 注册带 `new Item.Properties().durability(1)`（最大耐久 1；自动不可堆叠、会画耐久条）；`SoulLanternItem` 覆 `isBarVisible` 恒 true（耐久条常显）、`getBarColor` 有星 `0xFFE9A8` 暖金 / 打空 `0xFF5555` 红；`appendHoverText` 打空时多一行红字 `item.dungeonmanager.soul_lantern.spent`（zh「星已熄灭 · 这盏灯作废了」/ en「The star is gone · this lantern is spent」）。
+- 使用：`RaidDown.reviveWithSoulLantern` 开头挡 `stack.getDamageValue() >= stack.getMaxDamage()` → 作废的灯右键无反应；成功时不 `shrink`，改 `stack.setDamageValue(stack.getMaxDamage())`（创造模式不变、仍不扣）。
+- 模型：`models/item/soul_lantern.json` 加 `overrides`：`predicate {"minecraft:damaged": 1.0}` → `dungeonmanager:item/soul_lantern_spent`；新模型 `soul_lantern_spent.json` = 同款灯架 12 个元素、去掉 7 个星元素（空灯，没星）。
+验证：build exit=0；`dungeon-manager-1.0.0.jar` 187,272 字节 md5 `76c19012935788c8250a5beea3191ac0` 已拷入实例 `mods/`（覆盖 `8a10b204`）；`tools/launch-instance.py` 启动到主菜单，`shop catalog 18 entries` / `raid pool 42 entries`、无 soul_lantern 模型加载报错，已关掉。离线预览 `evidence/2026-12-17-soul-lantern-model-v6.png`（三格：未亮 / 亮起 / spent 空灯）。
+代价/待验：① 未进游戏实测（耐久条显示与颜色、用后模型切 spent、作废灯右键没反应、tooltip 红字）；② `minecraft:damaged` 覆写 + 耐久 1 的耐久条在物品栏/快捷栏的观感未看；③ 旧存档/手里已有的 soul_lantern 仍是完整耐久（刚做的道具，没发出去过）；④ 商店买新灯照旧 3900、满耐久；⑤ `soul_lantern` 现在不可堆叠（耐久物品默认 maxStack 1）——之前也没要求叠。
+
+### D-092 引魂灯进价目表（价值 2600）+ 耐久打空回收价 = 原回收价 1/4
+状态：`active`（2026-12-17 已实现、economy jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 定「它的空耐久回收价格是原本的 1/4」——引魂灯（D-091）耐久 1，用掉星后耐久条是空的，此时回收价按满耐久回收价的 1/4 算。
+改法：
+- `prices.json` 新增 `dungeonmanager:soul_lantern`: **2600**（价值口径；跟商店价 3900 = 2600×1.5 对齐，跟 `minecraft:totem_of_undying` 2600 同档——之前表里没有 dungeonmanager 条目，引魂灯本来不收、提示框也不显示价）→ 909 → **910 条**。
+- `PriceTable` 加常量 `MIN_DURABILITY_RATE = 0.05`（原内联 0.05，D-065 口径）、`SPENT_DURABILITY_RATE = 0.25`；`unitSell` 耐久分支：`damage >= max`（耐久打空但物品没消失，一次性道具）→ 按 0.25；其余照旧线性 `1 - damage/max`、地板 5%。
+- 价格算：满耐久回收 `ceil(2600 × 0.5) = 1300`；空耐久（spent）`floor(1300 × 0.25) = 325`（先 0.5 回收、再折 1/4）。提示框「回收 1300 / 回收 325」。
+验证：economy build exit=0；`mcpack_economy-1.0.0.jar` 49,0xx 字节 md5 `aa551714ad144115a81d8efd714183e4` 已拷入实例 `mods/`（覆盖 `306ab231`）；jar 内 prices 910 条含 soul_lantern 2600；`tools/launch-instance.py` 起到主菜单，日志 `prices loaded bundled: 910 entries` / `init: 910 prices, 18 shop goods`，已关掉。（较新 dungeon-manager jar md5 `fe52a81e…` 是别的会话在 05:41 重编的，含 D-088 连结石模型 + 本次引魂灯代码，一起在用。）
+- 代价/待验：① 未进游戏看回收口/提示框数字（满 1300 / 空 325）；② 顺手把 dungeonmanager 物品纳入价目表，以后 dungeonmanager 新道具要回收价得手动加条目（`gen_prices.py` 重跑会丢，要补脚本）；③ 耐久打空的判定只对「物品还在」的情况有意义（普通工具在耐久打空时会碎掉，不走这个分支）；④ 空灯现在能回收 325 而不是 0，能在商店卖。
+
+### D-095 修：引魂灯未亮的星整个透明看不见（ItemColor 返回值缺 alpha）
+状态：`active`（2026-12-17 已修、dungeon-manager jar 已部署，未重启复验）
+理由：用户实测反馈「新买的、耐久 1、拿着里面看不见任何星星，只有灯架子」。根因（javap 反查 1.21.1 `ItemRenderer.renderQuadList`）：1.21.1 的 `ItemColor` 返回值走 `FastColor.ARGB32.alpha/red/green/blue` 拆成 RGBA，**alpha 取返回值的最高字节**——D-090 写的未亮色 `0x8C9CBF` 没有 `0xFF` 前缀 → alpha = 0 → 星的 7 个面（tintindex 1）整片全透明；只有亮起态 `0xFFE9A8` 恰好带 FF 所以看得见。也就是说「队友阵亡时星才出现」，不是「变亮」。之前只看离线 PIL 预览（PIL 不读 alpha），没抓到。
+修法：`client/ClientEvents.registerItemColors` 两个返回值补 alpha → `0xFFFFE9A8` / `0xFF8C9CBF`；`SoulLanternItem.getBarColor` 的 `0xFF5555`/`0xFFE9A8` 不受影响（耐久条是 `fill` 用颜色，原版自己 OR alpha，且这两个值本来就带 FF）。
+验证：build exit=0（193,400 字节）；`dungeon-manager-1.0.0.jar` md5 `62a5a2b3566bd5c8a442e6e4599c3c6d` 已拷入实例 `mods/`（覆盖 06:00 那份 `bb2b6cfa`，源码树含 D-093 硬币那次的 RaidCoins/coins.json，jar 内已核在这几个文件、没丢别人的改动）；javap `ClientEvents` 常量确认 `0xFFFFE9A8`(-5720) / `0xFF8C9CBF`(-7562049)。**待重启游戏进游戏看**：新买的灯拿着能看到一颗暗蓝灰的星。
+教训：1.21.1 的 `ItemColor` 返回值是 ARGB，写 RGB 常量等于 alpha 0；离线预览要按 ARGB 校。
+
+### D-093 副本所有箱子按难度掉概率硬币（实物 `mcpack_economy:coin`，数据包 `coins.json` 可调）
+状态：`active`（2026-12-17 已实现、dungeon-manager jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 提「所有箱子加入概率随机金币，根据难度，你决定」。接 D-042/D-043 的「实物硬币低概率摸出一点、极低概率摸出一大把」口径，难度档由 `RaidSpec.difficulty` 决定。
+数值（`data/dungeonmanager/raid/coins.json`，`RaidCoins` 读，跟 pool.json 同一套数据包覆盖 / `/reload` 生效）：每档「普通」与「大把」互斥，先掷大把（`jackpotChance`）再掷普通（`chance`），数量闭区间均匀取：
+- 难度 1：20% 掉 4–12 枚；大把 0.5% 掉 24–48（每箱期望 ~1.8）
+- 难度 2：30% 掉 6–24 枚；大把 1% 掉 40–80（~5.1）
+- 难度 3：40% 掉 10–40 枚；大把 2% 掉 64–128（~11.9）
+- 难度 4 / 0（灾变 boss 副本未评难度）：50% 掉 12–48 枚；大把 3% 掉 64–160（~18.4）
+硬币面值 1 余额（`Balance.COIN_VALUE`），枚数按堆叠上限分堆塞进容器的空槽（最多 64/堆），容器没空槽就丢剩余；只进副本维度（`RaidObjectives.specOf` 有绑的维度），主世界空岛箱子不出。
+落地：`dimension/RaidCoins.java`（`onContainerUnpacked`：判服务端 + `specOf` + 按难度掷骰 + 塞硬币 + 日志 `coin loot: +N coin(s) [jackpot] in <dim> (difficulty X)`；硬币 id 用注册表字符串取，不加编译依赖）；`MixinRandomizableContainer` 加 `@Inject(method="unpackLootTable", at=TAIL)`（原版 loot 掷完再掷硬币，跟 D-069 开箱计数同一个注入点）；`RaidPoolLoader` 增加 `COINS_ID`/`loadBundledCoins`/`parseCoins`，`load(ResourceManager)` 同时读 pool 与 coins（原来 pool 读完就 return，改成读完 pool 继续读 coins）。
+验证：dungeon-manager build exit=0；jar 193,400 字节 md5 `bb2b6cfa80c82fb5ffb623cf3c274588` 已拷入实例 `mods/`（覆盖别的会话 05:41 的 `fe52a81e`，diff 只有 RaidCoins/RaidPoolLoader/MixinRandomizableContainer/coins.json 四处变化）；`tools/launch-instance.py` 起到主菜单 74.3 s，日志 `loaded bundled raid pool (42 entries)` + `loaded bundled coin tiers (5 tiers)`、无 Mixin 报错，已关掉。
+代价/待验：① 未进游戏实测（开箱看硬币是否落进空槽、日志、难度档差异、大把概率、主世界箱子不该出）；② 只覆盖带战利品表、走 `RandomizableContainer.unpackLootTable` 的容器（箱子/木桶/潜影盒）；试验钥匙 vault、矿车箱子、mod 自己实现的容器不算；③ 箱子被 loot 填满时硬币放不下会被丢（没做掉落物兜底）；④ 数值是按「铁锭回收 35、面包回收 9」的现有经济拍的，没跑过 raid-log 样本，实测后可在 coins.json 调；⑤ 日志每箱一条（只有掷中才打），大副本一局几十条。
+
+### D-094 商店下架木炭，回收照样收（木炭价值 3 不动）
+状态：`active`（2026-12-17 已改 shop.json、economy jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 定「不卖木炭，照样回收」——上一轮问的木炭/煤炭同热量不同价（煤炭 29 / 木炭 5，都是 1600 tick）的处置：商店不卖木炭，价目表里木炭 3 不动 → 回收 2 照旧。
+落地：`data/mcpack_economy/shop.json` 删 `minecraft:charcoal` 一条（18 → 17 条）；重编部署 `mcpack_economy-1.0.0.jar` 49,147 字节 md5 `8f10c9228c8553179cda42c0af45f763`（jar 内 prices 910 条，charcoal 3 / coal 19 未动）。
+代价：① 零成本印钱的口子没收——原木/木板 0 价（D-063）还能当燃料，烧成木炭回收 2 块，玩家照样能白烧白卖；要堵得给木头定价，或把木炭回收也给 0（用户没要求，先留着）；② 发电机燃料只剩商店的煤 29 和副本掉落；③ 未进游戏看商店页（17 条）和回收口。
+
+
+### D-096 走调八音盒（music_box）：Curios 护符槽社交小玩具，走动就放小调、站住就停、附近的人也听得见
+状态：`active`（2026-12-17 已实现、dungeon-manager jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 提「一个小饰品，诙谐或者好笑的音乐，移动时候会响，不动的时候就不响」→ 接着定「你来做，社交性小玩具，需要其他人也能听到」、「移速越高音调越高」。
+做法（不走服务端 playSound，那是发出去就收不回的）：**服务端下状态 + 客户端自己放循环音轨**。
+- 物品 `dungeonmanager:music_box`（`MusicBoxItem`，stacksTo 1，无配方，进「工具与实用物品」创造页签；不开商店）。挂 Curios：`data/curios/tags/item/charm.json` 里放它 → 只能进「护符」槽；`neoforge.mods.toml` 加 curios 必选依赖（`[9.2.2+1.21.1,)`，AFTER），build.sh classpath 加 `libs/curios-neoforge-9.6.1+1.21.1.jar`。
+- 服务端 `trinket/TrinketMusicServer`：每 3 tick 遍历玩家，水平位移速度（`dist/dt`，位移 > 2 格/tick 当传送丢弃，指数平滑 0.35）> 0.03 格/tick 算在走（潜行 0.065 也算），再滤掉观战/鞘翅/坐骑/非存活；`CuriosApi.getCuriosInventory(p).isEquipped(MUSIC_BOX)` 判佩戴。对佩戴者附近 **24 格**内同维度的所有玩家发 `net/TrinketMusicPayload(entityId, active, moving, speed)`；脱下/掉线时补发一条 `active=false`。
+- 客户端 `client/ClientTrinketMusic` + `TrinketMusicInstance`（`AbstractSoundInstance` + `TickableSoundInstance`，`looping=true`、`canStartSilent=true`、`attenuation=LINEAR`、`SoundSource.PLAYERS`）：每个佩戴者一条音轨，tick 里跟上实体坐标；`moving` → 音量推向 0.9，站住/1.5 秒没收到包 → 推向 0，低于 0.004 就停；音调按速度 `0.85 + 0.45 × clamp((speed-0.03)/0.25, 0, 1)`（潜行 ≈0.91、走路 ≈1.18、疾跑 1.30；2026-12-17 用户定「移速慢的话会不会低调」→「搞吧」，原映射 1.0 下限不下探，现下探到 0.85）。静音时仍循环（下次起步不从乐句开头重来）→ **已改**：只在 `moving=true` 时建音轨（站着不建、不占声道），停下来淡出到 0 音轨销毁，下次起步从曲头放、随机换一首（`ClientTrinketMusic.pickTrack`，不与上一首重复）。
+- 声音 `dungeonmanager:trinket_music_1..4`（`SOUNDS` DeferredRegister 四个 SoundEvent + `assets/dungeonmanager/sounds.json` 四条 + `sounds/trinket_music_1..4.ogg`）：**4 首原创 8-bit 循环小调**（2026-12-17 用户「太短了太少了，也许可以多个曲目」后从 1 首 6.4 秒扩成 4 首 11–13 秒）：1 = 耍宝 oom-pah（150 BPM、8 小节 12.8 s）、2 = 泄气长号（112 BPM、4 句下行滑音哇哇哇哇 12.9 s）、3 = 走调八音盒（3/4 拍玩具盒音色、每音随机偏 ±14 音分 11.0 s）、4 = 马戏团快步（2/4 拍 160 BPM、16 小节 12.0 s）；首尾 4ms 淡入淡出做无缝循环。生成脚本 `mcpack-dev/tools/music-box/gen_tracks.py`（numpy→wav→ffmpeg libvorbis），**全自创旋律，没用任何现成 meme 音频**（网上 meme 音效基本都是影视/游戏/名曲录音，版权不干净；真要「像某首」得用过了版权期的老曲自己合成）。
+- 物品模型 `models/item/music_box.json`（`tools/music-box/gen_model.py` 生成）：木盒 + 外扩盖 + 金色音梳 + 侧面铁轴/L 形摇柄，全借原版贴图（oak/spruce/dark_oak_planks、gold_block、iron_block），`tools/music-box/music_box_preview.png` 目测过。
+- lang 三条（item 名「走调八音盒」/ tooltip / 声音字幕）；`MusicBoxItem.appendHoverText` 显示一行灰字提示。
+验证：dungeon-manager build exit=0；`dungeon-manager-1.0.0.jar` 278,587 字节 md5 `fc96522069881590341e313025bd5692` 已拷入实例 `mods/`；`tools/launch-instance.py` 启动到主菜单，日志无 `Missing sound for event: dungeonmanager:trinket_music`、无 `Unable to load model ... music_box`、无新 ERROR；`SoundEngine.tickNonPaused` 字节码核过 tickable 声音每 tick 会重读 volume/pitch/坐标（所以淡入淡出、变调、跟人走都成立）。07:22 加 4 曲库后重编：`dungeon-manager-1.0.0.jar` 646,785 字节 md5 `38c43a75c4077c37687e976b6c72d847` 已部署（jar 内 4 个 ogg 都在、`DungeonManager` 含 trinket_music_1..4、无空 class；这次也含另一会话新加的东西，class 共 88 个），07:24 起服 `Game took 74.226 s`、`Sound engine started`、无 missing sound、无报错。
+⚠️ **并发重编踩坑（06:43–06:52）**：另一会话同时在同一个 `dungeon-manager/` 源码树里重编（加 `RaidInsurance`/`InsuranceCaseItem` 保险功能），两次 `build.sh` 撞车导致部署出去的 jar 里 `RaidPortalScreen.class` 是 **0 字节** → 启动直接崩（`ModFile.getScanResult` → `ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 0`，不是本功能代码的问题）。06:52 重编修好：`dungeon-manager-1.0.0.jar` 287,394 字节 md5 `74febf5d5b89c89138f414f494eed134`（含另一会话的保险代码，一并编进去了）已部署，zip 里无 0 字节 class，`launch-instance.py` 06:54 起到主菜单（`Game took 108.158 s`）、`Sound engine started`、无 missing sound / model 报错、06:56 自动退出。教训：**重编前先看有没有别的会话在同一个 build/ 里跑 javac/jar**（`tasklist | grep -i java`、build 目录 mtime），撞车会产出带空 class 的坏 jar，而不只是编译失败。07:04 改音调映射后重编（先等另一会话源码 mtime 静默、无 java 进程再动手）：`dungeon-manager-1.0.0.jar` 289,019 字节 md5 `e9cdf4fb200bbf5e6ae6ac5773e611a2` 已部署（顺带含另一会话 07:01 改的 RaidPortalScreen/RaidSpec/RaidPoolLoader），zip 无空 class，07:06 启动到主菜单 `Game took 153.11 s`、`Sound engine started`、无报错。
+代价/待验：① **未进游戏实测**（戴在护符栏走两步听不听得到、站住半秒是否停、疾跑调是否变高、另一个客户端/第二个玩家是否听得到、24 格边界）；② 两个人都戴会各放各的、互不同步，叠在一起吵——是没做同步相位；③ 骑船/鞘翅飞行不响（被滤掉），水里游泳算走；④ 无限时/声音归 `PLAYERS` 音量滑块；⑤ 还没进商店、还没价目表条目（`prices.json` 没有 music_box，回收口不收）；⑥ 已改成只在走动时建音轨（站住不占声道），代价是每次起步都会从曲头放、并且换一首——想听同一首连贯地放就得多走几步；曲库只有 4 首，走停几趟后会重复。
+
+
+### D-097 灾变装备定价口径：按数值（等效原版甲/附魔尺子）定价 + 特效按「一次性 / 可重复 / 常驻」分级，材料价从装备反推
+状态：`active`（2026-12-17 用户「你决定」→ 我拍板并已落表：`prices.json` 911 → 964 条（灾变 101 条），economy jar 重编部署 md5 `994e794a49b230b43d8846c96453e681`，启动到主菜单 `prices loaded bundled: 964 entries`）
+理由：用户 2026-12-17 否掉 LootRun 锚点口径（「lootrun 给的不知道什么标准」）：「根据装备数值定价格（等效保护几附魔的什么甲），再算一同特效价格，从功效和稀有度定价」；再补「免死一次和有冷却或者可以充能可不一样，我将狠狠收费」；且「现有参考价目表不完美，没审核过，去把其他的也推算一下子」。
+口径：
+- 盔甲 `= 同槽位下界合金价 × (耐久/下界合金耐久) + (护甲点差)×50 + (韧性差)×100 + (击退抗性差)×600 + 特效`；武器 `= 同型下界合金武器价 × (DPS/12.8) + 特效`（剑基准 8×1.6=12.8，剑价 10185、镐价 10834）。50 的依据：原版 1 护甲点 ≈ 4% 减伤 ≈ 保护 I，D-088 保护 IV = 198。
+- 特效分级（价值口径，回收再 ×0.5）：一次性消耗 2600（图腾锚点）；**装备自带可重复（CD / 充能）≥ 6500**（咒魂胸甲免死，6 分钟弱化 = 局内 2–3 次）；常驻概率免伤 4000；常驻位移/环境免疫 3000；主动技能 CD ≤5s 3000 / 5–15s 2500 / ≥15s 2000；辅助 800；常驻每击类 1500。
+- 材料从装备反推：ignitium_ingot 3000、cursium_ingot 3000（四件甲 stat 价 − 下界合金基价取均值 3041/2931）；**不要**再用 6200 通配（`cursium_*` / `ignitium_*` 要拆成单件价）。
+- 建材/装饰/祭坛/刷怪蛋 = 0 价（不收），跟 D-063/D-088 土石杂碎同口径。
+- 我拍的板（用户放权）：① 模板自举 bug **修**（21 条模板→850；下界合金 9 件重算：头 12124→8341 / 胸 14064→10281 / 腿 13417→9634 / 靴 11477→7694 / 剑 10185→6403 / 斧·镐 10834→7052 / 铲 9541→5758 / 锄 10188→6405；generatorgalore 下界合金发电机 16509→12726、钻石→下界合金升级 13820→10037；删 `*_8x`/`*_64x` 30 条）；② 系数照上面；③ 咒魂胸甲特效价 6500 → **7800**（= 3 个图腾，可重复用往死里收）；④ 古代金属锭 1200，骸龙套走配方价 4121/5280（不是 stat 价）；⑤ 反推的锭价跟着新基线走：ignitium 2200、cursium 2100（原来写 3000 是按旧基线算的）。
+- 已落表（`mcpack-dev/price-baseline/apply_cataclysm_prices.py`，幂等；表见 `cataclysm-pricing.md`；备份 `prices.json.bak-before-cataclysm-2026-12-17`）：装备值 ignitium 头 12924 / 胸 13584 / 腿 13497 / 靴 12638；cursium 头 11114 / 胸 20474 / 腿 15887 / 靴 11028；炎葬 12305、断魂战戟 10879、天罚长戟 10353、掣雷巨锤 10162、虚空锻锤 9662、咒魂弓 7821、沙暴之怒 9321；锭 ignitium 2200 / cursium 2100 / 古代金属 1200 / 凋灵合金 2400 / 末影合金 4800；装饰/祭坛/陷阱/刷怪蛋/唱片 0 价不进表；athame、khopesh、zweiender、final_fractal 和几个饰品数值没取到，留未定价。
+- 代价/待验：① 武器 `attackDamage` 我是按 config 默认值当显示伤害算的（原版显示 = 1 + 修饰符），若差 1 要整体微调；② 几个建议锚点（凋灵合金 2400、末影合金 4800、lacrima 1200、风暴精华 1500、香瓶沙暴 1500、巨兽角 2000、熔岩电池 1200、虚空碎片 300）是量级拍的；③ 只到主菜单验证加载，未进游戏看回收口/提示框数字；④ `apply_cataclysm_prices.py` 依赖旧表里已有 insurance_case 等条目，重跑前看备份。
+
+### D-098 保险匣（insurance_case）：一次性的「把一组东西提前送出副本」，背包 / 容器不收
+状态：`active`（2026-12-17 已实现、两 jar 已部署、启动到主菜单加载通过，**未进游戏实测**；用户 2026-12-17 看完设定回「可以的我认可了」——价格 3000、另一只手选物品的交互一并认可）
+理由：用户 2026-12-17 提「制作一个类似保险的道具，能够送一组物品出副本（不包括背包，如果以后加背包的话）」。**部分修订 D-023 的零保险口径**：只有保险匣能保一组，别的照旧全损。
+设定（我给的）：
+- 物品 `dungeonmanager:insurance_case`「保险匣」（`InsuranceCaseItem`，一次性、可堆叠，进「工具与实用物品」创造页签）；商店 `shop.json` 卖 **3000 余额**（照 soul_lantern 的不死图腾锚点时代价格系：保险匣价值 2000 ×1.5 = 3000；`prices.json` 加 `dungeonmanager:insurance_case` 2000 → 回收 1000，910 → 911 条，shop 17 → 18 条）。
+- 用法：**副本维度里**，一只手拿保险匣、另一只手拿要送出的那组，右键 → 另一只手里那整叠立刻从背包移走，记进主世界存档的寄存账（SavedData `dungeonmanager_insured`，按 UUID 存物品 NBT，崩了 / 关游戏都在），扣 1 个匣子（创造模式不扣）。主世界用不了（动作栏「只能在一局副本里用」）。
+- 到手：玩家回到主世界（正常撤离 / 阵亡重生 / 被 `/dungeon leave` 送回 / 维度被拆挪出）后，下一次每秒体检把寄存的东西塞回背包（满就掉脚边），动作栏「寄存送达：%s ×%s」。进寄存账之后这一局后面死了、到点、维度被拆都不影响它 → 等于「这一组东西已经出副本了」。
+- 不收：潜影盒这类 `canFitInsideContainerItems()==false` 的、带 `minecraft:container` / `minecraft:bundle_contents` 组件（装着东西的容器）、物品 id / 类名 / 数据组件路径里带 `backpack` / `contents` / `inventory` / `item_handler` / `_bag` 字样的（**为以后加背包 mod 留的启发式**：现在包里没有背包 mod，真装上要实测确认挡得住）。
+- 不进撤离条件、不进撤离时的背包快照（`RaidObjectives` 只数背包里有的；被保险的东西提交/携带都不算）。
+落地：`item/InsuranceCaseItem`（`use` 返回 success 不再试另一只手）、`dimension/RaidInsurance`（`insure` / `deliverAll` / `isInsurable` + 内嵌 `Stash extends SavedData`）、`DungeonManager.INSURANCE_CASE` 注册 + 创造页签、`RaidTimeoutHandler.onServerTick` 每秒调 `RaidInsurance.deliverAll(server)`、lang zh/en 各 8 条、模型 `models/item/insurance_case.json`（10 元素深板岩箱体 + 金箍 + 绿宝石徽记 + 提手，全借原版贴图；预览 `evidence/2026-12-17-insurance-case-model.png` 目测过）。
+验证：两工程 build exit=0；`dungeon-manager-1.0.0.jar` 287,394 字节 md5 `74febf5d5b89c89138f414f494eed134`（含并发会话的 D-096 八音盒）、`mcpack_economy-1.0.0.jar` 49,178 字节 md5 `d16f5558ccccbeb01ed3848e3e974608`，已拷入实例 `mods/`；`launch-instance.py` 起到主菜单（108 s）：日志 `shop catalog loaded bundled: 18 entries`、`init: 911 prices, 18 shop goods`、`raid pool 42`，无 insurance 相关模型/注册报错（只有既有的 lovely_sparkle_pieces 模型 warn），06:56 进程停了；**离线探针**（Bootstrap 起注册表后反射跑）：铁锭×64 / 钻石×64 / 书 insurable=true；潜影盒 false、空/装满收纳袋 false、箱子物品 false、塞了 `container` 组件的铁锭 false；Stash add→save→load→take 往返 2 件（钻石 32、附魔书）数量与 id 都对。
+代价/待验：① 未进游戏实测（右键扣 1 个并拿走另一只手、动作栏提示、主世界收到、死亡后收到、背包满掉脚边、重启后账本还在）；② 靠「另一只手」选物品，没有选物品的界面——嫌别扭可改 Menu/Screen；③ 背包 mod 的识别是启发式（id/类名/组件名关键词），真装 Sophisticated Backpacks 之类要复测；④ 匣子价格 3000 是我拍的（一叠钻石回收 ~1.88 万，保回来很值）——要贵/便宜改 `shop.json`、价值改 `prices.json` 即可；⑤ 保险匣本身能保另一叠保险匣、也能被回收 1000；⑥ 寄存账只在主世界存档（单机 / 集成服 OK，真服务器上每世界一份）。
+
+### D-099 装 BuilderMCP（桌面 + 本机 MCP）备用；撤离舱暂不重做
+状态：`active`（工具已装、MCP 已写进 profile 配置；撤离舱不动）
+理由：用户 2026-12-17 贴 B 站视频 `BV1R31qzbEdb`「这个貌似很好用」，接着说「装一个这个工具？你的撤离仓真的丑爆了」，随即改口「先不要修改撤离仓，目前勉强能用，先将就」。
+工具事实（GitHub API + README 2026-12-17 查）：IAFEnvoy/BuilderMCP，AGPL-3.0，v0.4.1（2026-12-10），Tauri 桌面程序 + 本机 MCP 服务（`http://127.0.0.1:38741/mcp`，Streamable HTTP）；读写 Java `.nbt` / Litematica `.litematic` / 基岩 `.mcstructure`，Java 导出版本默认 1.21.1，可导入 mod 的 `.jar` 当方块库（灾变/WDA 方块可查），能编方块实体（箱子 lootTable、拼图方块参数），带 `test_jigsaw_generation`（平坦空间拼图预览，跳过地形/模板处理器 → 算不出可用外接尺寸，跟 D-034 否掉的离线装配器同路子，别当游戏内实测用）。视频置顶的 `curseforge.com/minecraft/mc-mods/sect` 是展示样本 mod（Sect，只有 26.1.2 NeoForge 构建），不是工具本身。
+落地：`buildermcp-x86_64-pc-windows-msvc.exe` 下到 `C:\Users\Administrator\AppData\Local\Programs\BuilderMCP\buildermcp.exe`（17,036,800 字节，sha256 `6f0631d7fe975da075b5d54ac66ed96885ff639d7154b5a7b2a19e44c4778f96`，与 GitHub API 附件 digest 一致）。**github.com 直连被 reset**，下法：`api.github.com/repos/IAFEnvoy/BuilderMCP/releases/assets/859910660` + `Accept: application/octet-stream`（302 到 release-assets.githubusercontent.com，通）。用 PowerShell `Start-Process` 起（`cmd //c start` 在 git-bash 里不起作用），进程起来后 38741 在 LISTENING，POST initialize 回 200 + `mcp-session-id`。profile 配置用 `hermes config set mcp_servers.buildermcp.url http://127.0.0.1:38741/mcp` + `...enabled true` 写入（patch 工具拒写 config.yaml，走官方 CLI）。
+代价/待验：① **MCP 工具尚未真正调用过**（本会话工具列表已固定，下个会话才加载；到时 `tool_search` 找 buildermcp 工具名）；② 应用不常驻——关掉窗口/重启机器 MCP 服务就没了，用前要先把 exe 起着；③ 撤离舱造型仍是 D-027 的老样子（代码里堆方块的方块堆）；以后重做的路线是用它导 `.nbt`、在 `RaidPod` 里读模板，这步没做；④ 首次连接时应用里「MCP 设置」的访问权限（不允许/只读/读写）可能要手动确认一次。
+
+### D-100 终端右侧详情页显示副本故事（灾变 9 条各写一段，走 pool.json `story` 字段）
+状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
+理由：用户 2026-12-17 定「右侧详情页可以讲述副本故事」。灾变没有官方世界观文本（见 facts），现成二创只有 YouTube 上 The Theory Crafters 的 7 条故事向解读；故事自己写，只借官方碎片（成就标题 / boss 形象 / 机制名词）。
+落地：`RaidSpec` record 末尾加 `String story`（默认空串，`with*` 全带过去）；`RaidPoolLoader.parse` 读可选字段 `story`；`pool.json` 9 个灾变条目各写一段 57–82 字（巨蟹的肉给沉沦之城祭坛赐福、末影守卫里坐着潜影贝、焰魔没有腿这些取自带内机制）；`RaidPortalScreen.introLines` 在名字下加 story（灰字）再空一行接维度/限时/撤离条件，折行/滚动照旧。
+验证：`build.sh` exit=0；jar 内 pool.json 42 条、9 条带 story；离线探针调 `RaidPoolLoader.parse` 读出 `withStory=9`；`launch-instance.py` 起到主菜单、日志 `raid pool loaded from pack 'mod/dungeonmanager' (42 entries)` 无报错；jar md5 `38c43a75c4077c37687e976b6c72d847`（646,785 字节，含另一会话的走调八音盒资源）已进实例 mods。
+代价/待验：① 未进游戏看右栏折行（146px 宽、4–6 行）和滚动；② WDA 31 条没写 story（留空 = 不显示），要写照抄 JSON 不改代码；③ 故事中文硬编码在 pool.json（en 客户端也显中文）；④ 没借 Theory Crafters 视频的文案，只参考了设定方向。
+
+### D-101 方块工坊（BuilderMCP）的 MCP 链接打通：Hermes 要设 `protocol: legacy`
+状态：`active`（2026-12-17 已改 profile config、工具实测通）
+理由：用户 2026-12-17 要「连接方块工坊（本地装好的）」。现象：Hermes 调 `mcp__buildermcp__get_scene` 等全回 `This MCP session has disconnected. Reconnect before editing.`，但 38741 活着、curl/SDK 先 `initialize` 都能通。
+根因（读 Hermes `tools/mcp/connection.py::_negotiate_session` + BuilderMCP `src-tauri/src/mcp.rs` + 本机 SDK 实测）：Hermes 的 MCP 客户端 `protocol=auto` 会先试 2026-07-28 现代协议的 `server/discover`，rmcp 3.11.0 应答成功 → 走无状态路径、**不调 `initialize`**；而 BuilderMCP 的会话表只在 `McpServer::initialize` 里 `sessions.insert` → JS `mcpSessions.get(sessionId)` 查不到就抛那句话。curl/python SDK 用 `initialize` 起步所以不走这条。
+落地：`hermes config set mcp_servers.buildermcp.protocol legacy`（写进 profile `mcpack/config.yaml`；`protocol` 属 TransportIdentity，运行时 reconcile 自动断开重连，约 1 分钟内生效）；重连日志 `registered 33 tool(s)` 后 `get_scene` 正常返回（project 60d4fdf7…），方块工坊「MCP 设置」对话框的会话列表显示 `hermes-agent · 8e2cc2e8`。
+代价/待验：① 升 Hermes 或 BuilderMCP 版本要复查（Hermes 去掉 legacy 值或 rmcp 改了会话登记时机就会复发）；② 期间重启过一次方块工坊以排除旧进程（重启后 PID 37564，端口 38741 重新监听）；③ 应用不常驻——窗口关了 MCP 服务就没了；④ 之前「调试跳过」用的 `/mcp` 会话 id 与工具注册无关，别混。
+

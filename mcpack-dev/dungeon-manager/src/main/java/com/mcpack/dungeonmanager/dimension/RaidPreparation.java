@@ -21,8 +21,11 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.Vec3;
@@ -120,6 +123,12 @@ public final class RaidPreparation {
         }
         // 难度档入口：本档里随机抽一个，参数就是抽中那个副本自己的（D-036 / D-045）
         RaidSpec spec = tier.pick(overworld.getRandom());
+        if (spec == null) {
+            // 这一档在池子里已经没有成员了（池子是数据包，难度改完档可能空掉）
+            DungeonManager.LOGGER.warn("[dungeonmanager] difficulty tier {} has no dungeon in pool", tier.difficulty());
+            player.displayClientMessage(Component.translatable("gui.dungeonmanager.prep_failed"), false);
+            return false;
+        }
         return begin(server, player, tier, spec, spec.structure());
     }
 
@@ -372,6 +381,39 @@ public final class RaidPreparation {
 
     // ---- 阶段 4：传送 ----
 
+    /** 补刷铁傀儡的落点半径（格）：绕撤离舱一圈、避开舱体本身。 */
+    private static final double EXTRA_GOLEM_MIN_RADIUS = 10.0;
+    private static final double EXTRA_GOLEM_MAX_RADIUS = 15.0;
+
+    /**
+     * D-087：进本时在撤离舱周围补刷 N 只敌对铁傀儡（数量来自 pool.json 的 {@code extraGolems}）。
+     * 仇恨由 {@code RaidTimeoutHandler.angerIronGolems} 每秒拉给最近的活人玩家。
+     * 落点按角度均分绕舱一圈（带点随机抖动），高度取 WORLD_SURFACE 高度图；刷不出来的跳过并计数。
+     */
+    private static int spawnExtraGolems(ServerLevel raid, Vec3 center, int count) {
+        int spawned = 0;
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0 * i) / count + (raid.random.nextDouble() - 0.5) * 0.4;
+            double r = EXTRA_GOLEM_MIN_RADIUS
+                    + raid.random.nextDouble() * (EXTRA_GOLEM_MAX_RADIUS - EXTRA_GOLEM_MIN_RADIUS);
+            int x = (int) Math.floor(center.x + Math.cos(angle) * r);
+            int z = (int) Math.floor(center.z + Math.sin(angle) * r);
+            raid.getChunk(x >> 4, z >> 4);
+            int y = raid.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            IronGolem golem = EntityType.IRON_GOLEM.create(raid);
+            if (golem == null) {
+                continue;
+            }
+            golem.moveTo(x + 0.5D, y, z + 0.5D, raid.random.nextFloat() * 360.0F, 0.0F);
+            golem.setPlayerCreated(false);
+            golem.setPersistenceRequired();
+            if (raid.addFreshEntity(golem)) {
+                spawned++;
+            }
+        }
+        return spawned;
+    }
+
     private static void enter(MinecraftServer server, Prep prep, List<ServerPlayer> players, int now) {
         for (ServerPlayer p : players) {
             if (!p.isAlive() || p.isDeadOrDying()) {
@@ -422,6 +464,12 @@ public final class RaidPreparation {
             RaidObjectives.bind(p, raid.dimension(), activeSpec);
             // 每局实测记录（用户 2026-12-16 定）：入场背包快照 + 开一局统计
             RaidStats.onEnter(p, raid.dimension(), activeSpec);
+        }
+        // D-087：进本补刷敌对铁傀儡（旅商营地这种没怪的富营地靠它加压力），仇恨靠 RaidTimeoutHandler.angerIronGolems
+        if (activeSpec.extraGolems() > 0) {
+            int spawned = spawnExtraGolems(raid, prep.spawn, activeSpec.extraGolems());
+            DungeonManager.LOGGER.info("[dungeonmanager] spawned {} extra iron golem(s) for {} around pod {}",
+                    spawned, activeSpec.id(), prep.spawn);
         }
         // 时间安排（2026-12-14 用户定）：进本先设成黄昏，之后时间正常往前走，涨到午夜钉住
         if (activeSpec.locksTime()) {

@@ -9,7 +9,10 @@
   "message.mcpack_economy.no_balance": "Not enough balance",
   "message.mcpack_economy.withdrawn": "Withdrew %s coins, balance %s",
   "gui.mcpack_economy.open_shop": "Shop",
-  "gui.mcpack_economy.shop_hint": "Click to buy 1",
-  "message.mcpack_economy.bought": "Bought %s for %s, balance %s",
-  "message.mcpack_economy.cannot_afford": "Not enough balance: %s costs %s"
+  "gui.mcpack_economy.buy": "Buy",
+  "gui.mcpack_economy.total": "Total %s",
+  "gui.mcpack_economy.no_selection": "No item selected",
+  "message.mcpack_economy.bought": "Bought %s x%s for %s, balance %s",
+  "message.mcpack_economy.cannot_afford": "Not enough balance: %s costs %s",
+  "tooltip.mcpack_economy.recycle_price": "Sells for %s"
 }

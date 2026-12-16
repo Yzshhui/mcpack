@@ -1,0 +1,38 @@
+{
+  "trinket_music_1": {
+    "subtitle": "subtitles.dungeonmanager.trinket_music",
+    "sounds": [
+      {
+        "name": "dungeonmanager:trinket_music_1",
+        "stream": false
+      }
+    ]
+  },
+  "trinket_music_2": {
+    "subtitle": "subtitles.dungeonmanager.trinket_music",
+    "sounds": [
+      {
+        "name": "dungeonmanager:trinket_music_2",
+        "stream": false
+      }
+    ]
+  },
+  "trinket_music_3": {
+    "subtitle": "subtitles.dungeonmanager.trinket_music",
+    "sounds": [
+      {
+        "name": "dungeonmanager:trinket_music_3",
+        "stream": false
+      }
+    ]
+  },
+  "trinket_music_4": {
+    "subtitle": "subtitles.dungeonmanager.trinket_music",
+    "sounds": [
+      {
+        "name": "dungeonmanager:trinket_music_4",
+        "stream": false
+      }
+    ]
+  }
+}
