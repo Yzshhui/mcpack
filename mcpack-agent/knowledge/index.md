@@ -120,3 +120,4 @@ MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一�
 
 - 阶段方案与背景调研：`E:\HermesWorkspace\qq-agent\PLAN.md`（含通道/人格/知识库设计）
 - 硬数据：`facts.md` ｜ 决策：`decisions.md` ｜ 待验证：`open-questions.md`
+- **补装前置 mod + 村庄袭击修复（D-117，2026-12-17）**：本机实例 mods 37→47（CTOV 3.6.4 / Epic Knights 10.17 + Architectury 13.0.12 / Better Combat 2.4.0 + Cloth Config 15.0.166 + player-animation-lib 2.0.4 / Drawn Magic 1.1.0 + Unified Mana 0.18.2 / 本地编 killpop 1.0.0 与 glyphcastmana 1.0.0）；`RaidAssault.start` 改用结构中心 `arm` 的 BlockPos 触发原版袭击（撤离舱离村 ~96 格时原版秒结束的 bug）；`dungeon-manager` md5 `4c458038…` 已部署，实测 village_plains 袭击 35s 未结束、军械商 9 offers、村民穿 EpicGear
