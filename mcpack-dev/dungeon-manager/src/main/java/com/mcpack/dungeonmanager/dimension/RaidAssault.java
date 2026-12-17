@@ -27,6 +27,8 @@ public final class RaidAssault {
 
     /** 维度 → 这一局原版 Raid 的 id（Raid.getId()）。 */
     private static final Map<ResourceKey<Level>, Integer> RAID_IDS = new ConcurrentHashMap<>();
+    /** 维度 → 袭击落地中心（RaidPreparation 按结构中心 arm 进来；不给就用玩家位置）。 */
+    private static final Map<ResourceKey<Level>, net.minecraft.core.BlockPos> CENTER = new ConcurrentHashMap<>();
     /** 已经开始过（避免每秒重试触发）。 */
     private static final Set<ResourceKey<Level>> STARTED = ConcurrentHashMap.newKeySet();
     /** 袭击已经结束的维度（撤离条件读这个）。 */
@@ -77,7 +79,10 @@ public final class RaidAssault {
         STARTED.add(key);
         try {
             player.addEffect(new MobEffectInstance(MobEffects.RAID_OMEN, 20, 0, false, false, false));
-            Raid raid = level.getRaids().createOrExtendRaid(player, player.blockPosition());
+            // 合作修复：原版 createOrExtendRaid 直接把传入 BlockPos 当袭击中心；传玩家位置（撤离舱常离村中心
+            // 八九十格、旁边没床没工位）会让 Raid 找不到可刷点 → 立刻 isOver。改成传结构中心（arm 进来的）。
+            net.minecraft.core.BlockPos center = CENTER.getOrDefault(key, player.blockPosition());
+            Raid raid = level.getRaids().createOrExtendRaid(player, center);
             if (raid != null) {
                 RAID_IDS.put(key, raid.getId());
                 DungeonManager.LOGGER.info("[dungeonmanager] assault started in {} at {} (raid id {})",
@@ -104,6 +109,11 @@ public final class RaidAssault {
         return false;
     }
 
+    /** RaidPreparation 摆完结构后调：告诉这一局袭击落点用结构中心。 */
+    public static void arm(ResourceKey<Level> key, net.minecraft.core.BlockPos center) {
+        CENTER.put(key, center.immutable());
+    }
+
     public static boolean isEnded(ResourceKey<Level> key) {
         return ENDED.contains(key);
     }
@@ -112,11 +122,13 @@ public final class RaidAssault {
         STARTED.remove(key);
         RAID_IDS.remove(key);
         ENDED.remove(key);
+        CENTER.remove(key);
     }
 
     public static void reset() {
         STARTED.clear();
         RAID_IDS.clear();
         ENDED.clear();
+        CENTER.clear();
     }
 }

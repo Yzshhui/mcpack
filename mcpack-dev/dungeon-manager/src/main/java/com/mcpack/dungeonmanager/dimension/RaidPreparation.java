@@ -474,6 +474,10 @@ public final class RaidPreparation {
         // D-114：村庄袭击副本的军械商（普通村民 + 名字，放在村子中心；以钢锭换 Epic Knights 装备）
         if (RaidAssault.hasAssault(activeSpec)) {
             RaidMerchant.spawn(raid, prep.placement.areaX(), prep.placement.areaZ());
+            int cx = prep.placement.areaX();
+            int cz = prep.placement.areaZ();
+            RaidAssault.arm(raid.dimension(),
+                    new BlockPos(cx, raid.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz));
         }
         // 时间安排（2026-12-14 用户定）：进本先设成黄昏，之后时间正常往前走，涨到午夜钉住
         if (activeSpec.locksTime()) {
