@@ -80,6 +80,11 @@ public final class ClientDrawingGuard {
         strokeCharged = true;
     }
 
+    /** 取消 Glyphcast 正在进行的绘制（D-129：能力门关掉时用）。 */
+    static void cancelGlyphcastDrawing() {
+        cancelDrawing();
+    }
+
     /** Calls Glyphcast's package-private {@code DrawingController.cancel()} without touching its jar. */
     private static void cancelDrawing() {
         try {

@@ -1,0 +1,5 @@
+{
+  "replace": true,
+  "entities": ["player"],
+  "slots": ["head", "necklace", "rings", "waist", "hands", "feet", "charm", "talisman", "ability_core"]
+}

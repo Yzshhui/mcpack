@@ -1,7 +1,7 @@
-package com.mcpack.glyphcastmana.client;
+package com.mcpack.manabar.client;
 
-import com.mcpack.glyphcastmana.GlyphcastMana;
-import com.mcpack.glyphcastmana.GlyphcastManaClientConfig;
+import com.mcpack.manabar.Manabar;
+import com.mcpack.manabar.ManabarClientConfig;
 import com.unifiedmana.client.ClientManaData;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -16,14 +16,15 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
  * <p>Drawn over the HUD as a slim horizontal bar centred above the vanilla status rows, with an
  * optional "current / max" readout. Hidden while the pool is full and has not changed for the
  * configured delay. It reads Unified Mana's synced client data ({@code ClientManaData}) — this mod
- * does not keep a second mana value.</p>
+ * does not keep a mana value of its own, so any mod or addon feeding the shared pool gets the same
+ * bar for free.</p>
  *
  * <p>Unified Mana's own bar is suppressed by {@code ManaHudLayerMixin} when
  * {@code hud.replace_unified_bar} is true; when that option is false this layer draws nothing.</p>
  */
 public final class ClientManaHud implements LayeredDraw.Layer {
     private static final ResourceLocation LAYER_ID =
-            ResourceLocation.fromNamespaceAndPath(GlyphcastMana.MODID, "mana_bar");
+            ResourceLocation.fromNamespaceAndPath(Manabar.MODID, "mana_bar");
 
     private static final int BAR_WIDTH = 92;
     private static final int BAR_HEIGHT = 4;
@@ -45,7 +46,7 @@ public final class ClientManaHud implements LayeredDraw.Layer {
 
     @Override
     public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
-        if (!GlyphcastManaClientConfig.REPLACE_UNIFIED_BAR.get()) {
+        if (!ManabarClientConfig.REPLACE_UNIFIED_BAR.get()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -60,14 +61,14 @@ public final class ClientManaHud implements LayeredDraw.Layer {
         double ratio = Math.max(0.0, Math.min(1.0, ClientManaData.getRatio()));
         boolean silenced = ClientManaData.isSilenced();
         boolean full = current >= max - 1.0e-6;
-        if (GlyphcastManaClientConfig.HIDE_WHEN_FULL.get() && !silenced && full
+        if (ManabarClientConfig.HIDE_WHEN_FULL.get() && !silenced && full
                 && ClientManaData.getMillisSinceChange()
-                        >= GlyphcastManaClientConfig.HIDE_WHEN_FULL_DELAY_SECONDS.get() * 1000L) {
+                        >= ManabarClientConfig.HIDE_WHEN_FULL_DELAY_SECONDS.get() * 1000L) {
             return;
         }
 
-        int x = (graphics.guiWidth() - BAR_WIDTH) / 2 + GlyphcastManaClientConfig.OFFSET_X.get();
-        int y = graphics.guiHeight() - BASE_Y_FROM_BOTTOM + GlyphcastManaClientConfig.OFFSET_Y.get();
+        int x = (graphics.guiWidth() - BAR_WIDTH) / 2 + ManabarClientConfig.OFFSET_X.get();
+        int y = graphics.guiHeight() - BASE_Y_FROM_BOTTOM + ManabarClientConfig.OFFSET_Y.get();
         int fillWidth = (int) Math.round(BAR_WIDTH * ratio);
 
         boolean low = !silenced && ratio <= 0.25;
@@ -81,7 +82,7 @@ public final class ClientManaHud implements LayeredDraw.Layer {
             graphics.fill(x, y, x + fillWidth, y + 1, COLOR_GLOSS);
         }
 
-        if (GlyphcastManaClientConfig.SHOW_NUMERIC_VALUE.get()) {
+        if (ManabarClientConfig.SHOW_NUMERIC_VALUE.get()) {
             String text = Math.round(current) + "/" + Math.round(max);
             float scale = 0.75F;
             int textX = x + BAR_WIDTH + 6;

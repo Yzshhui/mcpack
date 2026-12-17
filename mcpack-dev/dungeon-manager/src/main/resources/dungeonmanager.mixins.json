@@ -11,7 +11,8 @@
     "MixinMappedRegistry",
     "MixinRandomState",
     "MixinChunkGeneratorStructureState",
-    "MixinRandomizableContainer"
+    "MixinRandomizableContainer",
+    "MixinCataclysmArmorKey"
   ],
   "injectors": {
     "defaultRequire": 1

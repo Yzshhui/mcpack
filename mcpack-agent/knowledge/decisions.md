@@ -1104,3 +1104,210 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 落地：`pool.json` 里 `nether_fortress` / `piglin_bastion` 的 `durationTicks` -1 → **36000**（30 分钟 = 1800 s × 20 tick，跟 `village_plains` / `small_blimp` 同值）；难度 / 撤离条件 / 其余字段不动。
 顺带：实例 `mods/dungeon-manager-1.0.0.jar` 之前是旧构建（md5 `f9562043`，池子 43 条，缺 D-104~D-117 的改动），本次按仓库 HEAD 重编覆盖 —— `dungeon-manager-1.0.0.jar` 676,776 字节 md5 `1ecf362af18409549a216d350e02661e`（池子 45 条，含 RaidLevelData / 连结石 HUD 包 / RaidAssault 中心点修复）。启动到主菜单 45 s，日志 `loaded bundled raid pool (45 entries)`、0 ERROR / 0 FATAL，已关进程。
 代价/待验：① 未进游戏实测（进难度 3 看 HUD 是不是 30 分钟倒计时、到点处死 + 销毁照旧走）；② 30 分钟是 36000 tick 不是 18000；③ 这次部署顺带把之前没进实例的 D-104~D-117 改动一起带进去了。
+
+### D-120 LSP 璀璨饰品（lovely_sparkle_pieces）请出整合包
+状态：`active`（2026-12-17 已移出实例，jar + config 存 `mcpack-dev/lsp-staging/`，未启动复验）
+理由：用户 2026-12-17 说「lsp请出整合包，真乱」。它一口气给玩家塞 19 种槽（ring 4、boot 2、legendarycurios 6、五个套装槽、glasses / hipornament / information 等），还和灾变自己的 `rings` 撞出两套「戒指」槽并存的局面。
+落地：`mods/lovely_sparkle_pieces-1.0.0.0.jar`（1,139,865 字节 md5 `0c438d82d5b99ecff40bc4294d1d2024`）和 `config/lovely_sparkle_pieces-common.toml` 挪到 `mcpack-dev/lsp-staging/`；实例生效 jar 49 → 48；逐个查过 jar 的 `neoforge.mods.toml`，没有别的 mod 依赖它。D-068（装它）等于作废。
+代价（要接住）：① 玩家槽位回到只有灾变那 7 种：head 1 / necklace 1 / rings 2 / waist 1 / hands 2 / feet 1 / talisman 0 = 8 个可用位；② **`charm`（护符）和 `belt`（腰带）两个槽的唯一授予者是 LSP，现在槽没了 → `dungeonmanager:music_box`（走 charm）和 `soul_lantern`（走 belt）戴不上**（item tag 还在）；要救就二选一：给 dungeonmanager 补 `data/dungeonmanager/curios/entities/slots.json` 自己给玩家授 charm+belt（一个数据文件 + 重编 jar），或把这两件挪到现有槽/改成手持；③ 老存档里的 LSP 物品变缺失物品，玩家 NBT 的 `lsp_*` 键残留无害；`config/skyblockbuilder/data/{dimensions,features}.txt` 还留着 `lovely_sparkle_pieces:*` 缓存名（SkyblockBuilder 自己的列表，无影响）。
+
+### D-121 dungeonmanager 自授 `belt` 腰带槽（补回 LSP 移走后缺的槽）
+状态：`superseded`（→ 见 archives/D-121-belt槽.md；被 D-124 取代）
+理由：用户 2026-12-17 「没有腰带槽位吗，可以补一个」。LSP 移出（D-120）后 `charm` / `belt` 两个槽随它一起没了，而 `dungeonmanager:soul_lantern`（引魂灯）挂在 `curios:belt`；灾变的 `waist` 槽中文也叫「腰带」但那是另一个槽，引魂灯挂不进去。
+落地：新增 `mcpack-dev/dungeon-manager/src/main/resources/data/dungeonmanager/curios/entities/slots.json` = `{"entities": ["player"], "slots": ["belt"]}`（Curios 数据格式，给 player 授 belt）；槽定义仍用 `curios-neoforge-9.6.1` 自带的 `data/curios/curios/slots/belt.json`（order 180、`validators: ["curios:tag"]`、size 默认 1），dungeonmanager 里的 `data/curios/tags/item/belt.json`（`replace:false`）本来就有 `dungeonmanager:soul_lantern`。重编 `dungeon-manager-1.0.0.jar` 677,283 字节 md5 `fbede12d8cf290f6f286ad68c72ea236`（覆盖 D-119 的 `1ecf362a`）已拷入实例 `mods/`；`tools/launch-instance.py` 起到主菜单 76.889 s、curios 无数据解析报错（唯一 ERROR 是 DH 连 Modrinth 超时旧噪声），已关进程。
+代价：① 只补了 `belt`（腰带）一个槽，`charm`（护符）没补 → `dungeonmanager:music_box` 仍无槽可戴（要补就在 slots.json 的 slots 里加 `"charm"`）；② 两个「腰带」并存：灾变 `waist`（1 位，belt_of_beginner 等用）和基础 `belt`（1 位，引魂灯用），中文同名但不通用；③ 要重启游戏才生效，老存档玩家的 Curios 栏会多 1 个腰带位。
+
+### D-122 引魂灯演出升级：星飞 2 秒 + 尾迹粒子；方向指引从 3D 箭头贴片改成粒子星屑流
+状态：`active`（2026-12-17 已实现、jar 已部署（md5 `0ea623ff`，与另一会话的村庄袭击改动同一个包）、**未进游戏实测**）
+理由：用户 2026-12-17「星星飞行慢一点，特效要对得起价格，允许使用一点粒子特效」「指向队友的箭头太丑了，纯贴图，改成指向墓碑的粒子特效，注意性能优化」。
+落地（`dungeon-manager`）：
+- `RaidDown.SOUL_FLIGHT_TICKS` 12 → **40**（0.6 秒 → 2 秒，到点才救起）。
+- `ClientSoulFlight`：起手放 5 颗 END_ROD 碎光；飞行途中每 2 客户端 tick 在星当前位置放 1 颗 END_ROD（带随机横漂，20 tick/秒 → 2 秒共约 20 颗，1/3 概率再补 1 颗 ELECTRIC_SPARK）；落地爆改成内外两圈 END_ROD（12 + 8）+ 6 颗 ELECTRIC_SPARK + 1 颗 FLASH；`minecraft.isPaused()` 时不放。
+- `SoulFlightRenderer`：星本体加大（金 0.30→0.34、白 0.13→0.15），后加两层更小更淡的淡影（t−0.03 / t−0.06，α 0.28）当尾迹（每帧多 4 个 quad）。
+- 删 `client/RaidGraveArrowRenderer.java`（原相机视平面前 2.6 格的金色 quad 箭头）；新增 `client/RaidGraveGuide.java`：在 `ClientTickEvent.Post` 里每 4 tick（5 颗/秒）从身前（眼睛 + 视线×0.8 + 下 0.2）朝墓碑方向 spawn 一颗 END_ROD，初速 = clamp(距离/10.5, 0.06, 0.70) 格/tick（END_ROD 摩擦 0.91 → 总行程约 11 倍初速，大致停在墓碑附近），离墓碑 <2 格不放；不建渲染层、不每帧算、不发包，同时最多约 20 颗在飞；`ClientRaidGrave.current()` 过期（2.5 秒没同步）就自动停。
+- 文案：zh「手持时前方星屑飘向墓碑」/ en「sparks drift toward their grave while held」；注释里的「箭头」全部改「星屑指引」。
+验证：全工程编译通过（与另一会话并发构建时一并编入我的改动）；实例 `dungeon-manager-1.0.0.jar` md5 `0ea623ffb9bfd5789419e974078428c7` 已含新 class（RaidGraveGuide / ClientSoulFlight / SoulFlightRenderer），javap 确认 `SOUL_FLIGHT_TICKS = 40`、`RaidGraveGuide` 调 `ClientLevel.addParticle(ParticleTypes.END_ROD …)`；旧 `RaidGraveArrowRenderer` class 已不在 jar 里。
+代价/待验：① **全部未进游戏看**（尾迹亮度/密度、星屑流的观感与速度、方向感）；② 寿命 60–72 tick、摩擦 0.91、每 tick 速度 ×0.91 是 javap 查的字节码值——飞太远/太慢就调 `REACH_DISTANCE` / `MAX_SPEED`；③ 粒子是各客户端本地放，队友看不见你看到的星屑指引；④ 并发：另一会话同时在改 RaidAssault/RaidKnight/RaidPreparation，本次构建目录和 jar 与它共用；⑤ 「被复活的玩家要不要起身动画」未做（回答：可以走已装的 player-animation-lib，Better Combat 的前置：写关键帧动画 JSON + dungeon-manager 加它做编译依赖 + 一个 S2C 包让周围客户端播放；不引它就没有原版姿势可用）。
+
+### D-123 世界主线「我的空岛通万界」：副本串成故事线、战力线要保持完整
+状态：`active`（2026-12-17 用户提方向；章节表 / 战力档表未定）
+理由：用户 2026-12-17「我的整合包世界观是『我的空岛通万界』，一系列副本讲述一个完整的故事也不错，顺便保证战力线完整」。空岛 = 基地，每个副本维度 = 一界，副本不只是刷子而是章节；故事直接写进 `pool.json` 的 `story` 字段（D-100 已落地、终端右栏显），不用新做 UI。
+含义：① 后续新增 mod 候选（如 Eternal Starlight，见 facts）按「能撑起一个章节」筛，比「单副本能抠多少箱子」权重更高；② 要补一张战力线表（章节 → 入口装备档 → boss 破防要求 → 本章产出 → 下一章门槛），目前 `numeric-design.md` 记为缺；③ 故事可以借 mod 自带进度链/图鉴（Eternal Starlight 的 Gatekeeper → Orb of Prophecy → 维度 → Golem Forge / cursed_garden 是一条现成章节链）。
+代价/待验：WDA 31 条目前 `story` 留空，补故事是纯文本活；新 mod 的装备线要进 `prices.json` / `shop.json` 才算接上经济；「诸天万界」口径要解释空岛为何能直接开异界门（设定一句话，暂无文本）。
+
+### D-124 Curios 槽位统一由 dungeonmanager 授予：沿用灾变槽 id，8 种 10 位
+状态：`active`（2026-12-17 已改 dungeon-manager 数据 + 重编部署 jar，用存档副本进世界实测通过）
+理由：用户 2026-12-17 「怎么腰带还不一样，统一度量衡吧，可以咱们manager规定槽位，灾变饰品装进来吗」——灾变 `waist`/`rings` 与基础 `belt`/`ring` 两套「腰带」「戒指」并存。查灾变字节码：`CuriosItem.getAttributeModifiers` 只在 `slotContext.identifier()` 等于 `attributeSlot` 时才应用属性，`ModItems` 注册时写死了 `"waist"/"rings"/"talisman"/"hands"/"feet"/"head"/"necklace"` → 灾变饰品不能换槽 id，统一只能统一到灾变的 id 上。
+落地（全在 `mcpack-dev/dungeon-manager/src/main/resources/`）：
+- `data/dungeonmanager/curios/entities/slots.json` → `{"replace": true, "entities": ["player"], "slots": ["head","necklace","rings","waist","hands","feet","charm","talisman"]}`。Curios `CuriosEntityManager` 里 `replace: true` 会一次性顶掉该实体之前累加的槽位（D-121 的 belt 授权作废），玩家槽位只由 dungeonmanager 这一份决定；沿用灾变 id 所以即使文件顺序反过来（灾变 `putAll` 补同一批 id）结果也一样。
+- 槽定义 8 个文件 `data/dungeonmanager/curios/slots/<id>.json`（与 `curios`/灾变同 id 定义按 id 合并，size 取大、validators 并集）：head 1(40) / necklace 1(60) / rings 2(110) / hands 2(140) / waist 1(170) / talisman **1**(180，灾变原 size 0，`unbreakable_skull` 现在能戴) / feet 1(190) / charm 1(200)；全部 `validators: ["curios:tag"]`。
+- 物品 tag：删 `data/curios/tags/item/belt.json`；新增 `data/curios/tags/item/waist.json`（`soul_lantern`，与灾变 waist tag 两条 belt 合并）；`charm.json` 仍 `music_box`；灾变 head/necklace/hands/feet/rings/talisman tag 不动。
+- 结果：8 种槽 / 10 个可用位：head 1、necklace 1、rings 2、hands 2、waist 1、talisman 1、feet 1、charm 1；八音盒（charm）与引魂灯（waist）都能戴，灾变 11 件饰品槽 id 没变、属性照常。
+验证（实测）：重编 `dungeon-manager-1.0.0.jar` 687,956 字节 md5 `0ea623ffb9bfd5789419e974078428c7` 已部署（与另一会话 D-122 的改动同一个包）；复制 `saves/新的世界` → `curios-test`，`MC_GAME_EXTRA="--quickPlaySingleplayer curios-test"` 进世界等自动存盘（`Saving chunks …`）后读副本 `playerdata/00000000-…-000000000000.dat` 的 `curios:inventory`：恰好 8 个 handler / 10 位 = 上表；日志 `Loaded 14 curio slots` / `Loaded 1 curio entities`、无解析错（14 = 基础 10 + 灾变 feet/rings/talisman/waist，我们的定义并到同名 id）。副本已删，原存档没动。
+代价/待验：① `talisman` 0→1 顺带解禁 `unbreakable_skull`（要按原样禁就改回 0）；② 以后加新饰品 mod 要往 dungeonmanager 的 slots 列表里加它的槽 id（或把 `replace` 拿掉让它自己授）；③ 没逐件进游戏摸佩戴/属性，只验了槽位落档；④ 别的旧存档里若已戴着 `belt`/`ring`/LSP 槽的饰品，换包后那些槽消失——本存档查过是空的。
+
+### D-125 原版灯笼 / 灵魂灯笼进腰带槽（waist），移动光源靠 Wick 佩戴饰品发光
+状态：`active`（2026-12-17 已改 tag + 重编部署 jar，进世界加载通过，**未佩戴实测**）
+理由：用户 2026-12-17「灯笼和灵魂灯笼做成腰带，支持移动光源」。
+落地：`mcpack-dev/dungeon-manager/src/main/resources/data/curios/tags/item/waist.json` 加 `minecraft:lantern`、`minecraft:soul_lantern`（与 `dungeonmanager:soul_lantern` 并列、`replace:false`，与灾变 waist tag 两条 belt 合并）→ 走 D-124 的 waist 槽（size 1、validators `curios:tag`）就能把两盏原版灯笼别在腰带上。
+动态光不动代码：Wick 1.1.2 的 `EntityLights.level` 在 `heldItems` 开时经反射 `Accessories.forEach` 扫玩家佩戴的 Curios（启动日志 `Curios found: worn curios give light`），`ItemLights.builtIn` 对 BlockItem 取方块默认状态光照（`BlockStateBase.lightEmission` 缓存值）→ 灯笼 15、灵魂灯笼 10；`config/wick.json` 默认 `heldItems/others = true`，不用改。要自定义亮度/进水熄灭可写数据包 `data/<ns>/dynamiclights/item/*.json` 规则。
+验证：重编 `dungeon-manager-1.0.0.jar` 689,373 字节 md5 `80d731cd0344ede9818b4eddf98e0cc8` 已部署；副本存档 `curios-test` quickplay 进世界，日志 `Loaded 14 curio slots` / `Loaded 1 curio entities`、无新解析错。未把灯笼实际放进腰带看光效。
+代价/待验：① 灯笼占掉腰带唯一一个位（与引魂灯、灾变腰带三选一），且别在腰上就不能当方块摆；② 老存档残留 LSP 的自定义维度 `lovely_sparkle_pieces:the_wildfireland` 进世界时有一条 decode ERROR（不挡进世界，要清得改 level.dat）；③ 灯笼不在 Wick `isFlame` 名单里 → 泡水不会灭；④ 佩戴与光效未实测。
+
+---
+
+### D-126 被救起前的「粒子汇成人形」：星落地后 1 秒里人还是观战（没实体、不拉仇恨），汇完才救起
+状态：`active`（2026-12-17 已实现、jar 已部署（md5 `b5afa394`）、启动到主菜单通过，**未进游戏实测**）
+理由：用户 2026-12-17 定「粒子汇成人形吧，不能变身动画被怪兽打啊，没复活完呢仇恨拉来了」——否掉「星落地先把人放下来、再播身体展开动画」（那一秒人是生存、有实体，会挨打也会被怪盯上），改用粒子演化：粒子（人形）汇完那一刻人才真的存在。
+落地（`dungeon-manager`）：
+- `RaidDown`：`EMERGE_TICKS = 20`（1 秒）；新增 `PendingEmerge` + `EMERGES` 表。2b 里星飞到墓碑后不再直接 `revive()`：给该维度所有玩家发 `RaidEmergePayload(d.pos.x, d.pos.y, d.pos.z, 20)`、挂 `PendingEmerge`；新 2c 里倒计时到 0 才 `revive()`（切回生存、传到落点、满血、移墓碑）。这 1 秒里目标一直是观战 = 隐身、无碰撞、不掉血、不被怪选中；`tick` 早退条件加上 `EMERGES.isEmpty()`。
+- 新包 `net/RaidEmergePayload`（double x/y/z = 新身体落点、VAR_INT ticks），`DungeonManager.registerPayloads` 注册 `raid_emerge` → `client/ClientEmerge.accept`。
+- 新 `client/ClientEmerge`：32 点人形骨架（腿 8 / 胯 2 / 躯干 4 / 肩 4 / 臂 8 / 头 6，相对脚底，从下往上排），`ClientTickEvent.Post` 里按时间表（5%→65% 时长）逐点 `END_ROD` 到位；每 150ms 一颗 `ELECTRIC_SPARK` 从人形四周 0.6–0.95 格朝中心飘（最多 7 颗）；满 1 秒胸口 `FLASH` + 脚边 10 颗 END_ROD 一圈 + 5 颗 ELECTRIC_SPARK 上飘。纯客户端 `level.addParticle`，不建渲染层、不每帧算，一次合计约 55 颗；暂停/没世界/离开就清。
+- 没引 player-animation-lib；`SOUL_FLIGHT_TICKS`（40）和读条救（5 秒，读完直接 `revive`）没动。
+验证：`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 696,968 字节 md5 `b5afa39479c45802543267435b679fee` 已拷入实例 `mods/`；`tools/launch-instance.py` 起到主菜单（Game took 69.05 s、Sound engine started、dungeonmanager init / pool 45 / coin 5 / epic gear 12，无 ERROR/FATAL、无 payload 注册报错），进程已杀；jar 内含 `ClientEmerge(.$Emerge)`、`RaidEmergePayload`、`RaidDown$PendingEmerge`，无 0 字节 class。
+代价/待验：① **全未进游戏看**（32 颗 END_ROD 读不读得成人形、点大小密度、光环闪、跟星落地的衔接）；② 这 1 秒里被救的人观战镜头没锁，最后才被拉回身体位置（相机瞬移），没做过渡；③ 旁人看到的是一团金光，没有名字标签；④ 读条救没走这套，仍读完直接起；⑤ 总等待 = 星飞 2 秒 + 汇人形 1 秒 = 3 秒，嫌久调 `EMERGE_TICKS` / `SOUL_FLIGHT_TICKS`；⑥ 本 jar 是在另一会话 22:12:26 改 lang 之前编的，它下次重编会再覆盖一版。
+
+---
+
+### D-127 村庄袭击副本改流程：进本先骑士交代一句 → 倒计时 10 分钟 → 袭击才开打；修「进去就已完成」根因
+状态：`active`（2026-12-17 已实现、jar 已部署、存档副本实测走通：进本→骑士→对话窗打开→15 秒(调试值)后袭击开打→骑士走开→掠夺者刷出；**正式 10 分钟值 / 打完结终局 / HUD 与对话窗画面未目测**）
+理由：用户 2026-12-17 两条——①「袭击副本进入后袭击立即消失的 bug 还在，进去之后就提示已完成可以撤离」；②「进去之后先有骑士和玩家交流『你终于来了，快点，袭击快要到了，我们腾不出人手，这个村庄交给你了』，然后骑士离开，倒计时十分钟后袭击开始」；并补「骑士的交流允许使用成品 mod，后续也可能有剧情对话」；**盔甲架方案被用户当场否掉**。
+根因（javap 反查 1.21.1 `Raid.tick` / `findRandomSpawnPos`）：原版 Raid 建好后 `raidCooldownTicks=300`，第一次刷波次要在中心外 64/32 格环带找满足「3×3 区块已加载 + entity-ticking + 可站人」的点，4 次外圈尝试都失败就当场 `stop()`；旧 `RaidAssault.tick` 把 `isStopped()` 一律当「袭击结束」写 ENDED → HUD 立刻「袭击结束 1/1」可撤离。
+落地（`dungeon-manager`）：
+- `RaidAssault`：进本不再立刻 `createOrExtendRaid`；`arm(key, center, now)` 记 `ASSAULT_AT = now + assaultDelayTicks()`（默认 `ASSAULT_DELAY_TICKS=12000` 10 分钟；调试 `-Ddungeonmanager.assaultDelayTicks=N`），每秒体检 `tick(level, now)` 到点才 `start`。新 `WAVES` 区分「没起来」和「打完了」：`isStarted()/groupsSpawned()>0` 才记 WAVES；没刷出过波次就 `isStopped()` / 从 raidMap 消失 / `createOrExtendRaid` 返回 null → `retry()`（清 STARTED，`RETRY_TICKS=100` 5 秒后再试，日志 `assault in … did not start (…), retrying in 5s`），**不置 ENDED**；WAVES 之后 `isOver()||isStopped()` 才 `end()` 置 ENDED。新增 `hasStarted` / `secondsUntil`。
+- `RaidTimeoutHandler`：`RaidAssault.tick(level, now)`；`onServerTick` 每 tick 调 `RaidKnight.tick(server)`；`showCountdown(…, now)` 里 RAID_ENDED 条件未满足且袭击未开始 → HUD 那行显示 `gui.dungeonmanager.assault_countdown`「袭击将至 MM:SS」（到 0 后「袭击将至」），开了才显示「袭击结束 0/1」。
+- 新 `dimension/RaidKnight.java`：骑士 = 成品对话 mod **Aviel's Dialogue Mischiefs 0.10.0** 的 `adm:dialogue_npc`（modid `adm`，Modrinth `aviel-dialogue-mischiefs`，Apache-2.0，1.21.1 NeoForge，要求 neoforge ≥21.1.228，无依赖，569,054 字节 sha1 `caf0492ce79052c7c27971c4dcb701b4ecb9684c`；`mcpack-dev/dialogue-staging/adm-0.10.0.jar` 已拷入实例 `mods/adm-0.10.0.jar`）——人形 Player 模型、带 HumanoidArmorLayer / ItemInHandLayer（会渲染护甲和手持物）。`RaidPreparation.enter` 的袭击分支里 `RaidKnight.spawn(raid, players.get(0))`：在**玩家自己那块区块**里的空位（`findSpotNear` 先取同 chunk 的 2–3.2 格候选，再退别的 chunk；撤离舱有顶棚，y 用玩家脚底高度当参照不用 heightmap）放 NPC，名字「骑士」（`entity.dungeonmanager.knight`），穿 Epic Knights 全套（`greathelm / knight_chestplate / knight_leggings / knight_boots / steel_bastardsword`，缺件跳过），`setInvulnerable(true)` + `setPersistenceRequired()` + 反射 `setDialogueFile("dungeonmanager:knight")` / `setDialogueInvulnerable(true)` / `setLookDistance(16)`；`level.getChunk` + `setChunkForced` 顶 100 tick 再放开。
+- 台词走它的对话窗：反射 `AdmDialogueApi.registerDialogue("dungeonmanager:knight", json)`（JSON `{title,speaker,start,nodes{intro{text[],choices[{text:"交给我吧",close:true}]}}}`）+ `openDialogue(player, npc, "dungeonmanager:knight")`；每 tick 轮询 `DialogueSessionManager.isTalkingTo(player, speakerUuid)` 等对话关掉（600 tick 超时兜底）→ 反射 `NpcMovement.walkTo(BlockPos, MoveSpeed.WALK)` 让 NPC 自己走开 16 格留在村里（以后剧情对话直接右键他，他身上就带这份 dialogue）；`admNpc=false`（没装 adm）退回普通村民 + 聊天栏 `message.dungeonmanager.knight`，手动挪 40 tick 后 POOF 收掉。交出去后不再被我们盯（`ACTIVE.remove`），区块强制加载先 `setChunkForced(...,false)`。
+- **关键坑（实测踩到）**：`level.addFreshEntity` 在运行时副本维度里把实体加进还没加载 / 没 entity-ticking 的区块（玩家隔壁 chunk），下一 tick 就被 `UNLOADED_TO_CHUNK` 收走（副本维度不落盘 → 不会回来）——表现就是骑士刷出来 1 tick 后没了、`level.getEntity(uuid)` 立刻 null、对话永远打不开。修法：位置限定在玩家自己已加载的那块区块 + `getChunk(chunkX, chunkZ)` + `setChunkForced` 100 tick；实体引用直接攥手里不再按 UUID 查。
+- lang（zh/en 各 4 条）：`entity.dungeonmanager.knight`、`message.dungeonmanager.knight`、`gui.dungeonmanager.assault_countdown`、`gui.dungeonmanager.assault_imminent`。
+验证（实测，证据 `dungeon-manager/evidence/2026-12-17-knight-assault-flow.txt`）：`dungeon-manager-1.0.0.jar` md5 `d7c5740866e8bd86d147d4a509def75e` 已部署（与另一会话共用同一 jar）；存档副本 `knight_test`（`新的世界` 副件 + datapack `knighttest`：tick 200 时 `execute as @a at @s run dungeon test village_plains`）+ 启动参数 `-Ddungeonmanager.assaultDelayTicks=300`：`preparation started` → `knight spawned at (213,-52,224) (admNpc=true, added=true, removed=false, lookup=true)` → 1 秒后 `knight opened dialogue for 1 player(s)`（adm 对话会话打开）→ 进本约 47 秒（含卡顿，300 tick=15 s 到点）`assault started in raid_1 at (142,-58,228) (raid id 2)` → 30 秒对话超时后 `knight walking away to 229,-60,224`（adm walkTo 成功）→ `epic gear: minecraft:pillager equipped (#20/#30)`（袭击在刷波次、没被结束）。更早一次（修 chunk 前）也验证了延迟生效：进本 15 s 后才 `assault started`，之后 3 分钟没 `ended`。测试副本已删，原存档未动。
+代价/待验：① 10 分钟等待**含在 30 分钟限时里**（`village_plains` durationTicks 36000，`RaidClock` 进本即起算）→ 袭击开打后只剩 20 分钟；想给足 30 分钟打就把 `pool.json` 那条改 48000（数据包，`/reload` 生效）；② 正式 10 分钟延迟没等满测（用的 300 tick 调试值），`-Ddungeonmanager.assaultDelayTicks` 留作调试口；③ 对话窗**画面**、ESC 关窗、双人时一人关窗另一人（`admAnyoneTalking` 要全员关完才走）没目测，只验了会话开启；④ 骑士模型/皮肤/铠甲渲染观感没截图看（adm 默认皮肤，穿 Epic Knights 钢甲）；⑤ adm 很新（0.10.0 发 2026-12-03、该版下载 54），双端 required；⑥ 袭击打完结 → ENDED → 放行撤离、以及 wave 没起来 retry 的路径没真跑完；⑦ 骑士走开后留在村里当 NPC（不删），要收掉再改；⑧ 另一会话同时在改同仓（D-122~D-126），jar 共用，测试留意别互相覆盖。
+
+### D-128 世界规则之钥 / 能力核心槽起步：法力条拆成独立 mod `mcpackmanabar`；法术书配方拦截（RecipeManager mixin）
+状态：`active`（2026-12-17 已实现；门的部分已被 D-129 改成 dungeon-manager 统一管理）
+理由：用户 2026-12-17 四条——「再做一个附属，法力条当独立、其他人可以复用」「拦截自带配方（能不能删配方让 EMI 也搜不到）」「法术书加世界规则之钥标签、manager 开一个能力核心饰品槽，仅装备这本书才解锁能力」。
+落地：
+- **新 mod `mcpackmanabar`**（`mcpack-dev/mana-bar/`，modId `mcpackmanabar` 1.0.0，纯客户端，只依赖 `unifiedmana`）：D-115 的法力条搬过来（`ClientManaHud` 92×4 条 + 0.75 倍「当前/上限」+ 满 3 秒隐藏；client mixin `ManaHudLayerMixin` 在 `replace_unified_bar=true` 时 cancel `ManaHudLayer.render`；`config/mcpackmanabar-client.toml` 字段同旧）。读 `ClientManaData`、不认识 glyphcast → 任何接 Unified Mana 的附属共用。jar 7,714 字节 md5 `993ce24748fb8d50e0b9203e050aab7c`。
+- **glyphcastmana**：删掉自带 HUD 三件；加 `RecipeManagerMixin`（`RecipeManager.apply(Map, ResourceManager, ProfilerFiller)` HEAD `map.remove(glyphcast:spell_tome)` → 不建 RecipeHolder、不同步客户端、`/reload` 回不来）+ `data/c/tags/item/hidden_from_recipe_viewers.json`（EMI 认的隐藏标签）；日志 `removed Glyphcast's own glyphcast:spell_tome recipe (tome is raid-only)`。mods.toml 依赖改成 dungeonmanager（不再直接依赖 curios）。
+- **dungeon-manager 开槽**：`ability_core` 槽（size 1 / order 210 / icon `curios:slot/empty_curio_slot` / `curios:tag`），entities slots 加进第 9 个槽（共 11 位）；`data/curios/tags/item/ability_core.json` → `#dungeonmanager:world_rule_key`；`data/dungeonmanager/tags/item/world_rule_key.json` = `glyphcast:spell_tome`；lang `curios.identifier.ability_core`（能力核心 / Ability Core）、`gui.dungeonmanager.ability_locked`。
+验证（实测）：四件 jar 临时启用进存档副本：`Loaded 15 curio slots`（14→15）、`removed Glyphcast's own glyphcast:spell_tome recipe` 在 `Loaded 2393 recipes` 前、玩家存档 `curios` 含 9 个 handler（含 ability_core）。测试存档已删，四件改回 `.disabled`。
+
+### D-129 世界规则之钥系统化：能力门收进 dungeon-manager（`worldrule` 包），附属只问一句布尔 + 客户端输入门
+状态：`active`（2026-12-17 已实现并实测：`curios replace` 把法术书塞进槽 → 激活能力同步到 `glyphcast`；四件套仍 `.disabled`）
+理由：用户 2026-12-17 指出 D-128 的第一版写法不对——「门写死在 glyphcastmana、文案还点名法术书很诡异；不同力量体系各用各的钥匙（以后装铁魔法力量钥匙也用它那套键），本来想借这个解决按键冲突」。→ 槽 + 钥匙表 + 同步归 dungeon-manager 一家，附属只问「我的能力现在激活没有」；没激活的能力连客户端输入都吞掉，键就不打架了。
+落地：
+- **dungeon-manager `worldrule` 包**（新）：
+  - `WorldRuleKeys`：数据包表 `data/dungeonmanager/world_rule_keys.json`（`{"<能力id>": ["<钥匙物品id>", ...]}`，现在 `{"glyphcast":["glyphcast:spell_tome"]}`；`/reload` 生效、数据包可覆盖、解析失败保留上份），归一成 `Map<Item,String>` 不可变快照，`abilityOf(stack)` 一次 HashMap get（O(1)）。注意**不能**在 mod 构造器读（item 注册表还没 freeze，拿到全是 AIR）→ 放服务端资源重载 + `onServerStarted`。
+  - `AbilityCore`：`activeAbility(player)` 读 Curios `ability_core` 槽 0 号栈 → `WorldRuleKeys.abilityOf`；`isActive(player, abilityId)` 给附属；`tick(server)` 每 10 tick 扫在线玩家（每玩家一次槽读 + 字符串比较），激活能力变了 / 首次见到该连接（记 entityId，重登会重发）才发 `AbilityCorePayload`（`net/AbilityCorePayload`，STRING_UTF8）；登出清理。
+  - `client/ClientAbilityCore`：收包存 `volatile String active`，`isActive(id)`；payload 在 `DungeonManager.registerPayloads` 注册。
+- **glyphcastmana**：删 `WorldRuleGate` 与那条点名法术书的文案；`ManaBridge.gateAllows` 改成 `AbilityCore.isActive(player, "glyphcast")`（`ABILITY_ID` 常量，对应表里 key），不过门 cancel + 通用文案 `gui.dungeonmanager.ability_locked`（「没有装备世界规则之钥 · 能力未解锁」）；`chargeStroke` 不过门也不扣蓝。**客户端输入门**：`DrawingGateMixin`（client mixin，打 `DrawingController.onClientTickEnd` HEAD）在 `ClientAbilityCore` 未激活 glyphcast 时整 tick 吞掉：清掉 queued 的 draw/cast/detach/spellbook 点击、正在画的调 `ClientDrawingGuard.cancelGlyphcastDrawing()`（反射 `DrawingController.cancel()`）再 `ci.cancel()`。V / 左键 / K 全不响应，也不进绘制态。
+- 编译：glyphcastmana 依赖改为 dungeonmanager（`libs/dungeonmanager-1.0.0.jar`，compileOnly 式运行依赖），不再直接依赖 curios。
+- 验证（实测）：`dungeon-manager-1.0.0.jar` md5 `80b489b7a685ed9b37169d98e87cf0b9`（708,844 字节，含本次 worldrule + 另一会话的改动）已部署，`glyphcastmana-1.0.0.jar` 22,423 字节 md5 `4d0aac4cac2fd1bbe92abda3326645ec`（`.disabled`）。存档副本 `acgate-test`（`新的世界` 副件 + datapack `acgtest`：load → `schedule function acgtest:step1 8s` → `curios replace ability_core 0 @p with glyphcast:spell_tome 1`）quickplay：`world rule keys loaded from pack 'mod/dungeonmanager': {glyphcast:spell_tome=glyphcast} (1 key items)` → 登录 `ability core synced for TestPlayer -> ''` → 8 s 后 `-> 'glyphcast'`（证明：槽 validator 的嵌套 tag 放行法术书进入 ability_core 槽、表映射正确、payload 发出）；无 ERROR / 无 mixin 报错。测试存档已删，四件改回 `.disabled`。
+代价/待验：① 客户端输入门没在画面上目测（进游戏戴/摘书看 V 是否被吞、和别的 mod 同键时是否只剩一个响应）；② 同步延迟最多 0.5 秒（10 tick 扫一次）——换钥匙到客户端门生效有 ≤0.5 s 窗口，施法侧服务端每发即时查不受影响；③ `world_rule_keys.json` 是能力 id 唯一来源，加世界要在 dungeon-manager 表里加条目（数据包可加，不用重编）；④ `ability_core` 图标还是借 `curios:slot/empty_curio_slot`；⑤ recall 跨维度漏洞还没堵；⑥ 四件套仍 `.disabled`（D-118），要启用把 `drawn-magic` / `unifiedmana` / `glyphcastmana` / `mcpackmanabar` 四个一起改回 `.jar`。
+
+### D-130 绘制魔法层也要一个世界观说法，副本同样接进世界观
+状态：`active`（2026-12-17 用户提方向；文本/载体未定）
+理由：用户 2026-12-17：「绘制魔法需要一个世界观，副本」。四件套停用（D-118）后，要重新启用绘制魔法先在设定上说得通它为什么存在、谁能用、法术书从哪来；副本本身也不只是刷子，得挂进世界观（现有骨架是 D-123 的空岛通万界）。
+方向（我提的，待用户定）：不另写一份设定文档——「空岛通万界」里每条界有自己的规则，D-128/D-129 落地的能力核心/世界规则之钥（`worldrule_keys.json`）就是设定本体：在这一界能用的法术，来自这一界给的钥匙；以后加新能力体系（如铁魔法）就在世界观里给它一个来源界。
+代价/待验：① 法术书 `glyphcast:spell_tome` 的获取途径未定（D-119 配方拦截 + 物品列表隐藏后只能靠给），要先定它落在哪个界的产出里；② 章节表 + 战力线表（D-123）仍缺，世界观要落成「界 → 章节 → 产出 → 钥匙/能力」的清单才算落地；③ 世界观文本放哪（终端简介 / 别的载体）未定。
+
+### D-132 绘制魔法界的副本不借铁魔法：它自带整套施法体系，会让绘制魔法变配角
+状态：`active`（2026-12-18 用户否决）
+理由：用户 2026-12-18：「铁魔法人家自己有体系，施法途径道具体系，你看人家鸟你不」——铁魔法 3.16.4 自带 100+ 法术、法术书 / 卷轴 / 奥术精华 / 学派与进度链，它的结构（幽窟 / 城堡 / 焰术师塔…）里掉的和挣的全是那一套；拿它当绘制魔法界的主素材，玩家在这界学的是铁魔法，绘制魔法只是多出来一个按键。前一天的方案（该次会话里提的「铁魔法 7 主世界结构 + 2 下界结构」）作废。
+口径：绘制魔法界的副本只借**没有自有法术体系**的结构包 / boss 包（纯 worldgen 结构、boss 本体不带施法系统），这一界唯一的魔法体系就是绘制魔法 + 世界规则之钥（D-128/D-129）。
+已拆包入围（2026-12-18）：Runeweaver - More Magic（`runeweaver`，ARR，113,244 B，无依赖，14 个 size 1 符文小遗址，eat 原版主世界群系，全 14 个 structure_set；组里发现它改 `minecraft` 命名空间加了 5 个自定义物品模型 rwclaw/rwdash/rwdisp/rwfly/rwgun，要再看有没有自带能力）、Relics: Arcane Abilities（`arcane-abilities`，ARR，567,138 B，无依赖，2 个地牢 `dungeon_echo:maze_manicore` / `dungeon_echo:snow_structure`，原版主世界群系，项目页另有 Relics 遗物 + 技能书系统）、Hexalia（MIT，1 个草药师小屋，太小）。
+只有 Modrinth 口径、未拆包：Philips Ruins（ARR，9,147,613 dl，1,365,582 B）、Forest Ruins（ARR，40,487 dl，32,794 B）、Epic Structures: Witch Huts（ARR，266,833 dl，2,200,720 B，无依赖）/ Jungle Temples（ARR，62,743 dl，4,221,257 B）、Structory + Structory Towers（Stardust Labs License，9.8M / 10.4M dl）、YUNG's 系列（LGPL-3.0，需 YUNG's API）、Grim Kingdoms: Lost Structures（ARR，273,412 dl，9.5MB，2.0.5+mod 2026-12-14）、Battle Towers（GPL-2.0-or-later，861,197 dl）、Hopo Better Underwater Ruins（LGPL-3.0-or-later，2.8M dl）、Towns and Towers（CC-BY-NC-SA，19.4M dl——按 D-028 涉收费不能用）。
+同口径排除：Even More Magic（自带 90 法杖 / 260 饰品体系）、Wizards (RPG Series) + LNE Wizards（拖 Spell Engine 整套）、Iron's Spells 全系（本次否决）。
+代价/待验：① 纯结构包大多不带 boss，boss 要另找「只出怪不施法」的 boss 包（BOMD / Fiw Bosses / Mowzie's Mobs / Bosses'Rise 一类）或自己配；② Runeweaver 与 Ancient Remnants: Monoliths 这类描述里带「rune / power」的还要拆一遍确认没有自带能力体系；③ ARR 只能原样装，结构里的箱子表改不了（想控掉落得另挂 loot modifier 或让它们只出普通杂物）；④ 没进游戏实测。
+
+### D-133 绘制魔法界的副本可以跨 mod 拼装（结构包 + boss 包），前提是合理
+状态：`active`（2026-12-18 用户口径「可以组装，只要合理」）
+口径：不再要求一个 mod 包办一个界——结构从没有自有法术体系的纯结构包挑、boss 从「只出怪不施法」的 boss 包挑、钥匙和掉落由我们自己的数据配，绘制魔法是这一界唯一的魔法体系（承接 D-132）。拼装后每局仍守 D-003/D-030/D-032 的「一维一结构白名单 + 尺寸以 bbox 为准 + 自适应边界」。
+已拆包核过的结构包（2026-12-18，全部只吃原版主世界群系、无自有群系/维度）：
+- Philips Ruins（`philips-ruins`，ARR，1.21.1-2.0，1,365,582 B，9,147,613 dl）：**17 个 jigsaw 结构**——ancient_crypt（y=-5）、ancient_dungeon（y=-30）、ancient_ruins、ancient_towers、level_one/two/three_ruins、field_stone_ruins（+rocks）、lost_soul_city（y=-40）、lost_soul_dungeon（y=-27，只吃 deep_dark）、ocean_fortress（y=-5）、pumpkin_ruins、rare_ruin（spacing 360，jungle/mangrove）等；群系 tag 全是原版主世界列表；jar 里没有独立 chest 表
+- Structory: Towers（`structory-towers`，Stardust Labs License，1.0.17，491,515 B，10,419,740 dl）：18 个塔结构（ancient_temple、sacred_relic_temple、quarter_outpost、small_firetower、wizard_tower（只吃 Terralith 群系 → 原版群系维度生不出）、ocean_pillar、mirage_outpost、nomad_outpost、great_toadstool 等），5 个 structure_set（towers spacing 40 / rare 55 / ultra_rare 80 / nether 33 / end 82）；带 17 个自有群系标签文件（不是群系）
+- Battle Towers（`battle-towers`，GPL-2.0-or-later，1.3.0+mod，58,886 B，861,197 dl）：2 个结构 overworld 塔（#is_overworld，spacing 24）和 nether 塔（#is_nether，spacing 22）
+- YUNG's Better Witch Huts（LGPLv3，4.1.1，174,789 B，19,150,485 dl，依赖 YUNG's API 项目 Ua7DFN59）：2 个结构 witch_hut + witch_circle（swamp/mangrove_swamp；witch_hut spacing 30 / circle spacing 40），1 张箱子表 hut_0
+- Forest Ruins（ARR，1.0.0，32,794 B，40,487 dl）：7 个 size 1 遗迹（ruin_1..7），全吃森林系群系（birch_forest/dark_forest/flower_forest/forest/old_growth_birch_forest/windswept_forest），spacing 45 全部重叠（会互相挤）
+- Runeweaver（见 D-132）：14 个 size 1 符文小遗址；另有 5 个 `assets/minecraft/models/item/rw*`（rwclaw/rwdash/rwdisp/rwfly/rwgun），性质待确认（可能自带小道具/能力）
+- Hopo Better Underwater Ruins（ARR，1.2.1b，686,447 B，2,822,790 dl）：6 个 structure_set（水下城 spacing 42 / 化石 16 / 小遗迹 11 / 暖海小遗迹 11 / 海洋遗迹 19 / 沉船 35），8 张箱子表——海副本素材，非魔法主题
+问题点：**Arcane Abilities 的 `maze_manicore` start_height y=-80、`snow_structure` y=-24**，主世界 noise settings min_y=-64 → -80 那个会起在地底以下，大概率截断/出不来，要实测；同包有两个 y 绝对值为负的地下城也提醒其它包照样要核 start_height。
+待办：Structory / Epic Structures: Witch Huts / Epic Structures: Jungle Temples / Grim Kingdoms: Lost Structures / Fiw Bosses 还在下载拆包（25KB/s 很慢）；boss 包（BOMD 的 lich_tower 巫妖 / void_blossom、Fiw Bosses 数据驱动）与钥匙（glyphcast:spell_tome）的落点未定。
+
+### D-131 骑士收场：开场说完直接消失；袭击结束后再出场褒奖（1 颗钻石占位 + 情况不乐观）然后消失
+状态：`active`（2026-12-17 已实现、jar 已部署、存档副本实测走通全流程：开场骑士→袭击开打→袭击结束→收场骑士发钻石→消失，**钻石以外的观感没目测**）
+理由：用户 2026-12-17「骑士对话完成直接离开消失，等袭击结束之后再找到玩家褒奖玩家，并且告诉玩家情况不乐观，奖励玩家一颗钻石（先占位）然后离开消失」。
+改法（`dungeon-manager`）：
+- `RaidKnight` 去掉「走开留在村里」那段（`NpcMovement.walkTo` / 手动挪步全删）：开场（`spawn`）与收场（`onAssaultEnded`）两个骑士都是对话关掉（或 600 tick 超时）→ `finish()`：POOF 粒子 + `discard()` + 解除区块强制加载 + `knight (intro|reward) left` 日志。
+- 收场骑士：`RaidAssault.end(...)` 置 ENDED 后调 `RaidKnight.onAssaultEnded(level)` → 记 `REWARD_PENDING`，找到活着的非观战玩家就 `spawnInternal(level, player, true)` 在他旁边再出一个（同一套 `adm:dialogue_npc` + 骑士套 + 「骑士」名 + 玩家区块内刷 + getChunk/setChunkForced 100 tick）；暂时没活人就留 pending，`RaidKnight.tick` 每 tick 重试（`reset()` 清）。收场台词 ID `dungeonmanager:knight_reward`，文本「袭击暂时退了，可情况不乐观——他们还会再来。这颗钻石你拿着，别客气。」选项「收下」close；开口同时给维度里每个玩家 **1 颗 `minecraft:diamond`**（`placeItemBackInInventory`，背包满掉脚边，日志 `knight reward: gave 1 diamond(s) to <名>`）。常量 `REWARD_DIAMONDS=1` 占位。
+- `admRegister()` 一次注册两段 JSON（`dungeonmanager:knight` / `dungeonmanager:knight_reward`）；`admOpen(player, speaker, id)` 带 id。没装 adm 时开场/收场各走聊天栏 lang `message.dungeonmanager.knight` / `message.dungeonmanager.knight_reward`（zh/en 各加一条）。
+验证（实测，证据 `dungeon-manager/evidence/2026-12-17-knight-assault-flow.txt` 第二段）：jar md5 `e80794c331f4aa086b47371f95ce3fbe` 已部署；存档副本 `knight_test` + datapack（tick 200 `dungeon test village_plains`、tick 1300 `difficulty peaceful` 把已出波次的袭击掐停，`-Ddungeonmanager.assaultDelayTicks=200`）：`knight spawned (intro)` → `knight (intro) opened dialogue` → `assault started … (raid id 2)` → `knight (intro) left` → `assault in raid_1 ended (raid id 2, raiders alive 8, isOver=false, isStopped=true)` → `knight spawned (reward) at (211,-52,226)` → `knight reward: gave 1 diamond(s) to TestPlayer` → `knight (reward) opened dialogue` → `knight (reward) left`。测试副本已删，原存档未动。
+代价/待验：① 收场是「袭击结束」那一刻触发（含打输/床被拆/和平难度这种 stop），不判玩家赢没赢；② 收场时维度里没活人（全灭/都退）就等有人活着回来才出场，若维度已被清扫则不出（`REWARD_PENDING` 找不到 level 就丢）；③ 奖励是每人 1 颗钻石（双人各一颗），不设上限、不记账（先占位）；④ 收场对话文本是我写的，要改措辞改 `REWARD_DIALOGUE_JSON`；⑤ 对话窗/钻石到包的画面与声音没目测；⑥ 另一会话同时在改同仓（D-128/D-129 等），jar 共用。
+
+### D-133 Eternal Starlight 计入待选（先不装，以后可能搞）
+状态：`active`（2026-12-17 用户定「这个模组先计入待选，以后可能会搞」——未装进实例，jar/资料在 `mcpack-dev/eternal-starlight-staging/`）
+理由：用户 2026-12-17 就它和一批「自带大图」候选 ① 认可内容/故事/战力线（空岛通万界→副本串故事，D-123），② 结论是先记待选不马上装。
+已核（详见 facts「新发 mod 扫描 / 自带大型图 / 维度候选拆包 / 拆包实测」段）：MIT，0.9.2-hotfix+1.21.1，46 个 1.21.1 版本（2024-08→2026-11-30），3 人团队 + GitHub 128 star（push 11-30），无前置依赖；自带维度 `eternal_starlight:starlight`（min_y -64 / 高 384 / fixed_time 12900 / 33 自有群系，生成器 `biome_based` 非原版 multi_noise → Java 要特判）；进度链 主世界 portal_ruins 打 Gatekeeper → Orb of Prophecy → Starlight Portal → 维度内 Permafrost / Starlight Golem（Golem Forge）/ Lunar Monstrosity；**golem_forge 用方块工坊拼图实测 225×12×225、378 拼块（房间 81 + 装饰 297）、约 94 个箱子（单表 `chests/golem_forge`）、0 刷怪笼 0 静态怪**；4 boss 各带掉落、无职业/技能树、战力靠饰品槽+全套效果+三条 smithing 升级线；图鉴书 Glimmering Tablet 有完整设定文本。
+代价/待验：要用得补怪（0 刷怪笼）、改维度模板（D-053）、箱表产出入 `prices.json` / `shop.json`；方块工坊已导入（blockStateCount 790）可直接看方块；未装实例、未实测。
+
+### D-134 法术书可见、配方改界主掉落：删 EMI 隐藏标签；`glyphcast:spell_tome` 回到物品列表
+状态：active（2026-12-18 已改并部署；未进游戏目测 EMI）
+理由：用户 2026-12-18：「应该可以看到但是配方被变成界主掉落」——物品在 EMI/创造里要能搜到，但配方不显示；法术书获取 = 界主掉落（`drawn-magic-world-plan.md` §4-A）。
+落地：删 `glyphcastmana` 里的 `data/c/tags/item/hidden_from_recipe_viewers.json`（EMI 的索引不再过滤它）；`RecipeManagerMixin` 照旧删 `glyphcast:spell_tome` 配方（能看到物品、没有合成配方）；重编 `glyphcastmana-1.0.0.jar` 22,171 字节 md5 `717524abffeaf7db5b020430571f7499` 已部署。四件套（drawn-magic / unifiedmana / glyphcastmana / mcpackmanabar）2026-12-18 起已改回 `.jar` 启用（D-118 的停用状态结束）——用户上一局（00:41 那局）它们还是 `.disabled`，所以创造物品栏里没这个东西（D-118 停用的后果，已改回）。
+代价/待验：① EMI 里 Item 可见但无配方没实机目测；② 界主 / 终章副本 / 掉落逻辑都还没做，`spell_tome` 现在实际仍只能 `/give`；③ 界主掉 1 本、首通保底、能不能重复掉（plan §4）还没定。
+
+### D-135 绘制魔法汉化 + 法术书 tooltip + 能力核心「空槽按所在副本的界兜底」
+状态：active（2026-12-18 已实现、实测兜底通过；汉化/tooltip 只验了 json 键一致 + 进服无报错，画面没目测）
+理由：用户 2026-12-18 三条——「需要汉化」「书再加注释解释用途（注意 AI 味儿）」「没有装备世界规则之钥时默认装备了你所在副本世界类型的钥匙，如果装备了就没有变化」。
+落地：
+- **汉化**：`glyphcastmana` jar 里放 `assets/glyphcast/lang/zh_cn.json`（112 个 key，跟 glyphcast 自带 en_us 的 112 个一一对应；glyphcast 本体只有 en_us，所以这个文件没有覆盖冲突，跟当年 mcpack_economy 给 generatorgalore 放 zh_cn 一个路子）。法术/符形/书页面/提示全翻（火球、闪电、护盾、浮空、闪现、冻结、治疗、星陨、疾风、石墙、震荡波、掘道、催熟、照明、归返、召唤；符形三角形/折线/圆/螺旋/…）。
+- **tooltip**（`glyphcastmana` 新 `TomeTooltip`，GAME 总线 `ItemTooltipEvent`，只对 `glyphcast:spell_tome`；物品查一次注册表缓存，每次悬浮一次引用比较）：4 行 —— `tooltip.glyphcastmana.spell_tome.1` 世界规则之钥（金）/ `2` 戴进能力核心槽，才能施放这一界的法术（灰）/ `3` 右键翻开，照着上面的笔画描（灰）/ `4` 符形画歪了会哑火（深灰）；en_us 同步。
+- **兜底**：`RaidSpec` 新增字段 `worldRule`（能力 id，空串 = 不属任何界；pool.json 可写 `"worldRule":"glyphcast"`，`RaidPoolLoader` 读、缺省 `""`；`withDuration/withBorderMargin/withRequirements` 与 5 个构造器同步加参数）。`AbilityCore.activeAbility` 改成：槽里**有**东西 → `WorldRuleKeys.abilityOf(stack)`（按钥匙算，在哪界都一样；戴了表里没有的 → null，不兜底）；槽**空** → `dimensionWorldRule(player)`：在副本维度里（`RaidDimensions.isRaidDimension`）取 `RaidObjectives.specOf(dim)` 的 `worldRule`，不在副本 / 这一局没挂界 → null。客户端输入门/同步包照旧（active 变了 ≤0.5 s 内同步，进本/出本自动切）。
+- 验证（实测）：`dungeon-manager` 709,149 字节 md5 `fda80e96d4878e85f23e09ceb7a7ebf0`、`glyphcastmana` 27,053 字节 md5 `985a75f882892bbb686cf01c1a00d094` 已部署（四件启用状态）。存档副本 `wrfallback-test`（`新的世界` 副件 + datapack `wrtest`：pool.json 给 `village_plains` 加 `"worldRule":"glyphcast"`，load 8 s 后 `curios clear @p ability_core` + `execute as @a at @s run dungeon test village_plains`）：登录 `synced -> 'glyphcast'`（复制的存档槽里本来戴着书）→ 清槽后 `synced -> ''`（主世界 + 空槽 = 没能力）→ 进 raid_1（空槽）`synced -> 'glyphcast'`（兜底生效）。测试存档已删。
+代价/待验：① 汉化和 tooltip 画面没目测（只保证 key 对齐、游戏加载 zh_cn 无报错）；② 现在 pool.json 里还没有任何条目写 `worldRule`（刻文界副本还没做）；③ 兜底只认「界 id」= world_rule_keys.json 里的 key，界名统一要靠那张表；④ 还没做「戴了别界钥匙进本 → 按钥匙算」的实测（逻辑上戴了就不兜底）；⑤ `drawn-magic-world-plan` §1 的「法术书获取」、index 的绘制魔法层行同步更新。
+
+### D-136 刻文界 v0.2 组合被否：结构太小、不能拿原版怪当小兵、界主太热门出戏
+状态：`active`（2026-12-18 用户口径）
+理由：用户 2026-12-18：「你这几个除了塔会不会太小了，还有这个副本需要他自己的世界观，不能照搬原版生物当小兵，界主也拉完了，太热门了，很出戏」——v0.2 四档里 Runeweaver `rwruins`、Philips `ancient_crypt` 都是 size 1 小遗址，只有 `battle_towers:overworld` 算塔还行；小兵写的是原版骷髅一类；界主拟 BOMD 巫妖（4.9M 下载的大热门）撞脸。
+新要求：① 结构体量撑得住一局（中/大档，jigsaw size ≥7 或实测 bbox 说话，不拿 size 1 小遗址当一局）；② 这一界得有**自己的世界观和自家小兵**（不许原版生物冒充，要自带敌怪 faction 或数据驱动自捏）；③ 界主要冷门或自捏，不能拿热门 boss。
+候选方向（2026-12-18 Modrinth 查；Golem Dungeons 已拆包）：**Golem Dungeons**（`golem-dungeons`，LGPL-2.1-or-later，523,165 dl，2.0.9 2026-04-10，719,253 B；依赖 L2 Library + Modular Golems；**3 个 jigsaw 结构 size 7**：`golem_dungeons:abandoned_factory`（plains，y=0，spacing 64）、`piglin_factory`（crimson_forest，y=33，spacing 32）、`sculk_factory`（deep dark，y=-27，spacing 32）；怪是 Modular Golems 的敌对魔像阵营（铜/铁/金/下界合金/sculk 魔像 + 大量盔甲），试炼数据驱动可自己加 → 可当「刻文界守碑魔像」）；Mebahel's Creatures - Draugr Invasion（ARR，92,450 dl，4.0.0 2026-12-17，10,065,494 B，依赖 GeckoLib + Mebahel's API + Elder Scrolls Core；北欧墓穴+智能尸鬼+3 boss）；Mebahel's Dwarven Automatons（ARR，32,146 dl，2.0.1 2026-12-17，6,253,736 B，依赖同上；矮人机械阵营+遗迹）；Dungeon Descent（ARR，935 dl，19,344,310 B，五层地下城）；Fiw Bosses（GPL-3.0，14,057 dl，数据驱动 boss+小兵，可自捏界主）。
+代价/待验：Draugr / Automatons / Dungeon Descent 还没拆包（群系门槛、boss、自带生物名未核）；Golem Dungeons 要拖 Modular Golems + L2 Library 两个前置，Modular Golems 本身带玩家造魔像的玩法（要确认它不抢绘制魔法的牌面）；v0.2 组合作废，界名/四档重定。
+
+### D-139 绘制魔法界的地图改自制：不找现成结构包，自己造
+状态：`active`（2026-12-18 用户口径；推翻「从 mod 结构包里挑」的素材来源）
+理由：用户 2026-12-18「算了，自制吧」——童话向 + 体量够 + 无自有法术体系三条同时满足的现成包几乎没有（Toybox 是自带维度的、Down The Rabbit Hole 要 5 个前置才 348 下载、其余结构包都太小），不如自己造。
+口径：刻文界的四档地图 → **自制结构**，工具用 Archivox 2.0.2（D-137，造整栋 + 导出 nbt）+ 方块工坊 BuilderMCP（改已有 nbt / 拼图预览）；小兵和界主 → **Fiw Bosses**（D-136）数据驱动自捏，童话向（纸偶 / 玩具兵 / 蜡笔小怪；界主走橡皮 / 涂改方向，D-138）；钥匙法术书照 D-134 = 界主掉落；世界规则之钥兜底 field `worldRule` 照 D-135。
+待定：自制结构怎么进副本维度（jigsaw 单元素模板 + structure_set 走数据包，还是 dungeonmanager 直接 `StructureTemplate.placeInWorld` 照 RaidPod 那套）、四档主题命名与尺寸目标、模板放哪（mod jar 资源 / 数据包）。
+代价/待验：自制结构要 4 个能撑一局的建筑模板 + 配套 worldgen json 或摆位代码，美术和工程量都在我们这边；没有现成 mod 的箱表可蹭，掉落也要自己配。D-133 装包那条作废。
+
+### D-138 绘制魔法界的调性定成童话：简单、轻松、明亮
+状态：`active`（2026-12-18 用户口径，承接 D-130 / D-132 / D-136）
+理由：用户 2026-12-18：「而且我觉得更偏童话风格，简单轻松」——跟 glyphcast 本体的气质一致（16 个小孩涂鸦级形状、画得像就成、画歪哑火报百分比、书是画样本加练习册，见 drawn-magic-world-plan §1/§2）。
+口径：这一界走童话向——明亮、手绘 / 纸艺 / 玩具 / 绘本感；规则轻（画对就灵，不靠学识 / 神明 / 血统）；小兵与界主也轻（纸偶 / 玩具兵 / 蜡笔小怪一类；界主方向拟「把画擦掉的东西 / 橡皮 / 涂改」这种反着来的角色，不是审判者、不是热门 boss）。
+意味：D-136 那批暗黑向候选（Mebahel 北欧墓穴 / 矮人机械遗迹、Grim Kingdoms 雪堡、Philips 古墓、Golem Dungeons 工厂）风格全部不合，弃；结构要童话 / 玩具 / 绘本感且体量够，小兵用 Fiw Bosses 数据驱动自捏。
+代价/待验：童话感 + 体量够 + 无自有法术体系三条同时在 1.21.1 NeoForge 现成结构包里很薄，现有线索只有 facts 里的 Toybox（玩具 / 软体游乐场维度，ARR，1.1.1 2026-08-30，6,144 dl，带小丑 boss）；候选未查未拆。
+
+### D-137 装 Archivox 2.0.2 当第二个造建筑工具（和方块工坊并存）
+状态：`active`（2026-12-18 用户「可以搞一搞」）
+理由：Archivox（`ariamather/Archivox`，Apache-2.0，2.0.2，2026-12-15 发）是桌面三维工作台 + 本机 MCP 让 agent 造/改建筑，比方块工坊多的是整套 AI 造楼流程：X/Y/Z 剖切看楼梯净高与门洞净空、动线可达性强制检查、模组方块亚体素、多格式导出（.voxelproj / .schem / .litematic / 1.20.1 平地世界 / mcfunction / nbt）；**专补我们手工摆不出来的整栋建筑**（撤离舱那类，D-099 搁下的事）。方块工坊不撤，两者分工：改已有 .nbt / 拼图预览还走方块工坊。
+落地：便携版 `Archivox_2.0.2_x64-portable.zip`（42,406,169 B，sha256 `fcee312a…`）解压到 `E:\Program Files\Archivox\`（`voxel-studio-desktop.exe` + `archivox-node.exe` + `relay/`；2026-12-18 用户要求挪出 C 盘 AppData），启动后本机 MCP 自动监听 `http://127.0.0.1:4189/mcp`；Hermes 配置 `mcp_servers.archivox.{url,enabled:true}`（**不用 legacy**，它无状态、initialize 不回 Mcp-Session-Id），reconcile 日志 `registered 13 tool(s)`（`scene_*` / `edit_*` / `domain_describe` / `domain_call`），直连 `scene_state` 返回 starter 工程 19×12×17、306 格。下一个会话才出现在工具表里。
+代价/待验：① 导出写死 Java 1.20.1，我们是 1.21.1 NeoForge —— 平地世界直接不能用，实用路径是导 .schem/.litematic 进来再转（还没试通）；② 应用不常驻，窗口关了 4189 就没了（和方块工坊一样）；③ 还没拿真实结构试过工作流，也没和方块工坊比过同一栋楼的手感；④ 文档要的 `domain_describe` 域（workflow/几何原语/色彩渐变/动线检查/红石试跑）没展开。
+
+### D-140 灾变也挂世界规则之钥：怪奇之钥（`cataclysm:strange_key`）进能力核心槽，灾变盔甲键位技能没激活就吞掉（治和 glyphcast 的 V 撞车）
+状态：`active`（2026-12-18 用户「本意就是处理快捷键问题。加钥匙吧」；已实现、jar 已部署、进世界实测槽位同步通过，按键画面未目测）
+理由：glyphcast 的脱手键 V 和灾变咒魂靴子的靴子键 V 同键（facts 2026-12-18 条），原版一个键挂多条绑定两边都会响。照 D-129 的路子把灾变也挂上能力核心门：没激活 `cataclysm` 时，四件盔甲的键位技能（腾炎头盔 C / 咒魂头盔 C / 咒魂靴子 V / 花岩肩甲 Y）直接不响应，V 就只剩 glyphcast 一家。
+落地：
+- **钥匙表**：`data/dungeonmanager/world_rule_keys.json` 加 `"cataclysm": ["cataclysm:strange_key"]`（灾变自带的**怪奇之钥**，desc「可以打开封印之门」，aptrgangr 掉落）；`data/dungeonmanager/tags/item/world_rule_key.json` 加同一件 → 进 `ability_core` 槽（嵌套 tag 校验，实测塞得进去）。
+- **闸门**：新 mixin `MixinCataclysmArmorKey`（dungeon-manager，`@Mixin(remap = false, targets = { Ignitium_Armor, Cursium_Armor, Bloom_Stone_Pauldrons })`，注入 `onKeyPacket(Player, ItemStack, int)` HEAD、cancellable）：没激活 `cataclysm` 就 cancel。**两端都要挡**——三件盔甲的客户端 `inventoryTick` 在 `consumeClick()` 后先发包、再当场调一次 `onKeyPacket`（咒魂靴子的 `setDeltaMovement` 后跳就在那），只拦服务端它照样把人弹出去。客户端读 `ClientAbilityCore.isActive("cataclysm")`、服务端读 `AbilityCore.isActive(player, "cataclysm")`。目标类用字符串 `targets` 点名，不把 73MB 灾变 jar 挂进编译 classpath。
+- **副本归属**：`pool.json` 9 条灾变副本加 `"worldRule": "cataclysm"`（D-135 兜底：空槽进灾变副本自动算灾变能力；进刻文界副本照旧 glyphcast）。结果：主世界要用那 4 件盔甲的键位得戴怪奇之钥；戴法术书就只剩 glyphcast；在灾变副本里空槽 = 灾变。
+- **范围**：只挡键位技能。灾变武器/手甲的右键 `use()` 和 `ancient_spear` 左键没挡，Curios 饰品被动也没挡（用户口径是处理快捷键问题）。
+验证：build exit=0；`dungeon-manager-1.0.0.jar` 710,341 字节 md5 `345e8fed1fab8273e59ec1b1a36d8f56` 已部署实例 mods。带 `-Dmixin.debug.verbose=true` 起主菜单，日志 `Mixing MixinCataclysmArmorKey ... into Bloom_Stone_Pauldrons / Cursium_Armor / Ignitium_Armor`（三处注入成功、无 Critical injection failure）。存档副本 `wrct-test`（`新的世界` 复制 + datapack `wrct`：load → 8 s 后 `curios clear @p ability_core` + `curios replace ability_core 0 @p with cataclysm:strange_key 1`）quickplay：`world rule keys loaded ... {glyphcast:spell_tome=glyphcast, cataclysm:strange_key=cataclysm} (2 key items)`、`ability core synced for TestPlayer -> 'glyphcast'` → 8 s 后 `-> 'cataclysm'`。证据 `mcpack-dev/dungeon-manager/evidence/2026-12-18-cataclysm-world-rule-key.txt`；测试存档已删。
+代价/待验：① 按键行为没进游戏真按（V/C/Y 被吞、戴钥匙后恢复、后跳不再被踢出画面都没目测）；② 启动日志 3 条 WARN「@Mixin target ... is public ... should be specified in value」——用 `targets` 字符串点名所致，无害；③ 客户端激活状态最多 0.5 s 延迟（10 tick 一同步），刚摘下钥匙的半秒内按下去客户端还当已激活；④ 怪奇之钥在灾变结构里本来是开门消耗品，戴着当钥匙时得先摘下来才能用；⑤ `key.cataclysm.ability`（V）空挂键没动；⑥ 灾变武器右键能力仍不要钥匙，要一起挡得挂 `PlayerInteractEvent.RightClickItem`（没做）。
+
+### D-141 村庄袭击副本的军械商改用绿宝石收费（原钢锭）
+状态：`active`（2026-12-18 已改、jar 已部署实例，**未进游戏实测**）
+理由：用户 2026-12-18 定「灾厄袭击副本里面的武器商改用绿宝石收费」。村庄袭击（`village_plains`，D-114）里村民拒绝交易（D-087）拿不到绿宝石兑换，绿宝石只剩两条路：击杀掠夺者 / 唤魔者 0–1 颗（原版 loot_table，`killed_by_player` 条件）+ CTOV 村庄箱子零星出，正好当这一局的通货；原来的 `magistuarmory:steel_ingot` 还得有熔炉把铁锭烧成钢（1 铁锭 → 1 钢锭，blast 40 tick），村庄里不一定找得到炉子。
+定价（我定，可一句话调）：绿宝石数 = 原钢锭数 × 2/3 向上取整——9 条货：steel_shortsword 3、steel_bastardsword 4、steel_claymore 5、steel_zweihander 7、steel_kiteshield 5、steel_concavehalberd 6、steel_heavywarhammer 6、greathelm 6、knight_chestplate 8。没按 `prices.json` 换（表里绿宝石 420 价值 = 6 铁锭，按表换全套只剩 1–2 颗，太便宜）。
+落地：`RaidMerchant.java` 删 `INGOT_ID`（steel_ingot 查找与缺物品判断一起删，绿宝石永远存在）；`Offer` 分量 `ingots` → `emeralds`；`MerchantOffer` 的 `ItemCost` 换成 `Items.EMERALD`；日志改成 `... offers for emeralds`。货单仍写死在类里（9 条、maxUses 9999、经验 0、不加价），没进数据包。
+验证：`build.sh` exit=0（53 个既有警告）；`dungeon-manager-1.0.0.jar` 710,201 字节 md5 `b4ea5387518e52ae0a967d6193b5840a` 已拷入实例 `mods/`（覆盖 `345e8fed…`；中间重编过一次，只因另一会话已占了 D-139/D-140 编号、把注释里的编号改成 D-141）；`zipfile` 核过无 0 字节 class、class 条目数 194 与旧 jar 一致、RaidMerchant.class 字节串里 `steel_ingot` 引用 0 次、`emerald` 2 次。游戏当时开着（javaw），**重启才生效**。
+代价/待验：① 未进游戏看交易界面（9 条货数对不对、非钢锭收绿宝石、买得动）；② 8 颗绿宝石的板甲 ≈ 一整场袭击的绿宝石收入（每只卫道士 / 唤魔者 0–1 颗），偏贵还是合适要实测；③ 绿宝石也能去商店回收（210/颗），买装备等于放弃那笔钱。

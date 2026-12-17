@@ -13,8 +13,12 @@ import org.slf4j.LoggerFactory;
  * Glyphcast Mana — Unified Mana bridge for Drawn Magic (Glyphcast).
  *
  * <p>Adds a Unified Mana source (capacity / regeneration) for Glyphcast players, charges the shared
- * Unified Mana pool when a glyph is drawn (per stroke) and when a spell is cast (per spell), and can
- * block Glyphcast's automatic Spell Tome gift on first login.</p>
+ * Unified Mana pool when a glyph is drawn (per stroke) and when a spell is cast (per spell), gates
+ * casting on wearing the Spell Tome in the {@code ability_core} Curios slot (world-rule key),
+ * blocks Glyphcast's automatic Spell Tome gift on first login, and removes Glyphcast's own
+ * Spell Tome recipe so the tome only comes from a raid.</p>
+ *
+ * <p>The mana bar itself lives in the separate {@code mcpackmanabar} mod.</p>
  */
 @Mod(GlyphcastMana.MODID)
 public final class GlyphcastMana {
@@ -23,10 +27,6 @@ public final class GlyphcastMana {
 
     public GlyphcastMana(IEventBus modBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, GlyphcastManaConfig.SPEC);
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            modContainer.registerConfig(ModConfig.Type.CLIENT, GlyphcastManaClientConfig.SPEC);
-            modBus.addListener(com.mcpack.glyphcastmana.client.ClientManaHud::onRegisterGuiLayers);
-        }
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::registerPayloads);
     }

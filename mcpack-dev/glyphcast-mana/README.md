@@ -8,8 +8,8 @@ shared with any other magic mod you run, with real costs for drawing strokes and
 |---|---|
 | Minecraft | 1.21.1 |
 | Loader | NeoForge 21.1.265+ |
-| Requires | Glyphcast (`glyphcast`) 1.1.0+, Unified Mana (`unifiedmana`) 0.18.2+ |
-| Environment | Client and server (both sides must install the same three jars) |
+| Requires | Glyphcast (`glyphcast`) 1.1.0+, Unified Mana (`unifiedmana`) 0.18.2+, dungeon-manager (`dungeonmanager`, which grants the `ability_core` slot and the world-rule key map) |
+| Environment | Client and server (both sides must install the same four jars) |
 | License | MIT |
 
 ## What it does
@@ -25,8 +25,19 @@ shared with any other magic mod you run, with real costs for drawing strokes and
   If the pool cannot cover a stroke, the drawing is aborted and the action bar says so. The client
   only asks; the server decides and deducts.
 - **Optional keep-away** — Glyphcast gives every player a Spell Tome automatically on first login.
-  Set `tome_gift.block_auto_gift = true` (the default) to suppress that gift. It is still craftable
-  unless you remove Glyphcast's recipe yourself.
+  Set `tome_gift.block_auto_gift = true` (the default) to suppress that gift.
+- **World-rule key gate** — with `gate.require_world_rule_key = true` (the default) Glyphcast spells
+  only work while the `ability_core` Curios slot holds `glyphcast:spell_tome`. The slot, the
+  "is my ability active" lookup (`AbilityCore.isActive(player, "glyphcast")`) and the client sync
+  (`ClientAbilityCore`) all live in **dungeon-manager**; this mod only asks that one boolean. Without
+  the key the client-side input gate (`DrawingGateMixin`) swallows Glyphcast's keys and cancels any
+  drawing (so V / left-click / K don't fire and don't fight other mods for the key), and the server
+  cancels the cast as a fallback. Strokes are not charged either.
+- **Recipe removal** — Glyphcast ships a Spell Tome recipe (book + lapis + glowstone dust). This mod
+  drops `glyphcast:spell_tome` from the recipe map before recipes are built, so it is never
+  craftable, never synced to clients (EMI/REI/JEI show no recipe) and `/reload` cannot bring it
+  back; `data/c/tags/item/hidden_from_recipe_viewers.json` also hides the item from EMI's item index.
+  Glyphcast's jar is untouched.
 
 ## Configuration
 
@@ -66,29 +77,16 @@ values are authoritative for costs):
 [tome_gift]
   # When true, the automatic Spell Tome given to each player on first login is suppressed.
   block_auto_gift = true
+
+[gate]
+  # When true, Glyphcast spells only work while glyphcast:spell_tome is worn in the ability_core slot.
+  require_world_rule_key = true
 ```
 
-## Client HUD (optional replacement bar)
+## Client HUD
 
-`config/glyphcastmana-client.toml`:
-
-```toml
-[hud]
-  # When true, Unified Mana's built-in mana bar is hidden and this mod's slim bar is shown instead.
-  # False restores Unified Mana's bar untouched.
-  replace_unified_bar = true
-  hide_when_full = true
-  hide_when_full_delay_seconds = 3
-  show_numeric_value = true
-  offset_x = 0
-  offset_y = 0
-```
-
-With `replace_unified_bar = true` the mod cancels Unified Mana's own HUD render (client mixin) and
-draws a slim 92×4 bar centred above the vanilla status rows: 1px dark frame, dark track, light-blue
-fill (red at ≤25%, grey when silenced), a 1px gloss, and a `current/max` readout at 0.75× scale on
-the right. It is hidden while the pool is full and unchanged for `hide_when_full_delay_seconds`, and
-reappears as soon as mana is spent. No textures — plain `GuiGraphics.fill` only.
+The replacement mana bar moved to its own mod, **mcpackmanabar** (`mcpack-dev/mana-bar/`), so any
+addon that feeds Unified Mana shares one bar. See that mod's README for `config/mcpackmanabar-client.toml`.
 
 ## How it hooks in (for maintainers)
 
@@ -102,7 +100,15 @@ reappears as soon as mana is spent. No textures — plain `GuiGraphics.fill` onl
   `mana_denied` when it cannot pay. On denial the client calls Glyphcast's package-private
   `DrawingController.cancel()` by reflection (Glyphcast is not modified or repackaged).
 - The Spell Tome gift is suppressed by cancelling `com.glyphcast.item.TomeGift.onLogin`.
-- No assets/items/blocks of its own; only two lang strings and the config.
+- The world-rule key gate is checked at the head of `SpellCaster.handleCast` (before mana is
+  charged): `AbilityCore.isActive(player, "glyphcast")` (dungeon-manager reads the `ability_core`
+  slot and maps the item to an ability id via `data/dungeonmanager/world_rule_keys.json`).
+- Client input gate: `DrawingGateMixin` (client mixin, `glyphcastmana.mixins.json` → `client`)
+  blocks `DrawingController.onClientTickEnd` while `ClientAbilityCore.isActive("glyphcast")` is
+  false: queued clicks are drained and an ongoing drawing is cancelled.
+- The recipe is removed by `RecipeManagerMixin` — `RecipeManager.apply(Map, ResourceManager,
+  ProfilerFiller)` HEAD removes the `glyphcast:spell_tome` entry from the parsed JSON map.
+- No assets/items/blocks of its own; only the config, three lang strings and one item tag.
 
 ## Known limits
 
@@ -130,7 +136,8 @@ directly, same as the other mcpack mods):
 
 Dependencies are not committed. Put these jars in `libs/` (or adjust the paths in `build.sh`):
 `mc-1.21.1-official-client.jar`, `fancymodloader-loader-4.0.45.jar`, `mixin-0.8.5.jar`,
-`slf4j-api-2.0.9.jar`, `brigadier-1.3.10.jar`, `glyphcast-1.1.0.jar`, `unifiedmana-0.18.2.jar`.
+`slf4j-api-2.0.9.jar`, `brigadier-1.3.10.jar`, `glyphcast-1.1.0.jar`, `unifiedmana-0.18.2.jar`,
+`dungeonmanager-1.0.0.jar` (copy the built dungeon-manager jar into `libs/`).
 Output: `build/glyphcastmana-1.0.0.jar`.
 
 ## License

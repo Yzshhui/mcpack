@@ -6,6 +6,8 @@ import com.glyphcast.spell.SpellCaster;
 import com.mcpack.glyphcastmana.ManaBridge;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -53,6 +55,16 @@ public abstract class SpellCasterMixin {
         Spell spell = Spell.byIndex(spellIndex);
         if (spell == null || !GlyphConfig.isEnabled(spell)) {
             // Unknown index or a spell disabled in Glyphcast's config: no cast happens, no charge.
+            return;
+        }
+        if (!ManaBridge.gateAllows(player)) {
+            // 世界规则之钥门（D-129）：能力核心槽里不是本世界的钥匙（或空着），服务端兜底取消；
+            // 正常情况客户端输入门已经拦掉了，这句文案只是在改包 / 不同步时兜底。
+            player.displayClientMessage(
+                    Component.translatable("gui.dungeonmanager.ability_locked")
+                            .withStyle(ChatFormatting.RED),
+                    true);
+            ci.cancel();
             return;
         }
         if (!ManaBridge.chargeCast(player, spell)) {

@@ -830,6 +830,7 @@
     "entryTime": -1,
     "holdTime": -1,
     "kind": "overworld",
+    "hostileGolems": true,
     "requirements": [
       {
         "kind": "KILL",
@@ -848,6 +849,7 @@
     "holdTime": -1,
     "kind": "overworld",
     "extraGolems": 3,
+    "hostileGolems": true,
     "requirements": [
       {
         "kind": "SUBMIT",
@@ -872,7 +874,8 @@
         "target": "cataclysm:ancient_remnant",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "frosted_prison",
@@ -890,7 +893,8 @@
         "target": "cataclysm:maledictus",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "acropolis",
@@ -908,7 +912,8 @@
         "target": "cataclysm:scylla",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "sunken_city",
@@ -926,7 +931,8 @@
         "target": "cataclysm:the_leviathan",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "ancient_factory",
@@ -944,7 +950,8 @@
         "target": "cataclysm:the_harbinger",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "amethyst_nest",
@@ -962,7 +969,8 @@
         "target": "cataclysm:amethyst_crab",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "burning_arena",
@@ -980,7 +988,8 @@
         "target": "cataclysm:ignis",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "soul_black_smith",
@@ -998,7 +1007,8 @@
         "target": "cataclysm:netherite_monstrosity",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "ruined_citadel",
@@ -1016,7 +1026,8 @@
         "target": "cataclysm:ender_guardian",
         "count": 1
       }
-    ]
+    ],
+    "worldRule": "cataclysm"
   },
   {
     "id": "nether_fortress",

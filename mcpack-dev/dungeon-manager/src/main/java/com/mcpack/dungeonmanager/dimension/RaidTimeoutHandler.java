@@ -65,6 +65,8 @@ public final class RaidTimeoutHandler {
         RaidDown.tick(server);
         // 准备期（D-035）也每 tick 推进：分片 locate 的节奏和 5 秒倒计时都靠它
         RaidPreparation.tick(server);
+        // 村庄袭击副本的骑士 NPC（D-127）：到点开口、走开、消失
+        RaidKnight.tick(server);
         int now = server.getTickCount();
         if (now % CHECK_INTERVAL != 0) {
             return;
@@ -92,10 +94,14 @@ public final class RaidTimeoutHandler {
             return;
         }
 
-        // 铁傀儡默认敌对（D-083）：副本里没有村庄声望这套逻辑，原版铁傀儡是中立——这里每秒给它拉仇恨
-        angerIronGolems(level, players);
-        // 村庄袭击副本（D-109）：触发 / 检查原版 Raid 结束没
-        RaidAssault.tick(level);
+        // 铁傀儡默认敌对（D-085 / D-128）：副本里没有村庄声望这套逻辑，原版铁傀儡是中立——
+        // 只有 pool.json 里开了 hostileGolems 的副本（修道院 / 旅商营地）才每秒拉仇恨，别的副本不碰
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec != null && spec.hostileGolems()) {
+            angerIronGolems(level, players);
+        }
+        // 村庄袭击副本（D-109 / D-127）：到点触发、检查原版 Raid 结束没（没起来会自己重试）
+        RaidAssault.tick(level, now);
 
         for (ServerPlayer player : players) {
             // 阵亡观战中的队友（spectator）不参与越界/扣血判定（D-058）
@@ -114,13 +120,13 @@ public final class RaidTimeoutHandler {
 
         // D-051：不限时的局（灾变）不设倒计时、不到点处死，只发撤离条件进度
         if (RaidClock.isUnlimited(key)) {
-            showCountdown(key, players, -1);
+            showCountdown(key, players, -1, now);
             return;
         }
 
         int remaining = RaidClock.remaining(key, now);
         if (remaining > 0) {
-            showCountdown(key, players, remaining);
+            showCountdown(key, players, remaining, now);
             return;
         }
 
@@ -268,7 +274,7 @@ public final class RaidTimeoutHandler {
     }
 
     /** 剩余时间 + 撤离条件进度：打包给客户端，画在屏幕左侧竖排（RaidHudRenderer）。 */
-    private static void showCountdown(ResourceKey<Level> key, List<ServerPlayer> players, int remaining) {
+    private static void showCountdown(ResourceKey<Level> key, List<ServerPlayer> players, int remaining, int now) {
         // remaining < 0 = 不限时（D-051），客户端按 -1 显示「不限时」
         int seconds = remaining < 0 ? -1 : (remaining + CHECK_INTERVAL - 1) / CHECK_INTERVAL;
         boolean warning = remaining >= 0 && remaining <= RaidClock.warningTicks(key);
@@ -278,19 +284,34 @@ public final class RaidTimeoutHandler {
             if (spec != null) {
                 for (RaidRequirement req : spec.requirements()) {
                     int have = RaidObjectives.progress(player, req);
-                    lines.add(req.describeComponent(have).copy()
-                            .withStyle(have >= req.count() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+                    net.minecraft.network.chat.MutableComponent line = req.describeComponent(have).copy();
+                    // 村庄袭击副本（D-127）：袭击还没开打就显示开打倒计时（10 分钟），开了才显示「袭击结束 0/1」
+                    if (req.kind() == RaidRequirement.Kind.RAID_ENDED && have < req.count()
+                            && !RaidAssault.hasStarted(key)) {
+                        int left = RaidAssault.secondsUntil(key, now);
+                        line = left > 0
+                                ? Component.translatable("gui.dungeonmanager.assault_countdown", mmss(left))
+                                : Component.translatable("gui.dungeonmanager.assault_imminent");
+                    }
+                    lines.add(line.withStyle(have >= req.count() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
                 }
             }
             PacketDistributor.sendToPlayer(player, new RaidHudPayload(seconds, warning, lines));
         }
     }
 
+    /** 秒数 → 「M:SS」。 */
+    private static String mmss(int seconds) {
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
     /** 铁傀儡够得着的距离（格）：这个范围内有活人才拉仇恨，不跨半张地图追。 */
     private static final double GOLEM_AGGRO_RANGE = 48.0;
 
     /**
-     * 铁傀儡默认敌对（D-083）：副本维度里没有村庄声望这套逻辑，原版铁傀儡是中立。
+     * 铁傀儡敌对玩家（D-085 / D-128）：副本维度里没有村庄声望这套逻辑，原版铁傀儡是中立。
+     * 只对 pool.json 里 {@code hostileGolems=true} 的副本生效（修道院 / 旅商营地），
+     * 其它副本（例如村庄袭击里的自然铁傀儡）不碰。
      * 每秒给够得着的铁傀儡钉一个最近的活人玩家当目标——{@code setTarget} 之后它每 tick 的
      * {@code updatePersistentAnger} 会把中立怪的仇恨目标记成该玩家（目标是在场玩家时仇恨计时
      * 不递减），失去目标后下一轮这里再补。观战/阵亡的队友不算目标。
@@ -332,5 +353,6 @@ public final class RaidTimeoutHandler {
         OUTSIDE_SECONDS.clear();
         RaidBoundary.reset();
         RaidAssault.reset();
+        RaidKnight.reset();
     }
 }

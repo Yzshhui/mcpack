@@ -6,7 +6,7 @@
   "item.dungeonmanager.raid_remote": "Extraction Remote",
   "item.dungeonmanager.pair_link": "Link Stone",
   "item.dungeonmanager.soul_lantern": "Soul Lantern",
-  "item.dungeonmanager.soul_lantern.tooltip": "The star lights up while a teammate is down · arrow points to their grave while held · right-click within 10 blocks of the grave to send the star and revive them",
+  "item.dungeonmanager.soul_lantern.tooltip": "The star lights up while a teammate is down · sparks drift toward their grave while held · right-click within 10 blocks of the grave to send the star and revive them",
   "item.dungeonmanager.soul_lantern.spent": "The star is gone · this lantern is spent",
   "item.dungeonmanager.insurance_case": "Insurance Case",
   "item.dungeonmanager.insurance_case.tooltip": "The stack in your other hand · leaves the raid at once and reaches you once you are back in the overworld (no backpacks or filled containers)",
@@ -128,5 +128,12 @@
   "item.dungeonmanager.music_box.tooltip": "Wear it in a charm slot — plays while you walk and stops when you stand still",
   "subtitles.dungeonmanager.trinket_music": "Music box plays",
   "gui.dungeonmanager.raid.village_plains": "Plains Village",
-  "entity.dungeonmanager.quartermaster": "Quartermaster"
+  "entity.dungeonmanager.quartermaster": "Quartermaster",
+  "entity.dungeonmanager.knight": "Knight",
+  "message.dungeonmanager.knight": "Knight: You are finally here. Quick — the assault is almost upon us and we cannot spare anyone. This village is yours.",
+  "message.dungeonmanager.knight_reward": "Knight: The assault has passed for now, but things do not look good — they will come again. Take this diamond.",
+  "gui.dungeonmanager.assault_countdown": "Assault arrives in %s",
+  "gui.dungeonmanager.assault_imminent": "Assault imminent",
+  "curios.identifier.ability_core": "Ability Core",
+  "gui.dungeonmanager.ability_locked": "No world-rule key equipped · ability locked"
 }

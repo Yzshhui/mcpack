@@ -38,6 +38,7 @@ public final class GlyphcastManaConfig {
     public static final ModConfigSpec.DoubleValue REGEN_PER_SECOND;
     public static final ModConfigSpec.DoubleValue STROKE_COST;
     public static final ModConfigSpec.BooleanValue BLOCK_AUTO_TOME_GIFT;
+    public static final ModConfigSpec.BooleanValue REQUIRE_WORLD_RULE_KEY;
     private static final Map<String, ModConfigSpec.DoubleValue> CAST_COSTS;
     public static final ModConfigSpec SPEC;
 
@@ -77,6 +78,13 @@ public final class GlyphcastManaConfig {
         BLOCK_AUTO_TOME_GIFT = builder
                 .comment("When true, the automatic Spell Tome given to each player on first login is suppressed.")
                 .define("block_auto_gift", true);
+        builder.pop();
+
+        builder.comment("World-rule key gate: abilities are unlocked by dungeon-manager's ability_core Curios slot (world_rule_keys.json maps items to ability ids).")
+                .push("gate");
+        REQUIRE_WORLD_RULE_KEY = builder
+                .comment("When true, Glyphcast spells only work while the ability_core slot holds Glyphcast's world-rule key (glyphcast:spell_tome).")
+                .define("require_world_rule_key", true);
         builder.pop();
 
         SPEC = builder.build();

@@ -1,14 +1,15 @@
-package com.mcpack.glyphcastmana;
+package com.mcpack.manabar;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Client config ({@code config/glyphcastmana-client.toml}): the optional replacement mana bar.
+ * Client config ({@code config/mcpackmanabar-client.toml}): the replacement mana bar.
  *
- * <p>When {@code hud.replace_unified_bar} is true, Unified Mana's own HUD layer is suppressed and this
- * mod draws a slim mana bar instead. Setting it to false restores Unified Mana's bar untouched.</p>
+ * <p>When {@code hud.replace_unified_bar} is true, Unified Mana's own HUD layer is suppressed and
+ * this mod draws a slim mana bar instead. Setting it to false restores Unified Mana's bar
+ * untouched (and this mod draws nothing).</p>
  */
-public final class GlyphcastManaClientConfig {
+public final class ManabarClientConfig {
     public static final ModConfigSpec.BooleanValue REPLACE_UNIFIED_BAR;
     public static final ModConfigSpec.BooleanValue HIDE_WHEN_FULL;
     public static final ModConfigSpec.IntValue HIDE_WHEN_FULL_DELAY_SECONDS;
@@ -45,6 +46,6 @@ public final class GlyphcastManaClientConfig {
         SPEC = builder.build();
     }
 
-    private GlyphcastManaClientConfig() {
+    private ManabarClientConfig() {
     }
 }

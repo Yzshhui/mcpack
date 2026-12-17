@@ -1,0 +1,20 @@
+2026-12-18 灾变世界规则之钥（D-140）验证 — 日志摘录
+jar: dungeon-manager-1.0.0.jar 710,341 B md5 345e8fed1fab8273e59ec1b1a36d8f56（已装实例 mods/）
+
+[1] mixin 注入（启动带 -Dmixin.debug.verbose=true，只是普通启动，进主菜单）
+[01:58:15.662] [mixin/] @Mixin target com.github.L_Ender.cataclysm.items.Ignitium_Armor is public in dungeonmanager.mixins.json:MixinCataclysmArmorKey ... should be specified in value
+[01:58:15.663] [mixin/] @Mixin target com.github.L_Ender.cataclysm.items.Cursium_Armor ...
+[01:58:15.664] [mixin/] @Mixin target com.github.L_Ender.cataclysm.items.Bloom_Stone_Pauldrons ...
+[01:58:34.633] [mixin/] Mixing MixinCataclysmArmorKey from dungeonmanager.mixins.json into com.github.L_Ender.cataclysm.items.Bloom_Stone_Pauldrons
+[01:58:34.654] [mixin/] Mixing MixinCataclysmArmorKey from dungeonmanager.mixins.json into com.github.L_Ender.cataclysm.items.Cursium_Armor
+[01:58:34.660] [mixin/] Mixing MixinCataclysmArmorKey from dungeonmanager.mixins.json into com.github.L_Ender.cataclysm.items.Ignitium_Armor
+
+[2] 存档副本 wrct-test（`新的世界` 复制 + datapack wrct：tags/function/load -> start 里 schedule wrct:equip 8s）
+    wrct:equip = `curios clear @p ability_core` / `curios replace ability_core 0 @p with cataclysm:strange_key 1`
+    quickplay：MC_GAME_EXTRA="--quickPlaySingleplayer wrct-test"
+[02:02:49.959] [dungeonmanager] world rule keys loaded from pack 'mod/dungeonmanager': {glyphcast:spell_tome=glyphcast, cataclysm:strange_key=cataclysm} (2 key items)
+[02:02:58.150] [dungeonmanager] world rule keys loaded from pack 'mod/dungeonmanager': {glyphcast:spell_tome=glyphcast, cataclysm:strange_key=cataclysm} (2 key items)
+[02:03:01.266] [dungeonmanager] ability core synced for TestPlayer -> 'glyphcast'      <- 原槽里那份法术书
+[02:03:08.768] [dungeonmanager] ability core synced for TestPlayer -> 'cataclysm'     <- 8 s 后换成 cataclysm:strange_key（槽 validator 收下）
+
+（测试存档 wrct-test 已删；原存档 新的世界 未动。按键行为画面未目测。）

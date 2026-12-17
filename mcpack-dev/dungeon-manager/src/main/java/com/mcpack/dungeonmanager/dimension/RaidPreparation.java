@@ -471,13 +471,17 @@ public final class RaidPreparation {
             DungeonManager.LOGGER.info("[dungeonmanager] spawned {} extra iron golem(s) for {} around pod {}",
                     spawned, activeSpec.id(), prep.spawn);
         }
-        // D-114：村庄袭击副本的军械商（普通村民 + 名字，放在村子中心；以钢锭换 Epic Knights 装备）
+        // D-114 / D-127：村庄袭击副本——军械商放在村子中心（钢锭换 Epic Knights 装备），
+        // 撤离舱里放个骑士交代一句，10 分钟后袭击才开打
         if (RaidAssault.hasAssault(activeSpec)) {
             RaidMerchant.spawn(raid, prep.placement.areaX(), prep.placement.areaZ());
             int cx = prep.placement.areaX();
             int cz = prep.placement.areaZ();
             RaidAssault.arm(raid.dimension(),
-                    new BlockPos(cx, raid.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz));
+                    new BlockPos(cx, raid.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz), now);
+            if (!players.isEmpty()) {
+                RaidKnight.spawn(raid, players.get(0));
+            }
         }
         // 时间安排（2026-12-14 用户定）：进本先设成黄昏，之后时间正常往前走，涨到午夜钉住
         if (activeSpec.locksTime()) {

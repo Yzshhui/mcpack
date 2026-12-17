@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "dungeonmanager:soul_lantern",
+    "minecraft:lantern",
+    "minecraft:soul_lantern"
+  ]
+}

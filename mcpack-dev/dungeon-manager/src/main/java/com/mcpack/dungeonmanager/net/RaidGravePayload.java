@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * 墓碑坐标（D-072）：只发给手里拿着复活图腾的玩家。
- * 客户端据此在自己的前方画一个 3D 箭头指过去；present=false 表示这个维度没有人在等救（清掉箭头）。
+ * 客户端据此从身前飘星屑指向墓碑（D-120）；present=false 表示这个维度没有人在等救（清掉指引）。
  */
 public record RaidGravePayload(boolean present, int x, int y, int z) implements CustomPacketPayload {
 

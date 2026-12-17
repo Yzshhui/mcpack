@@ -6,7 +6,7 @@
   "item.dungeonmanager.raid_remote": "撤离遥控器",
   "item.dungeonmanager.pair_link": "连结石",
   "item.dungeonmanager.soul_lantern": "引魂灯",
-  "item.dungeonmanager.soul_lantern.tooltip": "队友阵亡时灯里的星会亮起 · 手持时前方箭头指向墓碑 · 墓碑 10 格内右键，星飞向墓碑救起队友",
+  "item.dungeonmanager.soul_lantern.tooltip": "队友阵亡时灯里的星会亮起 · 手持时前方星屑飘向墓碑 · 墓碑 10 格内右键，星飞向墓碑救起队友",
   "item.dungeonmanager.soul_lantern.spent": "星已熄灭 · 这盏灯作废了",
   "item.dungeonmanager.insurance_case": "保险匣",
   "item.dungeonmanager.insurance_case.tooltip": "另一只手里拿着的那一组 · 使用后立刻送出副本，回到主世界时到手（背包和装着东西的容器不收）",
@@ -128,5 +128,12 @@
   "item.dungeonmanager.music_box.tooltip": "护符栏佩戴 · 走动时响起，站住就停 · 走得越快调越高",
   "subtitles.dungeonmanager.trinket_music": "八音盒响起",
   "gui.dungeonmanager.raid.village_plains": "平原村庄",
-  "entity.dungeonmanager.quartermaster": "军械商"
+  "entity.dungeonmanager.quartermaster": "军械商",
+  "entity.dungeonmanager.knight": "骑士",
+  "message.dungeonmanager.knight": "骑士：你终于来了，快点，袭击快要到了，我们腾不出人手，这个村庄交给你了",
+  "message.dungeonmanager.knight_reward": "骑士：袭击暂时退了，可情况不乐观——他们还会再来。这颗钻石你拿着。",
+  "gui.dungeonmanager.assault_countdown": "袭击将至 %s",
+  "gui.dungeonmanager.assault_imminent": "袭击将至",
+  "curios.identifier.ability_core": "能力核心",
+  "gui.dungeonmanager.ability_locked": "没有装备世界规则之钥 · 能力未解锁"
 }

@@ -1,6 +1,7 @@
 package com.mcpack.dungeonmanager.dimension;
 
 import com.mcpack.dungeonmanager.DungeonManager;
+import com.mcpack.dungeonmanager.net.RaidEmergePayload;
 import com.mcpack.dungeonmanager.net.RaidGravePayload;
 import com.mcpack.dungeonmanager.net.RaidSoulFlightPayload;
 import java.util.ArrayList;
@@ -36,12 +37,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *   <li>不用道具：在墓碑 {@value #REVIVE_RANGE} 格内<b>持续右键墓碑</b>，读满 {@value #REVIVE_TICKS} tick（5 秒）
  *       救起、回 {@value #REVIVED_HEALTH} 点血（3 心）；停下右键超过 {@value #REVIVE_IDLE_TICKS} tick 就中断重来；</li>
  *   <li>手持引魂灯：墓碑 {@value #TOKEN_RANGE} 格内右键一下 → 灯里的星飞向墓碑（客户端视觉），
- *       {@value #SOUL_FLIGHT_TICKS} tick 后落地满血救起；耐久 1，用后星消失、灯作废；范围内没有墓碑时右键什么都不发生
+ *       {@value #SOUL_FLIGHT_TICKS} tick 后落地，再吃 {@value #EMERGE_TICKS} tick 的「粒子汇成人形」（D-123：
+ *       这 1 秒里人还是观战、没实体不被怪盯），汇完才满血救起；耐久 1，用后星消失、灯作废；范围内没有墓碑时右键什么都不发生
  *       （{@link #reviveWithSoulLantern}）。</li>
  * </ul>
  *
  * <p>手持引魂灯的人每 10 tick 收到一次墓碑的坐标（{@link RaidGravePayload}），
- * 客户端在视野前方画一个 3D 箭头指过去，并把灯里的星点亮（ItemColor 按这个状态染色）。</p>
+ * 客户端从身前飘出金色星屑指向墓碑（D-120，粒子指引），并把灯里的星点亮（ItemColor 按这个状态染色）。</p>
  *
  * <p>没救回来（维度里再没有活着的队友 / 到点 / 维度被拆）→ {@link #fail} 走真死：
  * 切回生存、用「迷失」伤害源处死，正常掉落、正常死亡屏（D-023 零容错，没被救就是全损）。</p>
@@ -62,8 +64,10 @@ public final class RaidDown {
     private static final float REVIVED_HEALTH = 6.0F;
     /** 墓碑坐标多久同步一次给手持引魂灯的人（tick）。 */
     private static final int GRAVE_SYNC_INTERVAL = 10;
-    /** 引魂灯的星飞到墓碑要多久（tick，12 = 0.6 秒；飞到才救起）。 */
-    private static final int SOUL_FLIGHT_TICKS = 12;
+    /** 引魂灯的星飞到墓碑要多久（tick，40 = 2 秒；飞到才进入汇人形阶段。D-120 从 12 放慢）。 */
+    private static final int SOUL_FLIGHT_TICKS = 40;
+    /** 星落地后粒子汇成人形要多久（tick，20 = 1 秒，D-123）：这秒里目标还是观战（没实体、不掉血、不被怪盯），汇完才救起。 */
+    private static final int EMERGE_TICKS = 20;
 
     private static final class Downed {
         final ResourceKey<Level> key;
@@ -119,6 +123,26 @@ public final class RaidDown {
 
     /** 阵亡者 → 在飞的星。 */
     private static final Map<UUID, PendingFlight> FLIGHTS = new ConcurrentHashMap<>();
+
+    /** 星落地后粒子在落点汇成人形（D-123）：这秒里目标还是观战，汇完才 {@link #revive}。 */
+    private static final class PendingEmerge {
+        final UUID targetId;
+        final ResourceKey<Level> key;
+        final UUID rescuerId;
+        final float health;
+        int ticksLeft;
+
+        PendingEmerge(UUID targetId, ResourceKey<Level> key, UUID rescuerId, float health, int ticksLeft) {
+            this.targetId = targetId;
+            this.key = key;
+            this.rescuerId = rescuerId;
+            this.health = health;
+            this.ticksLeft = ticksLeft;
+        }
+    }
+
+    /** 阵亡者 → 正在汇人形（观战还没变成生存）。 */
+    private static final Map<UUID, PendingEmerge> EMERGES = new ConcurrentHashMap<>();
 
     private RaidDown() {
     }
@@ -348,7 +372,7 @@ public final class RaidDown {
 
     /** 每 tick 推进（RaidTimeoutHandler.onServerTick 调）。 */
     public static void tick(MinecraftServer server) {
-        if (DOWNED.isEmpty() && CHANNELS.isEmpty() && FLIGHTS.isEmpty()) {
+        if (DOWNED.isEmpty() && CHANNELS.isEmpty() && FLIGHTS.isEmpty() && EMERGES.isEmpty()) {
             RaidPair.tick(server);
             return;
         }
@@ -407,7 +431,7 @@ public final class RaidDown {
                 revive(rescuer, down, REVIVED_HEALTH);
             }
         }
-        // 2b) 引魂灯之星飞行（D-089）：飞到墓碑才救起
+        // 2b) 引魂灯之星飞行（D-089）：飞到墓碑不直接救起——先进汇人形阶段（D-123，见 2c）
         for (Map.Entry<UUID, PendingFlight> e : Map.copyOf(FLIGHTS).entrySet()) {
             PendingFlight f = e.getValue();
             if (--f.ticksLeft > 0) {
@@ -419,10 +443,32 @@ public final class RaidDown {
             if (d == null || target == null || !d.key.equals(f.key)) {
                 continue;
             }
-            ServerPlayer rescuer = server.getPlayerList().getPlayer(f.rescuerId);
-            revive(rescuer, target, f.health);
+            // 这一秒里目标仍是观战 = 没有实体、不掉血、不被怪当目标；先在格子落点发粒子汇人形
+            ServerLevel raidLevel = server.getLevel(f.key);
+            if (raidLevel != null) {
+                RaidEmergePayload packet = new RaidEmergePayload(d.pos.x, d.pos.y, d.pos.z, EMERGE_TICKS);
+                for (ServerPlayer p : raidLevel.players()) {
+                    PacketDistributor.sendToPlayer(p, packet);
+                }
+            }
+            EMERGES.put(f.targetId, new PendingEmerge(f.targetId, f.key, f.rescuerId, f.health, EMERGE_TICKS));
         }
-        // 3) 墓碑坐标同步给手持引魂灯的人（客户端画方向箭头 + 星亮起）
+        // 2c) 粒子汇成人形（D-123）：倒计时到 0 才真正救起（切成生存 = 有实体、能被打了）
+        for (Map.Entry<UUID, PendingEmerge> e : Map.copyOf(EMERGES).entrySet()) {
+            PendingEmerge em = e.getValue();
+            if (--em.ticksLeft > 0) {
+                continue;
+            }
+            EMERGES.remove(e.getKey(), em);
+            Downed d = DOWNED.get(em.targetId);
+            ServerPlayer target = server.getPlayerList().getPlayer(em.targetId);
+            if (d == null || target == null || !d.key.equals(em.key)) {
+                continue;
+            }
+            ServerPlayer rescuer = server.getPlayerList().getPlayer(em.rescuerId);
+            revive(rescuer, target, em.health);
+        }
+        // 3) 墓碑坐标同步给手持引魂灯的人（客户端粒子指引 + 星亮起）
         if (server.getTickCount() % GRAVE_SYNC_INTERVAL == 0) {
             broadcastGraves(server);
         }

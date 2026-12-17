@@ -7,7 +7,7 @@ modId = "glyphcastmana"
 version = "1.0.0"
 displayName = "Glyphcast Mana"
 authors = "mcpack"
-description = '''Unified Mana bridge for Glyphcast (Drawn Magic): contributes a shared mana pool source, charges mana for drawing strokes and for casting spells, and can block the automatic Spell Tome gift.'''
+description = '''Unified Mana bridge for Glyphcast (Drawn Magic): a shared mana pool source, mana costs for drawing strokes and casting spells, a world-rule key gate (wear the Spell Tome in the ability_core Curios slot to cast), blocks the automatic Spell Tome gift, and removes Glyphcast's own Spell Tome recipe.'''
 
 [[mixins]]
 config = "glyphcastmana.mixins.json"
@@ -37,5 +37,12 @@ side = "BOTH"
 modId = "unifiedmana"
 type = "required"
 versionRange = "[0.18.2,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.glyphcastmana]]
+modId = "dungeonmanager"
+type = "required"
+versionRange = "[1.0.0,)"
 ordering = "AFTER"
 side = "BOTH"

@@ -78,6 +78,8 @@ public final class ServerEvents {
     /** 调试用：世界加载后 5 秒跑一次结构生成探测。 */
     @SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        // 能力核心同步（D-129）：每 10 tick 一次，激活的能力变了才发包
+        com.mcpack.dungeonmanager.worldrule.AbilityCore.tick(event.getServer());
         if (probeDelayTicks < 0) {
             return;
         }
@@ -229,6 +231,7 @@ public final class ServerEvents {
         RaidStats.reset();
         MinecraftServer server = event.getServer();
         com.mcpack.dungeonmanager.raid.RaidPoolLoader.load(server.getResourceManager());
+        com.mcpack.dungeonmanager.worldrule.WorldRuleKeys.load(server.getResourceManager());
         purgePersistedRaidLevels(server);
 
         String probeMode = System.getProperty("dungeonmanager.probe", "false");

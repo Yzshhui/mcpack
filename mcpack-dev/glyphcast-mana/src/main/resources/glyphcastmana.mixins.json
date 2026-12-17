@@ -5,10 +5,11 @@
   "minVersion": "0.8",
   "mixins": [
     "SpellCasterMixin",
-    "TomeGiftMixin"
+    "TomeGiftMixin",
+    "RecipeManagerMixin"
   ],
   "client": [
-    "ManaHudLayerMixin"
+    "DrawingGateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

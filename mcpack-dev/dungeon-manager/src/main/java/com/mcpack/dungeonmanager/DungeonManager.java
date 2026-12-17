@@ -102,7 +102,7 @@ public final class DungeonManager {
     public static final DeferredItem<Item> INSURANCE_CASE =
             ITEMS.registerItem("insurance_case", com.mcpack.dungeonmanager.item.InsuranceCaseItem::new);
 
-    /** 引魂灯（D-089 / D-091）：商店售卖。队友阵亡时灯里的星亮起（客户端染色）；手持时箭头指向墓碑；
+    /** 引魂灯（D-089 / D-091）：商店售卖。队友阵亡时灯里的星亮起（客户端染色）；手持时身前星屑飘向墓碑（D-120）；
      *  墓碑 10 格内右键，星飞向墓碑、落地满血救起队友；耐久 1，用后星消失（切 spent 模型）、道具作废（不消失）。 */
     public static final DeferredItem<Item> SOUL_LANTERN = ITEMS.registerItem("soul_lantern", SoulLanternItem::new,
             new Item.Properties().durability(1));
@@ -143,6 +143,8 @@ public final class DungeonManager {
         // 数值真源在数据包（data/dungeonmanager/raid/pool.json）：构造时先把 jar 自带的读进来，
         // 服务端资源重载（首启 / /reload）再由下面的 listener 从资源栈里读覆盖。
         com.mcpack.dungeonmanager.raid.RaidPoolLoader.loadBundled();
+        // 世界规则之钥表（D-129）：表里是物品 → 能力，必须等 item 注册表 freeze 之后再读（服务端资源重载时读），
+        // 构造期读会拿到全是 AIR 的空表。
         // /reload 热更入口：NeoForge 的 AddReloadListenerEvent（游戏总线）在每次服务端资源重载时发，
         // 挂一个 ResourceManagerReloadListener 就能从资源栈里重读数据包覆盖，不用 mixin 进 reloadResources。
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(DungeonManager::onAddReloadListener);
@@ -169,7 +171,7 @@ public final class DungeonManager {
                 com.mcpack.dungeonmanager.net.RaidAnnouncePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.mcpack.dungeonmanager.client.ClientRaidHud.acceptAnnounce(payload)));
-        // 墓碑方向箭头（D-072 / D-089）：手持引魂灯时服务端下发墓碑坐标，客户端画箭头 + 灯里的星亮起
+        // 墓碑方向指引（D-072 / D-089；D-120 改粒子）：手持引魂灯时服务端下发墓碑坐标，客户端飘星屑指引 + 灯里的星亮起
         registrar.playToClient(
                 com.mcpack.dungeonmanager.net.RaidGravePayload.TYPE,
                 com.mcpack.dungeonmanager.net.RaidGravePayload.STREAM_CODEC,
@@ -181,6 +183,12 @@ public final class DungeonManager {
                 com.mcpack.dungeonmanager.net.RaidSoulFlightPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.mcpack.dungeonmanager.client.ClientSoulFlight.accept(payload)));
+        // 粒子汇成人形（D-123）：星落地后一发给维度里所有人，客户端在落点把光点汇成人形，汇完服务端才把人切成生存
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.RaidEmergePayload.TYPE,
+                com.mcpack.dungeonmanager.net.RaidEmergePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientEmerge.accept(payload)));
         // 走调八音盒（D-093）：佩戴者附近每 3 tick 一包，客户端自己起循环音轨
         registrar.playToClient(
                 com.mcpack.dungeonmanager.net.TrinketMusicPayload.TYPE,
@@ -202,6 +210,12 @@ public final class DungeonManager {
                         com.mcpack.dungeonmanager.dimension.RaidPair.reject(player);
                     }
                 }));
+        // 能力核心激活世界同步（D-129）：激活的能力变了 / 首次登录才发一包，客户端拿去挡输入层
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.AbilityCorePayload.TYPE,
+                com.mcpack.dungeonmanager.net.AbilityCorePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientAbilityCore.accept(payload)));
     }
 
 
@@ -212,6 +226,11 @@ public final class DungeonManager {
                 com.mcpack.dungeonmanager.raid.RaidPoolLoader.load(rm);
             } catch (Throwable t) {
                 LOGGER.error("[dungeonmanager] failed to reload raid pool on resource reload", t);
+            }
+            try {
+                com.mcpack.dungeonmanager.worldrule.WorldRuleKeys.load(rm);
+            } catch (Throwable t) {
+                LOGGER.error("[dungeonmanager] failed to reload world rule keys on resource reload", t);
             }
         });
     }

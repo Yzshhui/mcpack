@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "mcpackmanabar"
+version = "1.0.0"
+displayName = "Mcpack Mana Bar"
+authors = "mcpack"
+description = '''Standalone replacement for Unified Mana's HUD bar. Client-side only; reads the shared Unified Mana pool, so any mod or addon feeding it gets the same slim bar.'''
+
+[[mixins]]
+config = "mcpackmanabar.mixins.json"
+
+[[dependencies.mcpackmanabar]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.mcpackmanabar]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.mcpackmanabar]]
+modId = "unifiedmana"
+type = "required"
+versionRange = "[0.18.2,)"
+ordering = "AFTER"
+side = "CLIENT"

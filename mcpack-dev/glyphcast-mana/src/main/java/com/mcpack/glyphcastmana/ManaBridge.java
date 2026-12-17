@@ -80,6 +80,15 @@ public final class ManaBridge {
         return false;
     }
 
+    /** 能力 id：对应 dungeon-manager 的 data/dungeonmanager/world_rule_keys.json 里的 key。 */
+    public static final String ABILITY_ID = "glyphcast";
+
+    /** 世界规则之钥门（D-129）：统一由 dungeon-manager 的 ability_core 槽判定，这里只问一句布尔。 */
+    public static boolean gateAllows(ServerPlayer player) {
+        return !GlyphcastManaConfig.REQUIRE_WORLD_RULE_KEY.get()
+                || com.mcpack.dungeonmanager.worldrule.AbilityCore.isActive(player, ABILITY_ID);
+    }
+
     /**
      * Charges the cost of starting a new drawing stroke. When the pool cannot cover it, the client
      * is told to abort the current drawing.
@@ -87,6 +96,10 @@ public final class ManaBridge {
     public static void chargeStroke(ServerPlayer player) {
         double cost = GlyphcastManaConfig.STROKE_COST.get();
         if (cost <= 0.0 || !player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        if (!gateAllows(player)) {
+            // Ability locked (no world-rule key worn): don't burn mana on strokes that can't cast.
             return;
         }
         if (UnifiedManaAPI.tryConsume(player, cost, SOURCE_ID)) {

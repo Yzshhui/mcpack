@@ -1,0 +1,23 @@
+== 2026-12-17 knight + assault flow (knight_test copy, -Ddungeonmanager.assaultDelayTicks=300) ==
+[1712月2026 22:59:01.199] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] preparation started for TestPlayer (ctov:medium/village_plains): dimension dungeonmanager:raid_1 in 470 ms
+[1712月2026 22:59:01.235] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] /dungeon test village_plains by TestPlayer -> true (36000 ticks, margin 40)
+[1712月2026 22:59:17.211] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight spawned at BlockPos{x=213, y=-52, z=224} for TestPlayer in dungeonmanager:raid_1 (admNpc=true, added=true, removed=false, reason=null, lookup=true)
+[1712月2026 22:59:17.212] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] TestPlayer entered dungeonmanager:raid_1 (Village Plains / ctov:medium/village_plains) at pod (211.5, -52.0, 224.5), clock started (36000 ticks)
+[1712月2026 22:59:18.284] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight opened dialogue for 1 player(s) in dungeonmanager:raid_1
+[1712月2026 23:00:04.417] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] assault started in dungeonmanager:raid_1 at BlockPos{x=142, y=-58, z=228} (raid id 2)
+[1712月2026 23:00:13.936] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight walking away to 229, -60, 224 in dungeonmanager:raid_1
+[1712月2026 23:00:21.898] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] epic gear: minecraft:pillager equipped in dungeonmanager:raid_1 (#20)
+[1712月2026 23:01:08.167] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] epic gear: minecraft:pillager equipped in dungeonmanager:raid_1 (#30)
+== 2026-12-17 knight intro -> 10-min assault -> reward knight (knight_test copy, -Ddungeonmanager.assaultDelayTicks=200; peace hack at tick 1300 to end raid) ==
+[1712月2026 23:32:01.381] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] preparation started for TestPlayer (ctov:medium/village_plains): dimension dungeonmanager:raid_1 in 326 ms
+[1712月2026 23:32:01.397] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] /dungeon test village_plains by TestPlayer -> true (36000 ticks, margin 40)
+[1712月2026 23:32:14.178] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight spawned (intro) at BlockPos{x=213, y=-52, z=224} for TestPlayer in dungeonmanager:raid_1 (admNpc=true)
+[1712月2026 23:32:14.178] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] TestPlayer entered dungeonmanager:raid_1 (Village Plains / ctov:medium/village_plains) at pod (211.5, -52.0, 224.5), clock started (36000 ticks)
+[1712月2026 23:32:15.431] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight (intro) opened dialogue for 1 player(s) in dungeonmanager:raid_1
+[1712月2026 23:32:35.281] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] assault started in dungeonmanager:raid_1 at BlockPos{x=152, y=-57, z=232} (raid id 2)
+[1712月2026 23:32:53.362] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight (intro) left in dungeonmanager:raid_1
+[1712月2026 23:33:26.404] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] assault in dungeonmanager:raid_1 ended (raid id 2, raiders alive 8, isOver=false, isStopped=true)
+[1712月2026 23:33:26.409] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight spawned (reward) at BlockPos{x=211, y=-52, z=226} for TestPlayer in dungeonmanager:raid_1 (admNpc=true)
+[1712月2026 23:33:26.865] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight reward: gave 1 diamond(s) to TestPlayer
+[1712月2026 23:33:26.877] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight (reward) opened dialogue for 1 player(s) in dungeonmanager:raid_1
+[1712月2026 23:33:55.699] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] knight (reward) left in dungeonmanager:raid_1

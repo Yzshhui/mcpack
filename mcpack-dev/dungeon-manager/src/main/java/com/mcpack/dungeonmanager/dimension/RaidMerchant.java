@@ -29,9 +29,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * 也不会 restock 时把我们的货单刷掉（{@code setOffers} 挂的自定义货单能一直留着，maxUses 9999 当不限量）。
  * 头顶保留自定义名字「军械商」用来认人。</p>
  *
- * <p>交易：货单写死在本类（Epic Knights 的钢制武器 / 盔甲），**以物易物：要钢锭**
- * （{@code magistuarmory:steel_ingot}）——没用经济 mod 的硬币（村民交易界面只认物品，
- * 硬币面值 1 要摆几百枚不现实）。maxUses 给 9999 当不限量，经验 0、不加价。</p>
+ * <p>交易：货单写死在本类（Epic Knights 的钢制武器 / 盔甲），**收绿宝石**
+ * （D-141，2026-12-18 用户改口：原来要 steel_ingot，改收绿宝石——掠夺者 / 唤魔者击杀掉落
+ * 和村庄箱子出的都是绿宝石，村民又拒绝交易（D-087），绿宝石正好当这一局的通货）。
+ * maxUses 给 9999 当不限量，经验 0、不加价。</p>
  *
  * <p>跟 D-087「副本里村民拒绝交易」的关系：商人身上挂了 {@link #TAG}，{@code ServerEvents}
  * 的拦截看到这个 tag 就放行。</p>
@@ -42,35 +43,26 @@ public final class RaidMerchant {
     public static final String TAG = "dungeonmanager:quartermaster";
     /** 名字（lang：entity.dungeonmanager.quartermaster）。 */
     public static final String NAME_KEY = "entity.dungeonmanager.quartermaster";
-    /** 以物易物里的货币物品（不直接依赖 Epic Knights 的类，按 id 查）。 */
-    private static final ResourceLocation INGOT_ID =
-            ResourceLocation.fromNamespaceAndPath("magistuarmory", "steel_ingot");
-
-    /** 一条货：物品 id + 要多少锭。钢锭数按配方里的钢量再往上一丢丢（hilt/手艺算进去），可调。 */
-    private record Offer(String item, int ingots) {
+    /** 一条货：物品 id + 要多少绿宝石。绿宝石数 = 原钢锭数 × 2/3 向上取整（D-141），可调。 */
+    private record Offer(String item, int emeralds) {
     }
 
     private static final List<Offer> GOODS = List.of(
-            new Offer("magistuarmory:steel_shortsword", 4),
-            new Offer("magistuarmory:steel_bastardsword", 6),
-            new Offer("magistuarmory:steel_claymore", 7),
-            new Offer("magistuarmory:steel_zweihander", 10),
-            new Offer("magistuarmory:steel_kiteshield", 7),
-            new Offer("magistuarmory:steel_concavehalberd", 8),
-            new Offer("magistuarmory:steel_heavywarhammer", 8),
-            new Offer("magistuarmory:greathelm", 9),
-            new Offer("magistuarmory:knight_chestplate", 12));
+            new Offer("magistuarmory:steel_shortsword", 3),
+            new Offer("magistuarmory:steel_bastardsword", 4),
+            new Offer("magistuarmory:steel_claymore", 5),
+            new Offer("magistuarmory:steel_zweihander", 7),
+            new Offer("magistuarmory:steel_kiteshield", 5),
+            new Offer("magistuarmory:steel_concavehalberd", 6),
+            new Offer("magistuarmory:steel_heavywarhammer", 6),
+            new Offer("magistuarmory:greathelm", 6),
+            new Offer("magistuarmory:knight_chestplate", 8));
 
     private RaidMerchant() {
     }
 
     /** 在村庄中心 (centerX, centerZ) 附近找个能站人的格子放一个军械商；失败返回 null（不拦流程）。 */
     public static Villager spawn(ServerLevel level, int centerX, int centerZ) {
-        Item ingot = BuiltInRegistries.ITEM.get(INGOT_ID);
-        if (ingot == Items.AIR) {
-            DungeonManager.LOGGER.warn("[dungeonmanager] quartermaster not spawned: item {} missing", INGOT_ID);
-            return null;
-        }
         Villager v = EntityType.VILLAGER.create(level);
         if (v == null) {
             DungeonManager.LOGGER.warn("[dungeonmanager] quartermaster not spawned: Villager.create returned null");
@@ -94,11 +86,11 @@ public final class RaidMerchant {
                 DungeonManager.LOGGER.warn("[dungeonmanager] quartermaster skips missing item {}", o.item());
                 continue;
             }
-            offers.add(new MerchantOffer(new ItemCost(ingot, o.ingots()), new ItemStack(item), 9999, 0, 0.0F));
+            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, o.emeralds()), new ItemStack(item), 9999, 0, 0.0F));
         }
         v.setOffers(offers);
         level.addFreshEntity(v);
-        DungeonManager.LOGGER.info("[dungeonmanager] quartermaster spawned at {} ({} offers for steel ingots)",
+        DungeonManager.LOGGER.info("[dungeonmanager] quartermaster spawned at {} ({} offers for emeralds)",
                 spot, offers.size());
         return v;
     }

@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    "dungeonmanager:soul_lantern"
+    "#dungeonmanager:world_rule_key"
   ]
 }

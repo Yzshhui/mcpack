@@ -4,7 +4,7 @@ import com.mcpack.dungeonmanager.net.RaidGravePayload;
 
 /**
  * 客户端侧记住墓碑坐标（D-072）：服务端每 10 tick 发给手持复活图腾的人。
- * 超过 {@link #STALE_MS} 没收到新包就当过期——图腾收起来 / 人救起了 / 离开副本，箭头自己消失。
+ * 超过 {@link #STALE_MS} 没收到新包就当过期——图腾收起来 / 人救起了 / 离开副本，星屑指引自己消失。
  */
 public final class ClientRaidGrave {
 

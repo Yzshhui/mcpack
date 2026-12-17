@@ -1,4 +1,8 @@
 {
   "message.glyphcastmana.not_enough_mana": "Not enough mana · need %s, have %s",
-  "message.glyphcastmana.draw_interrupted": "Out of mana · drawing interrupted (need %s, have %s)"
+  "message.glyphcastmana.draw_interrupted": "Out of mana · drawing interrupted (need %s, have %s)",
+  "tooltip.glyphcastmana.spell_tome.1": "World-Rule Key",
+  "tooltip.glyphcastmana.spell_tome.2": "Wear it in the Ability Core slot to cast this world's spells",
+  "tooltip.glyphcastmana.spell_tome.3": "Right-click to open it and copy the strokes inside",
+  "tooltip.glyphcastmana.spell_tome.4": "Crooked glyphs fizzle"
 }
