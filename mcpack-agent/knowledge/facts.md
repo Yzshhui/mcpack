@@ -978,3 +978,5 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 脚本 `mcpack-dev/price-baseline/apply_cataclysm_prices.py`（锚点 + 数值公式 + 自写配方求解：锚点优先、深度 8、防环，系数同 gen_prices）；表 `cataclysm-pricing.md`；备份 `prices.json.bak-before-cataclysm-2026-12-17`。
 - `mcpack_economy-1.0.0.jar` 56,778 字节 md5 `994e794a49b230b43d8846c96453e681` 已部署实例 mods；`tools/launch-instance.py` 起到主菜单，日志 `prices loaded bundled: 964 entries` / `init: 964 prices, 18 shop goods`，无新报错。
   来源：实跑（2026-12-17）。
+- 方块工坊（BuilderMCP）经 MCP `import_resource_pack` 已导入实例 `mods/` 两个 jar：`DungeonsArise-1.21.1-2.1.68-release.jar`（blockStateCount 0，结构 mod 无自方块）、`L_Ender's Cataclysm 1.21.1-3.33.jar`（blockStateCount 138，`search_palette mod_id=cataclysm` 返回中文名如 深渊之卵/深渊祭坛）。`get_scene` 的 `resourcePacks` 两项 `loaded:true`。
+  来源：实测（BuilderMCP MCP 工具调用，2026-12-17）。

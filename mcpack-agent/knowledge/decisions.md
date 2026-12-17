@@ -550,8 +550,8 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 
 ### D-071 项目上 GitHub 私库协作（Yzshhui/mcpack）
 状态：`active`
-理由：用户 2026-12-16 定「上传到 github，我将与朋友协作」。仓库 `https://github.com/Yzshhui/mcpack`（**private**，默认分支 main），根目录 `E:\Hermes_Program_WorkSpace\`，一次提交 161 个文件：`mcpack-agent/`（知识库 + AGENTS/README）+ `mcpack-dev/`（三个 mod 源码、build.sh、价目表脚本、WDA 扫描脚本、基地模板脚本、evidence 截图/日志）。不入库（`.gitignore`）：所有 `*.jar`/`*.class`/`build/`（含 Mojang 官方 jar 与第三方 mod jar，Mojang jar 和 ARR mod 不能进仓库）、三个 `libs/`、`_backup_*/`、缓存与临时文件、`research/` 与 `lootrun-reference/trade-src/`（第三方 mod 反编译源码）。
-代价/待办：① 已发 collaborator 邀请给 GitHub 用户 `Eliotoliver`（write 权限，邮箱 210070142@qq.com，2026-12-16），待对方接受；② `build.sh` 里 `JDK_BIN`/`NF`/`LIB` 是这台机器的路径，换机器要改；③ 这台机器 `github.com` 的 https 直连被 reset（`api.github.com` 直连正常），所以本次是用 GitHub REST API（blobs→tree→commit→ref）推的，`git push` 走不通——本地 .git 的 HEAD 和远端 commit 内容相同但对象不同（远端 `17c1506`），以后推送要用 API 脚本或修好代理；④ 仓库目前 private，要公开得手动改。
+理由：用户 2026-12-16 定「上传到 github，我将与朋友协作」。仓库 `https://github.com/Yzshhui/mcpack`（**2026-12-16 建库 private → 2026-12-17 已改 public**，用户定「不要隐藏了，让其他人可以下载」，默认分支 main），根目录 `E:\Hermes_Program_WorkSpace\`，一次提交 161 个文件：`mcpack-agent/`（知识库 + AGENTS/README）+ `mcpack-dev/`（三个 mod 源码、build.sh、价目表脚本、WDA 扫描脚本、基地模板脚本、evidence 截图/日志）。不入库（`.gitignore`）：所有 `*.jar`/`*.class`/`build/`（含 Mojang 官方 jar 与第三方 mod jar，Mojang jar 和 ARR mod 不能进仓库）、三个 `libs/`、`_backup_*/`、缓存与临时文件、`research/` 与 `lootrun-reference/trade-src/`（第三方 mod 反编译源码）。
+代价/待办：① 已发 collaborator 邀请给 GitHub 用户 `Eliotoliver`（write 权限，邮箱 210070142@qq.com，2026-12-16），待对方接受；② `build.sh` 里 `JDK_BIN`/`NF`/`LIB` 是这台机器的路径，换机器要改；③ 这台机器 `github.com` 的 https 直连被 reset（`api.github.com` 直连正常），所以本次是用 GitHub REST API（blobs→tree→commit→ref）推的，`git push` 走不通——本地 .git 的 HEAD 和远端 commit 内容相同但对象不同（远端 `17c1506`），以后推送要用 API 脚本或修好代理；④ 已办（2026-12-17）：仓库由 private 改 public（`gh api -X PATCH repos/Yzshhui/mcpack -F private=false`，匿名 API 200、`archive/refs/heads/main.zip` 可直接下）。
 
 ### D-075 物品提示框加一行「回收 X」到手价（没有现成 mod，自己加在 mcpack_economy）
 状态：`active`（2026-12-17 已实现、jar 已部署，**未进游戏实测**）
