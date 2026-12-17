@@ -50,4 +50,12 @@
 - [ ] **城市副本（七日杀式）做不做，怎么做？**（2026-12-15 用户提「难道不能有一个庞大的世界吗？难道不能有七日杀副本吗？」）现在副本是「小维度 + 世界边界 512 + locate 一个结构 + 结构白名单（D-016/030/032）」的形态；若做城市副本：新开一种「城市副本」形态（不 locate、不锁结构、边界放大到 1024–2048、出生点=撤离舱、限时/撤离/不落盘照旧），世界生成用 Lost Cities（MIT；biome modifier 给 `#minecraft:is_overworld` 群系加 `lostcities:lostcities` 特征，按维度读 `DIMENSION_PROFILES` profile——见 facts「Lost Cities 8.4.9 生成机制」）。代价：维度工厂要加不走 locate 的分支、边界/限时要调、城市生成重（要实测单机性能）、箱子 loot 要不要注经济另说、7DTD 式尸潮目前没有刷怪波支持。未定。
 
 - [x] ~~**副本里睡觉改了出生点会不会出事**~~ → 已定并实现（2026-12-17，D-078）：副本内设出生点一律不算数（`ServerEvents` 拦 `PlayerSetSpawnEvent` + 登录清脏记录 + `PlayerRespawnPositionEvent` 兜底改回主世界），jar 已部署未进游戏实测。
+- [ ] **中世纪武器 mod 选型（2026-12-17 用户提「有没有中世纪武器 mod 来加入」，刚装完 Better Combat，待选）**：1.21.1 NeoForge 有构建且带 `weapon_attributes`（Better Combat 专用）的候选三个——
+  - **Simply Swords 1.70.2-1.21.1**（Modrinth `simply-swords`，1.70.2，2026-08-27，10,687,582 dl，自定义许可；jar 16,282,660 字节，sha1 `05b074ff…`，454 个 weapon_attributes、863 个物品中文名、14 种武器类型，另有「只能从箱子开出的稀有武器」loot 注入）。必选前置 3 个：Architectury API（LGPL-3.0）、Fzzy Config（TDL-M）、Simply Tooltips（TDL）；Better Combat 是 optional。代价：16MB + 3 个前置、箱子 loot 注入要跟我们的箱子表/价目表另接。
+  - **Basic Weapons 2.1.5+1.21.1**（`basicweapons`，GPL-3.0，2026-10-01，498,505 dl；jar 223,105 字节，零依赖，49 个 weapon_attributes，zh_cn 72 条/54 个物品，6 种武器 × 木石铁金钻下界合金 6 档：匕首/锤/棒/长戟/刺矛/棍）。最轻。
+  - **Epic Knights 10.17**（`epic-knights-shields-armor-and-weapons`，ARR，2026-10-18，1.79M dl；jar 2,818,926 字节，229 个 weapon_attributes，zh_cn 845 条；历史风武器 + 盔甲 + 盾 + 3D 头盔，自带钢材料）。前置 Architectury API + Cloth Config（Cloth Config 已随 Better Combat 装）。带盔甲会牵动难度/定价。
+  - 排除：**MedievalWeapons**（Globox1997，197 万 dl，MIT）NeoForge 支持从 mc 26.3 起，1.21.1 只有 Fabric 构建（Modrinth 版本接口查）；Epic Fight 类改同一套近战机制的同样排除（跟 Better Combat 冲突，项目页自述）。
+  - 候选 jar 在 `mcpack-dev/combat-staging/candidates/`，未部署。待用户选。
+  - **Epic Knights「怪物穿装备」按副本白名单（2026-12-17 用户问，未定）**：它的 `mobs_equipment` 是按（实体, 维度）精确匹配、启动那刻解析（副本维度 `dungeonmanager:raid_N` 启动时不存在 → 默认对副本不生效，见 facts）。要按副本开关得 dungeonmanager 自己加：`pool.json` 每条副本一个开关字段 + 副本维度里怪 spawn 时按槽位随机穿（`EntityJoinLevelEvent` 之类），Epic Knights 那边 `equipMonsters` 关不关另说。未定：做不做、白名单首批哪些副本。
+- 顺带：新武器物品要在 `prices.json` 补价才有回收价（提示框/商店），否则 0 价不收。
 

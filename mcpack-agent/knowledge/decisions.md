@@ -834,10 +834,71 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 验证：`build.sh` exit=0；jar 内 pool.json 42 条、9 条带 story；离线探针调 `RaidPoolLoader.parse` 读出 `withStory=9`；`launch-instance.py` 起到主菜单、日志 `raid pool loaded from pack 'mod/dungeonmanager' (42 entries)` 无报错；jar md5 `38c43a75c4077c37687e976b6c72d847`（646,785 字节，含另一会话的走调八音盒资源）已进实例 mods。
 代价/待验：① 未进游戏看右栏折行（146px 宽、4–6 行）和滚动；② WDA 31 条没写 story（留空 = 不显示），要写照抄 JSON 不改代码；③ 故事中文硬编码在 pool.json（en 客户端也显中文）；④ 没借 Theory Crafters 视频的文案，只参考了设定方向。
 
+### D-101 副本故事口吻重写：走「实测笔记 / 告示牌」平实路线，不用文学腔
+状态：`active`（2026-12-17 重写并部署，**未进游戏实测**）
+理由：用户 2026-12-17 看过 D-100 那版说「AI 味儿太重了，再试试？或者允许你调用文笔好的模型」。问题在 D-100 每段都是「短句断句 + 悬念收尾」的套路腔（像是没听说…的文明、它只记得…、有人叫它囚犯也有人叫它典狱长）。
+做法：按用户授权调外部模型试写（脚本 `scratch/story_rewrite/gen.py`、`gen2.py`）：qwen-max（dashscope）两轮都写成电报体、弃；siliconflow DeepSeek-V4-Pro 402 余额不足；agnes-3.0-pro 返回空；最后用 siliconflow `zai-org/GLM-5.2` 第二轮（禁文学腔/禁排比比喻/禁「你」/禁攻略建议/禁成就名）的平实版为底，手工修了 4 处（删「柱子上没有海鸥」「水底哪来的这种祭坛」「齿轮上全是油污」「门缝在漏火光」这类硬加的怪细节，改回带内名词：骸龙、渊灵、紫水晶祭坛、炽燃余烬、紫水晶巨蟹）。
+结果：9 段 47–70 字，纯陈述 + 具体物件，名字全用 jar 里的官方中文名（再行魂尸/冥行武弁/先驱者/徘徊者/渊灵/珊瑚傀儡/炽燃遗魂/炽燃余烬/远古遗魂/咒翼灵骸/紫水晶巨蟹/下界合金巨兽/末影守卫/潜影贝）。jar md5 `daf0fc35f4407075e34e16b9ab8f511c` 已拷进实例 mods（上次的自动同步是另一会话在拷它的 build，不是自动的，这次自己 cp）。
+代价/待验：① 仍没进游戏看右栏折行；② 这版是否对味要用户点头，方向可调（更冷 / 更土 / 更残卷）；③ GLM-5.2 的原始候选在 `scratch/story_rewrite/out2_glm52.txt`；④ deepseek-v4-pro 在 siliconflow 上要充值。
+
+### D-102 副本故事改用 Theory Crafters 的视频解读做底（9 条全重写）
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户 2026-12-17 连否 D-100 / D-101（「AI 味儿太重」「拉完了」「你不是发现了参考吗」），指我用之前找到的 YouTube 网友解读。D-101 只借了方向没借内容；这次把 7 条视频字幕扒下来当底稿，写成有头有尾的故事。
+底稿（2026-12-17 用 youtubetotranscript.com 拉字幕，每篇 1.7–2.4 万字符）：
+- 被诅咒的金字塔 `-6z9QHz31f0`：沙漠王赛特（Set）向神求来项链 → 繁荣数百年 → 自认功劳惹怒诸神 → 河干、庄稼死、沙暴埋城；神剥去族人皮肉只留骨架再吹进生命（骸龙/诅咒）；赛特扯下项链长眠 = 远古遗魂，戴回项链即唤醒。
+- 苦寒监牢 `iqTO7DfDcAM`：咒翼灵骸生前是国王（视频作 Har Kraki），被半个妹妹（命运女神 Skuld）带兵讨伐而死；怨气化不死，每次从墓碑 + 魂灯重组重打最后一仗，已忘本名（拉丁 maladictus = 被诅咒）。
+- 卫城 `O6ANxXWZ0Ak`：斯库拉是海怪出身的女神；与利维坦大战、闪电击退后逃出，在暖海上空建卫城养伤，造手下守城，自己在城顶长眠。
+- 沉沦之城 `PXw40rhYzJ0`：渊灵把利维坦当神拜、想召出来借力统治世界，从没成功；紫水晶祭坛给蟹肉赐福抵深渊负面。
+- 古代工厂 `6CnrMOHqiDQ`：工厂原是工匠的伐木木料厂（Prowler 是锯、Watcher 侦察）；战争时造先驱者（喷气背包机械凋灵、下界之星供能、EMP 停机法），战后关机、供能物失传。
+- 熔岩竞技场 + 灵魂锻造厂 `TRjT7o270Fc`：焰魔是下界竞技场常胜角斗士、抽观众魂补力，竞技场衰落后最后一场落败封进火坛；下界合金巨兽是给它打兵器的铁匠，只认熟人。
+- 废弃堡垒 `bFKTWKiuQ8U`：末影人打不过末影守卫，抓潜影贝当人质逼它退进大厅中央祭坛、点亮祭坛把它封进去；城荒废，潜影贝只余末影城与废堡。
+- 紫水晶巢：没有对应视频，照带内机制自写（紫水晶巨蟹、祭坛赐福）。
+落地：9 段 78–97 字，全用 jar 官方中文名；`pool.json` story 全换；`build.sh` exit=0，md5 `7a6143579edf0f4cbf4cad4fef6e11ad` 已 cp 到实例 mods（42 条、9 条带 story 已核）。
+代价/待验：① 视频作者自己说「not to be regarded as fact」——是粉丝推演不是官方设定；② 仍没进游戏看右栏折行（故事 6–7 行，加上名字/限时/条件约 110–120px，可视 186px 应够）；③ 字幕音译有错（Skyla→Scylla、Harraki→Hrolf Kraki），落稿按官方中文名/通用译名改了；④ 故事里的情节含视频推测（人质、祭坛封印），按二创算。
+
+### D-103 副本故事第三版：每条换一种文体，去掉全知旁白和点睛收尾
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户评价 D-102「好多了但是依旧 AI 味儿」——D-102 九条都是同一副全知旁白、同一个三段结构（起因→转折→收尾），读着像 AI 复述剧情梗概。
+做法：不再用旁白，改成游戏里能捡到的残文，九条各一种来源：金字塔门楣刻字（后半截被凿掉）、牢规最后一条、渔夫口述、祭坛刻文、车间值班牌、洞穴短记、看台见闻、铺子记、末影人战记；字数 43–63 错开；删「后来/从此/一直」这类把因果讲圆的连接词，删每条的点睛收尾句（「像还在等谁下令」「像不知道仗打完了」）。内容仍按 D-102 视频故事线。
+落地：`build.sh` exit=0，md5 `fdf0c5b0f827e1e21336bde89f65d133` 已 cp 进实例 mods，42 条 / 9 story 已核。
+代价/待验：① 仍没进游戏看折行（现在每条 3–4 行）；② 已请用户贴一段他觉得不 AI 的文字当参照（纯猜三轮了）；③ 文体化带来自造细节（门楣半句、值班牌那行、牢规），按二创算。
+
+### D-104 副本故事第四版：先查资料（中文 wiki 写法 + 去 AI 腔清单）再写，改 MC 百科口吻
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户批 D-103「闭门造车试图自己消 AI 味儿不去找资料」。这次先翻资料：
+- 去 AI 腔清单：GitHub `YunyueLi/de-ai-prose-zh`《反 AI 腔自查清单》（17 条 + grep：否定—修正句、三连排比、明喻滥用、破折号伪深刻金句、解说体 closer、短句堆砌、做作「唤」、抽象情绪概括…）；`non-convex/chinese-humanizer` 的 SKILL（讲清楚别压缩 / 说具体 / 不预告洞见 / 用完整句写清因果）；36kr《消除“罪证”：给写作去除“AI味”的不完全手册》。
+- 人类写的同类样本：MC百科灾变条目的编辑原文——沉沦之城（「深海类群系的海面上…昔日辉煌的…古代遗址…渊灵…召唤渊薮之种——利维坦」）、古代工厂（「深埋于地下深处，这里已多年无人造访…一进门便是一个小型锻造所，角落里堆着粗铁块」）、灵魂锻造厂（「猪灵们为了创造恐怖的战争机器而在下界修建…」）、废弃堡垒（「一共分为4层」）、卫城（「最底部是一个巨大的锚…海晶石…大锁链…水流」）、紫水晶巨蟹（「对玩家中立，在水中会下沉」）、末影守卫（紫珀 + 黑曜石 + 虚空石，背后虚空石当动力）、烈焰祭坛 / 深渊祭坛 / 深渊祭品。
+做法：九条统一改成百科 / 攻略编辑口吻：先讲结构布局或怎么走，再顺手带一句来历（视频故事线），该用「你」就用；删掉伪文言（「得神之链，沙为田」）、渔夫 / 值班牌 / 牢规这些残文场景和机灵收尾；按清单避否定修正、比喻、破折号、三连排比；字数 71–89。
+落地：`build.sh` exit=0，md5 `cb9aa7f1bd97b94a2c05b1036f030898` 已 cp 进实例 mods，42 条 / 9 story 核过。
+代价/待验：① 未进游戏看折行（71–89 字约 5–6 行）；② MC百科文本是 CC BY-NC-SA，只借写法和小细节，没整段照抄；③ 新加的具体细节（卫城水柱、古代工厂锻造所、四层迷宫、紫水晶巨蟹中立）来自百科，不是视频；④ 用户还没确认这版口吻。
+
 ### D-101 方块工坊（BuilderMCP）的 MCP 链接打通：Hermes 要设 `protocol: legacy`
 状态：`active`（2026-12-17 已改 profile config、工具实测通）
 理由：用户 2026-12-17 要「连接方块工坊（本地装好的）」。现象：Hermes 调 `mcp__buildermcp__get_scene` 等全回 `This MCP session has disconnected. Reconnect before editing.`，但 38741 活着、curl/SDK 先 `initialize` 都能通。
 根因（读 Hermes `tools/mcp/connection.py::_negotiate_session` + BuilderMCP `src-tauri/src/mcp.rs` + 本机 SDK 实测）：Hermes 的 MCP 客户端 `protocol=auto` 会先试 2026-07-28 现代协议的 `server/discover`，rmcp 3.11.0 应答成功 → 走无状态路径、**不调 `initialize`**；而 BuilderMCP 的会话表只在 `McpServer::initialize` 里 `sessions.insert` → JS `mcpSessions.get(sessionId)` 查不到就抛那句话。curl/python SDK 用 `initialize` 起步所以不走这条。
 落地：`hermes config set mcp_servers.buildermcp.protocol legacy`（写进 profile `mcpack/config.yaml`；`protocol` 属 TransportIdentity，运行时 reconcile 自动断开重连，约 1 分钟内生效）；重连日志 `registered 33 tool(s)` 后 `get_scene` 正常返回（project 60d4fdf7…），方块工坊「MCP 设置」对话框的会话列表显示 `hermes-agent · 8e2cc2e8`。
 代价/待验：① 升 Hermes 或 BuilderMCP 版本要复查（Hermes 去掉 legacy 值或 rmcp 改了会话登记时机就会复发）；② 期间重启过一次方块工坊以排除旧进程（重启后 PID 37564，端口 38741 重新监听）；③ 应用不常驻——窗口关了 MCP 服务就没了；④ 之前「调试跳过」用的 `/mcp` 会话 id 与工具注册无关，别混。
+
+### D-105 装 Better Combat 2.4.0（近战战斗层：动画 / 武器碰撞盒命中 / 双持 / 横扫重做）
+状态：`active`（2026-12-17 三个 jar 已装实例、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 提「更好的战斗 mod」。Better Combat（ZsoltMolnarrr）在 1.21.1 NeoForge 有官方构建，是成熟近战手感 mod（Minecraft Dungeons 风格：挥砍动画、按武器碰撞盒判定命中、武器攻击距离不同、双持交替出手、横扫重做、长按连击），跟「搜打撤 + 灾变 boss」的近战体验直接对口。
+落地（`mods/` 三个 jar 已拷入，staging 在 `mcpack-dev/combat-staging/`，sha1 与 Modrinth API 一致）：
+- `bettercombat-neoforge-2.4.0+1.21.1.jar`（1,045,389 字节，sha1 `bacbc8c8…`，ARR → 按 D-028 原样装不改；2026-07-14 发布；jar 内 jarjar 带 tiny-config）
+- 必选前置 `cloth-config-15.0.166-neoforge.jar`（1,164,704 字节，sha1 `f884a24f…`，LGPL-3.0，2026-12-13 发布）
+- 必选前置 `player-animation-lib-forge-2.0.4+1.21.1.jar`（203,149 字节，sha1 `05be8ddc…`，MIT，beta；文件名带 forge、mods.toml 里声明的是 neoforge）
+依赖核对：bettercombat 要 neoforge ≥21.0 / mc [1.21,) / playeranimator ≥1 / cloth_config ≥15.0.0，实例 21.1.268 全满足；playeranimator 要 mc [1.21,1.21.2) 满足；cloth_config 要 neoforge ≥21.0.110-beta 满足。
+验证：`tools/launch-instance.py` 启动到主菜单（`Game took 38.056 s`、Sound engine started），日志 mod 列表含 Better Combat 2.4.0+1.21.1 / Cloth Config v15 API 15.0.166 / Player Animator 2.0.4+1.21.1，无 bettercombat 相关报错（唯一 ERROR 是 DH 的 Modrinth 连通超时，既有）；启动生成了 `config/bettercombat/`（client.json5 / server.json5 / fallback_compatibility.json / weapon_trails.json）。进程已关。
+代价/待验：① 未进游戏实测（手感、动画、命中判定、双持、长按连击）；② 灾变武器没有专属 weapon_attributes，走 `fallback_compatibility.json` 的 id 正则猜（scythe/spear/halberd/claymore…），猜得不对要补专属 JSON；③ 横扫口径变了——`allow_vanilla_sweeping=false`、`allow_reworked_sweeping=true`，挥一刀打多只怪伤害递减（要满伤得附魔横扫之刃），D-036 按原版近战调的难度分档可能要重审；④ 武器攻击距离有变化，影响 boss 风筝手感；⑤ `client.json5` 生成出来 `isDebugOBBEnabled: true`（挥砍时可能画碰撞盒调试线），看着别扭就改 false；⑥ 改的是全局近战，没有「只对副本生效」的开关。
+
+### D-106 难度档按推荐装备重划：铁装 / 附魔铁 / 钻石装 / 附魔钻石
+状态：`active`（2026-12-17 已改 pool.json、jar 已部署、启动加载通过，**未进游戏实测**）
+理由：用户 2026-12-17 反馈「难度二是快速定的，很明显不合理」「按推荐难度变档」。WDA 无官方难度评级（facts「WDA 没有官方难度评级」），攻略只有小结构铁装 / Keep Kayra·Shiraz 至少钻石 / Mechanical Nest 最危险几句粗口径。四档口径：难度 1 = 铁装（白板铁套 + 铁剑盾）；难度 2 = 附魔铁（或铁套带盾 + 金苹果）；难度 3 = 钻石装；难度 4 = 附魔钻石（带图腾，foundry 带抗火）。
+清单（改后 WDA 33 条按 6/4/13/10；灾变 9 条自选不评）：
+- 难度 1（6）：monastery、merchant_campsite、illager_campsite(2→1)、fishing_hut(2→1)、jungle_tree_house(2→1)、mushroom_mines(3→1)
+- 难度 2（4）：illager_galley、illager_windmill、small_blimp、undead_pirate_ship(3→2)
+- 难度 3（13）：mushroom_house(2→3)、infested_temple(4→3)、abandoned_temple、bathhouse(4→3)、illager_corsair、bandit_village、coliseum、greenwood_pub、scorched_mines、thornborn_towers、mining_complex、plague_asylum、mushroom_village
+- 难度 4（10）：shiraz_palace、keep_kayra、kisegi_sanctuary、illager_fort、heavenly_challenger、heavenly_conqueror、heavenly_rider、bandit_towers、foundry、mechanical_nest
+用户当场修正：bathhouse「很危险」4→3；abandoned_temple「幻术师和骷髅很难缠」3→1 撤回、留 3；merchant_campsite 的 3 只补刷铁傀儡「不要管，村庄太简单」留难度 1。依据（除攻略几句外是我推算）：WDA jar 的刷怪笼/静态怪清单 + 原版怪强度（卫道士 13 伤、猪灵蛮兵、凋灵骷髅凋零、唤魔者尖牙、劫掠兽、绿荫酒吧卫道士 40 伤）。
+落地：`pool.json` 改 8 条 difficulty（undead_pirate_ship 3→2、illager_campsite 2→1、bathhouse 4→3、infested_temple 4→3、mushroom_mines 3→1、mushroom_house 2→3、fishing_hut 2→1、jungle_tree_house 2→1）；`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 646,980 字节 md5 `4990749816708e7864851c6033d38743` 已拷入实例 mods；jar 内 pool.json 核过 42 条（9 灾变 + 6/4/13/10）；`launch-instance.py` 起到主菜单 33.39 s，日志 `loaded bundled raid pool (42 entries)` 无新报错，已关进程。
+代价/待验：① 未进游戏实测新档；② bathhouse 最初按攻略「小结构铁装」判 1 被用户否（「很危险」），攻略那句口径当反例记；③ 最没底：infested_temple 4→3（5 个试炼笼按原版机制算）、undead_pirate_ship 3→2（2 个骷髅笼 + 80 血船长）、mushroom_house 2→3（2 个猪灵蛮兵笼）；④ 只改 difficulty 数值，限时和撤离条件一条没动。
 
