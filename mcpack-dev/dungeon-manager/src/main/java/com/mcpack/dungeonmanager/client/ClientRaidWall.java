@@ -14,7 +14,8 @@ public final class ClientRaidWall {
     }
 
     public static void accept(RaidWallPayload payload) {
-        current = payload;
+        // D-105：halfSize <= 0 = 服务端发来的「清掉边界」
+        current = payload != null && payload.halfSize() > 0 ? payload : null;
     }
 
     public static RaidWallPayload current() {

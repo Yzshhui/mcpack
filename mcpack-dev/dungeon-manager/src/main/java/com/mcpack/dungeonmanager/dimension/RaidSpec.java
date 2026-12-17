@@ -156,10 +156,10 @@ public record RaidSpec(
                 .toList();
     }
 
-    /** 灾变（cataclysm 命名空间）副本：终端左栏逐个并列、玩家自己选（D-045 / D-050），顺序 = POOL 里的顺序。 */
-    public static List<RaidSpec> cataclysmPool() {
+    /** 终端左栏逐个并列的副本（不进难度档的：difficulty <= 0，即灾变那些），顺序 = POOL 里的顺序。 */
+    public static List<RaidSpec> individualPool() {
         return POOL.stream()
-                .filter(s -> s.structure().location().getNamespace().equals("cataclysm"))
+                .filter(s -> s.difficulty() <= 0)
                 .toList();
     }
 

@@ -39,6 +39,16 @@ public final class RaidObjectives {
     /** 维度 → 是否已经有人满足条件撤走过（通行费交过了）。 */
     private static final Map<ResourceKey<Level>, Boolean> CLEARED = new ConcurrentHashMap<>();
 
+    /**
+     * 维度 → 已经满足过的条件（D-107）。条件是全局（全队一份）的：某条一旦达到数量就被记进来，
+     * 之后进度固定按「满足」算，不再随背包/计数变化回落（提交扣掉物品、把东西丢出来都不会让它变回未完成）。
+     */
+    private static final Map<ResourceKey<Level>, java.util.Set<String>> COMPLETED_BY_DIM = new ConcurrentHashMap<>();
+
+    private static String reqKey(RaidRequirement req) {
+        return req.kind() + "|" + req.fullTarget() + "|" + req.count();
+    }
+
     private RaidObjectives() {
     }
 
@@ -93,8 +103,29 @@ public final class RaidObjectives {
         return List.of(player);
     }
 
-    /** 某条条件现在的进度（击杀数 / 全队背包合计件数）。 */
+    /** 某条条件现在的进度（击杀数 / 全队背包合计件数）；已经满足过的条件直接按满额返回（D-107 冻结）。 */
     public static int progress(ServerPlayer player, RaidRequirement req) {
+        ResourceKey<Level> key = player.level().dimension();
+        String rk = reqKey(req);
+        java.util.Set<String> done = COMPLETED_BY_DIM.get(key);
+        if (done != null && done.contains(rk)) {
+            return req.count();
+        }
+        int have = rawProgress(player, req);
+        if (have >= req.count()) {
+            COMPLETED_BY_DIM.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet()).add(rk);
+            return req.count();
+        }
+        return have;
+    }
+
+    /** 这条条件这一局是否已经满足过（全局、冻结）。 */
+    public static boolean isCompleted(ResourceKey<Level> key, RaidRequirement req) {
+        java.util.Set<String> done = COMPLETED_BY_DIM.get(key);
+        return done != null && done.contains(reqKey(req));
+    }
+
+    private static int rawProgress(ServerPlayer player, RaidRequirement req) {
         if (req.kind() == RaidRequirement.Kind.RAID_ENDED) {
             return RaidAssault.isEnded(player.level().dimension()) ? 1 : 0;
         }
@@ -233,12 +264,14 @@ public final class RaidObjectives {
         SPEC_BY_DIM.remove(dimension);
         KILLS_BY_DIM.remove(dimension);
         CLEARED.remove(dimension);
+        COMPLETED_BY_DIM.remove(dimension);
     }
 
     public static void reset() {
         SPEC_BY_DIM.clear();
         KILLS_BY_DIM.clear();
         CLEARED.clear();
+        COMPLETED_BY_DIM.clear();
         DungeonManager.LOGGER.info("[dungeonmanager] raid objectives reset");
     }
 }

@@ -61,6 +61,8 @@ public class ShopBuyScreen extends Screen {
     /** 当前选中的货单序号，-1 = 没选。只在客户端，按下购买时随按钮 id 带过去。 */
     private int selected = -1;
     private int amount = 1;
+    /** 货单变长（商店解锁 D-107，最多 38 条）时列表装不下，按行滚动的起始行。 */
+    private int scrollRow = 0;
 
     public ShopBuyScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
         super(title);
@@ -85,6 +87,15 @@ public class ShopBuyScreen extends Screen {
 
     private int rowHeight() {
         return Math.max(10, Math.min(16, LIST_H / rowsPerCol()));
+    }
+
+    /** 列表区域当前一屏能放几行。 */
+    private int visibleRows() {
+        return Math.max(1, LIST_H / rowHeight());
+    }
+
+    private int maxScroll() {
+        return Math.max(0, rowsPerCol() - visibleRows());
     }
 
     /** 某个商品一次最多买几个：堆叠上限（铁剑、发电机、磁盘这类 = 1）。 */
@@ -188,12 +199,17 @@ public class ShopBuyScreen extends Screen {
         List<ShopCatalog.Entry> entries = ShopCatalog.entries();
         int rows = rowsPerCol();
         int rh = rowHeight();
+        int visibleRows = visibleRows();
+        this.scrollRow = Math.max(0, Math.min(this.scrollRow, maxScroll()));
         int hovered = entryAt(mouseX, mouseY);
         for (int i = 0; i < entries.size() && i < COLUMNS * rows; i++) {
             int col = i / rows;
             int row = i % rows;
+            if (row < this.scrollRow || row >= this.scrollRow + visibleRows) {
+                continue; // 滚出可视区的行不画
+            }
             int x = this.leftPos + MARGIN + col * (COL_WIDTH + COL_GAP);
-            int y = this.topPos + LIST_TOP + row * rh;
+            int y = this.topPos + LIST_TOP + (row - this.scrollRow) * rh;
             if (i == this.selected) {
                 guiGraphics.fill(x - 2, y, x + COL_WIDTH - 2, y + rh - 1, ROW_SELECTED);
             } else if (i == hovered) {
@@ -221,6 +237,18 @@ public class ShopBuyScreen extends Screen {
                 name = name + "…";
             }
             guiGraphics.drawString(this.font, name, x + 20, textY, TEXT_COLOR, false);
+        }
+        // 列表装不下时在左右两列顶部/底部各画个小箭头提示能滚
+        int maxScroll = maxScroll();
+        if (maxScroll > 0) {
+            int rightX = this.leftPos + PANEL_W - MARGIN - 6;
+            if (this.scrollRow > 0) {
+                guiGraphics.drawString(this.font, "▲", rightX, this.topPos + LIST_TOP - 2, MUTED_COLOR, false);
+            }
+            if (this.scrollRow < maxScroll) {
+                guiGraphics.drawString(this.font, "▼", rightX,
+                        this.topPos + LIST_TOP + LIST_H - 10, MUTED_COLOR, false);
+            }
         }
     }
 
@@ -311,7 +339,7 @@ public class ShopBuyScreen extends Screen {
         int rh = rowHeight();
         int relX = (int) mouseX - (this.leftPos + MARGIN);
         int relY = (int) mouseY - (this.topPos + LIST_TOP);
-        if (relX < 0 || relY < 0 || relY >= rows * rh) {
+        if (relX < 0 || relY < 0 || relY >= visibleRows() * rh) {
             return -1;
         }
         int col = relX / (COL_WIDTH + COL_GAP);
@@ -322,8 +350,8 @@ public class ShopBuyScreen extends Screen {
         if (inColX >= COL_WIDTH) {
             return -1;
         }
-        int row = relY / rh;
-        if (row < 0 || row >= rows) {
+        int row = relY / rh + this.scrollRow;
+        if (row < this.scrollRow || row >= rows || row >= this.scrollRow + visibleRows()) {
             return -1;
         }
         int index = col * rows + row;
@@ -331,6 +359,16 @@ public class ShopBuyScreen extends Screen {
             return -1;
         }
         return index;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (maxScroll() > 0 && scrollY != 0) {
+            int next = this.scrollRow - (int) Math.signum(scrollY);
+            this.scrollRow = Math.max(0, Math.min(maxScroll(), next));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

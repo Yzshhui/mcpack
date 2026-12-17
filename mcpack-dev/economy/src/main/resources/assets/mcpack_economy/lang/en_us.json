@@ -14,5 +14,6 @@
   "gui.mcpack_economy.no_selection": "No item selected",
   "message.mcpack_economy.bought": "Bought %s x%s for %s, balance %s",
   "message.mcpack_economy.cannot_afford": "Not enough balance: %s costs %s",
-  "tooltip.mcpack_economy.recycle_price": "Sells for %s"
+  "tooltip.mcpack_economy.recycle_price": "Sells for %s",
+  "message.mcpack_economy.shop_unlocked": "New goods arrived: %s item(s) unlocked in the shop"
 }

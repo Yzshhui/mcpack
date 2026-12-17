@@ -1015,3 +1015,67 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 改动：`DungeonManager.addCreative` 的 TOOLS_TAB 分支开头加 `event.accept(RAID_PORTAL_ITEM)` → 创造「工具与实用物品」页签能搜到「副本终端」了。pod_hull / pod_glass 的 BlockItem 没挂（没要求，先不动）。
 验证：`build.sh` exit=0；`build/dungeon-manager-1.0.0.jar` 665,057 字节 md5 `f9562043594defcbc64e3c27e5c2ca7b` 已部署实例 mods；起到主菜单 54.631 s、Sound engine started、无 ERROR；进程已关。
 待验：① 进游戏开创造搜「副本终端」/「副本」能不能看到（页签 = 工具与实用物品）；② 如果用户说的其实是存档里放好的方块没了（不是创造栏），那这个改动不解决——要再问。
+### D-102 运行时副本维度建/删要补发 LevelEvent.Load/Unload
+状态：`active`（2026-12-17 已改源码重编部署，主菜单启动通过，**未复测进副本**）
+理由：2026-12-17 14:41 双人局崩服（`Exception during promotion of chunk to FULL status` → DH 3.4.1 `AbstractDhServerWorld.getLevel` 里 `ConcurrentHashMap.get(null)` NPE）。`dungeonmanager$createRuntimeDimension` 直接 `new ServerLevel` 没发 NeoForge `LevelEvent.Load`，DH 从没给它建 `DhServerLevel`；DH 的 `ServerLevelWrapper_neoforge.getWrapper` 只在 `WeakHashMap` 里放 `WeakReference`，被 GC 清掉后下一个 chunk 加载事件返回 null → DH 拿 null 当 key 崩服。
+落地：`MixinMinecraftServer` 在 `levels.put` + `markWorldsDirty` 后补发 `NeoForge.EVENT_BUS.post(new LevelEvent.Load(newLevel))`，删维度时在 `level.close()` 前补发 `LevelEvent.Unload(level)`（对齐原版 `createLevels` / `stopServer`）；`dungeon-manager-1.0.0.jar` 646,993 字节 md5 `528f76c045d54cd5bcc2f83c628cfb59` 已部署，`launch-instance.py` 起到主菜单 75.5 s、0 ERROR。
+代价/待验：① DH 现在会给每个 raid 维度建 `DhServerLevel`（LOD 生成开销 + DH 数据文件），要不要把副本维度从 DH 里排除另说；② 未复测双人进副本（只验到主菜单）；③ 崩服后 14:42 用户/PCL 重开的那局加载的还是旧 jar，要重启才生效。
+
+### D-103 引魂灯可戴腰带槽；关掉低耐久全屏红闪
+状态：`active`（2026-12-17 已落地，未进游戏验）
+理由：用户 2026-12-17 提两条本地修改。① 引魂灯（`dungeonmanager:soul_lantern`）加 Curios `belt` 标签进腰带槽：本包玩家 `belt` 槽由 LSP 授予、Curios 自带 belt 槽定义，新建 `data/curios/tags/item/belt.json`（`replace:false`，同路径标签跨包合并，跟 `charm.json` 同一套路）；② 低耐久全屏红闪来自 Durability Viewer Continuation 的 `warningMode = "BOTH"`，改 `SOUND` 只留警告音。
+落地：`dungeon-manager-1.0.0.jar` md5 `e57a379b5ecc78a9b878bfc8c48b895e` 已部署，起主菜单 41.7 s、0 ERROR；`config/durabilityviewer-common.toml` 已改且重载没被改回。代价：① 腰带挂着时不等于"手持"，引魂灯的箭头/右键救人不生效，得拿在手里；② 警告音还在，连声音也要关就改 `NONE`。
+
+### D-104 连结石提示改 HUD 固定 + 左键拒绝；持石同意不扣石；修道院删蜜脾条件
+状态：`active`（2026-12-17 已实现重编部署，主菜单启动通过，**未进游戏实测双人流程**）
+理由：用户 2026-12-17 三条本地修改。① 收到连结请求不再走聊天框：服务端发 `PairRequestPayload`（`net/`），客户端 `ClientPairRequest` 存状态、`RaidHudRenderer.renderPairPrompt` 在屏幕顶部正中固定位置画三行（想与你连结 / 剩余秒数 / 左键拒绝·空手右键同意），`InputEvent.MouseButton.Pre` 左键（button 0、无 GUI 时）发 `PairRejectPayload` 并吞掉点击 → `RaidPair.reject()` 撤请求；发出方提示改 actionbar。② 玩家2拿着连结石右键玩家1 = 同意时不扣石头：`PairLinkItem.interactLivingEntity` 先试 `RaidPair.confirm(from, to)`，成功直接返回不 shrink。③ `pool.json` 的 monastery 删 `SUBMIT minecraft:honeycomb ×3`，只留 `KILL minecraft:iron_golem ×1`。
+落地：`dungeon-manager-1.0.0.jar` 653,179 字节 md5 `593b0224311d1b4b6df9392c34f1b649` 已部署；起源 44.4 s、0 ERROR、raid pool 42 entries。
+代价/待验：① 双人连结石流程（HUD 位置/左键拒绝/持石同意不扣石）没进游戏实测；② 提示在的时候左键会被吞（无 GUI 时），顺手挖方块会没反应；③ `pair_request_received` 那条旧 lang key 现在没人用了。
+
+### D-105 报幕用中文名 + 小气艇限时翻倍 + 离本清边界墙
+状态：`active`（2026-12-17 已改重编部署，主菜单启动通过，**未进游戏实测**）
+理由/落地：① 报幕 `RaidPreparation.announce` 之前用 `structureName(target)`（key `structure.dungeons_arise.<id>`，WDA jar 没有这条 lang → 回退英文 "Small Blimp"）；改成 `prep.spec.nameComponent()`（`gui.dungeonmanager.raid.<id>`，zh_cn 有全部 42 条），没 spec 才回退 structureName。② `small_blimp`（难度 2 飞艇）`durationTicks` 18000 → 36000（15 → 30 分钟）。③ 边界墙残留：`ClientRaidWall` 只在准备期收过一次墙坐标，`/dungeon leave`、正常撤离、副本内阵亡重生都只传送不通知客户端，回到基地附近就被画出「不扣血的边界」。给 `RaidWallPayload` 加 `clear()`（halfSize<=0），`ClientRaidWall.accept` 见 <=0 置空；在 `RaidExtraction.finish`、`MixinMinecraftServer.removeRuntimeDimension`（疏散循环）、`ServerEvents.onRespawnPosition` 三处向离开的玩家发 clear。
+验证：`dungeon-manager-1.0.0.jar` md5 `561e398fd12f65a23e1daac1a8b64780` 已部署；起主菜单 41.05 s、0 ERROR、raid pool 42 entries；jar 内 small_blimp 36000、monastery 只剩 KILL iron_golem ×1。
+代价/待验：① 30 分钟只是翻倍，要更长/更短说一声；② 未进游戏实测报幕文字与离本后墙是否消失；③ 墙渲染仍只看坐标不分维度，若还有别的传送路径没发 clear 仍可能残留。
+
+### D-106 副本时间独立 + 硬币不再重复刷新 + 非灾变副本禁刷灾变怪
+状态：`active`（2026-12-17 已实现重编部署，主菜单启动通过，**未进游戏实测**）
+理由/落地：
+① 硬币重复刷新（bug）：`MixinRandomizableContainer` 把「注硬币」挂在 `unpackLootTable` 的 `@At("TAIL")`，而该方法只有一个 return——战利品表为空（已开过）时提前跳到 return 也会走到 TAIL，于是每开一次木桶/箱子都重掷硬币。改注到 `@At(INVOKE, target=LootTable.fill(...)... , shift=AFTER)`；开箱计数同样加 `getLootTable()==null` 早退。
+② 非灾变副本禁灾变怪：`ServerEvents.onFinalizeSpawn`（自然刷怪 `setSpawnCancelled`）+ `onEntityJoinLevel`（模板刷出/刷怪笼/召唤 `setCanceled`）；条件是副本维度 `RaidObjectives.specOf(key)` 存在、其结构命名空间 ≠ `cataclysm`、实体 type 命名空间 = `cataclysm`（灾变副本放行）。
+③ 时间独立：原来 `DerivedLevelData` 的 `getDayTime()` 读主世界、`setDayTime()` 空操作 → 副本天色永远跟主世界走（基地睡觉副本一起天亮、副本睡觉谁都不动、锁时间也白锁）。新建 `dimension/RaidLevelData implements ServerLevelData`：dayTime/gameTime/dayTimeFraction/dayTimePerTick 自存（构造时复制主世界当前值，dayTimePerTick=-1 每 tick 走 1），其余全委托主世界；`MixinMinecraftServer` 造运行时维度改用它（NeoForge 给 ServerLevelData 加的那几个 dayTime* 方法也得实现）。
+验证：`dungeon-manager-1.0.0.jar` 656,210 字节 md5 `5f79d16d515d4491852cdca6164c7648` 已部署；起主菜单 42.66 s、0 ERROR、raid pool 42 entries、无 Mixin 注入失败日志。
+代价/待验：① 未进游戏实测（副本里睡觉是否只把副本跳到天亮、基地睡觉是否不动副本、已开过的木桶是否不再出币、WDA 副本里灾变怪是否不再生成）；② 副本现在真的自己走时间了，`RaidPreparation` 的 entryTime / `RaidTimeoutHandler.holdTime` 之前空转，现在生效，lockTime 类副本要实测；③ 天气仍共用主世界那份。
+
+### D-107 撤离条件冻结完成态 + 商店按难度撤离次数解锁铁/钻货品
+状态：`active`（2026-12-17 已实现重编部署，快速进存档实测解锁读取/同步，**未游戏内走完整流程**）
+理由/落地：
+① 撤离条件全局冻结（`RaidObjectives`）：新增 `COMPLETED_BY_DIM`（维度 → 已满足条件 key `kind|target|count`）。`progress()` 先查是否已记完成（是 → 直接返回 count），否则算 `rawProgress`，达到数量就记进去。HUD / `/dungeon status` / `missing()` 都走 progress → 标成完成 ✔ 后不再回落（提交扣掉物品、丢东西都不会变回未完成）；`forget` / `reset` 一起清。
+② 商店解锁（economy）：`shop.json` 货品可选 `unlock: {difficulty, clears}`；`ShopCatalog` 分 `ALL_ENTRIES`（含未解锁）与可见 `ENTRIES`，`refresh()` 按 `ShopUnlocks.clears(difficulty) >= clears` 过滤（索引 = shop.json 顺序，客户端服务端同一份可见表）。新增 `ShopUnlocks`（主世界 SavedData `mcpack_economy_unlocks`，存难度→成功撤离次数，落盘 `data/mcpack_economy_unlocks.dat`）+ `ShopUnlockPayload`(S2C)：登录读存档并同步；每次成功撤离（`RaidExtraction.finish` 反射调 `com.mcpack.economy.ShopUnlocks.onRaidExtracted(player, difficulty)`，只记难度 1/2）计数 +1、落盘、广播；刚好解锁新货时全员聊天提示 `shop_unlocked`。
+③ 加货：难度 1 满 3 次 → 铁锭 105、铁镐/铁斧 321、铁铲 111、铁锄 216、铁头盔 525、铁胸甲 840、铁护腿 735、铁靴 420、灯笼 104；难度 2 满 3 次 → 钻石 882、钻镐/钻斧 2652、钻铲 888、钻锄 1770、钻剑 1767、钻头盔 4410、钻胸甲 7056、钻护腿 6174、钻靴 3528（价 = ceil(prices 回收价 × 1.5)；铁剑基础货单已有 213，没重复加）；`shop.json` 18 → 38 条。
+④ `ShopBuyScreen` 支持滚轮滚动（38 条一屏放不下：`scrollRow` + 上下箭头；`mouseScrolled` 改 scrollRow）。
+验证：economy md5 `2292101f3d5fe9601f5189895de6c13c`、dungeon-manager md5 `11d0e2b0397fba39eb032b533fab39b0` 已部署；用存档副本 `shop_test_world` 快速进世界实测：没有解锁文件 → `d1=0 d2=0 visible goods 18`（服务端）→ 客户端 synced 18；手工塞 `data/mcpack_economy_unlocks.dat` 写 d1=3 d2=3 → 服务端 `d1=3 d2=3 (visible goods 38)`、客户端 synced 38。测试副本已删，真存档未动。
+代价/待验：① 未在游戏内走完整流程（撤离读条 → 计数 → 解锁提示 → 买新货）；② 计数口径 = 每次成功撤离 +1，同局两人都撤 = +2；③ 旧档没有这份 SavedData，默认 0 重新累计；④ dungeon-manager 调 economy 是反射，改名会静默失效（只打 warn）。
+
+
+
+### D-108 装 YUNG 下界要塞优化 + 下界要塞做成终端可选副本
+状态：`active`（2026-12-17 已装模组、改池子重编部署；存档副本实测 `/dungeon test nether_fortress` 全程走通，**没在里面手玩**）
+理由/落地：
+① 模组：从 Modrinth 下 `YungsBetterNetherFortresses-1.21.1-NeoForge-3.1.5.jar`（sha1 `4061ece2141475227646649046fc14c2da505922`）+ 依赖 `YungsApi-1.21.1-NeoForge-5.1.6.jar`（sha1 `e1c394779fb9e038e4f7a1b4558d0432607d263b`，mods.toml 要求 yungsapi ≥ 5.1.4），两个 jar 进实例 mods/。它的 `DisableVanillaFortressesMixin` 会把原版 `minecraft:fortress` 关掉，下界自然生成改成自己的 `betterfortresses:fortress`（structure_set 同 id，spacing 30/separation 20，高度 80–100，星系群系 `#minecraft:is_nether`）。
+② 副本池：`pool.json` 加一条 `id: nether_fortress`，`structure: betterfortresses:fortress`，`kind: nether`，不限时（`durationTicks: -1`），`difficulty: 0`（跟灾变副本同一档），`borderMargin: 40`，`entryTime/holdTime: -1`；story 写了一段；撤离条件 = KILL `minecraft:wither_skeleton` ×5 + KILL `minecraft:blaze` ×5 + SUBMIT `minecraft:blaze_rod` ×3。
+③ 选择列表：`RaidSpec.cataclysmPool()` 改名 `individualPool()`（过滤条件从「命名空间 == cataclysm」改成「命名空间 != dungeons_arise」），终端左栏在 4 个难度档 + 9 个灾变副本后面多一条「下界要塞」；lang 加 `gui.dungeonmanager.raid.nether_fortress` = 下界要塞 / Nether Fortress。
+④ 左栏滚动：选项从 13 变 14，一屏只放得下 13 个（`VISIBLE_ROWS=(236-20-8)/16=13`），给左栏加了 `leftScroll`（鼠标在左栏上滚轮滚一格、按钮 `setY`/`visible` 换位；打开界面时选中项自动滚回可视区）。
+验证：`dungeon-manager-1.0.0.jar` md5 `a062823917625ddc9e3948c11811ea8c` 已部署；存档副本 `fortress_test_world`（datapack tick 函数自动跑 `/dungeon test nether_fortress`）实测：pool 43 entries → preparation started for betterfortresses:fortress → locate 到 (-336,0,-432) bbox 222x132x235（547 格，827 ms）→ 摆位搭舱 875 ms → 传送进 `dungeonmanager:raid_1` → 报幕「下界要塞」；全程 0 新 ERROR（只有旧的 generatorgalore loot/tag/advancement 报错）。测试副本已删，真存档未动。
+代价/待验：① 没在要塞里手玩：YUNG 要塞里宝箱/刷怪/结构完整度只是 locate 出 bbox，没走一遍；② 撤离条件（5 凋灵骷髅 + 5 烈焰人 + 3 烈焰棒）是我定的，要改说一声；③ `difficulty: 0` 跟灾变副本共用硬币档 0（掉落偏高）且不计入商店解锁的难度 1/2 计数；④ 装这两个模组后自然下界也不再是原版要塞了，旧存档里已生成的原版要塞区块不变。
+
+
+### D-109 堡垒遗迹并入难度三 + 难度档顺延（4/5）+ 难度 3/4 商店解锁下界合金系货品
+状态：`active`（2026-12-17 已改重编部署；存档副本实测堡垒遗迹 `/dungeon test piglin_bastion` 全程走通 + 商店解锁 d3=3 d4=3 读档/同步，**没在界面点难度档、没真撤离走完整流程**）
+理由/落地：
+① 池子（`pool.json`，44 条）：新增 `piglin_bastion` = `minecraft:bastion_remnant`，`kind: nether`，不限时，`difficulty: 3`，`borderMargin: 40`，story 一段，撤离条件 KILL `minecraft:piglin_brute` ×5 + KILL `minecraft:piglin` ×5 + SUBMIT `minecraft:gilded_blackstone` ×8；`nether_fortress` difficulty 0→3；原 WDA 难度 3 的 12 条 → 4，原难度 4 的 12 条 → 5。
+② 难度档（`RaidTier`）：枚举加 `DIFFICULTY_5(5)`；`members()` 不再只看 `wdaPool()`，改成 `RaidSpec.POOL` 里 `difficulty == 本档` 的全部条目 → 难度 3 = {下界要塞, 猪灵堡垒}（进本随机抽一个），难度 4 = 原难度 3 的 12 个 WDA，难度 5 = 原难度 4 的 12 个 WDA；`RaidSpec.individualPool()` 改成 `difficulty <= 0`（只剩灾变 9 条逐个并列）。左栏 = 5 档 + 9 灾变 = 14 项，仍走 D-108 的左栏滚动。
+③ 文案：`gui.dungeonmanager.dungeon.difficulty_*` 从「WDA 难度 N」改成「难度 N」（zh）/「Difficulty N」（en），补 difficulty_5；加 `gui.dungeonmanager.raid.piglin_bastion` = 猪灵堡垒 / Piglin Bastion。
+④ 商店解锁扩到难度 3/4：`ShopUnlocks` 增 clears3/clears4（`MAX_DIFFICULTY=4`，`readCounts()` 统一读 1–4）；`ShopUnlockPayload` 加两个 VAR_INT（record 4 字段）；`RaidExtraction.notifyShopUnlock` 允许 difficulty 1–4（难度 5 不计数）。`shop.json` 38→51 条：难度 3 满 3 次 → ancient_debris 1140、netherite_scrap 1197、netherite_upgrade_smithing_template 1275；难度 4 满 3 次 → netherite_ingot 5688、pickaxe 10578、axe 10578、shovel 8637、hoe 9608、sword 9605、helmet 12512、chestplate 15422、leggings 14451、boots 11541（都 = ceil(prices 回收价 × 1.5)）。
+验证：`economy` md5 `5134ea024845a94e45608d1fbc1a2a6d`、`dungeon-manager` md5 `3c2c843401fcf5578bf7c1125dc051f7` 已部署；存档副本 `bastion_test_world` 写死 `d3=3,d4=3`：服务端 `loaded d1=0 d2=0 d3=3 d4=3 (visible goods 31)`、客户端 synced 31（18 + 3 + 10）；datapack tick 自动 `/dungeon test piglin_bastion` → 建维度 99 ms → locate minecraft:bastion_remnant (32,0,240) bbox 67x56x50（242 格）→ 摆位搭舱 1127 ms → 报幕「猪灵堡垒」；0 新 ERROR（只有旧的 generatorgalore loot / tag / advancement 和 DH 联网超时）。测试副本已删，真存档未动。
+代价/待验：① 界面左栏点「难度 3」随机抽要塞/堡垒没在 UI 里点过；② 堡垒遗迹没在里面手玩（箱子、猪灵刷怪未验）；③ 难度 3/4 撤离计满 3 次的提示链路没真撤离走过（只验了读档 + 可见货单 + 客户端同步）；④ 难度 5 不计入商店解锁；⑤ 撤离条件（5 蛮兵 + 5 猪灵 + 8 镶金黑石）是我定的，要改说一声。

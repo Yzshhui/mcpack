@@ -26,6 +26,11 @@ public record RaidWallPayload(int centerX, int centerZ, int halfSize) implements
                     ByteBufCodecs.VAR_INT, RaidWallPayload::halfSize,
                     RaidWallPayload::new);
 
+    public static RaidWallPayload clear() {
+        // halfSize <= 0 表示「没有边界」，客户端收到就清掉
+        return new RaidWallPayload(0, 0, 0);
+    }
+
     @Override
     public Type<RaidWallPayload> type() {
         return TYPE;

@@ -63,6 +63,7 @@ public final class EconomyMod {
         ITEMS.register(modBus);
         MENUS.register(modBus);
         modBus.addListener(this::addCreative);
+        modBus.addListener(this::registerPayloads);
         // 数值真源在数据包（data/mcpack_economy/prices.json、shop.json）：构造时先把 jar 自带的读进来当出厂值；
         // 服务端资源重载（首启 / /reload）再由下面这个 listener 从资源栈里读数据包覆盖。
         PriceTable.loadBundled();
@@ -70,6 +71,7 @@ public final class EconomyMod {
         ShopCatalog.loadBundled();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EconomyMod::onAddReloadListener);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EconomyMod::onPlayerClone);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(EconomyMod::onPlayerLoggedIn);
         LOGGER.info("[mcpack_economy] init: {} prices, {} shop goods, coin value {}",
                 PriceTable.size(), ShopCatalog.entries().size(), Balance.COIN_VALUE);
     }
@@ -83,6 +85,22 @@ public final class EconomyMod {
                 LOGGER.error("[mcpack_economy] failed to reload economy data on resource reload", t);
             }
         });
+    }
+
+    /** 商店解锁同步包（D-107）：服务端发计数，客户端重算可见货单。 */
+    private void registerPayloads(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(
+                ShopUnlockPayload.TYPE,
+                ShopUnlockPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ShopUnlocks.applySynced(payload)));
+    }
+
+    /** 登录时把商店解锁计数从存档读出来并同步给这个玩家（D-107）。 */
+    private static void onPlayerLoggedIn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            ShopUnlocks.onPlayerLogin(player);
+        }
     }
 
     /**

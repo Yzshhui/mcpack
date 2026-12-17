@@ -22,16 +22,27 @@ public interface MixinRandomizableContainer {
 
     @Inject(method = "unpackLootTable", at = @At("HEAD"))
     private void dungeonmanager$countLootContainer(Player player, CallbackInfo ci) {
-        if (player instanceof ServerPlayer && ((RandomizableContainer) this).getLevel() != null) {
-            RaidStats.onBoxOpened(((RandomizableContainer) this).getLevel());
+        RandomizableContainer self = (RandomizableContainer) this;
+        // D-106：只有真的带战利品表（第一次打开）才算新开箱；已经开过的不算
+        if (self.getLootTable() == null) {
+            return;
+        }
+        if (player instanceof ServerPlayer && self.getLevel() != null) {
+            RaidStats.onBoxOpened(self.getLevel());
         }
     }
 
     /**
-     * 概率硬币（D-092）：原版 loot 掷完（TAIL）后再掷一次按难度的硬币，塞进容器空槽。
+     * 概率硬币（D-092）：原版 loot 掷完后，再掷一次按难度的硬币，塞进容器空槽。
      * 只有服务端玩家打开、且在副本维度里（RaidCoins 里按 {@code specOf} 判）才生效。
+     *
+     * <p>D-106 修：注入点从 {@code @At("TAIL")} 改到 {@code LootTable.fill} 调用之后——这个方法只有一个
+     * return，战利品表为空时（已经开过的木桶/箱子）提前跳到 return 也会经过 TAIL，硬币就会每开一次重掷一次。</p>
      */
-    @Inject(method = "unpackLootTable", at = @At("TAIL"))
+    @Inject(method = "unpackLootTable",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/storage/loot/LootTable;fill(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/storage/loot/LootParams;J)V",
+                    shift = At.Shift.AFTER))
     private void dungeonmanager$injectCoins(Player player, CallbackInfo ci) {
         if (player instanceof ServerPlayer && ((RandomizableContainer) this).getLevel() != null) {
             RandomizableContainer self = (RandomizableContainer) this;

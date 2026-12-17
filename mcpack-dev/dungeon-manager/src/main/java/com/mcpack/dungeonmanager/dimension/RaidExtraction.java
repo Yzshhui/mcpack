@@ -137,14 +137,42 @@ public final class RaidExtraction {
         ACTIVE.remove(player.getUUID());
         // 实测记录：成功撤离 = extracted（在传送回主世界前快照背包）
         RaidStats.onEnd(player, ex.key, "extracted", null);
+        notifyShopUnlock(player, ex.key);
         ServerLevel overworld = server.overworld();
         if (overworld != null) {
             var spawn = overworld.getSharedSpawnPos();
             player.teleportTo(overworld, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, 0.0F, 0.0F);
         }
+        // D-105：离开副本后清掉客户端那层边界墙，否则回基地还可能看着它在
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                com.mcpack.dungeonmanager.net.RaidWallPayload.clear());
         player.displayClientMessage(Component.translatable("gui.dungeonmanager.extracted"), true);
         DungeonManager.LOGGER.info("[dungeonmanager] {} extracted from {}",
                 player.getName().getString(), ex.key.location());
+    }
+
+    /**
+     * D-107：成功撤离一次 → 通知经济 mod 记这个难度的撤离次数（用来解锁商店货品）。
+     * 反射调用（经济 mod 不在就当没有），不拉高两个 mod 之间的编译依赖。
+     */
+    private static void notifyShopUnlock(ServerPlayer player, ResourceKey<Level> key) {
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null) {
+            return;
+        }
+        int difficulty = spec.difficulty();
+        if (difficulty < 1 || difficulty > 4) {
+            return;
+        }
+        try {
+            Class<?> unlocks = Class.forName("com.mcpack.economy.ShopUnlocks");
+            unlocks.getMethod("onRaidExtracted", ServerPlayer.class, int.class)
+                    .invoke(null, player, difficulty);
+        } catch (ClassNotFoundException ignored) {
+            // 没装经济 mod
+        } catch (Throwable t) {
+            DungeonManager.LOGGER.warn("[dungeonmanager] failed to notify economy shop unlock", t);
+        }
     }
 
     /** 把多条条件拼成一行（Component 拼接，名字保留翻译）。 */

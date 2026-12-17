@@ -25,6 +25,8 @@ import net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -70,7 +72,9 @@ public abstract class MixinMinecraftServer implements IRaidServerAccessor {
             // 只在删除时清理历史残留（level.dat 里带过来的旧条目）。
             ServerLevel overworld = server.overworld();
             ServerLevelData overworldData = ((IServerLevelDataAccessor) overworld).dungeonmanager$getServerLevelData();
-            ServerLevelData levelData = new DerivedLevelData(this.worldData, overworldData);
+            // D-106：副本用自己那份 levelData——时间各走各的（以前 DerivedLevelData 借主世界时间，
+            // 基地睡觉会把副本也调到天亮、副本睡觉又不动天色）
+            ServerLevelData levelData = new com.mcpack.dungeonmanager.dimension.RaidLevelData(overworldData);
 
             // 3) 造 ServerLevel（此时线程上下文里有新种子，RandomState 会换掉种子）
             ChunkProgressListener noop = new ChunkProgressListener() {
@@ -100,6 +104,10 @@ public abstract class MixinMinecraftServer implements IRaidServerAccessor {
             // 只有 markWorldsDirty() 会让缓存失效。不调用的话新维度永远不会被 tick，
             // 表现就是怪物不动、方块拆不掉、无敌帧不消。
             server.markWorldsDirty();
+            // 跟原版 createLevels 一样补发 LevelEvent.Load：其它 mod（Distant Horizons 等）靠这个事件登记
+            // 这个 ServerLevel。不发的话 DH 从没给运行时维度建过 DhServerLevel，它的 WeakReference 被 GC
+            // 后 chunk 加载事件会拿 null 去 ConcurrentHashMap.get → 崩服（crash 2026-12-17 14:41）
+            NeoForge.EVENT_BUS.post(new LevelEvent.Load(newLevel));
             DungeonManager.LOGGER.info("[dungeonmanager] registered runtime level {}", key.location());
             return newLevel;
         } catch (Exception e) {
@@ -130,12 +138,17 @@ public abstract class MixinMinecraftServer implements IRaidServerAccessor {
                     Vec3 spawn = Vec3.atCenterOf(overworld.getSharedSpawnPos());
                     player.changeDimension(new DimensionTransition(overworld, spawn, Vec3.ZERO, 0.0F, 0.0F,
                             DimensionTransition.PLAY_PORTAL_SOUND));
+                    // D-105：被送回主世界后清掉客户端那层边界墙（/dungeon leave 等路径）
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                            com.mcpack.dungeonmanager.net.RaidWallPayload.clear());
                 } catch (Exception e) {
                     DungeonManager.LOGGER.error("[dungeonmanager] failed to evacuate player from {}", key.location(), e);
                 }
             }
         }
         try {
+            // 跟原版 stopServer 一样先发 LevelEvent.Unload 再 close：让 DH 等 mod 把登记好的运行时维度卸掉
+            NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level));
             // 不落盘（D-016）：直接关，不写 region
             level.close();
         } catch (Exception e) {

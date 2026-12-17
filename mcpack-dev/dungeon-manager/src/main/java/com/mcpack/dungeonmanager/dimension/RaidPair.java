@@ -1,12 +1,14 @@
 package com.mcpack.dungeonmanager.dimension;
 
 import com.mcpack.dungeonmanager.DungeonManager;
+import com.mcpack.dungeonmanager.net.PairRequestPayload;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 连结（D-058）：两个玩家用「连结石」结对，下一局一起进同一个副本维度。
@@ -53,9 +55,10 @@ public final class RaidPair {
         int expire = from.server != null ? from.server.getTickCount() + REQUEST_TTL_TICKS : 0;
         REQUESTS.put(to.getUUID(), new Request(from.getUUID(), expire));
         from.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_request_sent",
-                to.getDisplayName()), false);
-        to.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_request_received",
-                from.getDisplayName()), false);
+                to.getDisplayName()), true);
+        // D-104：收到请求的提示不走聊天框，发一包给客户端在 HUD 固定位置画（带 60 秒倒计时，左键拒绝）
+        PacketDistributor.sendToPlayer(to, new PairRequestPayload(true, from.getDisplayName(),
+                REQUEST_TTL_TICKS / 20));
         DungeonManager.LOGGER.info("[dungeonmanager] pair request {} -> {}", from.getName().getString(),
                 to.getName().getString());
         return true;
@@ -83,12 +86,34 @@ public final class RaidPair {
         }
         LINKED.put(requester.getUUID(), confirmer.getUUID());
         LINKED.put(confirmer.getUUID(), requester.getUUID());
+        PacketDistributor.sendToPlayer(confirmer, PairRequestPayload.clear());
         requester.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_confirmed",
                 confirmer.getDisplayName()), false);
         confirmer.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_confirmed",
                 requester.getDisplayName()), false);
         DungeonManager.LOGGER.info("[dungeonmanager] paired {} <-> {}", requester.getName().getString(),
                 confirmer.getName().getString());
+        return true;
+    }
+
+    /** D-104：被请求者在 HUD 提示上按左键 = 拒绝。返回 true = 确实撤掉了一条请求。 */
+    public static boolean reject(ServerPlayer confirmer) {
+        Request r = REQUESTS.remove(confirmer.getUUID());
+        if (r == null) {
+            return false;
+        }
+        PacketDistributor.sendToPlayer(confirmer, PairRequestPayload.clear());
+        confirmer.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_rejected_self"), true);
+        MinecraftServer server = confirmer.server;
+        if (server != null) {
+            ServerPlayer requester = server.getPlayerList().getPlayer(r.from());
+            if (requester != null) {
+                requester.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_request_rejected",
+                        confirmer.getDisplayName()), true);
+            }
+        }
+        DungeonManager.LOGGER.info("[dungeonmanager] pair request {}-{} rejected by target",
+                r.from(), confirmer.getName().getString());
         return true;
     }
 
@@ -136,6 +161,10 @@ public final class RaidPair {
                 ServerPlayer from = server.getPlayerList().getPlayer(e.getValue().from());
                 if (from != null) {
                     from.displayClientMessage(Component.translatable("gui.dungeonmanager.pair_expired"), false);
+                }
+                ServerPlayer to = server.getPlayerList().getPlayer(e.getKey());
+                if (to != null) {
+                    PacketDistributor.sendToPlayer(to, PairRequestPayload.clear());
                 }
             }
         }

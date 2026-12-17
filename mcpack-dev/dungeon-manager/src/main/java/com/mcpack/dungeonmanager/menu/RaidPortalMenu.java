@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
  *
  * <p>左栏选项：WDA 难度 1–4（各档随机抽）+ 灾变副本逐个并列（点了就是选它）；
  * 选中项用按钮 id {@code BUTTON_SELECT_BASE + 序号} 同步给服务端，序号 0–3 是难度档、
- * 4 起是 {@link RaidSpec#cataclysmPool()} 的顺序。没选（-1）时「开始探索」不做事。</p>
+ * 4 起是 {@link RaidSpec#individualPool()} 的顺序。没选（-1）时「开始探索」不做事。</p>
  */
 public class RaidPortalMenu extends AbstractContainerMenu {
 
@@ -50,7 +50,7 @@ public class RaidPortalMenu extends AbstractContainerMenu {
 
     /** 左栏一共几项：有成员的难度档数 + 灾变副本数。 */
     public static int optionCount() {
-        return RaidTier.active().size() + RaidSpec.cataclysmPool().size() + RaidSpec.assaultPool().size();
+        return RaidTier.active().size() + RaidSpec.individualPool().size() + RaidSpec.assaultPool().size();
     }
 
     /** 当前选中的序号（-1 = 未选）。 */
@@ -112,7 +112,7 @@ public class RaidPortalMenu extends AbstractContainerMenu {
         if (this.selected < tiers.size()) {
             started = RaidPreparation.begin(server, player, tiers.get(this.selected));
         } else {
-            List<RaidSpec> cataclysm = RaidSpec.cataclysmPool();
+            List<RaidSpec> cataclysm = RaidSpec.individualPool();
             int index = this.selected - tiers.size();
             if (index < cataclysm.size()) {
                 started = RaidPreparation.begin(server, player, cataclysm.get(index));

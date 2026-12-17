@@ -25,6 +25,10 @@ public class PairLinkItem extends Item {
         if (!(player instanceof ServerPlayer from) || !(target instanceof ServerPlayer to)) {
             return InteractionResult.PASS;
         }
+        // D-104：对方（to）正等着我（from）的连结确认时，手里拿着连结石右键他 = 同意，不扣自己的石头
+        if (RaidPair.confirm(from, to)) {
+            return InteractionResult.sidedSuccess(player.level().isClientSide());
+        }
         if (RaidPair.request(from, to) && !from.getAbilities().instabuild) {
             stack.shrink(1);
         }

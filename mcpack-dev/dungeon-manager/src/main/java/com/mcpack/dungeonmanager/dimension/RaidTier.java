@@ -15,7 +15,8 @@ public enum RaidTier {
     DIFFICULTY_1(1),
     DIFFICULTY_2(2),
     DIFFICULTY_3(3),
-    DIFFICULTY_4(4);
+    DIFFICULTY_4(4),
+    DIFFICULTY_5(5);
 
     private final int difficulty;
 
@@ -32,10 +33,15 @@ public enum RaidTier {
         return "gui.dungeonmanager.dungeon.difficulty_" + this.difficulty;
     }
 
-    /** 这一档里的 WDA 副本（顺序 = POOL 顺序）。 */
+    /**
+     * 这一档里的副本（WDA 与下界要塞 / 堡垒遗迹都按池子里的 difficulty 入档，顺序 = POOL 顺序）。
+     * 带 RAID_ENDED 条件的袭击副本（village_plains）走终端单独列表，不进难度档随机池。
+     */
     public List<RaidSpec> members() {
-        return RaidSpec.wdaPool().stream()
+        return RaidSpec.POOL.stream()
                 .filter(spec -> spec.difficulty() == this.difficulty)
+                .filter(spec -> spec.requirements().stream()
+                        .noneMatch(r -> r.kind() == RaidRequirement.Kind.RAID_ENDED))
                 .toList();
     }
 

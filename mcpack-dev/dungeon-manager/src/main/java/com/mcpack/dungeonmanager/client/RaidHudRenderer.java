@@ -63,6 +63,7 @@ public final class RaidHudRenderer {
         GuiGraphics graphics = event.getGuiGraphics();
         renderSidePanel(minecraft, graphics);
         renderAnnounce(minecraft, graphics);
+        renderPairPrompt(minecraft, graphics);
     }
 
     // ---- 左侧竖排：剩余时间 + 撤离条件 ----
@@ -109,6 +110,40 @@ public final class RaidHudRenderer {
             if (i == 0) {
                 y += SECTION_GAP;
             }
+        }
+    }
+
+    // ---- 连结石请求提示（D-104）：屏幕顶部正中固定位置，左键拒绝 ----
+
+    private static final int PAIR_TOP_MARGIN = 8;
+
+    private static void renderPairPrompt(Minecraft minecraft, GuiGraphics graphics) {
+        Component from = ClientPairRequest.from();
+        if (from == null) {
+            return;
+        }
+        Font font = minecraft.font;
+        Component title = Component.translatable("gui.dungeonmanager.pair_request_hud", from);
+        Component ttl = Component.translatable("gui.dungeonmanager.pair_request_hud_ttl",
+                ClientPairRequest.remainSeconds());
+        Component hint = Component.translatable("gui.dungeonmanager.pair_request_hud_hint");
+        List<Component> lines = List.of(title, ttl, hint);
+        int width = 0;
+        for (Component line : lines) {
+            width = Math.max(width, font.width(line));
+        }
+        int lineStep = font.lineHeight + 2;
+        int boxLeft = (graphics.guiWidth() - width) / 2;
+        int top = PAIR_TOP_MARGIN;
+        graphics.fill(boxLeft - 8, top - 5, boxLeft + width + 8, top + lineStep * lines.size() + 3,
+                0xB4000000);
+        int y = top;
+        int[] colors = {0xFFFFE9A8, 0xFFFFD37A, 0xFFD0D0D0};
+        for (int i = 0; i < lines.size(); i++) {
+            Component line = lines.get(i);
+            int x = (graphics.guiWidth() - font.width(line)) / 2;
+            graphics.drawString(font, line, x, y, colors[i], true);
+            y += lineStep;
         }
     }
 

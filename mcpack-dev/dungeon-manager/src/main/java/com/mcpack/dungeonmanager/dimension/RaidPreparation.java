@@ -507,11 +507,13 @@ public final class RaidPreparation {
         for (UUID id : prep.participants) {
             PENDING.remove(id, prep);
         }
+        // 报幕用 mod 自己的中文译名（gui.dungeonmanager.raid.<id>）；没有 spec 时才回退结构名
+        Component raidName = prep.spec != null ? prep.spec.nameComponent() : structureName(prep.target);
         Component main = prep.tier != null
                 ? Component.translatable(prep.tier.translationKey())
                         .append(Component.literal(" · "))
-                        .append(structureName(prep.target))
-                : structureName(prep.target);
+                        .append(raidName)
+                : raidName;
         Component sub = prep.spec != null && !prep.spec.hasTimeLimit()
                 ? Component.translatable("gui.dungeonmanager.arrived_hint_untimed")
                 : Component.translatable("gui.dungeonmanager.arrived_hint", durationText(prep));

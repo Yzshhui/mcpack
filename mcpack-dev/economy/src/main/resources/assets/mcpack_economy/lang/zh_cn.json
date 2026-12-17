@@ -14,5 +14,6 @@
   "gui.mcpack_economy.no_selection": "未选中商品",
   "message.mcpack_economy.bought": "已购买：%s ×%s，花费 %s，余额 %s",
   "message.mcpack_economy.cannot_afford": "余额不足：%s 需要 %s",
-  "tooltip.mcpack_economy.recycle_price": "回收 %s"
+  "tooltip.mcpack_economy.recycle_price": "回收 %s",
+  "message.mcpack_economy.shop_unlocked": "商店到新货了：解锁 %s 件商品，去商店终端看看吧"
 }

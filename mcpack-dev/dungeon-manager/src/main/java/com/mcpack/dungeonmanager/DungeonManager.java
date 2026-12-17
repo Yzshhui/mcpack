@@ -187,6 +187,21 @@ public final class DungeonManager {
                 com.mcpack.dungeonmanager.net.TrinketMusicPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.mcpack.dungeonmanager.client.ClientTrinketMusic.accept(payload)));
+        // 连结石请求提示（D-104）：收到请求 → 客户端 HUD 固定位置画；present=false 清掉
+        registrar.playToClient(
+                com.mcpack.dungeonmanager.net.PairRequestPayload.TYPE,
+                com.mcpack.dungeonmanager.net.PairRequestPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.mcpack.dungeonmanager.client.ClientPairRequest.accept(payload)));
+        // 连结石请求被拒（D-104）：客户端 HUD 上按左键 → 服务端撤掉请求
+        registrar.playToServer(
+                com.mcpack.dungeonmanager.net.PairRejectPayload.TYPE,
+                com.mcpack.dungeonmanager.net.PairRejectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
+                        com.mcpack.dungeonmanager.dimension.RaidPair.reject(player);
+                    }
+                }));
     }
 
 
@@ -203,7 +218,7 @@ public final class DungeonManager {
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(TOOLS_TAB)) {
-            // 副本终端（D-114 补）：以前没挂任何创造页签，只能 /give，用户 2026-12-17 在创造物品栏里搜不到 → 挂上
+            // 副本终端（D-114 补）：挂进创造页签，不然只能 /give
             event.accept(RAID_PORTAL_ITEM);
             event.accept(RAID_REMOTE);
             event.accept(PAIR_LINK);

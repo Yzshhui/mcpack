@@ -46,10 +46,14 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
     private static final int START_BTN_HEIGHT = 18;
     private static final String MARK = "\u25B6 ";
     private static final String BLANK = "    ";
+    /** 左栏一屏放得下几个按钮（难 1–5 + 灾变 9 + 袭击 1 = 15 项，一屏 13 个，滚着看）。 */
+    private static final int VISIBLE_ROWS = (PANEL_HEIGHT - LIST_TOP - BOTTOM_PAD) / ROW_GAP;
 
     private int selected;
     /** 右栏滚动偏移（像素），内容超出可视高度才能滚；换选项时清零。 */
     private int scroll;
+    /** 左栏滚动起点（第几项），选项超过一屏才用得上。 */
+    private int leftScroll;
     private Button startButton;
     private final List<Button> optionButtons = new ArrayList<>();
 
@@ -87,16 +91,25 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
             return;
         }
         List<Component> labels = this.optionLabels();
-        int y = this.topPos + LIST_TOP;
+        int maxLeft = Math.max(0, labels.size() - VISIBLE_ROWS);
+        if (this.selected >= 0) {
+            // 选中项滚出窗口时把它滚回可视区
+            this.leftScroll = Math.max(0, Math.min(maxLeft,
+                    this.selected < this.leftScroll ? this.selected
+                            : (this.selected >= this.leftScroll + VISIBLE_ROWS ? this.selected - VISIBLE_ROWS + 1 : this.leftScroll)));
+        }
+        this.leftScroll = Math.max(0, Math.min(maxLeft, this.leftScroll));
         for (int i = 0; i < labels.size(); i++) {
             final int index = i;
+            int row = i - this.leftScroll;
             Button option = Button.builder(this.label(labels.get(i), i == this.selected),
                             b -> this.select(index))
-                    .bounds(this.leftPos + LIST_X, y, LIST_WIDTH, ROW_HEIGHT)
+                    .bounds(this.leftPos + LIST_X, this.topPos + LIST_TOP + row * ROW_GAP,
+                            LIST_WIDTH, ROW_HEIGHT)
                     .build();
+            option.visible = row >= 0 && row < VISIBLE_ROWS;
             this.optionButtons.add(option);
             this.addRenderableWidget(option);
-            y += ROW_GAP;
         }
         // 「开始探索」钉在右栏右下角（不随右栏内容滚动），没选时不亮
         this.startButton = this.addRenderableWidget(Button.builder(
@@ -115,7 +128,7 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         for (RaidTier tier : RaidTier.active()) {
             out.add(Component.translatable(tier.translationKey()));
         }
-        for (RaidSpec spec : RaidSpec.cataclysmPool()) {
+        for (RaidSpec spec : RaidSpec.individualPool()) {
             out.add(spec.nameComponent());
         }
         for (RaidSpec spec : RaidSpec.assaultPool()) {
@@ -166,7 +179,7 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
             }
             return lines;
         }
-        List<RaidSpec> cataclysm = RaidSpec.cataclysmPool();
+        List<RaidSpec> cataclysm = RaidSpec.individualPool();
         int index = this.selected - tiers.size();
         RaidSpec spec;
         if (index < cataclysm.size()) {
@@ -209,6 +222,23 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!this.menu.isInRaid()) {
+            int maxLeft = Math.max(0, this.optionLabels().size() - VISIBLE_ROWS);
+            boolean overLeft = mouseX >= this.leftPos + LIST_X - 2
+                    && mouseX <= this.leftPos + LIST_X + LIST_WIDTH + 2
+                    && mouseY >= this.topPos + LIST_TOP
+                    && mouseY <= this.topPos + this.imageHeight - BOTTOM_PAD;
+            if (maxLeft > 0 && overLeft && scrollY != 0) {
+                this.leftScroll = Math.max(0, Math.min(maxLeft, this.leftScroll - (int) Math.signum(scrollY)));
+                for (int i = 0; i < this.optionButtons.size(); i++) {
+                    Button b = this.optionButtons.get(i);
+                    int row = i - this.leftScroll;
+                    b.visible = row >= 0 && row < VISIBLE_ROWS;
+                    if (b.visible) {
+                        b.setY(this.topPos + LIST_TOP + row * ROW_GAP);
+                    }
+                }
+                return true;
+            }
             int max = this.maxScroll();
             boolean overPane = mouseX >= this.leftPos + INTRO_X - 6
                     && mouseX <= this.leftPos + this.imageWidth - 8

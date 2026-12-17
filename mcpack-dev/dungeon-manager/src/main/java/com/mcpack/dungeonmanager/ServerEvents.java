@@ -1,11 +1,11 @@
 package com.mcpack.dungeonmanager;
 
-import com.mcpack.dungeonmanager.dimension.RaidMerchant;
 import com.mcpack.dungeonmanager.dimension.IRaidServerAccessor;
 import com.mcpack.dungeonmanager.dimension.RaidClock;
+import com.mcpack.dungeonmanager.dimension.RaidEpicGear;
+import com.mcpack.dungeonmanager.dimension.RaidMerchant;
 import com.mcpack.dungeonmanager.dimension.RaidDimensions;
 import com.mcpack.dungeonmanager.dimension.RaidDown;
-import com.mcpack.dungeonmanager.dimension.RaidEpicGear;
 import com.mcpack.dungeonmanager.dimension.RaidExtraction;
 import com.mcpack.dungeonmanager.dimension.RaidPair;
 import com.mcpack.dungeonmanager.dimension.RaidPod;
@@ -30,12 +30,15 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +51,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -253,14 +257,6 @@ public final class ServerEvents {
         // 实测记录：关服时还没收尾的局按 abandoned 写掉，别丢在内存里
         RaidStats.flushAll("abandoned");
         purgePersistedRaidLevels(server);
-    }
-
-    /**
-     * 副本里按白名单给怪穿 Epic Knights 装备（D-108）：pool.json 的 epicGear 开关 + epic_gear.json 清单。
-     */
-    @SubscribeEvent
-    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        RaidEpicGear.onEntityJoin(event.getLevel(), event.getEntity(), event.loadedFromDisk());
     }
 
     /**
@@ -485,6 +481,50 @@ public final class ServerEvents {
                 event.getSpawnLevel().location(), event.getNewSpawn(), player.getName().getString());
     }
 
+    /**
+     * D-106：非灾变副本（结构不在 cataclysm 命名空间）里禁止灾变（cataclysm）的怪物生成。
+     * 两条都拦：自然刷怪走 FinalizeSpawnEvent，结构模板刷出 / 刷怪笼 / 命令召唤走 EntityJoinLevelEvent。
+     */
+    @SubscribeEvent
+    public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
+        if (blockCataclysmMob(event.getEntity())) {
+            event.setSpawnCancelled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide()) {
+            // D-106：非灾变副本里不刷灾变怪
+            if (event.getEntity() instanceof Mob mob && blockCataclysmMob(mob)) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+        // D-108：按副本白名单给怪穿 Epic Knights 装备（内部自己判客户端 / 读档）
+        RaidEpicGear.onEntityJoin(event.getLevel(), event.getEntity(), event.loadedFromDisk());
+    }
+
+    /** 这个怪是不是「非灾变副本里的灾变怪」——是就返回 true（要拦）。 */
+    private static boolean blockCataclysmMob(Mob mob) {
+        if (mob == null || mob.level().isClientSide) {
+            return false;
+        }
+        ResourceKey<Level> key = mob.level().dimension();
+        if (!RaidDimensions.isRaidDimension(key)) {
+            return false;
+        }
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null) {
+            return false;
+        }
+        if ("cataclysm".equals(spec.structure().location().getNamespace())) {
+            return false; // 灾变副本本身放行
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        return id != null && "cataclysm".equals(id.getNamespace());
+    }
+
     /** 进世界时清掉指向副本维度的脏出生点记录（D-077：副本里的出生点不算数）。 */
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -516,6 +556,9 @@ public final class ServerEvents {
         event.setDimensionTransition(new DimensionTransition(overworld, player, DimensionTransition.DO_NOTHING));
         event.setCopyOriginalSpawnPosition(false);
         clearRaidRespawn(player);
+        // D-105：从副本重生回主世界也清掉客户端边界墙
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                com.mcpack.dungeonmanager.net.RaidWallPayload.clear());
         DungeonManager.LOGGER.info("[dungeonmanager] redirected respawn of {} out of raid dimension {}",
                 player.getName().getString(), transition.newLevel().dimension().location());
     }

@@ -21,7 +21,11 @@ import net.minecraft.world.item.Items;
  */
 public final class ShopCatalog {
 
-    public record Entry(String itemId, int price) {
+    /** 解锁条件（D-107）：difficulty 难度的副本成功撤离满 clears 次后，这条货品才摆出来。 */
+    public record Unlock(int difficulty, int clears) {
+    }
+
+    public record Entry(String itemId, int price, Unlock unlock) {
     }
 
     /** 数据包里的资源 id：{@code data/mcpack_economy/shop.json}。 */
@@ -29,7 +33,10 @@ public final class ShopCatalog {
             EconomyMod.MODID, "shop.json");
     private static final String BUNDLED = "/data/mcpack_economy/shop.json";
 
-    /** 一份不可变的货单快照；换表 = 整个引用换掉（volatile），读线程不会看到半张表。 */
+    /** 整张货单（含还没解锁的）；解锁状态变化时由 {@link #refresh()} 过滤出可见的那份。 */
+    private static volatile List<Entry> ALL_ENTRIES = List.of();
+
+    /** 当前可见的货单快照（索引 = 客户端显示 / 购买按钮用的序号）；换表 = 整个引用换掉。 */
     private static volatile List<Entry> ENTRIES = List.of();
 
     private ShopCatalog() {
@@ -73,14 +80,37 @@ public final class ShopCatalog {
                 if (price <= 0) {
                     continue;
                 }
-                next.add(new Entry(o.get("item").getAsString(), price));
+                Unlock unlock = null;
+                if (o.has("unlock") && o.get("unlock").isJsonObject()) {
+                    JsonObject u = o.getAsJsonObject("unlock");
+                    if (u.has("difficulty") && u.has("clears")) {
+                        unlock = new Unlock(u.get("difficulty").getAsInt(), u.get("clears").getAsInt());
+                    }
+                }
+                next.add(new Entry(o.get("item").getAsString(), price, unlock));
             }
-            ENTRIES = List.copyOf(next);
+            ALL_ENTRIES = List.copyOf(next);
+            refresh();
             return true;
         } catch (Exception e) {
             EconomyMod.LOGGER.error("[mcpack_economy] failed to parse shop json, keeping current catalog", e);
             return false;
         }
+    }
+
+    /**
+     * 按当前解锁进度重新过滤可见货单（D-107）：没有 unlock 条件的永远在；
+     * 带条件的等 {@link ShopUnlocks#clears(int)} 达到要求的次数才出现。索引顺序 = shop.json 里的顺序。
+     */
+    public static void refresh() {
+        List<Entry> all = ALL_ENTRIES;
+        List<Entry> visible = new ArrayList<>(all.size());
+        for (Entry e : all) {
+            if (e.unlock() == null || ShopUnlocks.clears(e.unlock().difficulty()) >= e.unlock().clears()) {
+                visible.add(e);
+            }
+        }
+        ENTRIES = List.copyOf(visible);
     }
 
     public static List<Entry> entries() {
