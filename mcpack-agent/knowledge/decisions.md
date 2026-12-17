@@ -1088,3 +1088,12 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 ② 修 bug（实测发现）：`RaidAssault.start` 把玩家位置当袭击中心给 `createOrExtendRaid`，而撤离舱离村中心约 96 格、周围没床没工位 → 原版找不到可刷点立刻 `isOver`（日志 `assault started ... raid id 2` 后 0.4 s 就 `assault ... ended (raiders alive 0)`）。改成 `RaidPreparation` 摆完结构后 `RaidAssault.arm(raid.dimension(), new BlockPos(areaX, raid.getHeight(MOTION_BLOCKING_NO_LEAVES, areaX, areaZ), areaZ))`，`start` 用 CENTER（没有才回退玩家位置）；`forget/reset` 一起清。
 验证：`dungeon-manager-1.0.0.jar` md5 `4c4580384d5c7bc48ea18d65d2883211` 已部署；存档副本自动 `/dungeon test village_plains`：locate `ctov:medium/village_plains` (48,0,80) bbox 176x44x146、摆位搭舱 276 ms、`quartermaster spawned at (37,-60,85) (9 offers for steel ingots)`、villager 穿 Epic Knights（#1..#20）、`assault started ... at BlockPos{40,-51,88} (raid id 2)` 且 35 s 后没再出现 ended、glyphcastmana `blocked the automatic Glyphcast spell tome gift`、killpop init；0 新 ERROR（只有旧的 loot/tag/模型 warn 和 DH 联网超时）。
 代价/待验：① 没真打完一波袭击验 `RAID_ENDED` 放行撤离；② 袭击在玩家还在撤离舱时就开了（离村 96 格），得走进村打；③ 10 个新 jar 都是第三方（多数 ARR）原样装，没进 git（`*.jar` ignore）。
+
+### D-118 停用绘制魔法层（Glyphcast + Unified Mana + glyphcastmana）：三个 jar 改 `.disabled`，先不启用
+状态：`active`（2026-12-17 已改实例 mods/、启动到主菜单通过）
+理由：用户 2026-12-17 定「禁用绘制魔法的能力先，不启用」。
+改法：实例 `mods/` 三个 jar 改名加 `.disabled` —— `drawn-magic-1.21.1-neoforge.jar`（glyphcast）、`unifiedmana-1.21.1-neoforge-0.18.2.jar`、`glyphcastmana-1.0.0.jar`；生效 jar 45 → 42。**必须三个一起停**：glyphcastmana 的 neoforge.mods.toml 把 glyphcast、unifiedmana 声明为 required 依赖，留它一个会因缺依赖崩；反过来说，只停 glyphcastmana 的话 glyphcast 还照跑（无蓝条、登录送书法术书恢复、绘制免消耗）。
+不动的东西：config 里 `glyphcast-common/client.toml`、`unifiedmana-common/client.toml`（`hide_when_full=true`）、`glyphcastmana-common/client.toml` 原样留着，重启用时把 jar 改回 `.jar` 即可沿用；`mcpack-dev/glyphcast-mana/` 源码留在仓库。
+依赖核对：dungeon-manager / mcpack_economy / killpop 的 mods.toml 与源码不引用 glyphcast/unifiedmana；`pool.json` / `shop.json` 也没有 glyphcast 物品条目（法术书没有掉落/商店来源）。
+验证：`tools/launch-instance.py` 起到主菜单（`Game took 52.159 s`、`Sound engine started`），日志 mod 列表无 Glyphcast / Unified Mana / Glyphcast Mana，无新 ERROR/FATAL/mixin 报错；进程已关。
+代价：① D-109~D-115 的整套（施法/绘制扣蓝、自绘法力条、拦登录送书、Unified Mana 蓝条）停转；② 老存档里若有人手里有 `glyphcast:spell_tome` 会变缺失物品（之前登录送书已被拦，实际没人拿到过）；③ 以后想启用要把三个 jar 一起改回。
