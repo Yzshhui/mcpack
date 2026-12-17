@@ -1,7 +1,11 @@
 package com.mcpack.dungeonmanager.dimension;
 
 import com.mcpack.dungeonmanager.DungeonManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -10,15 +14,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 /**
  * 造一个一次性副本维度：主世界同款地形生成器 + 新种子。
@@ -105,6 +115,39 @@ public final class RaidDimensionFactory {
                         TheEndBiomeSource.create(registries.registryOrThrow(Registries.BIOME).asLookup()),
                         noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.END));
             }
+            case FLAT -> {
+                // D-109：超平坦村庄袭击副本。基岩+土+草、plains 群系、无草花无湖；结构只放白名单里那几个
+                // （FlatLevelSource.createState 读 structureOverrides——不走 createForNormal 的 mixin，
+                // 所以这里自己按 RaidCuration.pending() 剪一份只有目标结构的 StructureSet 塞进去）。
+                dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
+                        Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
+                java.util.Set<ResourceKey<Structure>> allow = RaidCuration.pending();
+                List<Holder<StructureSet>> sets = new ArrayList<>();
+                if (allow != null && !allow.isEmpty()) {
+                    for (Holder<StructureSet> h : registries.registryOrThrow(Registries.STRUCTURE_SET).holders().toList()) {
+                        StructureSet set = h.value();
+                        List<StructureSet.StructureSelectionEntry> kept = new ArrayList<>();
+                        for (StructureSet.StructureSelectionEntry entry : set.structures()) {
+                            if (entry.structure().unwrapKey().map(allow::contains).orElse(false)) {
+                                kept.add(entry);
+                            }
+                        }
+                        if (!kept.isEmpty()) {
+                            sets.add(Holder.direct(new StructureSet(kept, set.placement())));
+                        }
+                    }
+                }
+                DungeonManager.LOGGER.info("[dungeonmanager] flat raid curation: {} structure set(s) kept", sets.size());
+                FlatLevelGeneratorSettings fsettings = new FlatLevelGeneratorSettings(
+                        Optional.of(HolderSet.direct(sets)),
+                        registries.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS),
+                        List.of());
+                fsettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
+                fsettings.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
+                fsettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
+                fsettings.updateLayers();
+                generator = new FlatLevelSource(fsettings);
+            }
             default -> {
                 dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
                         Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("overworld")));
@@ -156,6 +199,7 @@ public final class RaidDimensionFactory {
         RaidPod.forget(key);
         RaidBoundary.forget(key);
         RaidObjectives.forget(key);
+        RaidAssault.forget(key);
     }
 
     /** 清扫所有没玩家的副本维度，返回清掉的个数。 */

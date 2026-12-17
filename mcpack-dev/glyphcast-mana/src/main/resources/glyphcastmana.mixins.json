@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.mcpack.glyphcastmana.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "SpellCasterMixin",
+    "TomeGiftMixin"
+  ],
+  "client": [
+    "ManaHudLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

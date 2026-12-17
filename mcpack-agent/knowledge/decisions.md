@@ -872,6 +872,39 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 落地：`build.sh` exit=0，md5 `cb9aa7f1bd97b94a2c05b1036f030898` 已 cp 进实例 mods，42 条 / 9 story 核过。
 代价/待验：① 未进游戏看折行（71–89 字约 5–6 行）；② MC百科文本是 CC BY-NC-SA，只借写法和小细节，没整段照抄；③ 新加的具体细节（卫城水柱、古代工厂锻造所、四层迷宫、紫水晶巨蟹中立）来自百科，不是视频；④ 用户还没确认这版口吻。
 
+### D-105 副本故事第五版：按「文艺」重写——先给画面，再落故事，不用百科腔也不用金句
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户看 D-104 反问「你懂什么叫文艺吗？」——D-104 走的是百科 / 攻略口吻（布局、数字、怎么走），信息对但没味道。
+做法：每条先给一个看得见的画面（沙吞塔尖 / 监牢越往下越冷 / 暖海上的石头城与垂下海的水柱 / 海底亮着灯的城 / 空转的工厂 / 晶簇长成壳 / 空看台还亮着魂灯 / 没灭的炉火 / 四层古堡断墙），再把 D-102 的视频故事线化成动作（项链挂回颈骨、夜夜重打最后一仗、劈一道闪电逃回天上养伤、求了几百年那东西始终没来…）；删掉百科式的布局明细和数字；仍守 D-104 的去 AI 腔清单（无否定修正、无三连排比、无破折号金句、无解说 closer）。字数 80–109。
+落地：`build.sh` exit=0，md5 `f3ec93b6917c6f08d08db9ba4b05dfdc` 已 cp 进实例 mods，42 条 / 9 story 核过。
+代价/待验：① 仍未进游戏看折行（80–109 字约 5–7 行）；② 这是第五版口吻（金句→梗概→残文→百科→文艺），翻车太多，用户若再否就必须让他给一段参照文本，别再猜。
+
+### D-106 副本故事第六版：按用户挑的「西幻翻译腔」写全九条
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户对 D-105 四选样例（同一座金字塔的四种味道）评语：「1 3 差劲极了，2 4 都还行，再加把劲」——魂系物品描述风和轻松玩家口吻被否，古风散文（2）与西幻翻译腔（4）可用。
+做法：九条统一用西幻翻译腔（类似 MC / 魔兽官方中文译文的腔调：「在……深处」「当……之时」「那一位」「它被关上了机」「受一道祝福」「那头巨物始终没有回应」），保留 D-102 的视频故事线；开头各写各的（风沙…… / 雪原之下…… / 暖海面上…… / 海底的城市…… / 地底深处…… / 繁茂洞穴…… / 下界还有…… / 下界的铁匠铺…… / 末地外岛之上……），字数 92–129。
+落地：`build.sh` exit=0，md5 `1e3e1831fb40535248121d84e54f39a2` 已 cp 进实例 mods，42 条 / 9 story 核过。
+代价/待验：① 仍未进游戏看折行（最长 129 字约 8–9 行，加名字/限时/条件约 120px，可视 186px 应够）；② 若用户想换 D-105 的 2 号古风，可整篇再换；③ 口吻史：金句 → 梗概 → 残文 → 百科 → 文艺 → 西幻翻译腔。
+
+### D-107 副本故事第六版微调（用户抓的病句）
+状态：`active`（2026-12-17，jar 已拷进实例）
+理由 / 改动：① 金字塔「那条项链仍带着神的低语；当它重新回到王的颈间」被用户改成「当那条仍带着神的低语的项链重新回到王的颈间」（去代词指代，合成一个长定语）；② 苦寒监牢「他半个妹妹的军队攻破城堡」——「半个妹妹」不是人话，改「他同父异母的妹妹率军攻破城堡」；③ 顺手把古代工厂「它被关上了机」改「它被关掉了」。
+落地：md5 `c87ce68b641b479a87263d307406ba5a` 已 cp 实例 mods，42 条 / 9 story 核过。
+教训：写西幻翻译腔别把中文写坏——长定语从句可以，「半个妹妹」「关上了机」这种生造词会被一眼揪出来；代词指代上一句时宁可并成长定语。
+
+### D-108 其余七条副本故事润色（按 D-107 的改法对齐）
+状态：`active`（2026-12-17，jar 已拷进实例）
+改动：卫城「以希腊之石筑成」→「用希腊石料筑成的城」；沉沦之城「凿开祭坛」「紫水晶台子」→「凿出一座祭坛」「紫水晶祭坛」、「巨物」→「巨兽」；古代工厂补上名号「被称作先驱者」；紫水晶巢补「紫水晶巨蟹」；熔岩竞技场「下界还有一座」→「下界有一座」；灵魂锻造厂「一旦认出你不是熟人」→「可当它发现来的是生人，便会动手」；废弃堡垒补「当作人质」、「逃走吧」→「逃走」。金字塔、苦寒监牢保持 D-107 的用户改法不动。
+落地：md5 `cf94a2f3b321d78a515494e0b9bde513` 已 cp 实例 mods，42 条 / 9 story 核过。
+
+### D-109 副本故事第七版：请 Kimi（kimi-k3.1-pro）重写九条
+状态：`active`（2026-12-17 重写、jar 已拷进实例，**未进游戏实测**）
+理由：用户被我的文笔磨烦了，直接点名「请 KIMI 来」，并补一句「不准用轨迹流动的」（= 不走硅基流动 / SiliconFlow）。
+调用口径（已实测）：用 dashscope 的 `kimi-k3.1-pro`（模型清单在 `cache/endpoint_model_metadata.json` 的 dashscope 条目下，key 是 .env 的 `DASHSCOPE_API_KEY`）；坑：① `temperature` 只能为 1，传 0.9 报 400（Parameter 'temperature'=0.9 is not supported for kimi-k3 model）；② 必须带 `enable_thinking: false`，否则思考内容吃光 max_tokens、`content` 为空（8000 token 都不够）；③ `enable_thinking: false` + `max_tokens: 16000` 正常出 JSON。脚本 `scratch/story_rewrite/kimi_gen.py`，输出 `kimi_out_kimi-k3.1-pro.txt`。
+结果：九条 135–160 字（比要求的 90–130 长），保留西幻翻译腔和 D-102 故事线，Kimi 自己加了几个收尾句（「直到石碑重新记下王的名讳」「只有巨兽的沉默比这座城市还要古老」「像守着一件迟迟无人来取的订单」等），未做删改、原样进 `pool.json`。
+落地：`build.sh` exit=0，md5 `9a44e5567e2325a36bfaf9e9d7c60805` 已 cp 实例 mods，42 条 / 9 story 核过。
+代价/待验：① 仍未进游戏看折行（最长 160 字，约 10 行，加名字/限时/条件约 140px，可视 186px 应够，但没实测）；② Kimi 加的收尾句里有几处像 AI 金句，用户是否认要看他；③ 紫水晶巢「长须随水声摆动」是 Kimi 自加细节，百科没这说。
+
 ### D-101 方块工坊（BuilderMCP）的 MCP 链接打通：Hermes 要设 `protocol: legacy`
 状态：`active`（2026-12-17 已改 profile config、工具实测通）
 理由：用户 2026-12-17 要「连接方块工坊（本地装好的）」。现象：Hermes 调 `mcp__buildermcp__get_scene` 等全回 `This MCP session has disconnected. Reconnect before editing.`，但 38741 活着、curl/SDK 先 `initialize` 都能通。
@@ -879,7 +912,7 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 落地：`hermes config set mcp_servers.buildermcp.protocol legacy`（写进 profile `mcpack/config.yaml`；`protocol` 属 TransportIdentity，运行时 reconcile 自动断开重连，约 1 分钟内生效）；重连日志 `registered 33 tool(s)` 后 `get_scene` 正常返回（project 60d4fdf7…），方块工坊「MCP 设置」对话框的会话列表显示 `hermes-agent · 8e2cc2e8`。
 代价/待验：① 升 Hermes 或 BuilderMCP 版本要复查（Hermes 去掉 legacy 值或 rmcp 改了会话登记时机就会复发）；② 期间重启过一次方块工坊以排除旧进程（重启后 PID 37564，端口 38741 重新监听）；③ 应用不常驻——窗口关了 MCP 服务就没了；④ 之前「调试跳过」用的 `/mcp` 会话 id 与工具注册无关，别混。
 
-### D-105 装 Better Combat 2.4.0（近战战斗层：动画 / 武器碰撞盒命中 / 双持 / 横扫重做）
+### D-107 装 Better Combat 2.4.0（近战战斗层：动画 / 武器碰撞盒命中 / 双持 / 横扫重做）
 状态：`active`（2026-12-17 三个 jar 已装实例、启动到主菜单加载通过，**未进游戏实测**）
 理由：用户 2026-12-17 提「更好的战斗 mod」。Better Combat（ZsoltMolnarrr）在 1.21.1 NeoForge 有官方构建，是成熟近战手感 mod（Minecraft Dungeons 风格：挥砍动画、按武器碰撞盒判定命中、武器攻击距离不同、双持交替出手、横扫重做、长按连击），跟「搜打撤 + 灾变 boss」的近战体验直接对口。
 落地（`mods/` 三个 jar 已拷入，staging 在 `mcpack-dev/combat-staging/`，sha1 与 Modrinth API 一致）：
@@ -889,6 +922,17 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 依赖核对：bettercombat 要 neoforge ≥21.0 / mc [1.21,) / playeranimator ≥1 / cloth_config ≥15.0.0，实例 21.1.268 全满足；playeranimator 要 mc [1.21,1.21.2) 满足；cloth_config 要 neoforge ≥21.0.110-beta 满足。
 验证：`tools/launch-instance.py` 启动到主菜单（`Game took 38.056 s`、Sound engine started），日志 mod 列表含 Better Combat 2.4.0+1.21.1 / Cloth Config v15 API 15.0.166 / Player Animator 2.0.4+1.21.1，无 bettercombat 相关报错（唯一 ERROR 是 DH 的 Modrinth 连通超时，既有）；启动生成了 `config/bettercombat/`（client.json5 / server.json5 / fallback_compatibility.json / weapon_trails.json）。进程已关。
 代价/待验：① 未进游戏实测（手感、动画、命中判定、双持、长按连击）；② 灾变武器没有专属 weapon_attributes，走 `fallback_compatibility.json` 的 id 正则猜（scythe/spear/halberd/claymore…），猜得不对要补专属 JSON；③ 横扫口径变了——`allow_vanilla_sweeping=false`、`allow_reworked_sweeping=true`，挥一刀打多只怪伤害递减（要满伤得附魔横扫之刃），D-036 按原版近战调的难度分档可能要重审；④ 武器攻击距离有变化，影响 boss 风筝手感；⑤ `client.json5` 生成出来 `isDebugOBBEnabled: true`（挥砍时可能画碰撞盒调试线），看着别扭就改 false；⑥ 改的是全局近战，没有「只对副本生效」的开关。
+
+### D-108 装 Epic Knights + 副本白名单开关 epicGear（怪物穿中世纪装备）
+状态：`active`（2026-12-17 已装 jar + 已实现、dungeon-manager jar 已部署、启动到主菜单加载通过，**未进游戏实测**；⚠️ 用户先问「这个功能可以做上」，我直接动了手没先讲方案，用户后来说「你在制作什么，我还不知道你的方案」——方案细节待用户过目）
+理由：用户 2026-12-17 定「这个功能可以做上」——按副本白名单让怪穿 Epic Knights 装备。Epic Knights 自己的 `mobs_equipment` 只认启动时已存在的维度（副本维度 `dungeonmanager:raid_N` 认不到，见 facts「Epic Knights 事实」），所以开关放 `pool.json` 每条副本的 `epicGear`。
+落地：
+- 实例 `mods/` 加 `epic-knights-1.21.1-neoforge-10.17.jar`（10.17，ARR 原样装）+ `architectury-13.0.12-neoforge.jar`（584,731 字节，sha1 `646dace2…`，Epic Knights 必选前置；Cloth Config 15.0.166 已随 Better Combat 装了）。jar 数 40。
+- `dungeon-manager`：`RaidSpec` record 末尾加 `boolean epicGear`（全部老构造/with* 补 false）；`RaidPoolLoader` 读 pool.json 可选字段 `epicGear`（缺省 false）+ 读 `data/dungeonmanager/raid/epic_gear.json`（同 coins.json 一套数据包覆盖，出厂兜底在 `RaidEpicGear.BUILTIN`）；新类 `dimension/RaidEpicGear`（record Gear：mobs 集合 + 每槽位 id 列表 + chance；`onEntityJoin` 走 `ServerEvents.onEntityJoinLevel(EntityJoinLevelEvent)`，条件是副本维度 + `spec.epicGear()` + 实体是 `Mob` 且类型在 mobs 清单里 + `!loadedFromDisk()`；**只在空槽位掷**不覆盖原有弓/弩；概率照 Epic Knights 的 `rand.nextInt((int)(n/chance)) < n`，主手和四甲用 chance，副手盾 0.5×chance；物品 id 走注册表字符串不编译依赖 magistuarmory，没装就查不到 AIR 不穿）。
+- `epic_gear.json` 出厂清单：chance 0.5；mobs 11 种（zombie/husk/drowned/skeleton/stray/wither_skeleton/pillager/vindicator/zombified_piglin/piglin/piglin_brute）；helmets 12（chainmail/norman/maximilian/cuirassier/face_helmet + armet/barbute/bascinet/greathelm/kettlehat/sallet/stechhelm）、chestplates 14、leggings 10、boots 12、weapons 19（全是 `magistuarmory:steel_*`：pike/bastardsword/estoc/claymore/zweihander/shortsword/heavymace/morgenstern/heavywarhammer/lucernhammer/lochaberaxe/concavehalberd/ranseur/ahlspiess/katzbalger/stylet/flamebladedsword/chivalrylance/chainmorgenstern）、shields 9（steel_kiteshield/roundshield/pavese/target/rondache/buckler/tartsche/ellipticalshield/heatershield）。id 都对过 epic-knights 10.17 jar 里的 item model 列表（`steel_guisarme`、`steel_heater` 不存在，已避开）。
+- **白名单当前为空（2026-12-17 用户定：现有的 WDA 不要动，「人家的体系已经很完善了」）**：第一版曾给 6 条 WDA 副本（illager_campsite / illager_fort / greenwood_pub / illager_windmill / bandit_towers / monastery）挂过 `epicGear`，用户否决后已从 pool.json 删掉（42 条全部无该字段 = false），重编部署 `build3/dungeon-manager-1.0.0.jar` 654,756 字节 md5 `f51c63243e3192a333d273d7f63ff403`（/reload 已生效的旧 jar 是 build2 的 md5 `2047d34e…`）。开关代码/清单保留，等非 WDA 的中世纪副本入池再挂。
+验证：javac exit=0；`build2/dungeon-manager-1.0.0.jar` 654,739 字节 md5 `2047d34ef1730a1e8872a89da0e287eb` 已拷入实例 `mods/`（build/ 下那份 jar 被锁「Device or resource busy」→ 改在 build2/ 编的），zip 无 0 字节 class、含 RaidEpicGear.class / epic_gear.json / pool.json 6 条 epicGear=true；`tools/launch-instance.py` 起到主菜单（Game took 39.747 s、Sound engine started），日志 `loaded bundled epic gear (11 mobs, chance 0.5)`、mod 列表含 Epic Knights 10.17 / Architectury 13.0.12，无本次新增报错（Epic Knights 自带 `steel_pavise` blockstate 与 `cat_ears_decoration` 模型 warn 是它自己的既有问题），进程已关。**未进游戏实测**。
+代价/待验：① 未进游戏实测（进这 6 个副本之一看日志 `epic gear: ... equipped in dungeonmanager:raid_N (#k)`、怪是不是真的身上有甲、穿甲后难度涨多少）；② Epic Knights `equipMonsters` 保持默认 true（只对主世界/下界/末地生效，副本维度不受它影响；主世界空岛不刷怪所以没感知）；③ 掉落率没动（`setItemSlot` 默认丢弃率 8.5%，要不要让钢件能掉、掉率多少待定）；④ 穿装备会抬难度分档，6 个白名单里有难度 1 和 4 各几个，要实测后再定；⑤ 只有 `Mob` 会被穿，铁傀儡/村民不穿；死亡后装备进掉落表与否看默认；⑥ 白名单里 `greenwood_pub` 那局村民多、怪是骷髅僵尸——穿甲合理；`bandit_towers` 里是骷髅（原版主手空 → 会拿到钢武器）。
 
 ### D-106 难度档按推荐装备重划：铁装 / 附魔铁 / 钻石装 / 附魔钻石
 状态：`active`（2026-12-17 已改 pool.json、jar 已部署、启动加载通过，**未进游戏实测**）
@@ -902,3 +946,72 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 落地：`pool.json` 改 8 条 difficulty（undead_pirate_ship 3→2、illager_campsite 2→1、bathhouse 4→3、infested_temple 4→3、mushroom_mines 3→1、mushroom_house 2→3、fishing_hut 2→1、jungle_tree_house 2→1）；`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 646,980 字节 md5 `4990749816708e7864851c6033d38743` 已拷入实例 mods；jar 内 pool.json 核过 42 条（9 灾变 + 6/4/13/10）；`launch-instance.py` 起到主菜单 33.39 s，日志 `loaded bundled raid pool (42 entries)` 无新报错，已关进程。
 代价/待验：① 未进游戏实测新档；② bathhouse 最初按攻略「小结构铁装」判 1 被用户否（「很危险」），攻略那句口径当反例记；③ 最没底：infested_temple 4→3（5 个试炼笼按原版机制算）、undead_pirate_ship 3→2（2 个骷髅笼 + 80 血船长）、mushroom_house 2→3（2 个猪灵蛮兵笼）；④ 只改 difficulty 数值，限时和撤离条件一条没动。
 
+### D-109 拦住 glyphcast「登录送法术书」：法术书不能白给
+状态：`active`（口径定，未实现——桥 mod 还没写）
+理由：用户 2026-12-17 定「拦住拦住拦住，这么珍贵的道具我可不能让他们那么轻易获得」。glyphcast 的 `TomeGift.onLogin` 在每个玩家第一次登录时直接塞一本 `glyphcast:spell_tome`（无配置开关），搜打撤里等于白送起手法术书，与「搜」的稀缺性冲突。
+口径：登录自动发法术书要拦掉；法术书获取途径另定（副本掉落 / 商店 / 配方，未定）。
+代价：实现要走我们自己的附属 mod（mixin `TomeGift.onLogin` 或 `CommonEvents.onLogin` 把赠送拦掉），glyphcast jar 本身不动（许可 MIT/ARR 两边对不上，按严口径不碰它 jar）；未实现、未实测。
+
+### D-110 外置法力容器选定 Unified Mana（glyphcast 走它的 UMP 共享池）
+状态：`active`（口径定，未实现：jar 未装、桥 mod 未写）
+理由：用户 2026-12-17 选「Unified Mana」。Glyphcast 自己零 mana，要靠外置蓝条 + 我们的桥；选 Unified Mana 是为了以后包里的魔法 mod 共用一条 UMP 池（1.21.1 NeoForge 页列 18 个桥：Mahou Tsukai / Ars Nouveau / Iron's Spells / Botania Revived / Roots Classic / Eidolon / Psi / Tensura 等，服务端 API `UnifiedManaAPI` / `ManaSourceProvider` 可注册自定义法力源并花 UMP）。
+代价/待办：① 它的容量来自已装魔法 mod 的原生蓝（倍率折算），单装它 + glyphcast 池子是 0 → 我们的桥必须自己注册 glyphcast 法力源供容量（API 里自定义源能不能供容量要读 jar 核实）；② 1.21.1 NeoForge 0.18.2 是 beta（0.19.0 也标 beta）、ARR、需 neoforge ≥21.1.265（实例 21.1.268 满足）；③ 要写附属 mod：服务端拦 `CommonEvents.onCast`/`SpellCaster.handleCast` 查扣 UMP、客户端钩 `DrawingController` 收绘制费；④ 消耗数值未定。
+
+### D-112 附属 mod `glyphcastmana` 1.0.0 落地（Glyphcast × Unified Mana 桥，按可发布标准写）
+状态：`active`（2026-12-17 已实现、jar 已部署实例、启动到主菜单加载通过，**未进游戏实测**）
+落地：新工程 `mcpack-dev/glyphcast-mana/`（包 `com.mcpack.glyphcastmana`，MIT，mods.toml 带 README/LICENSE/build.sh/中英 lang；modId `glyphcastmana` 1.0.0，依赖 neoforge ≥21.1.265、mc 1.21.1、glyphcast ≥1.1.0、unifiedmana ≥0.18.2，均 required）。
+做的东西：① 注册 Unified Mana 法力源 `glyphcastmana:glyphcast`（容量 100 UMP、初始满、2 UMP/s；`FMLCommonSetupEvent` 里注册；`ManaSourceProvider` 读配置）；② 施法扣蓝：mixin `SpellCaster.handleCast` HEAD，先镜像 glyphcast 自己的早退（死亡/观战、`LAST_CAST` 冷却、index<0 哑火、法术未知或被 glyphcast 禁用）再扣，不足取消 + 动作栏；③ 绘制扣蓝：客户端 `ClientDrawingGuard`（`ClientTickEvent.Post` 读公开 `DrawingController.mode()==DRAWING` + `GlyphKeys.input.drawDown()` 边沿，延迟 0.176s 同原实现）每新一笔发 C2S `glyphcastmana:stroke_charge`，服务端扣 `stroke_cost`，不够回 S2C `glyphcastmana:mana_denied` → 客户端反射调私有 `DrawingController.cancel()` 取消绘制 + 动作栏；④ 登录自动发法术书：mixin `TomeGift.onLogin` HEAD 取消（D-109，配置 `tome_gift.block_auto_gift` 默认 true）；⑤ 配置 `config/glyphcastmana-common.toml`：`mana.max_mana=100` / `regen_per_second=2`、`drawing.stroke_cost=2`、`casting.*` 16 张表（fireball 15 / lightning 20 / shield 12 / levitate 8 / blink 8 / freeze 12 / heal 15 / starfall 25 / gust 8 / wall 10 / shockwave 12 / tunnel 8 / grow 5 / light 4 / recall 20 / summon 20；0 = 免）、`tome_gift.block_auto_gift=true`。数值全是我拍的默认值，改 toml 即调。
+验证：`build.sh` javac exit=0（仅原版 jar 缺 jetbrains 注解的既有警告）；`glyphcastmana-1.0.0.jar` 18,118 字节 md5 `ab4a4f7749e368fa623ea3932bb9954a`；三 jar 已拷入实例 `mods/`（`drawn-magic-1.21.1-neoforge.jar` sha1 `8378a618…`、`unifiedmana-1.21.1-neoforge-0.18.2.jar` sha1 `76de7885…`、`glyphcastmana-1.0.0.jar`），mods 计数 44 → 47；`tools/launch-instance.py` 启动到主菜单（`Game took 98.838 s`），日志：mod 列表含 Glyphcast 1.1.0 / Glyphcast Mana 1.0.0 / Unified Mana 0.18.2；`Registered Unified Mana source provider: glyphcastmana:glyphcast` + 我们自己的 `registered Unified Mana source glyphcastmana:glyphcast (capacity=100.0, regen=2.0/s)`；生成 `config/glyphcastmana-common.toml`、`glyphcast-common.toml`、`unifiedmana-common.toml`；无 ERROR/FATAL、无本 mod mixin 报错；已关掉进程。
+代价/待验：① **全未进游戏实测**：蓝条 HUD 是否出现（Unified Mana 客户端 HUD 在只有我们一个源时显示不显示未验）、画一笔记扣 2、法力打空时绘制是否被中断 + 动作栏红字、施法扣表、冷却/哑火不扣、登录不再送书（日志 `blocked the automatic Glyphcast spell tome gift for ...`）、`/reload` 后配置生效；② mixin 打的是 glyphcast 内部方法（`handleCast`/`TomeGift.onLogin`/私有 `LAST_CAST` 字段）与反射 `DrawingController.cancel()`——glyphcast 升版改这四处会断，mixin config `required:true` 会让它报出来；③ 绘制扣蓝是客户端合作制（服务端仍权威扣钱，改客户端能少扣笔画费但省不了施法费）；④ glyphcast 自带法术书配方（书+青金石+荧光石粉）没拦，获取途径仍待定；⑤ 三 jar 都是硬依赖，服务端/客户端都要装齐；⑥ 还没做 Git 提交/推送（D-071 仓库走 GitHub REST API 脚本）。
+
+### D-111 击杀怪物弹窗：自己写进 dungeon-manager，弹怪自己的小模型 + 短音效 + 连杀 ×N
+状态：`superseded`（2026-12-17 用户要求拆成单独 mod）
+→ 见 archives/D-111-击杀怪物弹窗-写进dungeon-manager.md
+理由：用户 2026-12-17：「只需要击杀怪物的时候，屏幕上当的一下弹出来一个小图标，再杀再弹，很有打击感」，图标口径选「怪物头」。现成 mod 走不通（Krylix 的击杀条只在死者是玩家时触发、杀怪只进左上角统计；Modrinth `kill-feed` 只有 Fabric 且 ARR）。
+口径：副本维度里玩家杀**非玩家**生物 → 只给击杀者本人发 `MobKillPopupPayload(ResourceLocation entityTypeId)`；客户端在准星下方（屏幕高度 0.62 处）画约 30px 小框（淡金边 + 半透明黑底），用原版 `InventoryScreen.renderEntityInInventory` 画那只怪自己的 3D 小模型（正脸偏 22°、scissor 裁到框里），120ms 内 0.5→1.18 倍弹起、160ms 回落 1 倍、总 720ms，末尾 160ms 淡掉底衬；同时播原版 `entity.player.attack.strong`（1.25 起，连杀每杀 +0.06、最多 5 档）；1.5 秒内连杀算连杀，框右下角 `×N`。杀玩家不弹；主世界杀怪不弹。
+落地：新类 `net/MobKillPopupPayload`、`client/ClientMobKillPopup`、`client/MobKillPopupRenderer`；`ServerEvents.onLivingDeath` 发（`!(victim instanceof Player) && isRaidDimension`）；`DungeonManager.registerPayloads` 注册 `mob_kill_popup`。`build.sh` exit=0；jar 661,328 字节 md5 `6d0722724eef3d8420da3793f1d8907a` 已拷入实例 mods（比上版 655,387 / `9a44e556` 多 3 个 class，无 0 字节 class）；`launch-instance.py` 起到主菜单（Sound engine started、Game took 95.8 s），日志 `loaded bundled raid pool (42 entries)`、mod 列表含 Dungeon Manager 1.0.0，无本次新增报错；进程已关。
+代价/待验：① 未进游戏实测：模型朝向/大小/位置、弹出节奏、音量音调、×N 位置；② 画的是整只怪的小模型（没有截脸），恶魂/蜘蛛/幻翼这类宽扁模型可能被框边裁；③ 模型不跟着淡出（末尾直接消失）；④ 新建的干净实体，不显示装备/粒子（例如穿 Epic Knights 钢甲的怪这里光着）；⑤ 每人各自弹自己的击杀，队友击杀不通知。
+
+### D-113 击杀弹窗拆成独立 mod `killpop`（D-111 推翻）
+状态：`active`（2026-12-17 已实现、jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-17：「这个拆成单独的 mod 的呀，不要把它加在一起了」。功能口径与 D-111 完全一样（副本里杀非玩家生物 → 准星下方 30px 小框弹怪自己的模型、弹起回落 720ms、短音效、1.5 秒内连杀 ×N），只换住的地方。
+落地：新工程 `mcpack-dev/killpop/`（modId `killpop`，包 `com.mcpack.killpop`，MIT，无 mixin、无 Curios 依赖，只要求 neoforge ≥21.1.118 + mc 1.21.1）：`KillPop`（@Mod + 注册 payload `killpop:mob_kill_popup`）、`KillPopupEvents`（GAME bus 的 `LivingDeathEvent`，副本维度按名字认——`killpop` 不编译依赖 dungeon-manager，只判 `killer.level().dimension().location()` 的 namespace=`dungeonmanager` 且 path 以 `raid_` 开头，跟 dungeon-manager 的 `RaidDimensions` 同口径）、`net/MobKillPopupPayload`、`client/ClientMobKillPopup`、`client/MobKillPopupRenderer`（代码从 dungeon-manager 原样搬）。dungeon-manager 已撤回 D-111 的全部改动（删 3 个类、`ServerEvents.onLivingDeath` 发包含金 + `DungeonManager.registerPayloads` 注册行 + 加的 2 行 import），重编到 `build2/`（`build/` 下旧 jar 被锁）→ `build2/dungeon-manager-1.0.0.jar` 655,387 字节 md5 `c632c7adb3d164e8099bf29f080c6217` 已拷入实例 mods，zip 核对就是老 jar 的 class 集合（无 Popup 类）。
+验证：`killpop` 的 `build.sh` exit=0，`build/killpop-1.0.0.jar` 9,564 字节 md5 `97758c5fd8c9439fbfc1180c0e58a0ca`，zip 含 5 个 class 无 0 字节，已拷入实例 `mods/killpop-1.0.0.jar`；`launch-instance.py` 起到主菜单（Sound engine started 19:07:50、Game took 80.1 s），日志 `Found mod file "killpop-1.0.0.jar"`、mod 列表 `Kill Pop 1.0.0 (killpop)`、`[killpop] init (mob kill popup)`，无 killpop 相关报错；进程已关。
+代价/待验：① 未进游戏实测（同 D-111 五条）；② 副本维度判断是字符串约定，哪天 dungeon-manager 改维度前缀（`raid_`）要同步改 `killpop/KillPopupEvents`；③ 以后别的维度想弹不会生效（只认 `dungeonmanager:raid_*`）；④ 装不装 `killpop` 与 dungeon-manager 互不影响。
+
+### D-114 村庄袭击副本（CTOV 中村 + 超平坦 + 原版袭击 + RAID_ENDED）+ 军械商 NPC
+状态：`active`（2026-12-17 已实现、dungeon-manager jar 已部署、起到主菜单无报错，**未进游戏实测**）
+理由：用户 2026-12-17 定「村庄袭击副本」「中世纪建筑群，有村民」「地形很平、草少视野好、没坑坑洞洞」「撤离条件是袭击结束」「走原版 Raid」「村民穿 Epic Knights 装备」「限时」「不判玩家赢没赢，袭击结束就算」「村民不能打架先期接受」「商人换一个外观」。大村 252×256 被否（「太大游戏体验会很差」）→ 选 CTOV **`ctov:medium/village_plains`**（方块工坊拼图预览 116×18×129、100 拼块）。
+落地（袭击）：
+- 实例 `mods/` 加 `[neoforge]ctov-1.21.1-3.6.4.jar`（CTOV 3.6.4；前置 lithostitched 1.8.1 已随 Tectonic 在）。CTOV 没有自己的 structure_set，它在 java 里把村结构加进 `minecraft:villages` 集。
+- `RaidSpec.DimensionKind` 加 **FLAT**：`RaidDimensionFactory` 的 FLAT 分支造 `FlatLevelSource`——基岩 1 + 土 2 + 草 1、biome plains、无 decoration / 无 lakes（没草花没湖没坑）；结构白名单读 `RaidCuration.pending()`，在 STRUCTURE_SET 注册表里找含白名单结构的集、剪成只留该 entry 的 `Holder.direct(new StructureSet(kept, placement))` 塞进 `FlatLevelGeneratorSettings` 的 structureOverrides（flat 走 `createForFlat`，不经过 createForNormal 的 mixin）。维度类型借 overworld（`hasRaids()` 为 true，原版 Raid 要）。
+- 原版袭击：新类 `dimension/RaidAssault`（`RaidTimeoutHandler.check` 每秒调 `RaidAssault.tick(level)`）：spec 带 `RAID_ENDED` 条件、维度没开始过 → 给首个活人挂 1 级 `MobEffects.RAID_OMEN`（20 tick）→ `level.getRaids().createOrExtendRaid(player, player.blockPosition())` → 记住 `raid.getId()`；每秒 `raid == null || isOver() || isStopped()` 就置 ENDED。`RaidDimensionFactory.remove` 里 `RaidAssault.forget(key)`、`RaidTimeoutHandler.reset` 里 `RaidAssault.reset()`。
+- 新条件 `RaidRequirement.Kind.RAID_ENDED`（target `-`、count 1；`RaidObjectives.progress` 读 `RaidAssault.isEnded(dim)`；describe「袭击结束」/「等袭击结束」；HUD 显示「袭击结束 0/1」）。`RaidSpec.assaultPool()`；终端左栏把它排在灾变后（`RaidPortalMenu.optionCount/startRaid`、`RaidPortalScreen.optionLabels/introLines`，ROW_GAP 16→15，第 14 项）。
+- `pool.json` 第 43 条：`id village_plains`、`structure ctov:medium/village_plains`、`durationTicks 36000`（30 分钟）、`difficulty 3`、`kind flat`、`epicGear true`、`requirements [RAID_ENDED 1]`。lang zh「平原村庄」/ en「Plains Village」。
+- `epic_gear.json` mobs 加 `minecraft:villager`（11→12 种）：村民生成按 0.5 穿钢甲拿钢武器（村民没攻击 AI，看着像民兵）。
+落地（军械商，D-114）：
+- 新类 `dimension/RaidMerchant`：**普通平原村民**（`VillagerType.PLAINS`）+ `VillagerProfession.NITWIT`（傻瓜职业：招工谓词恒假、没有工位/trade_set → 不会去抢村里的工作台变职业、也不会 restock 刷掉我们 `setOffers` 挂的货单；`Villager.mobInteract` 只看 offers 非空就开交易界面，不看职业）+ 头顶 `entity.dungeonmanager.quartermaster`（zh「军械商」/ en「Quartermaster」）+ tag `dungeonmanager:quartermaster`。**会走会跑、能被打能死**（没有 NoAi / invulnerable）。**发光保留**（`setGlowingTag(true)`，用户 2026-12-17「发光保留」）。
+  **2026-12-17 用户改口**（先前版本是雪原大衣 + 无 AI 站桩 + 无敌 + 发光描边，用户说「站着不动、打不死不好，正常村民样式儿就行，扔进村庄」→ 撤了雪原/站桩/无敌；发光后来又留回来）。落点：村庄中心 = `prep.placement.areaX()/areaZ()`（结构外接盒中心）往外扩半径 16 找能站人的格子（优先 dirt/草径/沙砾/圆石，其次任意实心面上方两格空）。
+- 交易：**以物易物，要钢锭** `magistuarmory:steel_ingot`（村民交易界面只认物品，硬币面值 1 摆几百枚不现实；也不加对 economy 的编译依赖——物品按 id `BuiltInRegistries.ITEM.get` 查）：shortsword 4 / bastardsword 6 / claymore 7 / zweihander 10 / kiteshield 7 / concavehalberd 8 / heavywarhammer 8 / greathelm 9 / knight_chestplate 12；maxUses 9999、xp 0、价格系数 0；缺物品的条目跳过并记 warn。数量是按配方钢量拍的，可调。
+- 生成时机：`RaidPreparation.enter` 的 `spawnExtraGolems` 之后，条件 `RaidAssault.hasAssault(activeSpec)`（带 RAID_ENDED 的就是袭击副本）。
+- D-087 的「副本里村民拒绝交易」对商人放行：`ServerEvents.refuseVillagerTrade` 里 `target.getTags().contains(RaidMerchant.TAG)` → 不拦。
+验证：`build.sh` exit=0；最新构建 `build/dungeon-manager-1.0.0.jar` 665,049 字节 md5 `5991cb4eff762af0bb760cfbc5f6bb0a` 已部署实例 mods（加了发光；前一版 665,021 / `3d7dcbcc` = 正常村民不发光版；更早 664,812 / `765c4310` = 雪原+站桩+无敌版）；`launch-instance.py` 起到主菜单（Game took 68.31 s、Sound engine started），日志无 ERROR；进程已关。**未进游戏实测**。
+代价/待验：① 未进游戏实测（进村看平地形无草花、村 locate 到 ctov:medium/village_plains；日志 `assault started in ...` 有没有、波次起没起、打完 `assault ... ended` → HUD 变绿 → 撤离放行；村民穿甲照不跑；商人站对地方没、右键出不出交易界面、搜索引擎 / 发光是否有用）；② 原版 Raid 要 `level.isVillage(center)`（床 POI）为真、玩家在中心 96 格内才算这一局的人，村 116×129 角上可能超 96 格；床被拆/烧 → 原版判 LOSS/stop → 也算「结束」（按用户口径可接受）；③ FLAT 白名单只作用于 FLAT 分支；④ 30 分钟 / 难度 3 / 钢锭价全是拍的；⑤ 商人交易界面是原版村民界面（不是 economy 的余额界面），要按余额买的话得另写；⑥ 终端左栏 14 行、ROW_GAP 15 很挤；⑦ 商人现在会乱走、会挨打会死（用户要的），袭击里可能跟着村民一起被灾厄村民打死——实测看要不要再调。
+
+
+### D-115 glyphcastmana 加自绘法力条（可开关取代 Unified Mana 的 HUD）：细横条 + 数字 + 满池隐藏
+状态：`active`（2026-12-17 已实现、jar 已部署实例、启动到主菜单加载通过，**未进 HUD 实测**）
+理由：用户 2026-12-17：「这个法力条长得好丑还显示不太对」「造型很丑」→「自己画一个吧」；查过没有改 Unified Mana HUD 的附属/材质包（facts「Unified Mana 客户端 HUD」）。
+落地（`mcpack-dev/glyphcast-mana/`，glyphcastmana 1.0.0 加内容，非新 mod）：
+- 新 CLIENT 配置 `config/glyphcastmana-client.toml`（`modContainer.registerConfig(Type.CLIENT, …)`，仅 `FMLEnvironment.dist.isClient()` 注册；mod ctor 里 `modBus.addListener(ClientManaHud::onRegisterGuiLayers)`）：`hud.replace_unified_bar = true`（开关：true = 隐藏 Unified Mana 的条 + 显示我们的条；false = 还原它的条、我们不画）、`hide_when_full = true`、`hide_when_full_delay_seconds = 3`（保持 3 秒）、`show_numeric_value = true`、`offset_x = 0` / `offset_y = 0`。
+- 抑制原条：client mixin `ManaHudLayerMixin` 打在 `com.unifiedmana.client.ManaHudLayer.render(GuiGraphics, DeltaTracker)` HEAD，`replace_unified_bar` 为 true 时 `ci.cancel()`（写进 mixins.json 的 `"client"` 数组；池/同步/消耗不动，只拦渲染）。
+- 自己画：`client/ClientManaHud implements LayeredDraw.Layer`，用 NeoForge `RegisterGuiLayersEvent.registerAboveAll(glyphcastmana:mana_bar, …)`；读 `com.unifiedmana.client.ClientManaData`（isInitialized / getCurrentUmp / getMaxUmp / getRatio / isSilenced / getMillisSinceChange）。造型：`GuiGraphics.fill` 纯色——1px 黑边 + 深色底轨（0xF0151722）+ 天蓝填充 0xFF58C7F3（≤25% 变红 0xFFFF6B6B、silenced 灰 0xFF6B7280）+ 顶部 1px 白光泽，92×4，屏幕水平居中、`guiHeight - 58`（在血/饥饿/护甲行上方）；右侧 0.75 倍字「当前/上限」（整数，带阴影，低量变浅红）；满池且 3 秒没变化且没被 silenced → 隐藏（同 Unified Mana 语义）。
+验证：`build.sh` exit=0；`glyphcastmana-1.0.0.jar` 23,326 字节 md5 `52d4e32f96958b0fb2eed84027ffa47c` 已拷入实例 mods（覆盖旧 `ab4a4f77`）；`launch-instance.py` 起至主菜单（`Game took 71.893 s`），mod 列表含 Glyphcast Mana 1.0.0、`registered Unified Mana source glyphcastmana:glyphcast (capacity=100.0, regen=2.0/s)`、生成 `config/glyphcastmana-client.toml`（默认值全对上）、无 ERROR/FATAL、无 mixin 注入报错；已关进程。
+代价/待验：① **没进游戏看 HUD**（条的位置跟护甲/生命/饥饿/其它 mod HUD 会不会叠、颜色/字大小顺不顺眼、满 3 秒会不会藏、再花蓝会否立刻出现）；② `RegisterGuiLayersEvent` 是在 mod ctor 里用 `modBus.addListener` 挂的（没走 `@EventBusSubscriber`，那个 bus 参数已弃用）；③ `ManaHudLayerMixin` 依赖 Unified Mana 的类名/方法名，升版改名要跟；④ 我们的条只在 `replace_unified_bar=true` 时画（两者互斥），但 Unified Mana 自己的 `client/hide_when_full` 也仍生效于它自己（开着时反正被我们 cancel 了）；⑤ 无文字样式/渐变，纯色条；想换颜色/粗细改 `ClientManaHud` 常量重编。
+
+### D-116 副本终端挂进创造页签（用户说「副本方块怎么找不到了」）
+状态：`active`（2026-12-17 已改、jar 已部署、启动到主菜单无报错，**未进游戏点开创造页签实测**）
+背景：用户 2026-12-17 说「我的副本方块怎么找不到了」。翻了下：`dungeonmanager:raid_portal`（lang 名「副本终端」）从 D-019/D-033 起就**没挂任何创造模式页签**（测试靠 `/give dungeonmanager:raid_portal`），`addCreative` 里只有 raid_remote/pair_link/soul_lantern/insurance_case/music_box。基地模板 `config/skyblockbuilder/templates/islands/default.nbt` 还在（5×5 石英台 + 箱子 + raid_portal + 商店终端，314B gz 里 palettes 有 raid_portal），没被动过。
+改动：`DungeonManager.addCreative` 的 TOOLS_TAB 分支开头加 `event.accept(RAID_PORTAL_ITEM)` → 创造「工具与实用物品」页签能搜到「副本终端」了。pod_hull / pod_glass 的 BlockItem 没挂（没要求，先不动）。
+验证：`build.sh` exit=0；`build/dungeon-manager-1.0.0.jar` 665,057 字节 md5 `f9562043594defcbc64e3c27e5c2ca7b` 已部署实例 mods；起到主菜单 54.631 s、Sound engine started、无 ERROR；进程已关。
+待验：① 进游戏开创造搜「副本终端」/「副本」能不能看到（页签 = 工具与实用物品）；② 如果用户说的其实是存档里放好的方块没了（不是创造栏），那这个改动不解决——要再问。

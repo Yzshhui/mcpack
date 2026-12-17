@@ -94,6 +94,8 @@ public final class RaidTimeoutHandler {
 
         // 铁傀儡默认敌对（D-083）：副本里没有村庄声望这套逻辑，原版铁傀儡是中立——这里每秒给它拉仇恨
         angerIronGolems(level, players);
+        // 村庄袭击副本（D-109）：触发 / 检查原版 Raid 结束没
+        RaidAssault.tick(level);
 
         for (ServerPlayer player : players) {
             // 阵亡观战中的队友（spectator）不参与越界/扣血判定（D-058）
@@ -329,5 +331,6 @@ public final class RaidTimeoutHandler {
         OUTSIDE.clear();
         OUTSIDE_SECONDS.clear();
         RaidBoundary.reset();
+        RaidAssault.reset();
     }
 }

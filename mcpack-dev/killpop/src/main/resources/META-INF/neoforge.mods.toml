@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "killpop"
+version = "1.0.0"
+displayName = "Kill Pop"
+authors = "mcpack"
+description = '''Kill feedback popup: killing a mob in a raid dimension pops its own little model under the crosshair with a short hit sound.'''
+
+[[dependencies.killpop]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.118,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.killpop]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

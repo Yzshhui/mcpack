@@ -95,6 +95,9 @@ public final class RaidObjectives {
 
     /** 某条条件现在的进度（击杀数 / 全队背包合计件数）。 */
     public static int progress(ServerPlayer player, RaidRequirement req) {
+        if (req.kind() == RaidRequirement.Kind.RAID_ENDED) {
+            return RaidAssault.isEnded(player.level().dimension()) ? 1 : 0;
+        }
         if (req.kind() == RaidRequirement.Kind.KILL) {
             Map<String, Integer> kills = KILLS_BY_DIM.get(player.level().dimension());
             return kills == null ? 0 : kills.getOrDefault(req.fullTarget(), 0);

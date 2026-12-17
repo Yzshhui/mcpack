@@ -203,6 +203,8 @@ public final class DungeonManager {
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(TOOLS_TAB)) {
+            // 副本终端（D-114 补）：以前没挂任何创造页签，只能 /give，用户 2026-12-17 在创造物品栏里搜不到 → 挂上
+            event.accept(RAID_PORTAL_ITEM);
             event.accept(RAID_REMOTE);
             event.accept(PAIR_LINK);
             event.accept(SOUL_LANTERN);

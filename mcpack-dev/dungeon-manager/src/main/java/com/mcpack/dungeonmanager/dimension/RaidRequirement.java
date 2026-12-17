@@ -26,7 +26,13 @@ public record RaidRequirement(Kind kind, String target, int count) {
     public enum Kind {
         KILL,
         SUBMIT,
-        CARRY
+        CARRY,
+        /** 袭击结束：这一局的袭击（原版 Raid）结束就算满足（D-109）。target 无用，count 填 1。 */
+        RAID_ENDED
+    }
+
+    public static RaidRequirement raidEnded() {
+        return new RaidRequirement(Kind.RAID_ENDED, "-", 1);
     }
 
     public static RaidRequirement kill(String entityId, int count) {
@@ -53,11 +59,15 @@ public record RaidRequirement(Kind kind, String target, int count) {
             case KILL -> "击杀 " + name + " × " + count;
             case SUBMIT -> "提交 " + name + " × " + count;
             case CARRY -> "携带 " + name + " × " + count;
+            case RAID_ENDED -> "袭击结束";
         };
     }
 
     /** 目标的中文名（走客户端语言，掠夺者 / 火药）。查不到就退回 id。 */
     public Component targetName() {
+        if (kind == Kind.RAID_ENDED) {
+            return Component.literal("袭击");
+        }
         ResourceLocation id = ResourceLocation.parse(fullTarget());
         if (kind == Kind.KILL) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
@@ -73,10 +83,14 @@ public record RaidRequirement(Kind kind, String target, int count) {
      * @param have 当前进度
      */
     public Component describeComponent(int have) {
+        if (kind == Kind.RAID_ENDED) {
+            return Component.literal("袭击结束 " + have + "/" + count);
+        }
         String verb = switch (kind) {
             case KILL -> "击杀 ";
             case SUBMIT -> "提交 ";
             case CARRY -> "携带 ";
+            case RAID_ENDED -> "";
         };
         return Component.literal(verb).append(targetName())
                 .append(Component.literal(" " + have + "/" + count));
@@ -84,10 +98,14 @@ public record RaidRequirement(Kind kind, String target, int count) {
 
     /** 只要名字 + 需求数量（报幕 / 任务清单用）：「击杀 掠夺者 × 10」。 */
     public Component describeOnly() {
+        if (kind == Kind.RAID_ENDED) {
+            return Component.literal("等袭击结束");
+        }
         String verb = switch (kind) {
             case KILL -> "击杀 ";
             case SUBMIT -> "提交 ";
             case CARRY -> "携带 ";
+            case RAID_ENDED -> "";
         };
         return Component.literal(verb).append(targetName())
                 .append(Component.literal(" × " + count));

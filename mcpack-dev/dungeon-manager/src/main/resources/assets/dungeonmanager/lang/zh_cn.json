@@ -118,5 +118,7 @@
   "gui.dungeonmanager.spawn_blocked": "副本内不能设置出生点",
   "item.dungeonmanager.music_box": "走调八音盒",
   "item.dungeonmanager.music_box.tooltip": "护符栏佩戴 · 走动时响起，站住就停 · 走得越快调越高",
-  "subtitles.dungeonmanager.trinket_music": "八音盒响起"
+  "subtitles.dungeonmanager.trinket_music": "八音盒响起",
+  "gui.dungeonmanager.raid.village_plains": "平原村庄",
+  "entity.dungeonmanager.quartermaster": "军械商"
 }

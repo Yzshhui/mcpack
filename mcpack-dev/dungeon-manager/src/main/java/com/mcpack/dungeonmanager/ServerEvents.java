@@ -1,9 +1,11 @@
 package com.mcpack.dungeonmanager;
 
+import com.mcpack.dungeonmanager.dimension.RaidMerchant;
 import com.mcpack.dungeonmanager.dimension.IRaidServerAccessor;
 import com.mcpack.dungeonmanager.dimension.RaidClock;
 import com.mcpack.dungeonmanager.dimension.RaidDimensions;
 import com.mcpack.dungeonmanager.dimension.RaidDown;
+import com.mcpack.dungeonmanager.dimension.RaidEpicGear;
 import com.mcpack.dungeonmanager.dimension.RaidExtraction;
 import com.mcpack.dungeonmanager.dimension.RaidPair;
 import com.mcpack.dungeonmanager.dimension.RaidPod;
@@ -44,6 +46,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -253,6 +256,14 @@ public final class ServerEvents {
     }
 
     /**
+     * 副本里按白名单给怪穿 Epic Knights 装备（D-108）：pool.json 的 epicGear 开关 + epic_gear.json 清单。
+     */
+    @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        RaidEpicGear.onEntityJoin(event.getLevel(), event.getEntity(), event.loadedFromDisk());
+    }
+
+    /**
      * 撤离条件里的击杀计数（D-036）：只记玩家在副本维度里造成的击杀。
      */
     @SubscribeEvent
@@ -305,6 +316,10 @@ public final class ServerEvents {
             return false;
         }
         if (!RaidDimensions.isRaidDimension(player.level().dimension())) {
+            return false;
+        }
+        // D-114：我们的军械商（带 tag）要能交易，D-087 的「村民拒绝交易」不拦他
+        if (target.getTags().contains(RaidMerchant.TAG)) {
             return false;
         }
         player.displayClientMessage(Component.translatable("gui.dungeonmanager.villager_refuses"), true);

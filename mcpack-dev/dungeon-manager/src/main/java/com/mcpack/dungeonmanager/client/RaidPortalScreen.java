@@ -30,7 +30,7 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
     private static final int PANEL_WIDTH = 272;
     private static final int PANEL_HEIGHT = 236;
     private static final int ROW_HEIGHT = 14;
-    private static final int ROW_GAP = 16;
+    private static final int ROW_GAP = 15;
     private static final int LIST_TOP = 20;
     private static final int LIST_X = 6;
     private static final int LIST_WIDTH = 92;
@@ -118,6 +118,9 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         for (RaidSpec spec : RaidSpec.cataclysmPool()) {
             out.add(spec.nameComponent());
         }
+        for (RaidSpec spec : RaidSpec.assaultPool()) {
+            out.add(spec.nameComponent());
+        }
         return out;
     }
 
@@ -165,10 +168,17 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         }
         List<RaidSpec> cataclysm = RaidSpec.cataclysmPool();
         int index = this.selected - tiers.size();
-        if (index >= cataclysm.size()) {
-            return lines;
+        RaidSpec spec;
+        if (index < cataclysm.size()) {
+            spec = cataclysm.get(index);
+        } else {
+            List<RaidSpec> assault = RaidSpec.assaultPool();
+            int ai = index - cataclysm.size();
+            if (ai >= assault.size()) {
+                return lines;
+            }
+            spec = assault.get(ai);
         }
-        RaidSpec spec = cataclysm.get(index);
         lines.add(spec.nameComponent());
         if (!spec.story().isBlank()) {
             lines.add(Component.literal(spec.story()));

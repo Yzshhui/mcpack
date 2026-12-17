@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mcpack.dungeonmanager.DungeonManager;
 import com.mcpack.dungeonmanager.dimension.RaidCoins;
+import com.mcpack.dungeonmanager.dimension.RaidEpicGear;
 import com.mcpack.dungeonmanager.dimension.RaidRequirement;
 import com.mcpack.dungeonmanager.dimension.RaidSpec;
 import java.io.IOException;
@@ -13,9 +14,11 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -50,6 +53,13 @@ public final class RaidPoolLoader {
     /** jar 自带硬币表的 classpath 位置。 */
     private static final String COINS_BUNDLED = "/data/dungeonmanager/raid/coins.json";
 
+    /** 怪物穿 Epic Knights 装备的清单（D-108）：{@code data/dungeonmanager/raid/epic_gear.json}。 */
+    public static final ResourceLocation EPIC_GEAR_ID = ResourceLocation.fromNamespaceAndPath(
+            DungeonManager.MODID, "raid/epic_gear.json");
+
+    /** jar 自带的史诗装备清单 classpath 位置。 */
+    private static final String EPIC_GEAR_BUNDLED = "/data/dungeonmanager/raid/epic_gear.json";
+
     private RaidPoolLoader() {
     }
 
@@ -60,6 +70,24 @@ public final class RaidPoolLoader {
     public static void loadBundled() {
         loadBundledPool();
         loadBundledCoins();
+        loadBundledEpicGear();
+    }
+
+    private static void loadBundledEpicGear() {
+        try (InputStream in = RaidPoolLoader.class.getResourceAsStream(EPIC_GEAR_BUNDLED)) {
+            if (in == null) {
+                DungeonManager.LOGGER.warn("[dungeonmanager] bundled epic_gear.json not found on classpath, using builtin gear");
+                RaidEpicGear.setGear(RaidEpicGear.builtin());
+                return;
+            }
+            String json = new String(readAll(in), StandardCharsets.UTF_8);
+            RaidEpicGear.Gear gear = parseEpicGear(json);
+            RaidEpicGear.setGear(gear);
+            DungeonManager.LOGGER.info("[dungeonmanager] loaded bundled epic gear ({} mobs, chance {})",
+                    gear.mobs().size(), gear.chance());
+        } catch (Exception e) {
+            DungeonManager.LOGGER.error("[dungeonmanager] failed to load bundled epic_gear.json, keeping current", e);
+        }
     }
 
     private static void loadBundledPool() {
@@ -136,6 +164,65 @@ public final class RaidPoolLoader {
         if (!coinsLoaded) {
             loadBundledCoins();
         }
+
+        boolean gearLoaded = false;
+        Optional<Resource> gres = resources.getResource(EPIC_GEAR_ID);
+        if (gres.isPresent()) {
+            try (InputStream in = gres.get().open()) {
+                String json = new String(readAll(in), StandardCharsets.UTF_8);
+                RaidEpicGear.Gear gear = parseEpicGear(json);
+                RaidEpicGear.setGear(gear);
+                DungeonManager.LOGGER.info("[dungeonmanager] epic gear loaded from pack '{}' ({} mobs, chance {})",
+                        gres.get().sourcePackId(), gear.mobs().size(), gear.chance());
+                gearLoaded = true;
+            } catch (Exception e) {
+                DungeonManager.LOGGER.error("[dungeonmanager] epic gear resource present but failed to parse, falling back to bundled", e);
+            }
+        } else {
+            DungeonManager.LOGGER.info("[dungeonmanager] epic gear not in resource packs, using bundled");
+        }
+        if (!gearLoaded) {
+            loadBundledEpicGear();
+        }
+    }
+
+    /**
+     * 解析 epic_gear.json：{@code {"chance":0.5,"mobs":[...],"helmets":[...],"chestplates":[...],
+     * "leggings":[...],"boots":[...],"weapons":[...],"shields":[...]}}。缺的槽位列表当空表；
+     * chance 缺省 0.5；mobs 或所有槽位全空 → 抛（调用方回退到上一份/出厂值）。
+     */
+    public static RaidEpicGear.Gear parseEpicGear(String json) {
+        JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+        Set<ResourceLocation> mobs = new LinkedHashSet<>();
+        for (JsonElement el : arr(o, "mobs")) {
+            mobs.add(ResourceLocation.parse(el.getAsString()));
+        }
+        double chance = o.has("chance") ? o.get("chance").getAsDouble() : 0.5;
+        RaidEpicGear.Gear gear = new RaidEpicGear.Gear(
+                mobs,
+                idList(o, "helmets"),
+                idList(o, "chestplates"),
+                idList(o, "leggings"),
+                idList(o, "boots"),
+                idList(o, "weapons"),
+                idList(o, "shields"),
+                chance);
+        if (!gear.valid()) {
+            throw new IllegalArgumentException("epic_gear.json has no valid mobs/slots/chance");
+        }
+        return gear;
+    }
+
+    private static JsonArray arr(JsonObject o, String field) {
+        return o.has(field) && o.get(field).isJsonArray() ? o.getAsJsonArray(field) : new JsonArray();
+    }
+
+    private static List<ResourceLocation> idList(JsonObject o, String field) {
+        List<ResourceLocation> out = new ArrayList<>();
+        for (JsonElement el : arr(o, field)) {
+            out.add(ResourceLocation.parse(el.getAsString()));
+        }
+        return List.copyOf(out);
     }
 
     /**
@@ -194,8 +281,9 @@ public final class RaidPoolLoader {
                 reqs.add(new RaidRequirement(rk, target, count));
             }
             String story = o.has("story") && !o.get("story").isJsonNull() ? o.get("story").getAsString() : "";
+            boolean epicGear = o.has("epicGear") && !o.get("epicGear").isJsonNull() && o.get("epicGear").getAsBoolean();
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
-                    entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), story));
+                    entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), story, epicGear));
         }
         return out;
     }

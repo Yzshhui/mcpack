@@ -37,7 +37,9 @@ public record RaidSpec(
         /** 进本时在撤离舱周围补刷的敌对铁傀儡数量（D-087；0 = 不刷）。 */
         int extraGolems,
         /** 终端右侧详情页里的副本故事（D-096）；空串 = 不显示。 */
-        String story) {
+        String story,
+        /** 这一局要不要给怪穿 Epic Knights 的中世纪装备（D-108 白名单开关）。 */
+        boolean epicGear) {
 
     /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
     public enum DimensionKind {
@@ -46,7 +48,9 @@ public record RaidSpec(
         /** 下界：the_nether + multi-noise nether 预设。 */
         NETHER,
         /** 末地：the_end + TheEndBiomeSource。 */
-        END
+        END,
+        /** 超平坦：基岩+土+草、plains 群系、无草花无湖（D-109 村庄袭击副本用，视野开阔不掉坑）。 */
+        FLAT
     }
 
     public static final int DEFAULT_DURATION_TICKS = 30 * 60 * 20;
@@ -80,27 +84,27 @@ public record RaidSpec(
     /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
-                DimensionKind.OVERWORLD, 0, "");
+                DimensionKind.OVERWORLD, 0, "", false);
     }
 
     /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     DimensionKind kind) {
-        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, "");
+        this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, "", false);
     }
 
     /** 有撤离条件但还没评难度、不锁时间。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
-                DimensionKind.OVERWORLD, 0, "");
+                DimensionKind.OVERWORLD, 0, "", false);
     }
 
     /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
-                DimensionKind.OVERWORLD, 0, "");
+                DimensionKind.OVERWORLD, 0, "", false);
     }
 
     /**
@@ -141,6 +145,14 @@ public record RaidSpec(
     public static List<RaidSpec> wdaPool() {
         return POOL.stream()
                 .filter(s -> s.structure().location().getNamespace().equals(NAMESPACE))
+                .toList();
+    }
+
+    /** 袭击副本（D-109）：带 RAID_ENDED 撤离条件的条目（现在就村袭击一本），终端左栏逐个并列。 */
+    public static List<RaidSpec> assaultPool() {
+        return POOL.stream()
+                .filter(s -> s.requirements().stream()
+                        .anyMatch(r -> r.kind() == RaidRequirement.Kind.RAID_ENDED))
                 .toList();
     }
 
@@ -192,17 +204,17 @@ public record RaidSpec(
 
     public RaidSpec withDuration(int ticks) {
         return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, story);
+                extraGolems, story, epicGear);
     }
 
     public RaidSpec withBorderMargin(int margin) {
         return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, story);
+                extraGolems, story, epicGear);
     }
 
     public RaidSpec withRequirements(List<RaidRequirement> reqs) {
         return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
-                List.copyOf(reqs), kind, extraGolems, story);
+                List.copyOf(reqs), kind, extraGolems, story, epicGear);
     }
 
     /** 要不要管这一局的时间。 */

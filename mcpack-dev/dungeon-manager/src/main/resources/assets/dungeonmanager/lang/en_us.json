@@ -118,5 +118,7 @@
   "gui.dungeonmanager.spawn_blocked": "Spawn points cannot be set inside a raid",
   "item.dungeonmanager.music_box": "Off-Key Music Box",
   "item.dungeonmanager.music_box.tooltip": "Wear it in a charm slot — plays while you walk and stops when you stand still",
-  "subtitles.dungeonmanager.trinket_music": "Music box plays"
+  "subtitles.dungeonmanager.trinket_music": "Music box plays",
+  "gui.dungeonmanager.raid.village_plains": "Plains Village",
+  "entity.dungeonmanager.quartermaster": "Quartermaster"
 }

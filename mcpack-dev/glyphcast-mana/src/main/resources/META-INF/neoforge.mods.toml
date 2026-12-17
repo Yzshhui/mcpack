@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "glyphcastmana"
+version = "1.0.0"
+displayName = "Glyphcast Mana"
+authors = "mcpack"
+description = '''Unified Mana bridge for Glyphcast (Drawn Magic): contributes a shared mana pool source, charges mana for drawing strokes and for casting spells, and can block the automatic Spell Tome gift.'''
+
+[[mixins]]
+config = "glyphcastmana.mixins.json"
+
+[[dependencies.glyphcastmana]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.265,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.glyphcastmana]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.glyphcastmana]]
+modId = "glyphcast"
+type = "required"
+versionRange = "[1.1.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.glyphcastmana]]
+modId = "unifiedmana"
+type = "required"
+versionRange = "[0.18.2,)"
+ordering = "AFTER"
+side = "BOTH"

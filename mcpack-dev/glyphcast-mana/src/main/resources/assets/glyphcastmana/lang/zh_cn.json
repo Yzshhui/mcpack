@@ -1,0 +1,4 @@
+{
+  "message.glyphcastmana.not_enough_mana": "法力不足 · 需要 %s，当前 %s",
+  "message.glyphcastmana.draw_interrupted": "法力耗尽 · 绘制中断（需要 %s，当前 %s）"
+}
