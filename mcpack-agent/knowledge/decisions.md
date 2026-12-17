@@ -1097,3 +1097,10 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 依赖核对：dungeon-manager / mcpack_economy / killpop 的 mods.toml 与源码不引用 glyphcast/unifiedmana；`pool.json` / `shop.json` 也没有 glyphcast 物品条目（法术书没有掉落/商店来源）。
 验证：`tools/launch-instance.py` 起到主菜单（`Game took 52.159 s`、`Sound engine started`），日志 mod 列表无 Glyphcast / Unified Mana / Glyphcast Mana，无新 ERROR/FATAL/mixin 报错；进程已关。
 代价：① D-109~D-115 的整套（施法/绘制扣蓝、自绘法力条、拦登录送书、Unified Mana 蓝条）停转；② 老存档里若有人手里有 `glyphcast:spell_tome` 会变缺失物品（之前登录送书已被拦，实际没人拿到过）；③ 以后想启用要把三个 jar 一起改回。
+
+### D-119 难度 3 的两本下界副本（下界要塞 / 猪灵堡垒）改成限时 30 分钟
+状态：`active`（2026-12-17 已改 `pool.json`、重编部署 jar，启动到主菜单加载通过 45 条，**未进游戏实测**）
+理由：用户 2026-12-17 定「难度 3 的猪灵堡垒和下界要塞副本都限时半个小时」。D-108/D-109 入池时这两条照灾变口径写了 `durationTicks: -1`（不限时），跟难度 3 其余副本的限时口径不一致。
+落地：`pool.json` 里 `nether_fortress` / `piglin_bastion` 的 `durationTicks` -1 → **36000**（30 分钟 = 1800 s × 20 tick，跟 `village_plains` / `small_blimp` 同值）；难度 / 撤离条件 / 其余字段不动。
+顺带：实例 `mods/dungeon-manager-1.0.0.jar` 之前是旧构建（md5 `f9562043`，池子 43 条，缺 D-104~D-117 的改动），本次按仓库 HEAD 重编覆盖 —— `dungeon-manager-1.0.0.jar` 676,776 字节 md5 `1ecf362af18409549a216d350e02661e`（池子 45 条，含 RaidLevelData / 连结石 HUD 包 / RaidAssault 中心点修复）。启动到主菜单 45 s，日志 `loaded bundled raid pool (45 entries)`、0 ERROR / 0 FATAL，已关进程。
+代价/待验：① 未进游戏实测（进难度 3 看 HUD 是不是 30 分钟倒计时、到点处死 + 销毁照旧走）；② 30 分钟是 36000 tick 不是 18000；③ 这次部署顺带把之前没进实例的 D-104~D-117 改动一起带进去了。

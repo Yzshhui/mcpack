@@ -28,6 +28,13 @@
   - 含义：加自家饰品**不用新 jar**——数据路：做物品 + 往 `curios:<槽>` item tag 里加一条（基础 10 种里 back/belt/body/bracelet/charm/curio 没被灾变用，发槽只要写一个 entity json）；buff 路：物品要写成 Curios `CurioItem`（装备时应用 attribute container），这部分是 Java，可落 `mcpack_economy` 或 `dungeonmanager`。
   来源：解包两 jar 的 data 目录（2026-12-15）+ 实例 `config/curios-common.toml`。
 
+- **Curios 槽位合并现状（2026-12-17，装 LSP 璀璨饰品后）**：玩家实际 24 种槽 / 34 个位（`talisman` 定了但 size 0 不算可用）。解包实例 mods 各 jar 的 `data/*/curios/entities|slots` + 读存档 `saves/新的世界/playerdata/*.dat` 的 `neoforge:attachments` → `curios:inventory` 逐个 `SavedBaseSize` 核对一致：
+  - 灾变授予：head 1、necklace 1、rings 2（注意是复数 `rings`，和基础 `ring` 是两个槽，中文都叫「戒指」）、waist 1、talisman 0、hands 2、feet 1。
+  - LSP（`lovely_sparkle_pieces`）授予：ring 4（把基础 `ring` 从 1 改 4）、boot 2、legendarycurios 6、unlegendarycurios 1、glasses 1、hipornament 1、information 1、charm 1、belt 1、body 1、bracelet 1、back 1、head 1、necklace 1；五个套装槽各 1：set_source 基源、set_diverse 叠域、set_unity 联构、set_threshold 阈界、set_final 终序。
+  - 自家物品归位：`dungeonmanager:music_box` 进 `curios:charm`（护符）、`soul_lantern` 进 `curios:belt`（腰带）；`dungeonmanager` 自己不发新槽。
+  - 已停用的铁魔法系 jar 里有 `spellbook` 槽，现 `.disabled` 不生效。
+  来源：解包 `curios-neoforge-9.6.1` / `L_Ender's Cataclysm 3.33` / `lovely_sparkle_pieces-1.0.0.0` / `dungeon-manager-1.0.0` 的 jar data + 读实例存档 playerdata（2026-12-17）。
+
 ## 饰品内容 mod 候选（2026-12-15 查，Modrinth API，1.21.1 + neoforge）
 
 用户问「有没有什么饰品 mod」。口径同前：Modrinth API `/v2/search`（facet versions 1.21.1 / loaders neoforge / project_type mod，query 词 curios / artifact / trinket / amulet / talisman）+ 各候选的 `/version` 接口核依赖。全部未装、未拆包、未进游戏实测。
