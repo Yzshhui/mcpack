@@ -1311,3 +1311,11 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 落地：`RaidMerchant.java` 删 `INGOT_ID`（steel_ingot 查找与缺物品判断一起删，绿宝石永远存在）；`Offer` 分量 `ingots` → `emeralds`；`MerchantOffer` 的 `ItemCost` 换成 `Items.EMERALD`；日志改成 `... offers for emeralds`。货单仍写死在类里（9 条、maxUses 9999、经验 0、不加价），没进数据包。
 验证：`build.sh` exit=0（53 个既有警告）；`dungeon-manager-1.0.0.jar` 710,201 字节 md5 `b4ea5387518e52ae0a967d6193b5840a` 已拷入实例 `mods/`（覆盖 `345e8fed…`；中间重编过一次，只因另一会话已占了 D-139/D-140 编号、把注释里的编号改成 D-141）；`zipfile` 核过无 0 字节 class、class 条目数 194 与旧 jar 一致、RaidMerchant.class 字节串里 `steel_ingot` 引用 0 次、`emerald` 2 次。游戏当时开着（javaw），**重启才生效**。
 代价/待验：① 未进游戏看交易界面（9 条货数对不对、非钢锭收绿宝石、买得动）；② 8 颗绿宝石的板甲 ≈ 一整场袭击的绿宝石收入（每只卫道士 / 唤魔者 0–1 颗），偏贵还是合适要实测；③ 绿宝石也能去商店回收（210/颗），买装备等于放弃那笔钱。
+
+
+### D-142 下界副本撤离舱不再按「顶棚第一块实心方块」落位：改在地狱中部找 7 格净空，浮空搭舱 + 清门外两格
+状态：`active`（2026-12-18 已实现、重编部署；存档副本实测 piglin_bastion 舱 y=80 / nether_fortress 舱 y=64，**没实际走进去从门出**）
+理由/落地：用户反映「猪灵堡垒和下界要塞副本里撤离仓有概率刷在基岩中导致无法进出，改生成位置、尽量在地狱中部」。根因：下界维度顶棚不只是基岩，还有倒挂的下界岩，`RaidPod.findBaseY` 以前从 `min(maxBuildHeight-10, 122)` 往下找第一块有碰撞的实心方块 → 常常直接命中顶棚/倒挂岩（实测旧版两只副本舱底都在 y=123），舱体嵌在基岩/岩里，门一开外面还是实心方块。
+改法（`dimension/RaidPod.java`）：`hasCeiling()` 维度不再踩「地表」，改成找一柱净空浮空搭舱——先在地狱中部 `[48, 80]` 从高往低找 `y+1..y+7` 全是无碰撞非流体的柱子；中部没空位就以 `y=64` 为基准上下扩着找最近净空（限制 `[40, 108]`，保证舱体 + 天线不会顶到顶棚）；都没有就落 `y=64`。另加 `clearNetherDoorway()`：下界副本舱建好后把门外正前方 `z+1..z+2`（3 宽 × 2 高）清成空气、补一段石地板，就算舱旁是岩壁/倒挂地形也不会把门堵死。主世界/末地 `findBaseY` 原逻辑不动。
+验证：`dungeon-manager-1.0.0.jar` md5 `9665d3f4b117df08885a5549369e5c38` 已部署实例；存档副本 quickplay 两次：`/dungeon test piglin_bastion` → locate minecraft:bastion_remnant (32,0,240) bbox 67x56x50 → `extraction pod built ... at (85, 80, 264)` (spawn y=81)；`/dungeon test nether_fortress` → locate betterfortresses:fortress (-336,0,-432) bbox 222x132x235 → `extraction pod built ... at (-202, 64, -421)` (spawn y=65)；两只都 0 新 ERROR；测试副本已删，`新的世界` 未动。
+代价/待验：① 舱体现在是浮空平台（没有踩地形，靠 3 层石地基撑），在 y=48–80 空中，从结构出来可能要垫方块/用末影珍珠上来；② 没实机走到门口看出门是否顺畅（只验了净空检测 + 门外两格清空逻辑）；③ 舱位还在结构 bbox 外侧 +8 的同一根柱子上，如果那根柱子在 40–108 全被岩/顶棚塞满会落 64 强搭（门清两格，但可能四周仍被包住，极少数情况）；④ 末地下界外的舱位逻辑未动。

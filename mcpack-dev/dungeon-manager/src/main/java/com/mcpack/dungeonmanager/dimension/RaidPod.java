@@ -106,6 +106,10 @@ public final class RaidPod {
         // 中央控制台（交互方块）
         set(level, centerX, base + 1, centerZ, DungeonManager.RAID_PORTAL.get().defaultBlockState());
 
+        if (level.dimensionType().hasCeiling()) {
+            clearNetherDoorway(level, centerX, centerZ, base);
+        }
+
         AABB box = new AABB(centerX - RADIUS - 1, base - FOUNDATION, centerZ - RADIUS - 1,
                 centerX + RADIUS + 2, base + ROOF + 3, centerZ + RADIUS + 2);
         PODS.put(level.dimension(), new Pod(centerX, centerZ, base, box));
@@ -118,25 +122,68 @@ public final class RaidPod {
         return spawn;
     }
 
+    /** 下界舱底优先高度带：地狱中部（避开底层岩浆海和顶棚/倒挂地形）。 */
+    private static final int NETHER_POD_MID_LOW = 48;
+    private static final int NETHER_POD_MID_HIGH = 80;
+    /** 下界中部找不到 7 格净空时，以这个高度为中心上下扩着找；再找不到就落在这里当浮空平台。 */
+    private static final int NETHER_POD_FALLBACK_Y = 64;
+    private static final int NETHER_POD_SEARCH_MIN = 40;
+    private static final int NETHER_POD_SEARCH_MAX = 108;
+
+    /** 从 y+1 到 y+ROOF+2 这一柱是不是净空（放得下舱体 + 天线，不会被岩浆/实心方块埋住）。 */
+    private static boolean hasPodClearing(ServerLevel level, int x, int y, int z) {
+        for (int dy = 1; dy <= ROOF + 2; dy++) {
+            BlockState state = level.getBlockState(new BlockPos(x, y + dy, z));
+            if (state.blocksMotion() || !state.getFluidState().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
-     * 舱底高度（地板那一层下面一格，也就是地形表面）。
-     * 主世界/末地照旧用高度图；下界有顶棚（y=127 基岩），WORLD_SURFACE 高度图会落在顶棚上，
-     * 舱体会被搭到基岩上面去——改成从顶棚下面往下找第一块有碰撞的实心方块（D-045）。
+     * 舱底高度（地板那一层）。
+     * 主世界/末地照旧用高度图；下界有顶棚（基岩 + 倒挂的下界岩能垂到 y≈100），以前从 122 往下找
+     * 「第一块有碰撞的实心方块」，常常第一块就是顶棚/倒挂地形 → 舱体嵌在基岩/岩石里门都出不去（D-142 用户报）。
+     * 改成：舱体本来就是程序化搭的浮空方舱，不非得踩地面 —— 先在地狱中部 [48, 80] 从高往低找一柱 7 格净空，
+     * 中部没空位就以 64 为中心上下扩着找最近净空（[40, 108]）；实在没有就放 64。
      */
     private static int findBaseY(ServerLevel level, int x, int z) {
         if (!level.dimensionType().hasCeiling()) {
             int h = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
             return Math.max(h, level.getMinBuildHeight() + FOUNDATION + 8);
         }
-        int min = level.getMinBuildHeight() + FOUNDATION + 8;
-        for (int y = Math.min(level.getMaxBuildHeight() - 10, 122); y > min; y--) {
-            BlockPos pos = new BlockPos(x, y, z);
-            BlockState state = level.getBlockState(pos);
-            if (state.blocksMotion() && state.getFluidState().isEmpty()) {
-                return y + 1;
+        int top = Math.min(NETHER_POD_MID_HIGH, level.getMaxBuildHeight() - ROOF - 8);
+        for (int y = top; y >= NETHER_POD_MID_LOW; y--) {
+            if (hasPodClearing(level, x, y, z)) {
+                return y;
             }
         }
-        return min;
+        int fallback = Math.min(NETHER_POD_FALLBACK_Y, level.getMaxBuildHeight() - ROOF - 8);
+        for (int d = 1; d <= 40; d++) {
+            int up = fallback + d;
+            if (up <= NETHER_POD_SEARCH_MAX && up <= level.getMaxBuildHeight() - ROOF - 8
+                    && hasPodClearing(level, x, up, z)) {
+                return up;
+            }
+            int down = fallback - d;
+            if (down >= NETHER_POD_SEARCH_MIN && hasPodClearing(level, x, down, z)) {
+                return down;
+            }
+        }
+        return fallback;
+    }
+
+    /** 下界浮空舱：门外再清两格 + 补一小段石地板，防止舱旁正好是岩壁/倒挂地形把门堵死（D-142）。 */
+    private static void clearNetherDoorway(ServerLevel level, int centerX, int centerZ, int base) {
+        for (int dz = RADIUS + 1; dz <= RADIUS + 2; dz++) {
+            for (int x = -1; x <= 1; x++) {
+                set(level, centerX + x, base, centerZ + dz, Blocks.SMOOTH_STONE.defaultBlockState());
+                for (int y = base + 1; y <= base + 2; y++) {
+                    set(level, centerX + x, y, centerZ + dz, Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
     }
 
     /** 地板：中央磁石、四角嵌灯，其余磨制石头。 */
