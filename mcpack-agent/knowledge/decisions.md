@@ -1319,3 +1319,14 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 改法（`dimension/RaidPod.java`）：`hasCeiling()` 维度不再踩「地表」，改成找一柱净空浮空搭舱——先在地狱中部 `[48, 80]` 从高往低找 `y+1..y+7` 全是无碰撞非流体的柱子；中部没空位就以 `y=64` 为基准上下扩着找最近净空（限制 `[40, 108]`，保证舱体 + 天线不会顶到顶棚）；都没有就落 `y=64`。另加 `clearNetherDoorway()`：下界副本舱建好后把门外正前方 `z+1..z+2`（3 宽 × 2 高）清成空气、补一段石地板，就算舱旁是岩壁/倒挂地形也不会把门堵死。主世界/末地 `findBaseY` 原逻辑不动。
 验证：`dungeon-manager-1.0.0.jar` md5 `9665d3f4b117df08885a5549369e5c38` 已部署实例；存档副本 quickplay 两次：`/dungeon test piglin_bastion` → locate minecraft:bastion_remnant (32,0,240) bbox 67x56x50 → `extraction pod built ... at (85, 80, 264)` (spawn y=81)；`/dungeon test nether_fortress` → locate betterfortresses:fortress (-336,0,-432) bbox 222x132x235 → `extraction pod built ... at (-202, 64, -421)` (spawn y=65)；两只都 0 新 ERROR；测试副本已删，`新的世界` 未动。
 代价/待验：① 舱体现在是浮空平台（没有踩地形，靠 3 层石地基撑），在 y=48–80 空中，从结构出来可能要垫方块/用末影珍珠上来；② 没实机走到门口看出门是否顺畅（只验了净空检测 + 门外两格清空逻辑）；③ 舱位还在结构 bbox 外侧 +8 的同一根柱子上，如果那根柱子在 40–108 全被岩/顶棚塞满会落 64 强搭（门清两格，但可能四周仍被包住，极少数情况）；④ 末地下界外的舱位逻辑未动。
+
+### D-143 装 Archivox 2.0.2 之后：第一次用 Archivox MCP 造出「童话小楼」预览（16×14×16，551 块）
+状态：`active`（2026-12-18 跑通，Archivox 桌面端启动 → 127.0.0.1:4189 无状态 MCP；`tools/list` 13 个工具；`project.create` → `construction.preview_operations` → `edit_commit`（commit 的 opId 必须和 preview 那次不同，否则 `op_id_conflict`）→ `scene_render direction:isometric` 返回 base64 JPEG 640×480）
+做法：樱桃木板+樱桃原木角柱、粉玻璃窗、粉白羊毛五层阶梯蛋糕顶、顶灯+门边 fence 灯、花盆（郁金香/樱花树苗）、粉花瓣、樱桃木板小路；工程名「刻文界·童话小楼」，projectId `ac816c0b-b104-4909-b983-cad40be1ba88`，产出图在 scratch `mr_magic/renders/fairy_isometric.jpg` / `fairy_front.jpg`。
+代价/待验：Archivox 用的是自带烘焙贴图（原版），看不到资源包/模组贴图；`scene_render` 的 `view` 没细调；后续要导 nbt 还得试 `project` 域的导出动作。
+
+### D-144 童话感方块改走现成 mod（Let's Do / Handcrafted / Arts & Crafts），不上粉彩色包
+状态：`active`（2026-12-18 用户口径「不是用材质包，用更稳的是现成的童话感方块 mod」）
+理由：用户 2026-12-18 否决资源包路线——粉彩三包是全局生效、只改贴图不改体验；现成童话感方块 mod 更稳（原版贴图不动，只在结构里用它的方块）。
+落地/进行中：`options.txt` 的 `resourcePacks` 已还原 `["vanilla","mod_resources"]`、`incompatibleResourcePacks` 还原 `[]`，实例 `resourcepacks/` 里三个 zip 已删（项目副本仍留 `mcpack-dev/resourcepacks/` 与 facts 记录）；要装的 mod（1.21.1 neoforge）：Handcrafted 4.0.3（7,132,842 B，要 Resourceful Lib）、Arts & Crafts 1.6.1（4,547,904 B，要 JinxedLib）、Let's Do: Meadow 1.4.12（2,300,513 B，要 Architectury + Let's Do Foundation）、Let's Do: Lili's Pottery 1.0.3（893,592 B，要 Architectury）、Let's Do: HerbalBrews 1.1.4（760,078 B，要 Architectury）、Let's Do: Farm & Charm 1.1.31（2,881,634 B，要 Architectury + Foundation）；Architectury 13.0.12 已在实例，Resourceful Lib / JinxedLib / Let's Do Foundation 不在、要新下。下载在跑（约 25 KB/s），尚未完成。
+代价/待验：许可（Handcrafted=Terrarium Licence、Let's Do=custom、A&C=ARR、Friendly Furnishings=ARR——原样装可、别改资源）；装完要进游戏看方块手感；Archivox 能不能读 1.21.1 mod 方块 state 没试。
