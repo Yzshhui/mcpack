@@ -1486,4 +1486,20 @@ v1 范围：结构 NBT + 池条 + 2 新物品 + RESCUE + 首通发钥匙 + Sande
 验证：`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 755,212 B md5 `de107a877d179cfec0dda319912de006` 已部署（覆盖 04:51 那版 `720ac5b5`），jar 内 pool.json 46 条、cyber_clinic 带 hidden=true、class 无 0 字节；`launch-instance.py` 起到主菜单 79 s，日志 `loaded bundled raid pool (46 entries)`、`dungeonmanager init`、0 ERROR，已杀进程。旧 jar 备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d161`。
 代价/待验：① 没进游戏开终端看左栏（应只剩 5 个难度档 + 9 灾变 + 平原村庄，共 15 项，原来是 16 项含 `cyber_clinic`，它不再出现）；② `hidden` 只是「不在终端列出」，任何地方知道 id 的人仍可 `/dungeon test cyber_clinic` 进（测试期要的就是这个）；③ 以后诊所正式上线，把 `hidden` 去掉（或删字段）即可，不用改代码。
 
+### D-162 守护协议修复：铁傀儡跨维度跟随主人（脱战后才传）＋ 一张协议只立一次约、立约后换「已立约」版
+状态：`active`（2026-12-19 已实现、jar 已部署；存档副本 datapack 脚本实测「进别的维度 → 铁傀儡跟过来」通过，物品外观/脱战手感未进游戏目测）
+理由：用户 2026-12-19 报三件——「进入副本后已经绑定的铁傀儡不见了」「铁傀儡需要在拉脱并且脱战之后传送到玩家附近」「一个契约只能绑定一次，绑定后契约要有变化」。
+根因：`GuardianProtocol.tick` 原来写的是 `owner.level() != golem.level()` 就 `continue`（主人进副本铁傀儡留在主世界，看着就是没了）；物品是 `shrink(1)` 消耗，没有任何状态变化。
+改法（`mcpack-dev/dungeon-manager`）：
+- **跨维度**：`owner.level() != level` 时不再跳过——脱战就 `teleportNear(golem, owner)` 把铁傀儡传到主人身边（`Entity.teleportTo(ServerLevel…)` 跨维度走 `restoreFrom`，`saveWithoutId` 带 `NeoForgeData`，owner UUID 跟着过去；javap 核过 neoforge-21.1.268）。同维度「>16 格传送」也加上脱战门槛。
+- **脱战判定** `inCombat(golem)`：有活目标、`tickCount - getLastHurtByMobTimestamp() < 60`、`tickCount - getLastHurtMobTimestamp() < 60`、`getRemainingPersistentAngerTime() > 0` 任一算没脱战 → 不抢路、不传送（原来只看 `getTarget()`）。
+- **换维度兜底**：静态 `TRACKED` 记每只绑定铁傀儡最后位置（维度 + 坐标，2 分钟过期、重启清）；`ServerEvents.onPlayerChangedDimension` → `GuardianProtocol.onOwnerChangedDimension` 先 `from.getChunk(...)` 强制载回旧区块再 `from.getEntity(uuid)`（玩家一走旧区块可能马上卸载），脱战就传。**实测里这条没打日志**（`execute in … tp` 跨维度没走到这条事件），真正干活的是 tick 轮询——兜底留着。
+- **维度拆除**：`RaidDimensionFactory.remove` 在拆之前调 `GuardianProtocol.evacuate(server, key)`——还留在副本维度里的绑定铁傀儡送回主人（主人不在线/也在本维度 → 主世界出生点），不看战斗状态。
+- **落点**：`teleportNear` 从「两格空气」改三格（铁傀儡 2.7 格高）、尝试 12→16 次；另抽出 `teleportNear(golem, ServerLevel, origin)` 供没有玩家锚点的场合用。
+- **契约**：新物品 `dungeonmanager:villager_guardian_protocol_bound`「村民的守护协议（已立约）」——模型 `models/item/villager_guardian_protocol_bound.json`（5 个元素：白纸板 `quartz_block_top` + 红章 `red_concrete` + 三行字 `gray_concrete`，全借原版贴图，display 抄 pair_link；离屏预览 `scratch/bound_protocol_preview.png` 看过）；`VillagerGuardianProtocolItem(props, bound)`：立约成功 → `stack.shrink(1)` + 发 1 张 bound 版（创造也换，去掉 `instabuild` 跳过）；bound 版右键铁傀儡 → 动作栏「这张协议已经立过约了」；创造页签也挂了。lang 4 新键 + 原 tooltip 加一句「一张协议只立一次约」（zh/en）。
+验证：`build.sh` exit=0（54 条既有警告）；`dungeon-manager-1.0.0.jar` 760,284 B md5 `8e7ecc5a83afdf453af7558cb6acfdbf` 已部署（覆盖 `de107a87`，旧 jar 备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d162`），jar 内新模型/新 lang/新物品类在、无 0 字节 class；启动到主菜单 0 新 ERROR、日志里没有 `villager_guardian_protocol_bound` 的模型加载报错。
+实测（存档副本 `guardian-test`，测完已删；`MC_GAME_EXTRA=--quickPlaySingleplayer guardian-test` + datapack `gtest` 按 tick 调度）：tick 20 `summon iron_golem {PlayerCreated:1b}` + `data modify entity @e[tag=gt,limit=1] NeoForgeData."dungeonmanager:guardian_owner" set from entity @p UUID`（tick 30 打出 `GT_OWNER_OK`）→ tick 40 末地 forceload → tick 60 `fill` 7×7 石台 + `tp @a` 到 `the_end (0.5,101,0.5)` → 日志 `guardian follow: golem 4fc4b2f8-… followed TestPlayer from minecraft:overworld to minecraft:the_end` → tick 200 `execute as @a at @s if entity @e[tag=gt,distance=..30]` 打出 `GT_GOLEM_NEAR_PLAYER`。
+坑（测法）：`execute in <dim> if entity @e[tag=gt]` 在服务端控制台来源下不可靠（End / Nether / Overworld 三个都报 has），校验得用 `execute as @a at @s if entity @e[tag=gt,distance=..N]` 拿玩家当锚；`data modify … NeoForgeData` 用 `set from entity @p UUID` 能直接写绑定（int array 对得上 `hasUUID`）。
+代价/待验：① 没在游戏里亲眼看右键立约后手里换「已立约」版的画面、bound 模型在 GUI 的观感、脱战 60 tick 余量的手感；② `onOwnerChangedDimension` 那条事件路径实测没触发（见上），跨维度靠 tick 轮询（0.5 秒内）；③ 跨维度传送是「旧实体移除 + 新实体 restoreFrom」，新实体 UUID 会变（`saveWithoutId` 不带 UUID），`TRACKED` 下一轮按新实体重记、绑定 NBT 照旧——别的地方要是按铁傀儡 UUID 记账会断；④ 「脱战」里 `getRemainingPersistentAngerTime()>0` 是 NeutralMob 的怒气计时，玩家打自己铁傀儡会触发（20–40 秒不跟传）；⑤ 契约消耗逻辑对创造模式也生效（测试要用创造就得多拿几张）。
+
 

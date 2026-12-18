@@ -40,7 +40,7 @@ MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一�
 
 - **世界规则之钥（D-128/D-129/D-135/D-140）**：能力核心槽 `ability_core`（Curios 1 位）里装哪把钥匙就激活哪一界的能力（`data/dungeonmanager/world_rule_keys.json`：`glyphcast`→`glyphcast:spell_tome`、`cataclysm`→`cataclysm:strange_key` 怪奇之钥）；槽空时按所在副本 `worldRule` 兜底（9 条灾变副本已挂 `cataclysm`，进灾变副本空槽 = 灾变能力）；没激活 glyphcast 时它的 V / 左键 / K 被客户端门吞掉，没激活 cataclysm 时四件盔甲的键位技能（腾炎头 C / 咒魂头 C / 咒魂靴 V / 花岩肩甲 Y）被 `MixinCataclysmArmorKey` 两端 cancel → 两边的 V 不再互相触发；灾变武器/手甲的右键能力不在门上（D-140，2026-12-18；按键画面未目测）
 
-- 道具「村民的守护协议」（D-146，2026-12-18 已实现、jar 已部署，未进游戏实测）：`dungeonmanager:villager_guardian_protocol` 右键玩家造的铁傀儡立约（一次性）→ 铁傀儡跟随主人（3 格停 / 16 格传送）、血量 ≤ 上限-25 时吃主人背包一块铁锭回 25 血且上限 -1；`hostileGolems` 副本不拉它的仇恨；商店 10000 余额（无 unlock，用户拍板）
+- 道具「村民的守护协议」（D-146，2026-12-18 已实现、jar 已部署，未进游戏实测）：`dungeonmanager:villager_guardian_protocol` 右键玩家造的铁傀儡立约（一次性）→ 铁傀儡跟随主人（3 格停 / 16 格传送）、血量 ≤ 上限-25 时吃主人背包一块铁锭回 25 血且上限 -1；`hostileGolems` 副本不拉它的仇恨；商店 10000 余额（无 unlock，用户拍板）；**D-162（2026-12-19）修：铁傀儡跨维度跟随主人（脱离战斗后才传，进副本/撤离/维度拆除都会跟）＋ 立约成功后手里那张换成 `villager_guardian_protocol_bound`「已立约」版（新模型 + 新名字，不能再立约）**
 
 ## 下一步（按优先级）
 

@@ -194,6 +194,8 @@ public final class RaidDimensionFactory {
         RaidDown.forget(server, key);
         // D-160：军械商这局的库存、村庄中心强制加载的区块（趁维度还在先放开）
         RaidMerchant.forget(server, key);
+        // D-162：还留在这个维度里的绑定铁傀儡送回主人身边（不送就随维度一起没了）
+        com.mcpack.dungeonmanager.guardian.GuardianProtocol.evacuate(server, key);
         ((IRaidServerAccessor) server).dungeonmanager$removeRuntimeDimension(key);
         RaidSeedManager.forget(key);
         RaidDimensions.untrack(key);

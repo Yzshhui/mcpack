@@ -117,6 +117,11 @@ public final class DungeonManager {
     public static final DeferredItem<Item> VILLAGER_GUARDIAN_PROTOCOL =
             ITEMS.registerItem("villager_guardian_protocol", VillagerGuardianProtocolItem::new);
 
+    /** 已立约的那张协议（D-162）：立约成功时由上面那张换过来，只是凭证、不能再用来立约。 */
+    public static final DeferredItem<Item> VILLAGER_GUARDIAN_PROTOCOL_BOUND =
+            ITEMS.registerItem("villager_guardian_protocol_bound",
+                    props -> new VillagerGuardianProtocolItem(props, true));
+
     /** 声音注册（sounds.json 里同名条目的 JSON 侧在 assets/dungeonmanager/sounds.json）。 */
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_1 = regTrinketMusic("trinket_music_1");
@@ -255,6 +260,7 @@ public final class DungeonManager {
             event.accept(INSURANCE_CASE);
             event.accept(MUSIC_BOX);
             event.accept(VILLAGER_GUARDIAN_PROTOCOL);
+            event.accept(VILLAGER_GUARDIAN_PROTOCOL_BOUND);
         }
     }
 }

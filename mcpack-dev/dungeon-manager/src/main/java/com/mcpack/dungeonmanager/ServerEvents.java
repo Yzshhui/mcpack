@@ -236,6 +236,7 @@ public final class ServerEvents {
         RaidDown.reset();
         RaidPair.reset();
         RaidStats.reset();
+        com.mcpack.dungeonmanager.guardian.GuardianProtocol.reset();
         MinecraftServer server = event.getServer();
         com.mcpack.dungeonmanager.raid.RaidPoolLoader.load(server.getResourceManager());
         com.mcpack.dungeonmanager.worldrule.WorldRuleKeys.load(server.getResourceManager());
@@ -257,6 +258,17 @@ public final class ServerEvents {
             DungeonManager.LOGGER.info("[dungeonmanager] cleaned leftover raid dimension folder {}", raidDir);
         } catch (IOException e) {
             DungeonManager.LOGGER.warn("[dungeonmanager] failed to clean leftover raid dimensions at {}", raidDir, e);
+        }
+    }
+
+    /**
+     * 主人换维度（进副本 / 撤离回主世界，D-162）：绑定的铁傀儡跟着跨维度过去。
+     * 走事件是因为玩家一走旧区块就可能卸载，等每 10 tick 的轮询会找不到它。
+     */
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            com.mcpack.dungeonmanager.guardian.GuardianProtocol.onOwnerChangedDimension(player, event.getFrom());
         }
     }
 
