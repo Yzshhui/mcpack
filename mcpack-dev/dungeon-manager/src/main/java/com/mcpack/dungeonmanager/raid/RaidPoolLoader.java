@@ -286,9 +286,11 @@ public final class RaidPoolLoader {
                     && o.get("hostileGolems").getAsBoolean();
             // D-135：这一局属于哪个「界」（world_rule_keys.json 的能力 id），能力核心槽空着时按它兜底解锁
             String worldRule = o.has("worldRule") && !o.get("worldRule").isJsonNull() ? o.get("worldRule").getAsString() : "";
+            // D-161：hidden 条目不进终端左栏（临时副本用），只剩 /dungeon test 能进
+            boolean hidden = o.has("hidden") && !o.get("hidden").isJsonNull() && o.get("hidden").getAsBoolean();
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
                     entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), hostileGolems, story,
-                    epicGear, worldRule));
+                    epicGear, worldRule, hidden));
         }
         return out;
     }

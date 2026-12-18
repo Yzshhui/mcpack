@@ -1103,5 +1103,18 @@
       }
     ],
     "story": ""
+  },
+  {
+    "id": "cyber_clinic",
+    "structure": "dungeonmanager:cyber_clinic",
+    "durationTicks": 18000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "flat",
+    "requirements": [],
+    "story": "临时副本：废弃诊所（自由看地图用）",
+    "hidden": true
   }
 ]

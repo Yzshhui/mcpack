@@ -46,7 +46,12 @@ public record RaidSpec(
          * 这一局属于哪个「界」的能力 id（{@code worldRule}，对应 {@code world_rule_keys.json} 的 key）；
          * 空串 = 不属于任何界。能力核心槽空着时按它兜底解锁（D-135）。
          */
-        String worldRule) {
+        String worldRule,
+        /**
+         * 不在终端左栏出现（D-161）：给「临时接入、还没做完」的副本用，只能 /dungeon test 进。
+         * 池子里留着条目，参数（地形族 / 限时）照常生效。
+         */
+        boolean hidden) {
 
     /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
     public enum DimensionKind {
@@ -91,28 +96,28 @@ public record RaidSpec(
     /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
-                DimensionKind.OVERWORLD, 0, false, "", false, "");
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false);
     }
 
     /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     DimensionKind kind) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, false,
-                "", false, "");
+                "", false, "", false);
     }
 
     /** 有撤离条件但还没评难度、不锁时间。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "");
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false);
     }
 
     /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "");
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false);
     }
 
     /**
@@ -152,6 +157,7 @@ public record RaidSpec(
     /** WDA（dungeons_arise 命名空间）副本：终端左栏按难度分档随机用（D-045），顺序 = POOL 里的顺序。 */
     public static List<RaidSpec> wdaPool() {
         return POOL.stream()
+                .filter(s -> !s.hidden())
                 .filter(s -> s.structure().location().getNamespace().equals(NAMESPACE))
                 .toList();
     }
@@ -159,6 +165,7 @@ public record RaidSpec(
     /** 袭击副本（D-109）：带 RAID_ENDED 撤离条件的条目（现在就村袭击一本），终端左栏逐个并列。 */
     public static List<RaidSpec> assaultPool() {
         return POOL.stream()
+                .filter(s -> !s.hidden())
                 .filter(s -> s.requirements().stream()
                         .anyMatch(r -> r.kind() == RaidRequirement.Kind.RAID_ENDED))
                 .toList();
@@ -167,6 +174,7 @@ public record RaidSpec(
     /** 终端左栏逐个并列的副本（不进难度档的：difficulty <= 0，即灾变那些），顺序 = POOL 里的顺序。 */
     public static List<RaidSpec> individualPool() {
         return POOL.stream()
+                .filter(s -> !s.hidden())
                 .filter(s -> s.difficulty() <= 0)
                 .toList();
     }
@@ -212,17 +220,17 @@ public record RaidSpec(
 
     public RaidSpec withDuration(int ticks) {
         return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden);
     }
 
     public RaidSpec withBorderMargin(int margin) {
         return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden);
     }
 
     public RaidSpec withRequirements(List<RaidRequirement> reqs) {
         return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
-                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule);
+                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule, hidden);
     }
 
     /** 要不要管这一局的时间。 */

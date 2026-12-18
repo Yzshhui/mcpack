@@ -38,6 +38,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -53,6 +54,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
@@ -72,6 +74,9 @@ public final class ServerEvents {
     /** -Ddungeonmanager.probe=true 时，延迟若干 tick 跑一次 WDA 生成探测（WdaProbe）。 */
     private static int probeDelayTicks = -1;
 
+    /** D-148：已经记过「平原村庄禁史莱姆」日志的维度（每维度只记一条）。 */
+    private static final java.util.Set<ResourceKey<Level>> SLIME_GUARD_LOGGED = ConcurrentHashMap.newKeySet();
+
     private ServerEvents() {
     }
 
@@ -80,6 +85,8 @@ public final class ServerEvents {
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         // 能力核心同步（D-129）：每 10 tick 一次，激活的能力变了才发包
         com.mcpack.dungeonmanager.worldrule.AbilityCore.tick(event.getServer());
+        // 村民的守护协议：绑定的铁傀儡跟随主人 + 残血吃铁锭修复
+        com.mcpack.dungeonmanager.guardian.GuardianProtocol.tick(event.getServer());
         if (probeDelayTicks < 0) {
             return;
         }
@@ -526,6 +533,45 @@ public final class ServerEvents {
         }
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         return id != null && "cataclysm".equals(id.getNamespace());
+    }
+
+    /**
+     * D-148：超平坦副本（平原村庄，{@link RaidSpec.DimensionKind#FLAT}）不刷史莱姆。
+     * 原因：超平坦地表在 y=-60，永远低于原版史莱姆的「y &lt; 40 的史莱姆区块」门槛
+     * （{@code Slime.checkSlimeSpawnRules}），1/10 区块是史莱姆区块 → 整个村子白天黑夜都在刷。
+     * 用 {@code MobSpawnEvent.PositionCheck} 在生成位置检查阶段直接 FAIL（NaturalSpawner 与刷怪笼都走这里），
+     * 只拦自然刷怪，不拦刷怪蛋 / 命令召唤。
+     */
+    @SubscribeEvent
+    public static void onMobSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
+        Mob mob = event.getEntity();
+        if (mob == null || mob.getType() != EntityType.SLIME) {
+            return;
+        }
+        if (event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.NATURAL
+                && event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) {
+            return;
+        }
+        if (!(event.getLevel().getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        ResourceKey<Level> key = level.dimension();
+        if (!RaidDimensions.isRaidDimension(key)) {
+            return;
+        }
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null || spec.kind() != RaidSpec.DimensionKind.FLAT) {
+            return;
+        }
+        event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+        if (SLIME_GUARD_LOGGED.add(key)) {
+            DungeonManager.LOGGER.info("[dungeonmanager] blocking slime spawns in flat raid {}", key.location());
+        }
+    }
+
+    /** 维度拆掉时清掉「已经记过日志」的那条（D-148）。 */
+    public static void forgetSpawnGuard(ResourceKey<Level> key) {
+        SLIME_GUARD_LOGGED.remove(key);
     }
 
     /** 进世界时清掉指向副本维度的脏出生点记录（D-077：副本里的出生点不算数）。 */

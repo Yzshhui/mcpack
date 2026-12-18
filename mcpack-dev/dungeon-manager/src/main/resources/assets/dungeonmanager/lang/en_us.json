@@ -135,5 +135,21 @@
   "gui.dungeonmanager.assault_countdown": "Assault arrives in %s",
   "gui.dungeonmanager.assault_imminent": "Assault imminent",
   "curios.identifier.ability_core": "Ability Core",
-  "gui.dungeonmanager.ability_locked": "No world-rule key equipped · ability locked"
+  "gui.dungeonmanager.ability_locked": "No world-rule key equipped · ability locked",
+  "item.dungeonmanager.villager_guardian_protocol": "Villager's Guardian Protocol",
+  "item.dungeonmanager.villager_guardian_protocol.tooltip": "Right-click a player-built iron golem to bind it · it follows you · at max-25 health it eats one iron ingot from your inventory to heal 25, max health -1",
+  "gui.dungeonmanager.guardian_not_player_made": "Only player-built iron golems can be bound",
+  "gui.dungeonmanager.guardian_already_bound": "This iron golem is already bound",
+  "gui.dungeonmanager.guardian_bound": "Bound · it will follow you",
+  "gui.dungeonmanager.guardian_repair": "Guardian Protocol · iron golem healed 25 (max -1)",
+  "gui.dungeonmanager.qm_wallet": "Emeralds %s",
+  "gui.dungeonmanager.qm_price": "Emeralds ×%s",
+  "gui.dungeonmanager.qm_stock": "Stock %s/%s",
+  "gui.dungeonmanager.qm_buy": "Buy",
+  "gui.dungeonmanager.qm_hint": "Pick an item",
+  "gui.dungeonmanager.qm_bought": "Bought %s (emeralds ×%s · %s left)",
+  "gui.dungeonmanager.qm_sold_out": "Sold out",
+  "gui.dungeonmanager.qm_no_emeralds": "Not enough emeralds (need %s, have %s)",
+  "gui.dungeonmanager.qm_closed": "The quartermaster does not trade here",
+  "gui.dungeonmanager.raid.cyber_clinic": "Abandoned Clinic (temp)"
 }

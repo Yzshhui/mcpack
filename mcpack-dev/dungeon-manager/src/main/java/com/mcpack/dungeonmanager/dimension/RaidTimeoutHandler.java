@@ -67,6 +67,8 @@ public final class RaidTimeoutHandler {
         RaidPreparation.tick(server);
         // 村庄袭击副本的骑士 NPC（D-127）：到点开口、走开、消失
         RaidKnight.tick(server);
+        // 军械商（D-160）：对话选项排队的「打开商品页」下一 tick 放掉
+        RaidMerchant.tick(server);
         int now = server.getTickCount();
         if (now % CHECK_INTERVAL != 0) {
             return;
@@ -321,6 +323,10 @@ public final class RaidTimeoutHandler {
             if (!(entity instanceof IronGolem golem) || !golem.isAlive()) {
                 continue;
             }
+            // 签了村民守护协议的铁傀儡不拉仇恨（它得跟着主人，不能被改成敌对）
+            if (com.mcpack.dungeonmanager.guardian.GuardianProtocol.isBound(golem)) {
+                continue;
+            }
             LivingEntity current = golem.getTarget();
             if (current instanceof ServerPlayer p && p.isAlive() && !p.isDeadOrDying() && !p.isSpectator()) {
                 continue;
@@ -354,5 +360,6 @@ public final class RaidTimeoutHandler {
         RaidBoundary.reset();
         RaidAssault.reset();
         RaidKnight.reset();
+        RaidMerchant.reset();
     }
 }

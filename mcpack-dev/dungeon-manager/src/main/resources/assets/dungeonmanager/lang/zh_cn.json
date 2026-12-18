@@ -135,5 +135,21 @@
   "gui.dungeonmanager.assault_countdown": "袭击将至 %s",
   "gui.dungeonmanager.assault_imminent": "袭击将至",
   "curios.identifier.ability_core": "能力核心",
-  "gui.dungeonmanager.ability_locked": "没有装备世界规则之钥 · 能力未解锁"
+  "gui.dungeonmanager.ability_locked": "没有装备世界规则之钥 · 能力未解锁",
+  "item.dungeonmanager.villager_guardian_protocol": "村民的守护协议",
+  "item.dungeonmanager.villager_guardian_protocol.tooltip": "右键一只玩家造的铁傀儡立约 · 它会跟着你 · 血量低到上限-25 时自动消耗你背包一块铁锭回复 25 点生命，上限 -1",
+  "gui.dungeonmanager.guardian_not_player_made": "只能和玩家造的铁傀儡立约",
+  "gui.dungeonmanager.guardian_already_bound": "这只铁傀儡已经立过约了",
+  "gui.dungeonmanager.guardian_bound": "已立约 · 它会跟着你",
+  "gui.dungeonmanager.guardian_repair": "守护协议 · 铁傀儡回复 25 点生命（上限 -1）",
+  "gui.dungeonmanager.qm_wallet": "绿宝石 %s",
+  "gui.dungeonmanager.qm_price": "绿宝石 ×%s",
+  "gui.dungeonmanager.qm_stock": "存货 %s/%s",
+  "gui.dungeonmanager.qm_buy": "购买",
+  "gui.dungeonmanager.qm_hint": "选一件货",
+  "gui.dungeonmanager.qm_bought": "买到 %s（绿宝石 ×%s · 存货还剩 %s）",
+  "gui.dungeonmanager.qm_sold_out": "这件卖完了",
+  "gui.dungeonmanager.qm_no_emeralds": "绿宝石不够（要 %s，你有 %s）",
+  "gui.dungeonmanager.qm_closed": "军械商不在这里卖东西",
+  "gui.dungeonmanager.raid.cyber_clinic": "废弃诊所(临时)"
 }

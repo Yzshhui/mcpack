@@ -10,9 +10,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 商店购买页（D-084）：点货单只选中，不发货；数量选择（-16 / -1 / +1 / +16）和「购买」在右下角，
+ * 商店购买页（D-084，D-146 重排）：点货单只选中，不发货；数量选择（-16 / -1 / +1 / +16）和「购买」在下方，
  * 按下购买才发一次 clickMenuButton（id = 100 + 序号 * 64 + 数量 - 1），服务端扣款发货。
- * 面板 296x220，逻辑屏最小 320x240 时不会顶出；ESC 回商店终端页。
+ * 面板 296x220；行高固定 18（16 图标 + 上下各 1），一屏 8 行 × 2 列 = 16 项，其余滚右侧独立滚动条。
+ * 选中标记在列内左侧留 9px 位置，不再画到列外/压住左列价格。
  */
 public class ShopBuyScreen extends Screen {
 
@@ -21,9 +22,21 @@ public class ShopBuyScreen extends Screen {
     private static final int PANEL_H = 220;
     private static final int MARGIN = 8;
     private static final int COL_GAP = 6;
-    private static final int COL_WIDTH = (PANEL_W - MARGIN * 2 - COL_GAP) / COLUMNS;
+    /** 滚动条占的右侧窄条（宽 4 + 与列表间隔 6）。 */
+    private static final int TRACK_AREA = 10;
+    private static final int TRACK_W = 4;
+    private static final int CONTENT_W = PANEL_W - MARGIN * 2 - TRACK_AREA;
+    private static final int COL_WIDTH = (CONTENT_W - COL_GAP) / COLUMNS;
     private static final int LIST_TOP = 20;
-    private static final int LIST_H = 126;
+    /** 行高固定 18：16px 图标 + 上下各 1px，绝不压行。 */
+    private static final int ROW_H = 18;
+    private static final int VISIBLE_ROWS = 8;
+    private static final int LIST_H = ROW_H * VISIBLE_ROWS;
+
+    /** 列内布局：选中标记 0..7，图标 9..24，名字 28..，价格贴右。 */
+    private static final int MARK_X = 1;
+    private static final int ICON_X = 9;
+    private static final int NAME_X = 28;
 
     private static final int PANEL_BG = 0xFF202020;
     private static final int PANEL_BORDER = 0xFF8B8B8B;
@@ -42,6 +55,8 @@ public class ShopBuyScreen extends Screen {
     private static final int BUY_BG = 0xFF2E7D32;
     private static final int BUY_BG_HOVER = 0xFF3C9440;
     private static final int COUNT_BG = 0xFF101010;
+    private static final int TRACK_BG = 0xFF141414;
+    private static final int TRACK_THUMB = 0xFF6E6E6E;
 
     /** 数量条：-16 / -1 / 数量 / +1 / +16，五个小格贴在右沿。 */
     private static final int STEP_W = 18;
@@ -61,7 +76,7 @@ public class ShopBuyScreen extends Screen {
     /** 当前选中的货单序号，-1 = 没选。只在客户端，按下购买时随按钮 id 带过去。 */
     private int selected = -1;
     private int amount = 1;
-    /** 货单变长（商店解锁 D-107，最多 38 条）时列表装不下，按行滚动的起始行。 */
+    /** 货单变长（商店解锁 D-107，52 条）时列表装不下，按行滚动的起始行。 */
     private int scrollRow = 0;
 
     public ShopBuyScreen(ShopTerminalMenu menu, Inventory inventory, Component title) {
@@ -78,6 +93,7 @@ public class ShopBuyScreen extends Screen {
             this.selected = -1;
             this.amount = 1;
         }
+        this.scrollRow = clampScroll(this.scrollRow);
     }
 
     private int rowsPerCol() {
@@ -85,17 +101,12 @@ public class ShopBuyScreen extends Screen {
         return Math.max(1, (n + COLUMNS - 1) / COLUMNS);
     }
 
-    private int rowHeight() {
-        return Math.max(10, Math.min(16, LIST_H / rowsPerCol()));
-    }
-
-    /** 列表区域当前一屏能放几行。 */
-    private int visibleRows() {
-        return Math.max(1, LIST_H / rowHeight());
-    }
-
     private int maxScroll() {
-        return Math.max(0, rowsPerCol() - visibleRows());
+        return Math.max(0, rowsPerCol() - VISIBLE_ROWS);
+    }
+
+    private int clampScroll(int row) {
+        return Math.max(0, Math.min(maxScroll(), row));
     }
 
     /** 某个商品一次最多买几个：堆叠上限（铁剑、发电机、磁盘这类 = 1）。 */
@@ -136,12 +147,16 @@ public class ShopBuyScreen extends Screen {
 
     // ── 布局 ────────────────────────────────────────────────────────────
 
+    private int listBottom() {
+        return this.topPos + LIST_TOP + LIST_H;
+    }
+
     private int barX() {
         return this.leftPos + PANEL_W - MARGIN - BAR_W;
     }
 
     private int barY() {
-        return this.topPos + 152;
+        return this.topPos + LIST_TOP + LIST_H + 8;
     }
 
     private int minus16X() {
@@ -172,6 +187,26 @@ public class ShopBuyScreen extends Screen {
         return this.topPos + PANEL_H - MARGIN - BUY_H;
     }
 
+    private int trackX() {
+        return this.leftPos + PANEL_W - MARGIN - TRACK_W;
+    }
+
+    private int thumbHeight() {
+        int rows = rowsPerCol();
+        if (rows <= 0) {
+            return LIST_H;
+        }
+        return Math.max(14, LIST_H * VISIBLE_ROWS / rows);
+    }
+
+    private int thumbY() {
+        int max = maxScroll();
+        if (max <= 0) {
+            return this.topPos + LIST_TOP;
+        }
+        return this.topPos + LIST_TOP + (LIST_H - thumbHeight()) * this.scrollRow / max;
+    }
+
     private static boolean inside(int x, int y, int w, int h, double mx, double my) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
@@ -192,72 +227,68 @@ public class ShopBuyScreen extends Screen {
                 this.leftPos + PANEL_W - MARGIN - this.font.width(balance), this.topPos + 7, PRICE_COLOR, false);
 
         renderEntries(guiGraphics, mouseX, mouseY);
+        renderScrollbar(guiGraphics);
         renderFooter(guiGraphics, mouseX, mouseY);
     }
 
     private void renderEntries(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         List<ShopCatalog.Entry> entries = ShopCatalog.entries();
         int rows = rowsPerCol();
-        int rh = rowHeight();
-        int visibleRows = visibleRows();
-        this.scrollRow = Math.max(0, Math.min(this.scrollRow, maxScroll()));
         int hovered = entryAt(mouseX, mouseY);
         for (int i = 0; i < entries.size() && i < COLUMNS * rows; i++) {
             int col = i / rows;
             int row = i % rows;
-            if (row < this.scrollRow || row >= this.scrollRow + visibleRows) {
+            if (row < this.scrollRow || row >= this.scrollRow + VISIBLE_ROWS) {
                 continue; // 滚出可视区的行不画
             }
             int x = this.leftPos + MARGIN + col * (COL_WIDTH + COL_GAP);
-            int y = this.topPos + LIST_TOP + (row - this.scrollRow) * rh;
+            int y = this.topPos + LIST_TOP + (row - this.scrollRow) * ROW_H;
             if (i == this.selected) {
-                guiGraphics.fill(x - 2, y, x + COL_WIDTH - 2, y + rh - 1, ROW_SELECTED);
+                guiGraphics.fill(x, y, x + COL_WIDTH, y + ROW_H - 1, ROW_SELECTED);
             } else if (i == hovered) {
-                guiGraphics.fill(x - 2, y, x + COL_WIDTH - 2, y + rh - 1, ROW_HOVER);
+                guiGraphics.fill(x, y, x + COL_WIDTH, y + ROW_H - 1, ROW_HOVER);
             }
+            int textY = y + (ROW_H - 8) / 2;
             if (i == this.selected) {
-                guiGraphics.drawString(this.font, ">", x - 7, y + Math.max(0, (rh - 8) / 2), PRICE_COLOR, false);
+                guiGraphics.drawString(this.font, ">", x + MARK_X, textY, PRICE_COLOR, false);
             }
             ItemStack stack = ShopCatalog.stack(i);
             if (!stack.isEmpty()) {
-                guiGraphics.renderItem(stack, x, y + Math.max(0, (rh - 16) / 2));
+                guiGraphics.renderItem(stack, x + ICON_X, y + (ROW_H - 16) / 2);
             }
             int price = entries.get(i).price();
             String priceText = Integer.toString(price);
             int priceW = this.font.width(priceText);
-            int textY = y + Math.max(0, (rh - 8) / 2);
             guiGraphics.drawString(this.font, priceText, x + COL_WIDTH - 4 - priceW, textY, PRICE_COLOR, false);
 
             String name = stack.isEmpty() ? entries.get(i).itemId() : stack.getHoverName().getString();
-            int maxNameW = COL_WIDTH - 20 - priceW - 12;
+            int maxNameW = COL_WIDTH - NAME_X - 4 - priceW - 4;
             if (this.font.width(name) > maxNameW && maxNameW > 0) {
                 while (name.length() > 1 && this.font.width(name + "…") > maxNameW) {
                     name = name.substring(0, name.length() - 1);
                 }
                 name = name + "…";
             }
-            guiGraphics.drawString(this.font, name, x + 20, textY, TEXT_COLOR, false);
-        }
-        // 列表装不下时在左右两列顶部/底部各画个小箭头提示能滚
-        int maxScroll = maxScroll();
-        if (maxScroll > 0) {
-            int rightX = this.leftPos + PANEL_W - MARGIN - 6;
-            if (this.scrollRow > 0) {
-                guiGraphics.drawString(this.font, "▲", rightX, this.topPos + LIST_TOP - 2, MUTED_COLOR, false);
-            }
-            if (this.scrollRow < maxScroll) {
-                guiGraphics.drawString(this.font, "▼", rightX,
-                        this.topPos + LIST_TOP + LIST_H - 10, MUTED_COLOR, false);
-            }
+            guiGraphics.drawString(this.font, name, x + NAME_X, textY, TEXT_COLOR, false);
         }
     }
 
+    private void renderScrollbar(GuiGraphics guiGraphics) {
+        int maxScroll = maxScroll();
+        if (maxScroll <= 0) {
+            return;
+        }
+        int tx = trackX();
+        guiGraphics.fill(tx, this.topPos + LIST_TOP, tx + TRACK_W, listBottom(), TRACK_BG);
+        guiGraphics.fill(tx, thumbY(), tx + TRACK_W, thumbY() + thumbHeight(), TRACK_THUMB);
+    }
+
     private void renderFooter(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        int sepY = this.topPos + LIST_TOP + LIST_H + 4;
+        int sepY = listBottom() + 4;
         guiGraphics.fill(this.leftPos + MARGIN, sepY, this.leftPos + PANEL_W - MARGIN, sepY + 1, SEPARATOR);
 
         // 选中行：名字
-        int nameY = this.topPos + 156;
+        int nameY = barY() + (BAR_H - 8) / 2;
         if (this.selected < 0) {
             guiGraphics.drawString(this.font, Component.translatable("gui.mcpack_economy.no_selection"),
                     this.leftPos + MARGIN, nameY, MUTED_COLOR, false);
@@ -336,22 +367,20 @@ public class ShopBuyScreen extends Screen {
     private int entryAt(double mouseX, double mouseY) {
         List<ShopCatalog.Entry> entries = ShopCatalog.entries();
         int rows = rowsPerCol();
-        int rh = rowHeight();
         int relX = (int) mouseX - (this.leftPos + MARGIN);
         int relY = (int) mouseY - (this.topPos + LIST_TOP);
-        if (relX < 0 || relY < 0 || relY >= visibleRows() * rh) {
+        if (relX < 0 || relY < 0 || relX >= CONTENT_W || relY >= LIST_H) {
             return -1;
         }
         int col = relX / (COL_WIDTH + COL_GAP);
         if (col < 0 || col >= COLUMNS) {
             return -1;
         }
-        int inColX = relX % (COL_WIDTH + COL_GAP);
-        if (inColX >= COL_WIDTH) {
+        if (relX % (COL_WIDTH + COL_GAP) >= COL_WIDTH) {
             return -1;
         }
-        int row = relY / rh + this.scrollRow;
-        if (row < this.scrollRow || row >= rows || row >= this.scrollRow + visibleRows()) {
+        int row = relY / ROW_H + this.scrollRow;
+        if (row < this.scrollRow || row >= rows || row >= this.scrollRow + VISIBLE_ROWS) {
             return -1;
         }
         int index = col * rows + row;
@@ -365,7 +394,7 @@ public class ShopBuyScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (maxScroll() > 0 && scrollY != 0) {
             int next = this.scrollRow - (int) Math.signum(scrollY);
-            this.scrollRow = Math.max(0, Math.min(maxScroll(), next));
+            this.scrollRow = clampScroll(next);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -375,6 +404,15 @@ public class ShopBuyScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
+        }
+        // 滚动条：点轨道上下半翻页
+        if (maxScroll() > 0 && inside(trackX(), this.topPos + LIST_TOP, TRACK_W, LIST_H, mouseX, mouseY)) {
+            if (mouseY < thumbY()) {
+                this.scrollRow = clampScroll(this.scrollRow - VISIBLE_ROWS);
+            } else if (mouseY >= thumbY() + thumbHeight()) {
+                this.scrollRow = clampScroll(this.scrollRow + VISIBLE_ROWS);
+            }
+            return true;
         }
         int index = entryAt(mouseX, mouseY);
         if (index >= 0) {

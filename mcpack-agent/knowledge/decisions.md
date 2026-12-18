@@ -1232,7 +1232,19 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 - Runeweaver（见 D-132）：14 个 size 1 符文小遗址；另有 5 个 `assets/minecraft/models/item/rw*`（rwclaw/rwdash/rwdisp/rwfly/rwgun），性质待确认（可能自带小道具/能力）
 - Hopo Better Underwater Ruins（ARR，1.2.1b，686,447 B，2,822,790 dl）：6 个 structure_set（水下城 spacing 42 / 化石 16 / 小遗迹 11 / 暖海小遗迹 11 / 海洋遗迹 19 / 沉船 35），8 张箱子表——海副本素材，非魔法主题
 问题点：**Arcane Abilities 的 `maze_manicore` start_height y=-80、`snow_structure` y=-24**，主世界 noise settings min_y=-64 → -80 那个会起在地底以下，大概率截断/出不来，要实测；同包有两个 y 绝对值为负的地下城也提醒其它包照样要核 start_height。
-待办：Structory / Epic Structures: Witch Huts / Epic Structures: Jungle Temples / Grim Kingdoms: Lost Structures / Fiw Bosses 还在下载拆包（25KB/s 很慢）；boss 包（BOMD 的 lich_tower 巫妖 / void_blossom、Fiw Bosses 数据驱动）与钥匙（glyphcast:spell_tome）的落点未定。
+- 待办：Structory / Epic Structures: Witch Huts / Epic Structures: Jungle Temples / Grim Kingdoms: Lost Structures / Fiw Bosses 还在下载拆包（25KB/s 很慢）；boss 包（BOMD 的 lich_tower 巫妖 / void_blossom、Fiw Bosses 数据驱动）与钥匙（glyphcast:spell_tome）的落点未定。
+
+### D-145 回收 = 价值的 90%、商店出售 = 价值的 110%（一张价值表按比例推两个价）；泥土/种子/花/岩石族恢复小价，石头（刷石机）和雪保持 0
+状态：`active`（2026-12-18 已改、重编部署、启动到主菜单验证通过，**未进游戏看数字**；本条先写错过一版「回收 10%」当轮即改对）
+理由：用户 2026-12-18 定——①「泥土允许零点几，石头不行，因为会有刷石机。种子允许零点几，花也是。雪不行，因为有刷雪机；安山岩花岗岩允许给点」；②「对半收太过分了」→ 明确口径「**回收是价值的 90%，出售是价值 110%，只需要一个价值表，出售回收按比例推算**」（±10% 的窄价差取代旧的 ±50%）。
+落地：
+- `PriceTable.RECYCLE_RATE` 0.5 → **0.9**（D-065 的五折作废）；硬币面值、耐久折价（地板 5%）、spent 道具 = 回收价 1/4 全不动；**商店出售价 = ceil(价值 × 1.1)**（D-055 的 ×1.5 作废）——`shop.json` 52 条里 50 条按 prices.json 价值重算（pair_link / villager_guardian_protocol 表里没价值条目、价不动）：煤炭 29→21、铁剑 213→157、铁锭 105→77、下界合金锭 5688→4172、下界合金胸甲 15422→11310；买完再卖回亏 ~18%（付 110% 收 90%），价差是故意的但不再狠。
+- 到手价示例：铁锭回收 35→63、钻石 294→529、煤 10→17、锋利 V 附魔书 138→248、满耐久引魂灯 1300→2340（空灯 585）。
+- `prices.json` 964 → **1009 条**：删 `minecraft:stone`（=3 是 D-064 烧制链回价，刷石机+熔炉能印钱）；恢复岩石族 21 条（andesite 25 / diorite 42 / granite 76 全链含磨制·台阶·楼梯·墙，闪长岩同族顺手一起）；恢复种子 5 条（wheat/beetroot/melon/pumpkin/torchflower_seeds，3/3/3/5/3）；泥土 dirt / grass_block / grass = 2；**花 17 种各 1**（dandelion/poppy/blue_orchid/allium/cornflower/lily_of_the_valley/oxeye_daisy/azure_bluet/6 种 tulip/wandering_rose=2/closed+open_eyeblossom——此前表里根本没有花条目）；雪 / 雪球 / 圆石 / 石头保持 0 价不收。
+- 备份 `prices.json.bak-before-d145` / `shop.json.bak-before-d145`（资源目录内，build.sh 剔掉 *.bak* 不进 jar）。
+验证：`build.sh` exit=0；`mcpack_economy-1.0.0.jar` md5 `b2b69e321f7581e5d4b32327f99f59e8` 已拷入实例 mods/（jar 内 prices 1009 条、shop 52 条、煤炭 21 / 铁锭 77 核过）；启动到主菜单日志 `prices loaded bundled: 1009 entries` / `init: 1009 prices, 18 shop goods, coin value 1`（18 = 未解锁可见货），唯一 ERROR 是 DH Modrinth 联网超时（既有噪声）。
+顺带踩坑：economy 的 `libs/`（mc 官方 jar + fancymodloader/mixin/slf4j/brigadier 五个）已不在，从 `dungeon-manager/libs/` 复制回来才编得过——以后 economy 编不过先查 libs/。
+代价/待验：① 硬币（面值 1）相对物品到手价的分量变轻（一局收入感受会变），raid-log 有样本后重对 coins.json；② 价值 1 的花回收 ceil(0.9)=1，小值物品折扣被 ceil 吃掉；③ 泥土 2 是从 basezero 备份恢复的原值；④ 石头删了之后「石→圆石」熔炉路线彻底无价，刷石机口径干净；⑤ 提示框/回收口/商店页数字没进游戏目测；⑥ 军械商绿宝石价（D-141）不受这次改动影响。
 
 ### D-131 骑士收场：开场说完直接消失；袭击结束后再出场褒奖（1 颗钻石占位 + 情况不乐观）然后消失
 状态：`active`（2026-12-17 已实现、jar 已部署、存档副本实测走通全流程：开场骑士→袭击开打→袭击结束→收场骑士发钻石→消失，**钻石以外的观感没目测**）
@@ -1330,3 +1342,148 @@ UI 分支做法：`RaidPortalMenu` 构造时拿 `ServerPlayer.level().dimension(
 理由：用户 2026-12-18 否决资源包路线——粉彩三包是全局生效、只改贴图不改体验；现成童话感方块 mod 更稳（原版贴图不动，只在结构里用它的方块）。
 落地/进行中：`options.txt` 的 `resourcePacks` 已还原 `["vanilla","mod_resources"]`、`incompatibleResourcePacks` 还原 `[]`，实例 `resourcepacks/` 里三个 zip 已删（项目副本仍留 `mcpack-dev/resourcepacks/` 与 facts 记录）；要装的 mod（1.21.1 neoforge）：Handcrafted 4.0.3（7,132,842 B，要 Resourceful Lib）、Arts & Crafts 1.6.1（4,547,904 B，要 JinxedLib）、Let's Do: Meadow 1.4.12（2,300,513 B，要 Architectury + Let's Do Foundation）、Let's Do: Lili's Pottery 1.0.3（893,592 B，要 Architectury）、Let's Do: HerbalBrews 1.1.4（760,078 B，要 Architectury）、Let's Do: Farm & Charm 1.1.31（2,881,634 B，要 Architectury + Foundation）；Architectury 13.0.12 已在实例，Resourceful Lib / JinxedLib / Let's Do Foundation 不在、要新下。下载在跑（约 25 KB/s），尚未完成。
 代价/待验：许可（Handcrafted=Terrarium Licence、Let's Do=custom、A&C=ARR、Friendly Furnishings=ARR——原样装可、别改资源）；装完要进游戏看方块手感；Archivox 能不能读 1.21.1 mod 方块 state 没试。
+
+### D-146 新道具「村民的守护协议」：绑定玩家造的铁傀儡跟随主人，残血吃主人背包铁锭修复（上限 -1）
+状态：`active`（2026-12-18 已实现、jar 已部署、启动到主菜单加载通过，**未进游戏实测**）
+理由：用户 2026-12-18 提「制作一个道具：[村民的守护协议]；右键绑定一个玩家造的铁傀儡，铁傀儡会主动跟随玩家（狗ai?），铁傀儡血量=上限-25时候消耗玩家背包一块铁锭回复25点血并且血量上限-1」。
+落地（`dungeon-manager`）：
+- 物品 `dungeonmanager:villager_guardian_protocol`「村民的守护协议」（`VillagerGuardianProtocolItem`）——`interactLivingEntity` 右键 `IronGolem`：不是 `playerCreated` → 动作栏「只能和玩家造的铁傀儡立约」；已绑定 → 「这只铁傀儡已经立过约了」；成功写铁傀儡持久 NBT `dungeonmanager:guardian_owner`（UUID）+ `setPersistenceRequired()`、扣 1 张协议（创造不扣）。模型借原版 `minecraft:item/paper` 贴图；挂进「工具与实用物品」创造页签，无配方、没上商店。
+- `guardian/GuardianProtocol`（服务端每 tick，内部 10 tick 一次）：遍历各维度铁傀儡，主人同维度在线时 ① `health <= maxHealth - 25` 且主人背包/副手有铁锭 → 扣 1 铁锭、`heal(25)`、`Attributes.MAX_HEALTH` base -1（clamp 到新上限、base 下限 1），动作栏「守护协议 · 铁傀儡回复 25 点生命（上限 -1）」+ 日志 `guardian repair: ...`；没铁锭就等下一次检查。② 跟随：有活目标（打架）时不抢路；距离 > 3 格 `getNavigation().moveTo(owner, 1.0)`，> 16 格在主人周围 3 格找「脚下实心 + 两格空气」落点 `teleportTo` 过去（同维度才传）。
+- `RaidTimeoutHandler.angerIronGolems` 跳过已绑定的铁傀儡（否则 hostileGolems 副本会 `setPlayerCreated(false)` 把它改成敌对、回头打主人）。
+验证：`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 716,952 字节 md5 `2b40e3f3f2d975af74965c45b43eb1cb` 已部署实例 `mods/`；`launch-instance.py` 起到主菜单（`Sound engine started`、0 ERROR、无 `Unable to load model: dungeonmanager:item/villager_guardian_protocol`、无 Mixin 报错）。注：第一次拉起时另一会话正在重编/覆盖 `mcpack_economy` jar，撞上 `Failed to load class com.mcpack.economy.EconomyMod` 崩在主菜单前，与本次改动无关，重拉即正常（那时间段同时有两个游戏实例）。
+代价/待验：① 未进游戏实测（右键绑定、跟随手感/速度、16 格传送、残血扣铁锭回血、上限逐次 -1、在修道院/旅商营地副本里绑定铁傀儡不被拉敌对）；② 铁傀儡默认移速 0.25，可能跟得偏慢；③ 触发是 `≤ 上限-25`（伤害可能跨过这个数），上限降到 ≤25 后不再触发修复；④ 协议是一次性消耗品、没上商店也没进 loot（价格待定）；⑤ 不跟随不同维度（主人进副本铁傀儡留主世界）；⑥ 绑定后没有解绑/转移。
+补（2026-12-18 用户「上商店，你定价并且给我理由」）：已上商店 **2600 余额**（`data/mcpack_economy/shop.json` 插在 `insurance_case` 后面、无 unlock 条件，18 → 52 条中第 19 条）。定价理由：一只铁傀儡的材料价 = 4 铁块 ×630 + 南瓜 18 = 2,538（`prices.json` 口径），协议只管「绑」，铁傀儡本体还得自己造/出铁，所以定在材料价取整 2600；比救命用的引魂灯 3900、保住一局物资的保险匣 3000 低一档，比一次性社交用的连结石 50 高；它跟铁傀儡一起会死、要反复买，再低就变廉价肉盾。economy jar 重编部署：`mcpack_economy-1.0.0.jar` 58,566 字节 md5 `ffd717159a5f0bf5adb0297a6b4dbbdc`（与上一版唯一差异条目 = `data/mcpack_economy/shop.json`，`zipfile` 核过 52 条、无 0 字节 class）；要重启游戏才读到新商品。
+再改（同日用户「修铁傀儡比造新的省吧，省多少。而且远程低价格回血」）：定价 2600 → **3900 余额**（和引魂灯同档）。算账：修 25 血 = 1 铁锭（价值 70）= 2.8 价值/血；新造一只 = 36 铁锭 + 南瓜 = 2,538 价值 / 100 血 = 25.38 价值/血 → 修比造省 89%（约 9 倍）；上限每次 -1，100→25 能修 75 次，共 75 铁锭（5,250 价值）扛 1,875 点伤害 ≈ 造 18.75 只（47,587 价值）。且同维度内不看距离、不用手持铁锭，0.5 秒内扣背包铁锭即时回血（远程）。economy jar 重编部署 md5 `15405af068dc35cfc731060cad68e009`（58,566 字节；与上一版唯一差异条目 `data/mcpack_economy/shop.json`，52 条）。
+定稿（同日用户「就1万了」）：**10000 余额**——用户拍板，不再改；我提过 1 万偏贵（比下界合金剑 9605 还贵、约半套钻石甲 21168，前期没人买、死了再用 1 万买），用户仍定 1 万，已改并重编部署。回本对照：修比造省约 22.6 价值/血，1 万要扛约 443 点伤害（约 18 次修复）才省回来，全寿命最多省 4.2 万。economy jar md5 `196a723b1511de33da4cd1e07a40ae4a`（58,569 字节，仅 `shop.json` 变）。
+
+### D-147 赛博朋克力量体系走世界规则之钥（能力核心槽），与 glyphcast / cataclysm 并列
+状态：`active`（口径定；选哪个 mod、门控怎么挂未定）
+理由：用户 2026-12-18 定「可以有赛博朋克力量体系，戴上世界规则之钥」——把赛博义体当「一界的能力」（`ability_core` 槽戴对应钥匙才生效），不是普通饰品/装备层。
+候选（1.21.1 NeoForge，明细见 facts「赛博义体 mod 候选」）：Cyberware: Reforged（MIT，手术舱装义体、多数是永久被动）、Cyberpunk Sandevistan（植入体 + Sandevistan 时停 / 螳螂刀 / 大猩猩手臂，ALT+滚轮切能力，带赛博精神病条）、Minepunk（20+ 植入体、Sandevistan、cyberdeck、属性点，作者自标未完成）；Cybernetics 要铁魔法（已停用）先排除。
+待定：① 选哪个 mod；② 门控挂法——照 glyphcast（客户端吞输入）或灾变甲（`MixinCataclysmArmorKey` 取消技能键）的路子，没戴钥匙时掐掉该 mod 的能力键，被动属性加成一并不一并掐；③ 钥匙物品是什么、`world_rule_keys.json` 加 `cyberpunk` 一条；④ 哪些副本挂这个 worldRule（现有 9 条灾变之外的新池/新维度）。
+
+### D-148 平原村庄副本禁自然刷史莱姆（超平坦地表在 y=-60，永远满足原版「y<40 的史莱姆区块」）
+状态：`active`（2026-12-18 已实现、jar 已部署实例，**未进游戏实测**）
+理由：用户 2026-12-18 报「平原村庄副本会刷好多史莱姆」。根因（javap 核过 1.21.1 `Slime.checkSlimeSpawnRules`）：超平坦地表 y=-60 永远 < 40，1/10 区块是史莱姆区块（`WorldgenRandom.seedSlimeChunk`），平原村庄整片都落在可刷高度 → 白天黑夜不停刷。
+落地：`ServerEvents.onMobSpawnPositionCheck` 监听 `MobSpawnEvent.PositionCheck`（NeoForge 21.1.268 走 `EventHooks.checkSpawnPosition`，由 NaturalSpawner / BaseSpawner 调用）：实体是 `minecraft:slime`、spawnType ∈ {NATURAL, CHUNK_GENERATION}、维度是副本维度且 `RaidSpec.kind() == FLAT` → `Result.FAIL`；刷怪蛋 / 命令召唤 / 刷怪笼不拦。每维度首次拦时日志 `blocking slime spawns in flat raid <dim>`（`SLIME_GUARD_LOGGED`，`RaidDimensionFactory.remove` 调 `ServerEvents.forgetSpawnGuard` 清）。
+注意：`FinalizeSpawnEvent` 在本版只由 BaseSpawner / TrialSpawner 触发（反查 neoforge jar 只有这两处引用），自然刷怪不走它，所以没挂 FinalizeSpawnEvent。
+验证：`build.sh` exit=0（53 条既有警告）；`dungeon-manager-1.0.0.jar` 717,728 字节 md5 `53e2ec2b8df0f15b67715b960ad1277a` 已拷入实例 `mods/`（覆盖 D-146 的 `2b40e3f3…`）；zipfile 无 0 字节 class、javap 见到 `onMobSpawnPositionCheck` 与日志串。游戏当时开着（javaw），重启才加载新 jar。
+代价/待验：① 未进游戏实测（重启后开一局平原村庄，日志出现 `blocking slime spawns in flat raid ...`、村里野外白天不再见史莱姆；其它副本照常）；② 只拦自然刷怪——玩家自带史莱姆刷怪蛋 / 命令召唤仍可；③ 只作用于 FLAT 副本（目前只有 `village_plains`）；④ 大型史莱姆被杀分裂出的小史莱姆走 `MobSplit` → `addFreshEntity`，不过自然不刷就没有源头。
+
+### D-149 霓虹界（赛博界）系列副本策划书 v0.1 出稿
+状态：`active`（草案，等用户拍板）
+理由：用户 2026-12-18 提「义体医生可以做解救义体医生副本，用废弃城市地图」+「规划系列副本，给我策划书」。
+落点：新文件 `knowledge/cyberpunk-world-plan.md`——5 档（`cyber_clinic` 废弃诊所救医生 → `cyber_block` 废弃街区 → `cyber_market` 义体黑市 → `cyber_foundry` 机械工坊 → `cyber_tower` 霓虹塔终章）、力量体系 Sandevistan 6.2.1、钥匙拟新物品 `dungeonmanager:cyber_license`、全走 `difficulty: 0` 单列「霓虹界」栏、地形试 `FLAT`、结构自制（Archivox）、终章 boss 拟 Fiw Bosses；门控照 glyphcast / 灾变甲路子写客户端 mixin + 服务端校验。
+待拍板（文档 §7）：界名 / 五档档位与条件数字 / 救医生判定 A 新条件类型 还是 B 门卡变通 / 医生常驻基地与否 / 钥匙用新物品还是 mod 现成件 / 城市结构自制还是先用 the-lost-city-by-berezka、abandoned-city-buildings / 终章 boss 选型。
+风险（文档 §6）：Sandevistan 的矿与机器人走 `#minecraft:is_overworld` 会刷进副本维度、机器人 raid 只认主世界、License 任务提 Warden/Wither 可能卡、医生绿宝石定价、90+ 新物品要进 `prices.json`。
+补（2026-12-18 用户「界主没必要吧？谁家科技世界个人掌握世界规则」）：**霓虹界不设界主**——世界规则之钥「义体授权」改由首通救出的义体医生签发（不再是界主掉落）；终章霓虹塔的 boss 改称「主控核心 / 主控守卫」（城市主控的安全程序），击杀给四阶材料 + 主控核心，不产钥匙。已改策划书 §0 / §3 / §4 / 终章。
+再补（2026-12-18 用户「要不钥匙改为副本奖励？」）：**义体授权改为 `cyber_clinic` 通关撤离结算发放的副本奖励**（首通必出、不走箱子概率；重刷照发，丢了能补）；医生不再签发，只管装/拆/执照。已改策划书 §4 / 难度 1。
+
+### D-150 商店购买页列表重排：修「挤在一起 + 错位」
+状态：`active`（2026-12-19 已实现、jar 已部署实例，**未进游戏目测**）
+理由：用户 2026-12-19 报「商店商品列表 UI 需要优化，挤在一起了，还会错位」。根因（读 `ShopBuyScreen.java` 算出来的）：52 条货单 2 列 = 26 行塞进 126px 的 `LIST_H`，`rowHeight() = max(10, min(16, 126/26)) = 10` → 10px 行高放 16px 图标，每行图标上下叠 6px；选中高亮画在 `x-2 .. x+COL_WIDTH-2`（比图标/文字左移 2px），选中标记 `>` 画在 `x-7` = 列缝隙里/压左列高亮边缘；滚动箭头画在 `x=PANEL_W-14`，正好压右列价格数字。
+落地：`ShopBuyScreen.java` 重排——行高固定 18（16 图标 + 上下各 1），`VISIBLE_ROWS=8`（一屏 8 行×2 列 = 16 项），`COL_WIDTH=132` 给右侧留 4px 独立滚动条轨道（`TRACK_AREA=10`），滚动条画轨道 + 滑块、点轨道上下半翻页；选中高亮画 `x..x+COL_WIDTH`，`>` 挪进列内 `x+1`（图标 `x+9`、名字 `x+28`）；底部布局改成 列表底 164 → 分隔线 168 → 数量条 y=172 → 合计/购买 y=194；面板仍 296×220。`entryAt` 按新几何重算。
+验证：`build.sh` exit=0；`mcpack_economy-1.0.0.jar` md5 `78c0acfa18636a5d29df0432bf53dc5a` 已拷入实例 `mods/`（覆盖 `196a723b…`）；zipfile 21 个 class 无 0 字节、文件清单与旧 jar 逐一相同。
+代价/待验：未进游戏目测（需开存档右键商店终端→「商店」：行距宽松、高亮框与图标左对齐、右侧滚动条不再压价格、滚轮/点轨道能翻到第 52 条）；一屏只显示 16 项，26 行要滚 18 行。
+
+### D-151 商店货单调整：铁系 / 钻系取消解锁条件（直接可买），锄头移出货单
+状态：`active`（2026-12-19 已改 `shop.json`、重编 jar 已部署实例，**未进游戏实测**）
+理由：用户 2026-12-19 定「钻石和铁商品取消购买条件。锄头移出表」——难度 1/2 档撤离 3 次的解锁门槛去掉，铁锭/铁工具/铁甲/灯笼/钻石/钻石工具/钻石甲全部直接可买；锄头（iron_hoe / diamond_hoe）从货单删掉。
+落地：`data/mcpack_economy/shop.json`——删 `minecraft:iron_hoe`（159）与 `minecraft:diamond_hoe`（1298）两条；铁系 10 条（iron_ingot / pickaxe / axe / shovel / helmet / chestplate / leggings / boots / lantern）+ 钻系 8 条（diamond / pickaxe / axe / shovel / helmet / chestplate / leggings / boots）的 `unlock` 字段全删；下界合金系 12 条 unlock 不动。货单 52 → 50 条。
+验证：`build.sh` 编译 exit=0（既有警告）；`mcpack_economy-1.0.0.jar` md5 `a1ad010e72ce618a184b73ae74f6ece7`（58,838 字节）已部署实例 `mods/`（覆盖 `78c0acfa…`）；zipfile 核过 `shop.json` 50 条、无 iron_hoe / diamond_hoe、无 unlock 字段在铁/钻条目。游戏当时开着（javaw），**重启才生效**。
+代价/待验：① 未进游戏看商店页（铁/钻条目直接显示可买、无锁定灰态）；② 锄头没了，玩家要锄只能自己合成或副本掉落；③ 下界合金系仍要难度 4 撤离 3 次解锁，和铁/钻的解锁口径不一致（用户没让改下界合金，没动）。
+
+### D-153 义体出界口径：被动属性常驻、代价常驻、主动技走世界规则之钥
+状态：`active`（2026-12-18 用户「义体改造带来的一部分属性提升允许享受吧，我都改造身体了」）
+理由：给「改造身体」留回报（改造是真的换了肉体），同时保住世界规则之钥的作用（主动技进门）。
+口径（已写进 `cyberpunk-world-plan.md` §5.1）：被动属性类改造跨世界常驻；Cyberware Load / Insanity / 赛博精神病条 / Mind 上限扣同样常驻；主动技（V / TAB 轮盘 / R / G / H / Injector）没戴钥匙被门吞；霓虹界副本里空槽也生效（`worldRule` 兜底，同灾变副本）；卸植入体只能回义体医生那。
+待定：被动 / 主动的边界表（逐件植入体分；分不清的一律归主动锁）。
+（编号说明：写下时 D-150、D-152 都被并行会话的条目占用，本条从 D-150 一路改到 D-153。）
+
+### D-152 Sandevistan 6.2.1 全物品定价（281 件，天翼 xing4.1-preview 分批算 + 本地校对）
+状态：`active`（2026-12-19 已定价并写进 `prices.json`（1009 → 1284，275 条非零），economy jar 未重编）
+理由：用户 2026-12-19「每个物品逐个定价并且给出理由」，指定派给天翼 `xing4.1-preview`（profile 里的 `teleai` 供应商）省主会话 token；口径照 D-145（只存价值；回收 = 0.9、出售 = 1.1）。
+做法：拆 jar 取 264 个 item + 17 个方块物品 = 281 件，连同配方 / 掉落 / 指南摘要，分 7 批直调 `https://api-maas.teleai.com.cn/v1/chat/completions`（`xing4.1-preview`，每批 17–59 件，`max_tokens` 24000）；一批 29 件 reasoning 撞 24000 上限截断，拆两半（各 29）重跑成功。模型逐件给 value + 中文理由。本地校对：
+- 配方链重算（锚点 + 1.02–1.05 系数）：改 8 条明显对不上的（原值低于配方成本，或高于成本可合成套利）：`painel_solar` 550→210、`nucleo_computacional` 150→730、`micro_computador` 500→960、`componente_alta_precisao` 120→250、`turbina_eolica` 600→2120、`reciclador_sucata` 850→2320、`carregador_baterias` 1050→1900、`pigmento_dynalar` 30→45（蓝染料 36）
+- 跨批档位：`reator_arc` I 6000 而 II/III/IV 3000/5000/8000 → 改 9500/15000/20000；`jetpack_4` 9000 < III 14000 → 22000
+- 6 个刷怪蛋 0 价不进表；`chip` 75 低于配方价是价目表里 `gold_nugget = 945` 的旧 bug（facts 已记），按金粒真实 ≈17 算的
+产出：`mcpack-agent/mcpack-dev/price-baseline/sandevistan-pricing.md`（281 行全表 + 每件理由，校对项标「校对」）、`sandevistan-values.json`（id→value/reason）、`apply_sandevistan_prices.py`（可重跑，备份 `prices.json.bak-before-sandevistan`）；`E:\Hermes_Program_WorkSpace\mcpack-dev\economy\src\main\resources\data\mcpack_economy\prices.json` 已并表 1284 条。
+价格量级：Sandevistan I 9000 → IV 39000–43000（贴义体医生绿宝石价锚：load×3 颗、1 绿宝石 420 价值）；手臂/心/骨/神经/腿 4500–5000 → III 15000–17000；芯片 1500–2500 → III 6000–9000；眼/肺/肾上腺 1200–12000；皮肤 1200–12000；模块 300–1500；钢工具 230–1000 / 钛 350–1000 / 赛博 750–1800；材料 10–3000。
+代价/待验：① economy jar 没重编（mod 还没装），装 Sandevistan 时一起重编部署；② 值大半是模型拍的、我按配方/档位校对过，没实测；③ 义体医生的绿宝石价只是量级锚（load<15 时 +20 颗），没逐件算 `ImplantCatalog.ripperdocPrice`；④ `sandevistan`（无后缀）= Apogee IV，做档位校验时当 t4 看。
+
+
+### D-154 霓虹界详细策划 v1.0 + 天翼 xing4.1-preview 模拟游玩
+状态：`active`（2026-12-18 用户「做详细规划吧，完了之后派个天翼的xing4.1pre（免费）模拟游玩过程，看看能不能联系起来」）
+做法：`cyberpunk-world-plan.md` 从 v0.1 扩到 v1.0（5 档逐档尺寸/怪/箱/条件/产出、医生与 License 阶梯、常驻被动/主动锁边界表、玩家流程、落地清单）；把 v1.0 压成 1.6k token 提示词直调 teleai `xing4.1-preview`（`https://api-maas.teleai.com.cn/v1/chat/completions`，max_tokens 16000，97 秒，completion 14.5k 其中 reasoning 12.2k，答 3,921 字），让它单人推演打到终章并挑刺；原文 `scratch/neonworld/sim_answer.md`，摘要进策划书 §9。
+模拟结论：链条大体接得上（clinic 首通→攒 t1 9000→License II→t2→License III→满配 III 档→tower，约 21–23 局；净入 clinic 1,200 / block 2,200 / market 3,800 / foundry 8,000 / tower 20,000 价值）；最重断点 = **License IV 要杀 Warden+Wither，霓虹界 5 个副本里没有 → t4 配方死锁**；其次：医生首通带走后重刷 clinic 的 RESCUE 条件不成立、绿宝石没来源、License 数量/门票/手术费没实数、`clinic_keycard`/`seringa`/`mainframe_core`/四阶材料没进 `prices.json`、钥匙重刷照发有印钞风险（若可回收）、tower 不限时 + 单人全损。
+待拍板：License IV 改法（换成「tower 首通 + 时停累计」还是改杀 Wither）、医生重刷二选一（每次新的被囚医生 / 重刷改携带门卡）、医生收费绿宝石 vs 改废料零件、tower 限时改 90 分钟、钥匙只首通发还是重刷照发。
+
+
+### D-155 童话界的方块质感走「光滑系」：陶瓦/混凝土/平滑石英/抛光皂石为主，粗纹理少用
+状态：`active`（2026-12-18 用户口径）
+理由：用户 2026-12-18：「没有更多光滑质感的办法了吗，感觉还不如使用原版的陶瓦质感好」——茶屋 v1 用的 `arts_and_crafts:pink_plaster`、`pink/white_terracotta_shingles`、`*_chalk`、`meadow:pine_planks/pine_log` 纹理都偏碎偏糙，花的是大面墙和屋顶，视觉噪声比原版陶瓦高。
+口径：童话界结构的主材走光滑系——原版 `minecraft:white_terracotta` / `pink_terracotta`（墙、屋顶）、`minecraft:smooth_quartz`（地板、檐口）、`stripped_cherry_log` / `cherry_door`（柱、门）、`light_blue_stained_glass`（窗）；`arts_and_crafts:*_polished_soapstone` 当粉彩点缀（皂石有柔和云纹，比纯混凝土细腻）；木/布（`handcrafted` 长椅/坐垫、`lilis_pottery` 瓶、`herbalbrews` 茶壶）只当家具做对比。粗纹理（plaster / shingles / chalk / 原木）退出大面。观察：粉混凝土太艳、白混凝土太冷，不当大面主材。
+落地：方块工坊新工程「童话茶屋·光滑版」550 块（白陶瓦墙、平滑石英地板+檐、粉陶瓦屋顶、去皮樱木角柱、淡蓝玻璃、樱木门，同款家具/花盆/彩皂石小径），截图 scratch `mr_magic/renders/bm_teahouse_smooth.png`，nbt 导 `E:\Hermes_Program_WorkSpace\mcpack-dev\fairytale-staging\teahouse-smooth.nbt`（3,468 B）。
+代价/待验：只测了建筑观感，没进游戏；`polished_soapstone` 云纹在小块上表现如何还没单独看。
+
+### D-156 原版价目审核：金粒链 bug / 花与染料 / 食物按饱食度 / 清假键
+状态：`active`（2026-12-19 已写进 `prices.json`（1284 → 1261 条），economy jar 未重编）
+理由：用户 2026-12-19「原版订过价的也需要审核，我发现很多不合理的东西」「比如染料和花，金粒和金锭」「原版食物也需要定价，根据饱食度」「不仅根据饱食度，还需要看配方和其他的：曲奇饼干不该比面包便宜；普通烤肉不应该比肩一样饱食度的满汉全席」「竹子为什么一个两块钱」。
+落地（`mcpack-agent/mcpack-dev/price-baseline/apply_vanilla_audit.py` 幂等；备份 `prices.json.bak-before-vanilla-audit`；报告 `vanilla-price-audit.md`）：
+- 金链：`gold_nugget` 945→17（根因：熔炼金工具→1 金粒的多选一配方被当成九件一起加）；`golden_carrot` 7566→156、`glistering_melon_slice` 7563→145、`golden_apple` 1210→1243；`honey_bottle` 492→17、`honey_block` 1952→68
+- 花/染料：17 种小花 1→2、睡莲/粉红花瓣 10/8→2、火把花/瓶子草/孢子花 35→3、可可豆 10→2、仙人掌 4→2；16 色染料统一 2（原 3–36）；色系跟着摊平（染色羊毛 14、地毯 10、染色玻璃 5、玻璃板 2、陶瓦 28、带釉陶瓦 30、混凝土粉 2、床 47、蜡烛 49、旗帜 76）
+- 食物 40 种全有价（补 16 种没进表的生/熟肉与炖菜）：价值 = max(N=2×饥饿+4×饱和, 配方成本)。面包 18→34、烤土豆 7→34、胡萝卜 6→20、南瓜派 28→35、兔肉煲 27→68；曲奇按用户口径 3→36（按饱食度只值 6，甜品+可可豆配方加成）；蜘蛛眼/河豚/热带鱼按酿造/收藏保留原锚
+- 删 34 个假 `minecraft:*` 键（knightmetal_ingot / fiery_tears / maid_backpack_* / phantom_* / logs / wool 等 mod 物品/tag 被当原版物品）；竹子族（bamboo/bamboo_block/bamboo_chest_raft/bamboo_hanging_sign）归 0（木族 0 价、木棍本来 0）
+代价/待验：① economy jar 未重编；② 食物普涨（面包 34、烤土豆 34、胡萝卜 20…）会抬高 WDA 箱子/食物 loot 的估值，raid 收入需实测/raid-log 对；③ 色系按染料 2 摊平是估算（混凝土粉 2 没逐色按配方）；④ 没审的：附魔台 1461 / 铁砧 2170 / 信标 4443 / 末影水晶 738 / 模板 850 / 唱片
+补（2026-12-19 反编译 `Quests.build`）：上条写「License IV 要杀 Warden + Wither」错了——实际只有「杀 1 只 `minecraft:wither`」+ 杀机器人 30 + 交 `componente_alta_precisao`×8 + `nucleo_computacional`×6；Warden 只在台词里。License II = 杀机器人 10 + 钢锭16 + 改进件6 + 电容4；License III = 杀机器人 20 + 高精度6 + 计算核心2 + 冷却液4。必须改的只剩「凋灵要玩家自己召唤（灵魂沙+凋灵骷髅头）」→ 给引导或改任务。明细见 facts，策划书 §3.2 / §5 / §7 / §9 已改。
+
+### D-157 木族回填低价（原木 4 / 木板 1 / 木棍 1 / 竹子 1）
+状态：`active`（2026-12-19 已写进 `prices.json`，1261 → 1442 条；economy jar 未重编）
+理由：用户 2026-12-19「木族允许有价，但是很低吧先」——D-063 把木族全砍 0 之后，木棍 / 竹子 / 木板都是 0，捡到一堆木头卖不掉。
+落地：`mcpack-agent/mcpack-dev/price-baseline/wood-family-values.json` + `apply_wood_family.py`（备份 `prices.json.bak-before-wood`），214 条：
+- 锚：原木 / 木 / 菌柄 / 菌核（含去皮）4（oak·spruce·birch·jungle·acacia·dark_oak·mangrove·cherry + crimson·warped）；竹子 1、竹块 4
+- 推（按配方）：木板 1（竹板 2）、木棍 1、碗 1、木剑 3、木镐/斧 5、木铲 3、木锄 4、楼梯 2、台阶 1、门 2、活板门 3、栅栏 2、栅栏门 6、告示牌 3、船 5、运输船 13、箱子 8、工作台 4、桶 8、梯子 3、拉杆 1
+- 带非木料按配方：书架 234、讲台 238、唱片机 596、蜂箱 111、营火 19、灵魂营火 20、绊线钩 37；原先残留的旧价（书架 246、讲台 254、唱片机 612、蜂箱 123、告示牌 41…）对齐新值
+- 树苗 / 树叶仍 0 价
+代价/待验：① 木炭 3 < 原木 4（烧木头做炭小亏，没套利），木炭提不提待定；② 火把 1、煤炭 19 没动；③ 整数取整的 1 价地板（3 木板 → 6 台阶 = 1/片）；④ 1.21.1 没 pale_oak，没加；⑤ economy jar 未重编
+
+
+
+### D-158 霓虹界 1 号副本「废弃诊所」规划书 v1.0 出稿
+状态：`active`（2026-12-18 用户「先做第一个副本，给规划书」）
+落点：新文件 `knowledge/cyberpunk-dungeon-cyber_clinic-plan.md`——36×14×28 小诊所 / 15 分 / `kind: flat` / `difficulty 0` / `worldRule: cyberpunk`；8 只静态机器人（Drone×4、Zombie×3、Skeleton×1，`sandevistan:robo_*` 已核 id）+ 6 箱（门卡箱必出 `clinic_keycard`）；手术间铁门用门卡开；义体医生 `sandevistan:ripperdoc` 村民（`NoAI`+`Invulnerable` 拟）；新撤离条件 `RESCUE`（12 格内找到医生，达标后按 `COMPLETED_BY_DIM` 冻结）；撤离成功发 `dungeonmanager:cyber_license`（重刷照发、价值 0）；`world_rule_keys.json` 加 `cyberpunk`；终端左栏第 15 项。
+v1 范围：结构 NBT + 池条 + 2 新物品 + RESCUE + 首通发钥匙 + Sandevistan 6.2.1 装包 + prices 并表；**Phase 2 才做** 门控 mixin 与医生回基地。验收清单见文档 §4。
+待拍板（§5）：RESCUE 新条件 vs 门卡变通、医生 NoAI+无敌、钥匙重刷是否照发、36×14×28/6 箱/8 怪/15 分、医生回基地现在做否、门能否被挖开。
+风险：带实体的 NBT 谁造（Archivox 导不了就方块工坊）、自定义 structure_set 能否被 FLAT 白名单读到、机器人数值未知。
+
+### D-159 原版价目自洽补齐（木炭/火把/墨囊/红石机器等 13 条）
+状态：`active`（2026-12-19 已写回 `prices.json`；**已重编并部署 economy jar**：`mcpack_economy-1.0.0.jar` 61,739 B md5 `108bc299ea9fb0b1e069af3bd595f7fd`，启动到主菜单日志 `prices loaded bundled: 1442 entries` / `shop catalog loaded bundled: 36 entries` / 无 ERROR）
+理由：用户 2026-12-19「允许你的自洽改动」；D-156/D-157 之后残留的配方不自洽项清掉。
+落地（直接改 `prices.json`，报告 `vanilla-price-audit.md` §7）：`charcoal` 3→5（原木 4 一次）、`torch` 1→2（木棍 1+木炭 5 ÷4）、`soul_torch` 6→3、`lantern` 69→65、`jack_o_lantern` 5→2；`ink_sac` 18→2、`glow_ink_sac` 18→2（黑染料 2 有来源了）、`dark_prismarine` 378→362；`armor_stand` 3→9、`grindstone` 3→7、`dropper` 84→28（圆石 0 价+红石 28）、`dispenser` 129→72（弓 42+红石 28）、`mossy_stone_bricks` 9→3。
+有意保留：锻造模板 850（复制配方 7 钻 2533 是复制成本）、西瓜种子 3（D-145 种子 3–5）、竹块 4（木族锚宁低不高）、树苗/树叶 0 价。
+- 代价/待验：① 已重编部署（见状态行；旧 jar 留 `mods/mcpack_economy-1.0.0.jar.bak1442`）；② 火把从 1 涨到 2（loot 表里火把价值翻倍，raid 收益略涨）；③ 墨囊/发光墨囊降到 2，黑染料 / 暗海晶石链变便宜；④ 游戏要重启才加载新 jar。
+
+### D-160 军械商换对话 NPC（和骑士同一套 adm 对话）+ 自绘商品页，每样货一局限 2 件
+状态：`active`（2026-12-19 已实现、jar 已部署；存档副本 quickplay 实测走通，商品页画面未目测）
+理由：用户 2026-12-19 提「用骑士同样的技术，对话『结果这群蠢货根本不会使用武器』，打开商品页面，每样存货 2」——村民 UI 一屏 7 行、有滚动条、没有硬条数上限（facts 2026-12-19 条），但挂不上库存/限购也做不了别的形态，干脆换成自绘页面。
+改法：
+- `RaidMerchant`：商人实体换成和骑士同一套 `adm:dialogue_npc`（名字「军械商」、发光、关 AI 站着、永久存在、仍可挨打可死）；村庄中心那块区块 `getChunk` + `setChunkForced` 到维度被拆才放开（那块没玩家 ticket，不强制下一 tick 就被 UNLOADED_TO_CHUNK 收走）。对话 `dungeonmanager:quartermaster`（反射 `AdmDialogueApi.registerDialogue`）台词一句「结果这群蠢货根本不会使用武器」，选项「看看货」挂自定义 action `dungeonmanager:quartermaster_shop`（`AdmDialogueApi.registerActionType` + `java.lang.reflect.Proxy` 处理器）→ 记进待开名单、**下一 tick** 才开菜单（同一 tick 里 adm 还要发关窗/刷新包，立刻开会屏幕被盖回去）。
+- 商品页：新 `QuartermasterMenu`（`MenuType dungeonmanager:quartermaster`，库存走 `ContainerData` 同步；按「购买」= `clickMenuButton(100+货号)` → `RaidMerchant.buy` 扣绿宝石/扣库存/发货）+ 客户端 `QuartermasterScreen`（280 宽单列 9 行：图标 / 名字 / 绿宝石价 / 存货 x/2；点行只选中、右下角「购买」才买，照 D-086 防误触；`isPauseScreen()` 覆写 false）。lang 加 `gui.dungeonmanager.qm_*` 9 条 zh/en。
+- 库存：按副本维度 `Map<维度,int[]>`，`spawn` 时每样填 `STOCK_PER_ITEM = 2`；`RaidDimensionFactory.remove` 里 `RaidMerchant.forget` 放开强制区块 + 清库存；一局全队共享一份。
+- 没装 adm 退回原版村民交易（NITWIT + 9 条绿宝石货单，maxUses 也改 2），RaidKnight 那套 fallback 口径。
+验证：`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 729,732 字节 md5 `2ebabd49393a621816b4ee444264e081` 已部署（临时 `/dungeon qm shop|buy` 测试命令测完已删、重编）；存档副本 `qmt-test` quickplay（`新的世界` 拷贝 + datapack 调度命令）：`quartermaster spawned at ... as dialogue npc (admNpc=true, 9 goods x 2 stock, chunk forced)` → `shop opened`（`menu=true`，当前 containerMenu 就是 QuartermasterMenu、客户端开界面没崩）→ 买 0 两次 `quartermaster sold magistuarmory:steel_shortsword ... stock now 1 / 0`、第三次不出 sold、聊天栏「这件卖完了」→ 买 8 `knight_chestplate` 8 绿宝石 stock 1、买 1 `steel_bastardsword` 4、买 3 `steel_zweihander` 7，库存数组逐次对上。
+**踩到两个坑**：① `Screen.isPauseScreen()` 默认 true → 单机里一开商品页整合服就被暂停（日志 `Saving and pausing game...`），副本时钟跟着停；已覆写 false（顺带查出 economy 的 `ShopBuyScreen` 是 `extends Screen` 没覆写 `isPauseScreen()`，同样会停世界，记 open-questions 没动）；② `placeItemBackInInventory(stack)` 会把栈数量扣成 0，之后 `stack.getHoverName()` 变「空气」→ 买到提示成了「买到 空气」；名字改成发货前取（复测显示「买到 钢制短剑」）。
+代价/待验：① 「每样 2 件」是**一局全队共享**（不是每人 2 件），要每人 2 件得把 key 改成（维度,玩家）；② 没进游戏亲眼看过商品页（行布局/图标/名字截断/「购买」灰态）、没真右键对话 NPC（mobInteract 自动开对话走 entity.getDialogueFile + 同一个 registerDialogue 机制，没在游戏里点过）、没真点「购买」按钮（走的是同一 clickMenuButton 入口的测试命令）；③ 商人站着不动（setNoAi）会挨打会死，真被打死这局就没店（原来也会死）；④ 对话里选项文案「看看货」「算了」是我写的，要改改 `RaidMerchant.DIALOGUE_JSON`。
+
+### D-161 废弃诊所（临时副本）从终端左栏隐藏：`pool.json` 加 `hidden` 开关
+状态：`active`（2026-12-19 已实现、jar 已部署、启动到主菜单加载通过 46 条 / 0 ERROR；终端界面未进游戏目测）
+理由：用户 2026-12-19「隐藏诊所副本，然后 push」——`cyber_clinic` 是 2026-12-19 临时接进池子给用户进游戏看自己手改的结构用的（`pool.json` 里 story 写着「临时副本：废弃诊所（自由看地图用）」，difficulty 0 → 走 `individualPool()` 直接出现在终端左栏），现在不该再让它在终端里露出来。
+改法（不删条目：`/dungeon test cyber_clinic` 还要靠 `RaidSpec.byId` 拿到 kind=flat / 限时 18000）：
+- `RaidSpec` record 末尾加 `boolean hidden`（老 4 个简构造 / `byId` 默认 / 3 个 with* 都带过去，默认 false）
+- `RaidPoolLoader.parse` 读 `hidden`（缺省 false）
+- `RaidSpec.wdaPool() / assaultPool() / individualPool()` 和 `RaidTier.members()` 各加 `.filter(!hidden)` —— 终端左栏（`RaidPortalMenu.optionCount/startRaid` + `RaidPortalScreen.optionLabels/introLines` 都走这四个入口）自然看不到；`RaidSpec.POOL` 本身不动，`byId` / `/dungeon test` / `/dungeon status` 照旧
+- `pool.json` 的 `cyber_clinic` 条目加 `"hidden": true`
+验证：`build.sh` exit=0；`dungeon-manager-1.0.0.jar` 755,212 B md5 `de107a877d179cfec0dda319912de006` 已部署（覆盖 04:51 那版 `720ac5b5`），jar 内 pool.json 46 条、cyber_clinic 带 hidden=true、class 无 0 字节；`launch-instance.py` 起到主菜单 79 s，日志 `loaded bundled raid pool (46 entries)`、`dungeonmanager init`、0 ERROR，已杀进程。旧 jar 备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d161`。
+代价/待验：① 没进游戏开终端看左栏（应只剩 5 个难度档 + 9 灾变 + 平原村庄，共 15 项，原来是 16 项含 `cyber_clinic`，它不再出现）；② `hidden` 只是「不在终端列出」，任何地方知道 id 的人仍可 `/dungeon test cyber_clinic` 进（测试期要的就是这个）；③ 以后诊所正式上线，把 `hidden` 去掉（或删字段）即可，不用改代码。
+
+

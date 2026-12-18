@@ -17,6 +17,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(DungeonManager.RAID_MENU.get(), RaidPortalScreen::new);
+        event.register(DungeonManager.QUARTERMASTER_MENU.get(), QuartermasterScreen::new);
     }
 
     /** 引魂灯（D-089）：灯芯星（模型里 tintindex 1 的面）按状态染色——队友阵亡、墓碑坐标在手上有效时亮起（暖金），否则暗蓝灰。 */

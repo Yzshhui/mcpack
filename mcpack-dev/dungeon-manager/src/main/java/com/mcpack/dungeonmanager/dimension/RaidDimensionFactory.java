@@ -192,6 +192,8 @@ public final class RaidDimensionFactory {
         RaidStats.onDimensionRemoved(key);
         // D-058：这个维度里阵亡观战中的人先恢复成正常模式，等 removeRuntimeDimension 送回主世界
         RaidDown.forget(server, key);
+        // D-160：军械商这局的库存、村庄中心强制加载的区块（趁维度还在先放开）
+        RaidMerchant.forget(server, key);
         ((IRaidServerAccessor) server).dungeonmanager$removeRuntimeDimension(key);
         RaidSeedManager.forget(key);
         RaidDimensions.untrack(key);
@@ -200,6 +202,7 @@ public final class RaidDimensionFactory {
         RaidBoundary.forget(key);
         RaidObjectives.forget(key);
         RaidAssault.forget(key);
+        com.mcpack.dungeonmanager.ServerEvents.forgetSpawnGuard(key);
     }
 
     /** 清扫所有没玩家的副本维度，返回清掉的个数。 */

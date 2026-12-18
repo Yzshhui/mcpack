@@ -1,0 +1,1126 @@
+{
+ "sandevistan:imunossupressor": {
+  "value": 50,
+  "reason": "抗排异医疗消耗品，配方低但功能稳定"
+ },
+ "sandevistan:estabilizador_neural": {
+  "value": 500,
+  "reason": "抗精神错乱核心消耗品，蜂蜜配方较贵"
+ },
+ "sandevistan:fibra_sinaptica": {
+  "value": 100,
+  "reason": "神经义体材料，四料合成"
+ },
+ "sandevistan:aluminio": {
+  "value": 30,
+  "reason": "铝金属基础材料，熔炼自铝土"
+ },
+ "sandevistan:litio": {
+  "value": 40,
+  "reason": "高能电池核心，稀有金属"
+ },
+ "sandevistan:titanio": {
+  "value": 180,
+  "reason": "钛金属锭，九粒合成，高强度材料"
+ },
+ "sandevistan:cromo": {
+  "value": 80,
+  "reason": "稀有合金材料，义体能源相关"
+ },
+ "sandevistan:silicio": {
+  "value": 20,
+  "reason": "半导体基础，硅石熔炼"
+ },
+ "sandevistan:borracha": {
+  "value": 25,
+  "reason": "橡胶合成，弹性材料"
+ },
+ "sandevistan:plastico": {
+  "value": 40,
+  "reason": "高分子材料，聚合物加工"
+ },
+ "sandevistan:chumbo": {
+  "value": 120,
+  "reason": "铅锭锚点120，蓄电池材料"
+ },
+ "sandevistan:liga_carbono": {
+  "value": 300,
+  "reason": "碳合金，高强度结构材料"
+ },
+ "sandevistan:chapa_aco": {
+  "value": 230,
+  "reason": "钢板，钢锭压制"
+ },
+ "sandevistan:barra_aluminio": {
+  "value": 20,
+  "reason": "铝条，铝锭加工"
+ },
+ "sandevistan:placa_aluminio": {
+  "value": 30,
+  "reason": "铝板，铝材压制"
+ },
+ "sandevistan:bobina": {
+  "value": 90,
+  "reason": "铜铁线圈，能源基础"
+ },
+ "sandevistan:fibra_optica": {
+  "value": 12,
+  "reason": "光纤，玻璃塑料拉丝"
+ },
+ "sandevistan:contator": {
+  "value": 80,
+  "reason": "电力接触器，电路组件"
+ },
+ "sandevistan:transformador": {
+  "value": 150,
+  "reason": "变压器，能源设施"
+ },
+ "sandevistan:led": {
+  "value": 70,
+  "reason": "发光二极管，电子元件"
+ },
+ "sandevistan:diodo": {
+  "value": 40,
+  "reason": "半导体二极管，硅塑合成"
+ },
+ "sandevistan:transistor": {
+  "value": 40,
+  "reason": "晶体管，芯片核心"
+ },
+ "sandevistan:rele": {
+  "value": 60,
+  "reason": "继电器，控制元件"
+ },
+ "sandevistan:fusivel": {
+  "value": 20,
+  "reason": "保险丝，电路保护"
+ },
+ "sandevistan:sensor": {
+  "value": 180,
+  "reason": "传感器，电子感知"
+ },
+ "sandevistan:micro_computador": {
+  "value": 960,
+  "reason": "配方校对：计算核心730+电路板70+芯片75+晶体管40≈960（原500）"
+ },
+ "sandevistan:amostra_biologica": {
+  "value": 10,
+  "reason": "生物样本，腐烂肉或蛛眼装瓶"
+ },
+ "sandevistan:rolamento": {
+  "value": 160,
+  "reason": "轴承，铁料锻造"
+ },
+ "sandevistan:motor_inducao": {
+  "value": 500,
+  "reason": "感应电机，动力组件"
+ },
+ "sandevistan:cooler": {
+  "value": 570,
+  "reason": "散热风扇，铝铁组装"
+ },
+ "sandevistan:wafer_silicio": {
+  "value": 90,
+  "reason": "硅晶圆，半导体基底"
+ },
+ "sandevistan:bobina_supercondutora": {
+  "value": 400,
+  "reason": "超导线圈，高能能源"
+ },
+ "sandevistan:turbina_ar_condensado": {
+  "value": 600,
+  "reason": "压缩空气轮机，稀有动力"
+ },
+ "sandevistan:turbina_jato": {
+  "value": 800,
+  "reason": "喷气轮机，高价值动力"
+ },
+ "sandevistan:latex": {
+  "value": 10,
+  "reason": "橡胶原料，树木采集"
+ },
+ "sandevistan:extrator_latex": {
+  "value": 490,
+  "reason": "采胶设备，铁桶合成"
+ },
+ "sandevistan:polimero": {
+  "value": 75,
+  "reason": "聚合物，生物树脂合成"
+ },
+ "sandevistan:pepita_titanio": {
+  "value": 20,
+  "reason": "钛粒，钛锭分割"
+ },
+ "sandevistan:silicio_bruto": {
+  "value": 20,
+  "reason": "粗硅，沙石英烧制"
+ },
+ "sandevistan:chumbo_bruto": {
+  "value": 120,
+  "reason": "粗铅，铅矿粉碎"
+ },
+ "sandevistan:bauxita": {
+  "value": 25,
+  "reason": "铝土矿，炼铝原料"
+ },
+ "sandevistan:ventoinha": {
+  "value": 440,
+  "reason": "风扇，铁轴承组装"
+ },
+ "sandevistan:bateria_energia": {
+  "value": 300,
+  "reason": "电力电池，锂铜红石"
+ },
+ "sandevistan:link_neural": {
+  "value": 2000,
+  "reason": "神经插槽，义体核心"
+ },
+ "sandevistan:chipware": {
+  "value": 1500,
+  "reason": "芯片载体，神经模块"
+ },
+ "sandevistan:seringa": {
+  "value": 20,
+  "reason": "空注射器，铁粒制作"
+ },
+ "sandevistan:pilula_sanidade": {
+  "value": 300,
+  "reason": "精神稳定药，抗失控"
+ },
+ "sandevistan:sucata": {
+  "value": 10,
+  "reason": "机器人废料，回收材料"
+ },
+ "sandevistan:lingote_aco": {
+  "value": 220,
+  "reason": "钢锭锚点220"
+ },
+ "sandevistan:carbono": {
+  "value": 50,
+  "reason": "碳材料，合金原料"
+ },
+ "sandevistan:componente_comum": {
+  "value": 30,
+  "reason": "机器人通用零件"
+ },
+ "sandevistan:componente_melhorado": {
+  "value": 80,
+  "reason": "机器人强化零件"
+ },
+ "sandevistan:componente_alta_precisao": {
+  "value": 250,
+  "reason": "配方校对：改进组件80+电容90+芯片75≈250（原120）"
+ },
+ "sandevistan:conjunto_engrenagens": {
+  "value": 40,
+  "reason": "齿轮组，机器人掉落"
+ },
+ "sandevistan:fios_eletronicos": {
+  "value": 20,
+  "reason": "电子线，机器人掉落"
+ },
+ "sandevistan:nucleo_computacional": {
+  "value": 730,
+  "reason": "配方校对：改进组件80+电路板70+散热器570≈720（原150偏低）"
+ },
+ "sandevistan:barra_solda": {
+  "value": 70,
+  "reason": "焊条，铅铁合金"
+ },
+ "sandevistan:placa_circuito": {
+  "value": 70,
+  "reason": "电路板，塑料铜焊"
+ },
+ "sandevistan:capacitor": {
+  "value": 90,
+  "reason": "电容器，铝塑焊"
+ },
+ "sandevistan:musculo_sintetico": {
+  "value": 100,
+  "reason": "合成肌肉，义体材料"
+ },
+ "sandevistan:resina_biocompativel": {
+  "value": 140,
+  "reason": "生物树脂，蜂蜜黏液"
+ },
+ "sandevistan:liga_reforcada": {
+  "value": 400,
+  "reason": "强化合金，高耐久材料"
+ },
+ "sandevistan:fluido_refrigerante": {
+  "value": 50,
+  "reason": "冷却液，雪青金石"
+ },
+ "sandevistan:pigmento_falcon": {
+  "value": 30,
+  "reason": "Falcon绿色颜料"
+ },
+ "sandevistan:pigmento_apogee": {
+  "value": 30,
+  "reason": "Apogee浅绿颜料"
+ },
+ "sandevistan:pigmento_dynalar": {
+  "value": 45,
+  "reason": "配方校对：蓝染料36+冷却液≈43（其他色颜料 30 不变）"
+ },
+ "sandevistan:pigmento_zetatech": {
+  "value": 30,
+  "reason": "Zetatech黄色颜料"
+ },
+ "sandevistan:pigmento_qiant": {
+  "value": 30,
+  "reason": "QianT橙色颜料"
+ },
+ "sandevistan:celula_basica": {
+  "value": 40,
+  "reason": "基础电池单元"
+ },
+ "sandevistan:celula_ions": {
+  "value": 100,
+  "reason": "离子电池单元"
+ },
+ "sandevistan:bateria_litio": {
+  "value": 500,
+  "reason": "锂电池，高容量能源"
+ },
+ "sandevistan:bateria_alta_densidade": {
+  "value": 1000,
+  "reason": "高密度电池，能源核心"
+ },
+ "sandevistan:nucleo_fusao": {
+  "value": 2000,
+  "reason": "紧凑聚变核心，高能"
+ },
+ "sandevistan:matriz_contencao": {
+  "value": 1500,
+  "reason": "约束矩阵，高阶装置"
+ },
+ "sandevistan:nucleo_estelar": {
+  "value": 3000,
+  "reason": "恒星核心，终极能源"
+ },
+ "sandevistan:estabilizador_neural_2": {
+  "value": 800,
+  "reason": "II级精神稳定剂，配方升级"
+ },
+ "sandevistan:estabilizador_neural_3": {
+  "value": 1200,
+  "reason": "III级精神稳定剂，稀有材料"
+ },
+ "sandevistan:pilula_sanidade_2": {
+  "value": 600,
+  "reason": "II级精神药，效果增强"
+ },
+ "sandevistan:pilula_sanidade_3": {
+  "value": 1000,
+  "reason": "III级精神药，高阶抗失控"
+ },
+ "sandevistan:imunossupressor_2": {
+  "value": 120,
+  "reason": "II级免疫抑制，配方增强"
+ },
+ "sandevistan:imunossupressor_3": {
+  "value": 250,
+  "reason": "III级免疫抑制，稀有材料"
+ },
+ "sandevistan:minerio_litio": {
+  "value": 40,
+  "reason": "锂矿石，电池核心原料，矿藏产出"
+ },
+ "sandevistan:minerio_titanio": {
+  "value": 70,
+  "reason": "钛矿石，高端工具材料，矿藏产出"
+ },
+ "sandevistan:minerio_chumbo": {
+  "value": 80,
+  "reason": "铅矿石，合金与电池材料，矿藏产出"
+ },
+ "sandevistan:minerio_bauxita": {
+  "value": 50,
+  "reason": "铝土矿，铝材源头，矿藏产出"
+ },
+ "sandevistan:clinica_ripperdoc": {
+  "value": 650,
+  "reason": "义体诊所，配方约635，解锁植入手术溢价"
+ },
+ "sandevistan:bancada_montagem": {
+  "value": 850,
+  "reason": "装配台，芯片加双电机，配方约867"
+ },
+ "sandevistan:bancada_medicinal": {
+  "value": 250,
+  "reason": "医药台，低成本手术台，配方约235"
+ },
+ "sandevistan:reciclador_sucata": {
+  "value": 2320,
+  "reason": "配方校对：风扇+2电机+漏斗+5铁锭≈2280（原850）"
+ },
+ "sandevistan:carregador_baterias": {
+  "value": 1900,
+  "reason": "配方校对：电容+2电机+电池+5铁锭≈1860（原1050）"
+ },
+ "sandevistan:gerador_combustivel": {
+  "value": 700,
+  "reason": "燃油发电机，燃料发电，配方约700"
+ },
+ "sandevistan:painel_solar": {
+  "value": 210,
+  "reason": "配方校对：3玻璃+2硅+电路板+3铝板≈210（原550，会合成套利）"
+ },
+ "sandevistan:turbina_eolica": {
+  "value": 2120,
+  "reason": "配方校对：3风扇+感应电机+3铁锭≈2080（原600）"
+ },
+ "sandevistan:gerador_termico": {
+  "value": 1300,
+  "reason": "热力发电机，岩浆供电，配方约1300"
+ },
+ "sandevistan:estatua_antiraid": {
+  "value": 1250,
+  "reason": "防突袭雕像，绿宝石镶嵌，配方约1265"
+ },
+ "sandevistan:mesa_upgrades": {
+  "value": 5100,
+  "reason": "升级台，附魔砧加钢材，配方约5120"
+ },
+ "sandevistan:cabo_energia": {
+  "value": 45,
+  "reason": "能量电缆，便宜基建，配方约44"
+ },
+ "sandevistan:bateria_armazenamento": {
+  "value": 750,
+  "reason": "储能电池，万级FE储能，配方约771"
+ },
+ "sandevistan:sandevistan": {
+  "value": 39000,
+  "reason": "顶级IV档Sandevistan，战力核心"
+ },
+ "sandevistan:neuralink": {
+  "value": 9000,
+  "reason": "神经链接基础件，义体必备"
+ },
+ "sandevistan:espinha": {
+  "value": 8800,
+  "reason": "脊柱组件，提供支撑与护甲"
+ },
+ "sandevistan:acelerador": {
+  "value": 9200,
+  "reason": "加速核心，提升攻速"
+ },
+ "sandevistan:sandevistan_falcon": {
+  "value": 38000,
+  "reason": "Falcon IV档，强力时间减速"
+ },
+ "sandevistan:sandevistan_dynalar": {
+  "value": 38500,
+  "reason": "Dynalar IV档，高阶时间装置"
+ },
+ "sandevistan:sandevistan_zetatech": {
+  "value": 40500,
+  "reason": "Zetatech IV档，顶级时间武器"
+ },
+ "sandevistan:sandevistan_qiant": {
+  "value": 43000,
+  "reason": "QianT IV档，最高规格Sandevistan"
+ },
+ "sandevistan:neuralink_falcon": {
+  "value": 9500,
+  "reason": "Falcon系神经接口"
+ },
+ "sandevistan:espinha_falcon": {
+  "value": 9300,
+  "reason": "Falcon系脊柱组件"
+ },
+ "sandevistan:acelerador_falcon": {
+  "value": 9700,
+  "reason": "Falcon系加速核心"
+ },
+ "sandevistan:neuralink_dynalar": {
+  "value": 9600,
+  "reason": "Dynalar系神经接口"
+ },
+ "sandevistan:espinha_dynalar": {
+  "value": 9400,
+  "reason": "Dynalar系脊柱组件"
+ },
+ "sandevistan:acelerador_dynalar": {
+  "value": 9800,
+  "reason": "Dynalar系加速核心"
+ },
+ "sandevistan:neuralink_zetatech": {
+  "value": 9800,
+  "reason": "Zetatech系神经接口"
+ },
+ "sandevistan:espinha_zetatech": {
+  "value": 9600,
+  "reason": "Zetatech系脊柱组件"
+ },
+ "sandevistan:acelerador_zetatech": {
+  "value": 10000,
+  "reason": "Zetatech系加速核心"
+ },
+ "sandevistan:neuralink_qiant": {
+  "value": 10000,
+  "reason": "QianT系神经接口"
+ },
+ "sandevistan:espinha_qiant": {
+  "value": 9800,
+  "reason": "QianT系脊柱组件"
+ },
+ "sandevistan:acelerador_qiant": {
+  "value": 10200,
+  "reason": "QianT系加速核心"
+ },
+ "sandevistan:sandevistan_t1": {
+  "value": 9000,
+  "reason": "Apogee I档入门Sandevistan"
+ },
+ "sandevistan:sandevistan_t2": {
+  "value": 16000,
+  "reason": "Apogee II档进阶Sandevistan"
+ },
+ "sandevistan:sandevistan_t3": {
+  "value": 26000,
+  "reason": "Apogee III档高阶Sandevistan"
+ },
+ "sandevistan:sandevistan_falcon_t1": {
+  "value": 8500,
+  "reason": "Falcon I档入门Sandevistan"
+ },
+ "sandevistan:sandevistan_falcon_t2": {
+  "value": 15000,
+  "reason": "Falcon II档进阶Sandevistan"
+ },
+ "sandevistan:sandevistan_falcon_t3": {
+  "value": 25000,
+  "reason": "Falcon III档高阶Sandevistan"
+ },
+ "sandevistan:sandevistan_dynalar_t1": {
+  "value": 8700,
+  "reason": "Dynalar I档入门Sandevistan"
+ },
+ "sandevistan:sandevistan_dynalar_t2": {
+  "value": 15500,
+  "reason": "Dynalar II档进阶Sandevistan"
+ },
+ "sandevistan:sandevistan_dynalar_t3": {
+  "value": 25500,
+  "reason": "Dynalar III档高阶Sandevistan"
+ },
+ "sandevistan:sandevistan_zetatech_t1": {
+  "value": 9300,
+  "reason": "Zetatech I档入门Sandevistan"
+ },
+ "sandevistan:sandevistan_zetatech_t2": {
+  "value": 16500,
+  "reason": "Zetatech II档进阶Sandevistan"
+ },
+ "sandevistan:sandevistan_zetatech_t3": {
+  "value": 27000,
+  "reason": "Zetatech III档高阶Sandevistan"
+ },
+ "sandevistan:sandevistan_qiant_t1": {
+  "value": 9700,
+  "reason": "QianT I档入门Sandevistan"
+ },
+ "sandevistan:sandevistan_qiant_t2": {
+  "value": 17500,
+  "reason": "QianT II档进阶Sandevistan"
+ },
+ "sandevistan:sandevistan_qiant_t3": {
+  "value": 28500,
+  "reason": "QianT III档高阶Sandevistan"
+ },
+ "sandevistan:chip": {
+  "value": 75,
+  "reason": "铜红石铁锭金粒四材配方÷2≈74，取整75"
+ },
+ "sandevistan:braco_ferro": {
+  "value": 5000,
+  "reason": "近战伤害植入体，医生售卖，按load锚点定档"
+ },
+ "sandevistan:chip_artes_marciais": {
+  "value": 2500,
+  "reason": "武术芯片强化格斗，医生售卖件"
+ },
+ "sandevistan:chip_supressao_dor": {
+  "value": 2000,
+  "reason": "止痛芯片生存向，医生售卖件"
+ },
+ "sandevistan:chip_mineracao": {
+  "value": 2500,
+  "reason": "采矿芯片效率向，医生售卖件"
+ },
+ "sandevistan:chip_andarilho": {
+  "value": 2000,
+  "reason": "行走芯片移速向，医生售卖件"
+ },
+ "sandevistan:estrutura_ossea": {
+  "value": 4000,
+  "reason": "护甲抗抓减摔植入体，医生售卖件"
+ },
+ "sandevistan:sistema_nervoso": {
+  "value": 5000,
+  "reason": "移速攻速植入体，战力核心，医生售卖"
+ },
+ "sandevistan:coracao_ferro": {
+  "value": 4500,
+  "reason": "血量上限植入体，医生售卖件"
+ },
+ "sandevistan:pernas_ciberneticas": {
+  "value": 4500,
+  "reason": "移速跳跃减摔植入体，医生售卖件"
+ },
+ "sandevistan:braco_ferro_2": {
+  "value": 9000,
+  "reason": "II档近战强化，约1.8倍上一档"
+ },
+ "sandevistan:braco_ferro_3": {
+  "value": 16000,
+  "reason": "III档近战顶配，约1.8倍上一档"
+ },
+ "sandevistan:pernas_ciberneticas_2": {
+  "value": 8500,
+  "reason": "II档腿部强化，约1.9倍上一档"
+ },
+ "sandevistan:pernas_ciberneticas_3": {
+  "value": 15000,
+  "reason": "III档腿部顶配，约1.8倍上一档"
+ },
+ "sandevistan:estrutura_ossea_2": {
+  "value": 7500,
+  "reason": "II档骨骼强化，约1.9倍上一档"
+ },
+ "sandevistan:estrutura_ossea_3": {
+  "value": 14000,
+  "reason": "III档骨骼顶配，约1.9倍上一档"
+ },
+ "sandevistan:sistema_nervoso_2": {
+  "value": 9500,
+  "reason": "II档神经强化，约1.9倍上一档"
+ },
+ "sandevistan:sistema_nervoso_3": {
+  "value": 17000,
+  "reason": "III档神经顶配，约1.8倍上一档"
+ },
+ "sandevistan:coracao_ferro_2": {
+  "value": 8500,
+  "reason": "II档心脏强化，约1.9倍上一档"
+ },
+ "sandevistan:coracao_ferro_3": {
+  "value": 15000,
+  "reason": "III档心脏顶配，约1.8倍上一档"
+ },
+ "sandevistan:chip_artes_marciais_2": {
+  "value": 5000,
+  "reason": "II档武术芯片，约2倍上一档"
+ },
+ "sandevistan:chip_artes_marciais_3": {
+  "value": 9000,
+  "reason": "III档武术芯片，约1.8倍上一档"
+ },
+ "sandevistan:chip_supressao_dor_2": {
+  "value": 4000,
+  "reason": "II档止痛芯片，约2倍上一档"
+ },
+ "sandevistan:chip_supressao_dor_3": {
+  "value": 7500,
+  "reason": "III档止痛芯片，约1.9倍上一档"
+ },
+ "sandevistan:chip_andarilho_2": {
+  "value": 4000,
+  "reason": "II档行走芯片，约2倍上一档"
+ },
+ "sandevistan:chip_andarilho_3": {
+  "value": 7500,
+  "reason": "III档行走芯片，约1.9倍上一档"
+ },
+ "sandevistan:chip_ram": {
+  "value": 1500,
+  "reason": "内存芯片，能源向，医生售卖件"
+ },
+ "sandevistan:chip_ram_2": {
+  "value": 3000,
+  "reason": "II档内存芯片，约2倍上一档"
+ },
+ "sandevistan:chip_ram_3": {
+  "value": 6000,
+  "reason": "III档内存芯片，约2倍上一档"
+ },
+ "sandevistan:modulo_ram": {
+  "value": 400,
+  "reason": "赛博装备通用电子元件，合成材料"
+ },
+ "sandevistan:bota_voadora": {
+  "value": 3000,
+  "reason": "飞行靴I，空中机动入门件"
+ },
+ "sandevistan:jetpack": {
+  "value": 4500,
+  "reason": "喷气背包I，机动性核心装备"
+ },
+ "sandevistan:implante_xp": {
+  "value": 4000,
+  "reason": "被动经验植入，加速升级"
+ },
+ "sandevistan:implante_xp_2": {
+  "value": 7000,
+  "reason": "XP植入II，经验收益提升"
+ },
+ "sandevistan:implante_xp_3": {
+  "value": 12000,
+  "reason": "XP植入III，高阶经验件"
+ },
+ "sandevistan:scanner_minerios": {
+  "value": 2500,
+  "reason": "矿石扫描I，搜刮向导工具"
+ },
+ "sandevistan:scanner_minerios_2": {
+  "value": 4500,
+  "reason": "矿石扫描II，探测范围扩大"
+ },
+ "sandevistan:scanner_minerios_3": {
+  "value": 8000,
+  "reason": "矿石扫描III，终极扫描件"
+ },
+ "sandevistan:olho_zoom": {
+  "value": 3200,
+  "reason": "变焦眼I，远程侦察实用"
+ },
+ "sandevistan:olho_tatico": {
+  "value": 3800,
+  "reason": "战术眼I，敌情标记透视"
+ },
+ "sandevistan:olho_laser": {
+  "value": 4500,
+  "reason": "激光眼I，瞄准辅助强"
+ },
+ "sandevistan:olho_visao": {
+  "value": 3200,
+  "reason": "夜视眼I，黑暗探索必备"
+ },
+ "sandevistan:bota_voadora_2": {
+  "value": 5400,
+  "reason": "飞行靴II，滞空与速度提升"
+ },
+ "sandevistan:bota_voadora_3": {
+  "value": 9500,
+  "reason": "飞行靴III，顶配飞行件"
+ },
+ "sandevistan:jetpack_2": {
+  "value": 8000,
+  "reason": "喷气背包II，推力与续航增强"
+ },
+ "sandevistan:jetpack_3": {
+  "value": 14000,
+  "reason": "喷气背包III，顶级机动件"
+ },
+ "sandevistan:olho_zoom_2": {
+  "value": 5600,
+  "reason": "变焦眼II，变焦倍率提升"
+ },
+ "sandevistan:olho_zoom_3": {
+  "value": 10000,
+  "reason": "变焦眼III，远距侦察顶配"
+ },
+ "sandevistan:olho_tatico_2": {
+  "value": 6600,
+  "reason": "战术眼II，战术信息增强"
+ },
+ "sandevistan:olho_tatico_3": {
+  "value": 11500,
+  "reason": "战术眼III，全战场感知件"
+ },
+ "sandevistan:olho_laser_2": {
+  "value": 8000,
+  "reason": "激光眼II，瞄准更稳更远"
+ },
+ "sandevistan:olho_laser_3": {
+  "value": 14000,
+  "reason": "激光眼III，精确打击顶配"
+ },
+ "sandevistan:olho_visao_2": {
+  "value": 5600,
+  "reason": "夜视眼II，夜视距离增强"
+ },
+ "sandevistan:olho_visao_3": {
+  "value": 10000,
+  "reason": "夜视眼III，全黑环境件"
+ },
+ "sandevistan:implante_solar": {
+  "value": 3000,
+  "reason": "太阳能植入，省电池依赖"
+ },
+ "sandevistan:implante_solar_2": {
+  "value": 5400,
+  "reason": "太阳能植入II，产能提升"
+ },
+ "sandevistan:implante_solar_3": {
+  "value": 9500,
+  "reason": "太阳能植入III，高效供能件"
+ },
+ "sandevistan:reator_arc": {
+  "value": 6000,
+  "reason": "高效发电核心，能源枢纽"
+ },
+ "sandevistan:reator_arc_2": {
+  "value": 9500,
+  "reason": "档位校对：II 档须高于 I 档 6000"
+ },
+ "sandevistan:reator_arc_3": {
+  "value": 15000,
+  "reason": "档位校对：III 档高于 II 档"
+ },
+ "sandevistan:reator_arc_4": {
+  "value": 20000,
+  "reason": "档位校对：IV 档高于 III 档"
+ },
+ "sandevistan:lamina_mantis": {
+  "value": 1500,
+  "reason": "近战植入武器，强于钻石剑，基准1500"
+ },
+ "sandevistan:lamina_mantis_2": {
+  "value": 2500,
+  "reason": "II档近战强化，基准2500"
+ },
+ "sandevistan:lamina_mantis_3": {
+  "value": 4000,
+  "reason": "III档近战强化，基准4000"
+ },
+ "sandevistan:lamina_mantis_4": {
+  "value": 6500,
+  "reason": "IV档顶级近战，基准6500"
+ },
+ "sandevistan:injetor_automatico": {
+  "value": 2000,
+  "reason": "自动回血生存植入，基准2000"
+ },
+ "sandevistan:injetor_automatico_2": {
+  "value": 3500,
+  "reason": "II档自动回血，基准3500"
+ },
+ "sandevistan:injetor_automatico_3": {
+  "value": 5500,
+  "reason": "III档自动回血，基准5500"
+ },
+ "sandevistan:jetpack_4": {
+  "value": 22000,
+  "reason": "档位校对：IV 档须高于 III 档 14000"
+ },
+ "sandevistan:ferramenta_multiuso": {
+  "value": 450,
+  "reason": "钢级多功能工具，基准450"
+ },
+ "sandevistan:modulo_velocidade": {
+  "value": 400,
+  "reason": "I档移速模块，基准400"
+ },
+ "sandevistan:modulo_dano": {
+  "value": 450,
+  "reason": "I档伤害模块，基准450"
+ },
+ "sandevistan:modulo_eficiencia": {
+  "value": 350,
+  "reason": "I档挖掘效率模块，基准350"
+ },
+ "sandevistan:modulo_fortuna": {
+  "value": 350,
+  "reason": "I档时运模块，基准350"
+ },
+ "sandevistan:modulo_velocidade_2": {
+  "value": 700,
+  "reason": "II档移速模块，基准700"
+ },
+ "sandevistan:modulo_velocidade_3": {
+  "value": 1100,
+  "reason": "III档移速模块，基准1100"
+ },
+ "sandevistan:modulo_dano_2": {
+  "value": 800,
+  "reason": "II档伤害模块，基准800"
+ },
+ "sandevistan:modulo_dano_3": {
+  "value": 1300,
+  "reason": "III档伤害模块，基准1300"
+ },
+ "sandevistan:modulo_eficiencia_2": {
+  "value": 600,
+  "reason": "II档挖掘效率模块，基准600"
+ },
+ "sandevistan:modulo_eficiencia_3": {
+  "value": 1000,
+  "reason": "III档挖掘效率模块，基准1000"
+ },
+ "sandevistan:modulo_fortuna_2": {
+  "value": 600,
+  "reason": "II档时运模块，基准600"
+ },
+ "sandevistan:modulo_fortuna_3": {
+  "value": 1000,
+  "reason": "III档时运模块，基准1000"
+ },
+ "sandevistan:modulo_durabilidade": {
+  "value": 300,
+  "reason": "I档耐久模块，基准300"
+ },
+ "sandevistan:modulo_durabilidade_2": {
+  "value": 550,
+  "reason": "II档耐久模块，基准550"
+ },
+ "sandevistan:modulo_durabilidade_3": {
+  "value": 900,
+  "reason": "III档耐久模块，基准900"
+ },
+ "sandevistan:modulo_congelante": {
+  "value": 450,
+  "reason": "I档冰冻元素模块，基准450"
+ },
+ "sandevistan:modulo_congelante_2": {
+  "value": 800,
+  "reason": "II档冰冻元素模块，基准800"
+ },
+ "sandevistan:modulo_congelante_3": {
+  "value": 1300,
+  "reason": "III档冰冻元素模块，基准1300"
+ },
+ "sandevistan:modulo_venenoso": {
+  "value": 450,
+  "reason": "I档中毒元素模块，基准450"
+ },
+ "sandevistan:modulo_venenoso_2": {
+  "value": 800,
+  "reason": "II档中毒元素模块，基准800"
+ },
+ "sandevistan:modulo_venenoso_3": {
+  "value": 1300,
+  "reason": "III档中毒元素模块，基准1300"
+ },
+ "sandevistan:modulo_wither": {
+  "value": 500,
+  "reason": "I档凋灵元素模块，基准500"
+ },
+ "sandevistan:modulo_wither_2": {
+  "value": 900,
+  "reason": "II档凋灵元素模块，基准900"
+ },
+ "sandevistan:modulo_wither_3": {
+  "value": 1500,
+  "reason": "III档凋灵元素模块，基准1500"
+ },
+ "sandevistan:modulo_trovejante": {
+  "value": 500,
+  "reason": "I档雷电元素模块，基准500"
+ },
+ "sandevistan:modulo_trovejante_2": {
+  "value": 900,
+  "reason": "II档雷电元素模块，基准900"
+ },
+ "sandevistan:modulo_trovejante_3": {
+  "value": 1500,
+  "reason": "III档雷电元素模块，基准1500"
+ },
+ "sandevistan:modulo_encantamento": {
+  "value": 800,
+  "reason": "附魔赋能模块，功能独特，基准800"
+ },
+ "sandevistan:canhao_de_braco": {
+  "value": 2000,
+  "reason": "I档臂炮武器植入，基准2000"
+ },
+ "sandevistan:canhao_de_braco_2": {
+  "value": 3500,
+  "reason": "II档臂炮武器植入，基准3500"
+ },
+ "sandevistan:canhao_de_braco_3": {
+  "value": 5500,
+  "reason": "III档臂炮武器植入，基准5500"
+ },
+ "sandevistan:respiracao_aquatica": {
+  "value": 1200,
+  "reason": "I档水下呼吸，基准1200"
+ },
+ "sandevistan:respiracao_aquatica_2": {
+  "value": 2000,
+  "reason": "II档水下呼吸，基准2000"
+ },
+ "sandevistan:respiracao_aquatica_3": {
+  "value": 3200,
+  "reason": "III档水下呼吸，基准3200"
+ },
+ "sandevistan:pulmao_reforcado": {
+  "value": 1000,
+  "reason": "I档肺活量强化，基准1000"
+ },
+ "sandevistan:pulmao_reforcado_2": {
+  "value": 1700,
+  "reason": "II档肺活量强化，基准1700"
+ },
+ "sandevistan:pulmao_reforcado_3": {
+  "value": 2800,
+  "reason": "III档肺活量强化，基准2800"
+ },
+ "sandevistan:adrenalina": {
+  "value": 3000,
+  "reason": "战斗肾上腺素buff，基准3000"
+ },
+ "sandevistan:bomba_de_sangue": {
+  "value": 2500,
+  "reason": "血液泵战斗辅助，基准2500"
+ },
+ "sandevistan:microrrotores": {
+  "value": 2500,
+  "reason": "微型转子悬浮辅助，基准2500"
+ },
+ "sandevistan:implante_pele": {
+  "value": 1200,
+  "reason": "铁皮减伤，基准1200"
+ },
+ "sandevistan:implante_pele_2": {
+  "value": 2000,
+  "reason": "铅皮减伤，基准2000"
+ },
+ "sandevistan:implante_pele_3": {
+  "value": 3200,
+  "reason": "钢皮减伤，基准3200"
+ },
+ "sandevistan:implante_pele_4": {
+  "value": 5000,
+  "reason": "钻石皮减伤，基准5000"
+ },
+ "sandevistan:implante_pele_5": {
+  "value": 8000,
+  "reason": "钛皮减伤，基准8000"
+ },
+ "sandevistan:implante_pele_6": {
+  "value": 12000,
+  "reason": "下界合金皮顶级减伤，基准12000"
+ },
+ "sandevistan:regulador_dosagem": {
+  "value": 2000,
+  "reason": "剂量调节控负荷，基准2000"
+ },
+ "sandevistan:robo_zumbi_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:robo_creeper_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:robo_esqueleto_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:robo_cao_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:robo_seguranca_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:robo_drone_spawn_egg": {
+  "value": 0,
+  "reason": "刷怪蛋按规则给0"
+ },
+ "sandevistan:espada_aco": {
+  "value": 440,
+  "reason": "两根钢锭配方价，强度介于铁钻之间"
+ },
+ "sandevistan:espada_ciber": {
+  "value": 1200,
+  "reason": "钻石级战力加四模块槽，高于钢剑"
+ },
+ "sandevistan:picareta_aco": {
+  "value": 660,
+  "reason": "三钢锭配方，镐类基准价"
+ },
+ "sandevistan:picareta_ciber": {
+  "value": 1800,
+  "reason": "钻石级镐，模块槽溢价"
+ },
+ "sandevistan:machado_aco": {
+  "value": 660,
+  "reason": "同镐三锭配方，斧类基准"
+ },
+ "sandevistan:machado_ciber": {
+  "value": 1800,
+  "reason": "钻石级斧，模块槽溢价"
+ },
+ "sandevistan:pa_aco": {
+  "value": 230,
+  "reason": "单锭加棍，铲类低价工具"
+ },
+ "sandevistan:pa_ciber": {
+  "value": 750,
+  "reason": "钻石级铲，模块槽溢价"
+ },
+ "sandevistan:enxada_aco": {
+  "value": 440,
+  "reason": "双锭配方，锄类基准价"
+ },
+ "sandevistan:enxada_ciber": {
+  "value": 1200,
+  "reason": "钻石级锄，模块槽溢价"
+ },
+ "sandevistan:arco_aco": {
+  "value": 700,
+  "reason": "三锭加弦，远程钢武器"
+ },
+ "sandevistan:arco_ciber": {
+  "value": 900,
+  "reason": "钻石级弓，远程战力溢价"
+ },
+ "sandevistan:besta_aco": {
+  "value": 290,
+  "reason": "配方便宜但钢弩强于铁弩"
+ },
+ "sandevistan:besta_ciber": {
+  "value": 1000,
+  "reason": "钻石级弩，模块槽溢价"
+ },
+ "sandevistan:tridente_aco": {
+  "value": 1000,
+  "reason": "钢三叉戟战力高于钢剑"
+ },
+ "sandevistan:tridente_ciber": {
+  "value": 1600,
+  "reason": "钻石级三叉戟，强力近战"
+ },
+ "sandevistan:maca_aco": {
+  "value": 900,
+  "reason": "锤类重武器，钢制溢价"
+ },
+ "sandevistan:maca_ciber": {
+  "value": 1500,
+  "reason": "钻石级锤，高爆发武器"
+ },
+ "sandevistan:flecha_aco": {
+  "value": 60,
+  "reason": "四支产出摊薄钢锭成本"
+ },
+ "sandevistan:espada_titanio": {
+  "value": 700,
+  "reason": "钛锭稀有，介于钢钻之间"
+ },
+ "sandevistan:picareta_titanio": {
+  "value": 1000,
+  "reason": "钛镐强于钢镐弱于赛博"
+ },
+ "sandevistan:machado_titanio": {
+  "value": 1000,
+  "reason": "同镐三钛锭配方"
+ },
+ "sandevistan:pa_titanio": {
+  "value": 350,
+  "reason": "单钛锭铲，介于档位"
+ },
+ "sandevistan:enxada_titanio": {
+  "value": 700,
+  "reason": "双钛锭锄，介于档位"
+ },
+ "sandevistan:sinal_de_alerta": {
+  "value": 100,
+  "reason": "mod独有功能道具，基准加调整"
+ }
+}

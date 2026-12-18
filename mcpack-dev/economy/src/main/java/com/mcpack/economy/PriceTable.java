@@ -34,12 +34,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
  * jar 自带的同名文件是出厂兜底，服务端资源重载（首启 / {@code /reload}）时由 {@link EconomyDataPack} 从资源栈覆盖
  * （换表是整个快照引用换掉，读线程不会看到半张表）。
  * 键有三种：物品 id（minecraft:diamond）、通配（cataclysm:*_head）、tag（c:ingots/copper）。
- * 表里是「价值」口径（配方推出的单位价值）；玩家回收价 = ceil(价值 × RECYCLE_RATE)（二手狠折，D-065），
+ * 表里是「价值」口径（配方推出的单位价值）；玩家回收价 = ceil(价值 × RECYCLE_RATE)（D-145：价值的 90%），
  * 耐久再按剩余比例折（下限 5%；耐久打空但物品还在的一次性道具按原回收价 1/4，D-092）；0 价 = 不收。硬币走面值不打折。
  */
 public final class PriceTable {
-    /** 回收折扣：玩家卖物品只给价值的这个比例（ceil 取整，1 价值的东西不会变 0）。 */
-    public static final double RECYCLE_RATE = 0.5;
+    /** 回收折扣：玩家卖物品给商店只给价值的这个比例（ceil 取整）。D-145：0.5 → 0.9（用户对半收太狠，改为价值的 90%；商店出售 = 价值 × 1.1）。 */
+    public static final double RECYCLE_RATE = 0.9;
 
     /** 损坏物品残值地板：按剩余耐久比例折，最多折到 5% 为止（D-065 口径）。 */
     public static final double MIN_DURABILITY_RATE = 0.05;
@@ -51,7 +51,7 @@ public final class PriceTable {
      * 附魔加价（D-088）：按原版的「附魔经验等级消耗」分档计价，不是一刀切每级同价。
      * 原版每条附魔在附魔台的消耗是一个 [minCost(L), maxCost(L)] 区间（数据包 data/minecraft/enchantment/*.json
      * 的 min_cost / max_cost），取区间中点再折半 = 该等级的需求经验等级；乘本系数得到「价值」口径（回收时再打 RECYCLE_RATE）。
-     * 1 经验等级 = 10 价值（回收到手 5）。
+     * 1 经验等级 = 10 价值（回收到手 9）。
      */
     public static final double ENCHANT_PRICE_PER_XP_LEVEL = 10.0;
 

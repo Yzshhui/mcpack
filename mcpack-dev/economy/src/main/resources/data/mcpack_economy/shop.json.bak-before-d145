@@ -1,0 +1,344 @@
+{
+ "goods": [
+  {
+   "item": "minecraft:coal",
+   "price": 29
+  },
+  {
+   "item": "minecraft:iron_sword",
+   "price": 213
+  },
+  {
+   "item": "refinedstorage:cable",
+   "price": 27
+  },
+  {
+   "item": "refinedstorage:controller",
+   "price": 2375
+  },
+  {
+   "item": "refinedstorage:disk_drive",
+   "price": 2432
+  },
+  {
+   "item": "refinedstorage:grid",
+   "price": 2237
+  },
+  {
+   "item": "refinedstorage:crafting_grid",
+   "price": 3377
+  },
+  {
+   "item": "refinedstorage:1k_storage_disk",
+   "price": 761
+  },
+  {
+   "item": "refinedstorage:4k_storage_disk",
+   "price": 2543
+  },
+  {
+   "item": "refinedstorage:16k_storage_disk",
+   "price": 8528
+  },
+  {
+   "item": "refinedstorage:64k_storage_disk",
+   "price": 29712
+  },
+  {
+   "item": "generatorgalore:gold_generator",
+   "price": 3716
+  },
+  {
+   "item": "generatorgalore:diamond_generator",
+   "price": 10391
+  },
+  {
+   "item": "generatorgalore:emerald_generator",
+   "price": 15401
+  },
+  {
+   "item": "generatorgalore:netherite_generator",
+   "price": 24764
+  },
+  {
+   "item": "dungeonmanager:pair_link",
+   "price": 50
+  },
+  {
+   "item": "dungeonmanager:soul_lantern",
+   "price": 3900
+  },
+  {
+   "item": "dungeonmanager:insurance_case",
+   "price": 3000
+  },
+  {
+   "item": "dungeonmanager:villager_guardian_protocol",
+   "price": 3900
+  },
+  {
+   "item": "minecraft:iron_ingot",
+   "price": 105,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_pickaxe",
+   "price": 321,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_axe",
+   "price": 321,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_shovel",
+   "price": 111,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_hoe",
+   "price": 216,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_helmet",
+   "price": 525,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_chestplate",
+   "price": 840,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_leggings",
+   "price": 735,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:iron_boots",
+   "price": 420,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:lantern",
+   "price": 104,
+   "unlock": {
+    "difficulty": 1,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond",
+   "price": 882,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_pickaxe",
+   "price": 2652,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_axe",
+   "price": 2652,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_shovel",
+   "price": 888,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_hoe",
+   "price": 1770,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_sword",
+   "price": 1767,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_helmet",
+   "price": 4410,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_chestplate",
+   "price": 7056,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_leggings",
+   "price": 6174,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:diamond_boots",
+   "price": 3528,
+   "unlock": {
+    "difficulty": 2,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:ancient_debris",
+   "price": 1140,
+   "unlock": {
+    "difficulty": 3,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_scrap",
+   "price": 1197,
+   "unlock": {
+    "difficulty": 3,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_upgrade_smithing_template",
+   "price": 1275,
+   "unlock": {
+    "difficulty": 3,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_ingot",
+   "price": 5688,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_pickaxe",
+   "price": 10578,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_axe",
+   "price": 10578,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_shovel",
+   "price": 8637,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_hoe",
+   "price": 9608,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_sword",
+   "price": 9605,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_helmet",
+   "price": 12512,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_chestplate",
+   "price": 15422,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_leggings",
+   "price": 14451,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  },
+  {
+   "item": "minecraft:netherite_boots",
+   "price": 11541,
+   "unlock": {
+    "difficulty": 4,
+    "clears": 3
+   }
+  }
+ ]
+}

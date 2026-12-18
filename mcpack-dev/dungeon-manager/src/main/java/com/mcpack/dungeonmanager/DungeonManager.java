@@ -6,6 +6,8 @@ import com.mcpack.dungeonmanager.item.MusicBoxItem;
 import com.mcpack.dungeonmanager.item.PairLinkItem;
 import com.mcpack.dungeonmanager.item.RaidRemoteItem;
 import com.mcpack.dungeonmanager.item.SoulLanternItem;
+import com.mcpack.dungeonmanager.item.VillagerGuardianProtocolItem;
+import com.mcpack.dungeonmanager.menu.QuartermasterMenu;
 import com.mcpack.dungeonmanager.menu.RaidPortalMenu;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -111,6 +113,10 @@ public final class DungeonManager {
     public static final DeferredItem<Item> MUSIC_BOX = ITEMS.registerItem("music_box", MusicBoxItem::new,
             new Item.Properties().stacksTo(1));
 
+    /** 村民的守护协议：右键一只玩家造的铁傀儡立约，它会跟着你；残血时吃你背包的铁锭修复（上限 -1）。 */
+    public static final DeferredItem<Item> VILLAGER_GUARDIAN_PROTOCOL =
+            ITEMS.registerItem("villager_guardian_protocol", VillagerGuardianProtocolItem::new);
+
     /** 声音注册（sounds.json 里同名条目的 JSON 侧在 assets/dungeonmanager/sounds.json）。 */
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_1 = regTrinketMusic("trinket_music_1");
@@ -132,6 +138,10 @@ public final class DungeonManager {
 
     public static final DeferredHolder<MenuType<?>, MenuType<RaidPortalMenu>> RAID_MENU =
             MENUS.register("raid_portal", () -> new MenuType<>(RaidPortalMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    /** 军械商商品页（D-160）：对话 NPC 的选项触发，绿宝石买钢装备，每样一局限 2 件。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<QuartermasterMenu>> QUARTERMASTER_MENU =
+            MENUS.register("quartermaster", () -> new MenuType<>(QuartermasterMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public DungeonManager(IEventBus modBus) {
         BLOCKS.register(modBus);
@@ -244,6 +254,7 @@ public final class DungeonManager {
             event.accept(SOUL_LANTERN);
             event.accept(INSURANCE_CASE);
             event.accept(MUSIC_BOX);
+            event.accept(VILLAGER_GUARDIAN_PROTOCOL);
         }
     }
 }
