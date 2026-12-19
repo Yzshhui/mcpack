@@ -649,13 +649,15 @@ public final class ServerEvents {
         }
         ServerLevel overworld = server.overworld();
         for (ServerLevel raid : raidLevels) {
+            ResourceKey<Level> key = raid.dimension();
+            // D-168：拆维度前先把还留在里面的绑定铁傀儡送出去（这条路不走 RaidDimensionFactory.remove，得自己补）
+            com.mcpack.dungeonmanager.guardian.GuardianProtocol.evacuate(server, key);
             if (overworld != null) {
                 for (ServerPlayer player : List.copyOf(raid.players())) {
                     Vec3 spawn = Vec3.atCenterOf(overworld.getSharedSpawnPos());
                     player.teleportTo(overworld, spawn.x, spawn.y, spawn.z, 0.0F, 0.0F);
                 }
             }
-            ResourceKey<Level> key = raid.dimension();
             ((IRaidServerAccessor) server).dungeonmanager$removeRuntimeDimension(key);
             RaidDimensions.untrack(key);
             DungeonManager.LOGGER.info("[dungeonmanager] purged persisted raid level {}", key.location());

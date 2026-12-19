@@ -2,6 +2,7 @@ package com.mcpack.dungeonmanager;
 
 import com.mcpack.dungeonmanager.block.GraveBlock;
 import com.mcpack.dungeonmanager.block.RaidPortalBlock;
+import com.mcpack.dungeonmanager.item.CapitalScytheItem;
 import com.mcpack.dungeonmanager.item.MusicBoxItem;
 import com.mcpack.dungeonmanager.item.PairLinkItem;
 import com.mcpack.dungeonmanager.item.RaidRemoteItem;
@@ -121,6 +122,11 @@ public final class DungeonManager {
     public static final DeferredItem<Item> VILLAGER_GUARDIAN_PROTOCOL_BOUND =
             ITEMS.registerItem("villager_guardian_protocol_bound",
                     props -> new VillagerGuardianProtocolItem(props, true));
+
+    /** 资本的镰刀（D-167）：右键羊毛或成熟作物 → 把相连的一整片一起收走；不设块数上限，耐久 1000（每块扣 1）。 */
+    public static final DeferredItem<Item> CAPITAL_SCYTHE =
+            ITEMS.registerItem("capital_scythe", CapitalScytheItem::new,
+                    new Item.Properties().durability(1000));
 
     /** 声音注册（sounds.json 里同名条目的 JSON 侧在 assets/dungeonmanager/sounds.json）。 */
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
@@ -261,6 +267,7 @@ public final class DungeonManager {
             event.accept(MUSIC_BOX);
             event.accept(VILLAGER_GUARDIAN_PROTOCOL);
             event.accept(VILLAGER_GUARDIAN_PROTOCOL_BOUND);
+            event.accept(CAPITAL_SCYTHE);
         }
     }
 }

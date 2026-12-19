@@ -1,0 +1,30 @@
+=== d163 test: fishing_hut tag requirement (2 kinds of fish) ===
+634:[1912月2026 17:31:26.032] [Render thread/ERROR] [net.minecraft.advancements.AdvancementTree/]: Couldn't load advancements: [dungeons_arise:find_thornborn_towers, dungeons_arise:find_fishing_hut]
+755:[1912月2026 17:31:43.673] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Distant Horizons: G1 Garbage collector detected.\nThis can cause FPS stuttering. \nIt's recommended to use a concurren
+780:[1912月2026 17:31:48.407] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] preparation started for TestPlayer (dungeons_arise:fishing_hut): dimension dungeonmanager:raid_1 in 321 ms
+781:[1912月2026 17:31:48.414] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] /dungeon test fishing_hut by TestPlayer -> true (6000 ticks, margin 40)
+782:[1912月2026 17:31:48.438] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [副本测试] 渔夫小屋 准备中 · 限时 5:00 · 边界余量 40
+786:[1912月2026 17:31:49.556] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] locate dungeons_arise:fishing_hut -> 720, 0, 32 (720 blocks away, 1127 ms)
+788:[1912月2026 17:31:52.811] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] placement for dungeons_arise:fishing_hut: structure 720, 0, 32 bbox 17x14x21, pod column (728, 42), area center (712, 42) size 80
+801:[1912月2026 17:31:58.188] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] raid stats began for dungeonmanager:raid_1 (fishing_hut) players=1
+803:[1912月2026 17:31:58.189] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] TestPlayer entered dungeonmanager:raid_1 (Fishing Hut / dungeons_arise:fishing_hut) at pod (728.5, 65.0, 43.5), clock started (6000 ticks)
+878:[1912月2026 17:32:14.714] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [副本] 渔夫小屋 · 限时 5:00
+879:[1912月2026 17:32:14.716] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]   ✘ 提交 鱼 0/5
+880:[1912月2026 17:32:14.727] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [副本] 渔夫小屋 · 限时 5:00
+881:[1912月2026 17:32:14.727] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT]   ✔ 提交 鱼 5/5
+886:[1912月2026 17:33:11.825] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] raid stats: TestPlayer ended run fishing_hut with died (73s)
+887:[1912月2026 17:33:11.835] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] raid stats appended to D:\MC\.minecraft\versions\1.21.1-NeoForge_21.1.268\saves\d163-test\.\dungeonmanager\raid-log.jsonl (fishing_hut, boxes=0)
+889:[1912月2026 17:33:11.896] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] TestPlayer被僵尸杀死了
+899:[1912月2026 17:33:29.216] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [副本] 这一局没有撤离条件
+900:[1912月2026 17:33:29.218] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Server] D163_TEST_DONE
+
+=== keepup ===
+789:[1912月2026 17:31:52.912] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 4730ms or 94 ticks behind
+883:[1912月2026 17:32:16.059] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 8177ms or 163 ticks behind
+884:[1912月2026 17:33:00.302] [Server thread/WARN] [net.minecraft.server.MinecraftServer/]: Can't keep up! Is the server overloaded? Running 29270ms or 585 ticks behind
+
+=== DH in-raid activity (17:31:48-17:33:11) ===
+9314:[1912月2026 17:33:14.705] [DH-World Gen Thread[1]/DEBUG] [mixin/]: Mixing BlendingDataMixin from tectonic.mixins.json into net.minecraft.world.level.levelgen.blending.BlendingData
+9315:[1912月2026 17:33:14.706] [DH-World Gen Thread[1]/DEBUG] [mixin/]: tectonic.mixins.json:BlendingDataMixin from mod tectonic: Class version 65 required is higher than the class version supported 
+9316:[1912月2026 17:33:14.706] [DH-World Gen Thread[1]/DEBUG] [mixin/]: Renaming synthetic method lambda$checkTerralithSurfaceBlocks$0(Lnet/minecraft/world/level/block/state/BlockBehaviour$BlockState
+9317:[1912月2026 17:33:14.710] [DH-World Gen Thread[1]/DEBUG] [mixin/]: tectonic.mixins.json:BlendingDataMixin from mod tectonic->@Inject::checkTerralithSurfaceBlocks(Lnet/minecraft/world/level/chunk

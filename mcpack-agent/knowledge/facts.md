@@ -1174,3 +1174,31 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 真正受限的是**价格形态**：每条 `MerchantOffer` 只能收最多两种物品（`ItemCost` 各 ≤ 堆叠上限 64），挂不了余额数字、批量购买、条件解锁；条目多了就得滚。
 - 界面上每条只画物品图标 + 物品名（名字长的会被截，hover 出全名）。
   来源：`javap -p -c` `net.minecraft.client.gui.screens.inventory.MerchantScreen`（本机 2026-12-19）
+
+### 1.21.1 实体跨维度 `teleportTo` 的实体/字段去向（2026-12-19，javap 反查 neoforge-21.1.268-client.jar `Entity`/`LivingEntity`/`ServerLevel`）
+
+- `Entity.teleportTo(ServerLevel, x, y, z, Set<RelativeMovement>, yRot, xRot)`：目标 level == 自己 level → `moveTo + teleportPassengers + setYHeadRot`（同一实体）；跨维度 → `getType().create(pLevel)` 造**新实体** → `restoreFrom(this)` → `moveTo` → 旧实体 `setRemoved(CHANGED_DIMENSION)` → `pLevel.addDuringTeleport(新实体)`（再走 `addPlayer`/`addEntity`）。
+- `Entity.saveWithoutId` 写 `UUID`（`putUUID`），`Entity.load` 读回 `UUID`（`hasUUID` → `this.uuid`）→ 跨维度 `restoreFrom` 出的新实体 **UUID 不变**；`NeoForgeData`（守护协议的 owner）、`PlayerCreated`、`HurtByTimestamp`（→ `lastHurtByMobTimestamp`）也往返；`remainingPersistentAngerTime` 在 LivingEntity 的持久愤怒数据里同样往返。
+- **`tickCount` 不落盘**（`saveWithoutId` 无它，只有 ServerLevel 的 tick 里 `tickCount++`）→ 读档 / `restoreFrom` 后 `tickCount` 从 0 起；而 `lastHurtByMobTimestamp` 会带回来。`lastHurtMobTimestamp` 不落盘（回来是 0）。
+- 更正 D-162 里「新实体 UUID 会变（saveWithoutId 不带 UUID）」：实测字节码是 UUID 保留。
+
+### IronGolem 持久愤怒计时（2026-12-19，javap 反查 `IronGolem`/`NeutralMob`）
+
+- `IronGolem.PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39)`（20–39 秒）。
+- `NeutralMob.updatePersistentAnger(level, flag)`：目标换了（≠ persistentAngerTarget）→ `startPersistentAngerTimer()`（重置成 20–39 s 随机）；`remaining > 0` 时只有「目标 != null 且 目标类型 == PLAYER 且 flag=true」不递减，其余情况每 tick -1；目标没了且 persistentAngerTarget 解析出来是 `Mob` → 直接 `stopBeingAngry()` 清零。
+- 即：对**玩家**结仇的计时不会自己走完（玩家必须死/失去目标），对怪结仇的正常倒计时；绑了守护协议的铁傀儡（`isPlayerCreated()==true`）`canAttackType(PLAYER)==false`，不会以玩家为目标。来源：上述类字节码（本机 2026-12-19）
+- 附：`offerFlower(true)` 把 `offerFlowerTick=400` 并 `broadcastEntityEvent(11)`（客户端 `handleEntityEvent(11)` 同样置 400；byte 34 置 0），`aiStep` 每 tick 递减；客户端 `IronGolemFlowerLayer.render` 只看 `getOfferFlowerTick()!=0` 就画手持虞美人（原版模型/贴图，纯服务端状态即可见）。来源：`javap -c -p` `IronGolem` / `IronGolemFlowerLayer`（2026-12-19）
+
+### 撤离条件物品 tag、DH 生成半径、Let's Do 移除（2026-12-19）
+
+- **1.21.1 原版物品标签 `#minecraft:fishes`** 内容（`data/minecraft/tags/item/fishes.json`，取自 `D:\MC\.minecraft\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-extra.jar`）：`minecraft:cod`、`cooked_cod`、`salmon`、`cooked_salmon`、`pufferfish`、`tropical_fish`（6 种，生熟都含）。
+  来源：unzip 读 jar 内文件（本机 2026-12-19）。
+- **渔夫小屋 tag 条件实测**（2026-12-19，存档副本 `d163-test` + datapack `d163`，1 名玩家）：`dungeon status` 交 `salmon 3` + `tropical_fish 2` 后从 `✘ 提交 鱼 0/5` 变 `✔ 提交 鱼 5/5`（清掉玩家原背包为初始，未持鱼 0/5）；证据 `mcpack-dev/dungeon-manager/evidence/2026-12-19-d163-fishing-hut-tag.txt`。
+  来源：本机实测（2026-12-19）。
+- **Distant Horizons 3.4.1 的 `[server] maxGenerationRequestDistance` 单位是区块**：`AbstractDhServerLevel` 的 `lambda$registerNetworkHandlers$0` 里算 `DhSectionPos.getChebyshevSignedBlockDistance(sectionPos, playerPos) / 16`（int）再跟 `Config.Server.maxGenerationRequestDistance` 比，超了抛 `RequestOutOfRangeException("Distance too large: X > N")`；默认 4096 = 4096 区块。`chunkGeneratorMode = "FEATURES"`（默认）让 DH 世界生成线程自己算地形（挂 Tectonic 的 mixin），`PRE_EXISTING_ONLY` = 只用真实已生成区块建 LOD。
+  来源：javap `com/seibel/distanthorizons/core/level/AbstractDhServerLevel` / `core/multiplayer/server/FullDataSourceRequestHandler`（本机 2026-12-19）。
+- **上一局副本卡顿的日志证据（2026-12-19 用户局，15:18–16:38）**：`logs/2026-12-19-2.log.gz` 里 `Can't keep up!` 共 18 次，两次进副本后的第一小时内差不多每 30–60 秒一次 `Running 2054–2864ms or ~40–57 ticks behind`（max 6476ms/129 ticks @16:10:40 撤离时）；`logs/debug-2.log.gz` 里 `DH-World Gen Thread[1..4]` 共 17 行、`15:58:20` 起加载 Tectonic `BlendingDataMixin` 并在副本维度里生成。副本创建时 DH 对每个 `dungeonmanager:raid_N` 都起 `DhClientServerLevel` + `WorldGenerationQueue`（`Started DhClientServerLevel ...@dungeonmanager:raid_N`）。
+  来源：读 `D:\MC\.minecraft\versions\1.21.1-NeoForge_21.1.268\logs\`（2026-12-19）。
+- **实例配置现状（2026-12-19 改后）**：`config/DistantHorizons.toml`：`realTimeUpdateDistanceRadiusInChunks = 32`、`maxSyncOnLoadRequestDistance = 32`、`maxGenerationRequestDistance = 32`、`chunkGeneratorMode = "PRE_EXISTING_ONLY"`、`ignoredDimensionCsv = "minecraft:overworld"`；备份 `DistantHorizons.toml.bak-before-d163-raidgen`。
+- **Let's Do 系列已从实例移除（2026-12-19）**：`mods/` 移走 5 个 jar（`letsdo-meadow 1.4.12` 2,300,513B / `letsdo-farm_and_charm 1.1.31` 2,881,634B / `letsdo-lilis_pottery 1.0.3` 893,592B / `letsdo-herbalbrews 1.1.4` 760,078B / `letsdo-foundation 1.1.0` 784,047B）+ 6 个配置（`farm_and_charm-common/-startup`、`foundation-common`、`herbalbrews-common`、`meadow-common/-startup`），存 `mcpack-dev/letsdo-staging/{mods,config}/`；`mods/` 生效 jar 数 57 → 52。`handcrafted` / `arts_and_crafts` / `resourcefullib` / `jinxedlib` 保留。起主菜单 0 ERROR。
+  来源：本机文件操作 + `launch-instance.py` 启动日志（2026-12-19）。

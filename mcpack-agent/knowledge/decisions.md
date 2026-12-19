@@ -1500,6 +1500,92 @@ v1 范围：结构 NBT + 池条 + 2 新物品 + RESCUE + 首通发钥匙 + Sande
 验证：`build.sh` exit=0（54 条既有警告）；`dungeon-manager-1.0.0.jar` 760,284 B md5 `8e7ecc5a83afdf453af7558cb6acfdbf` 已部署（覆盖 `de107a87`，旧 jar 备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d162`），jar 内新模型/新 lang/新物品类在、无 0 字节 class；启动到主菜单 0 新 ERROR、日志里没有 `villager_guardian_protocol_bound` 的模型加载报错。
 实测（存档副本 `guardian-test`，测完已删；`MC_GAME_EXTRA=--quickPlaySingleplayer guardian-test` + datapack `gtest` 按 tick 调度）：tick 20 `summon iron_golem {PlayerCreated:1b}` + `data modify entity @e[tag=gt,limit=1] NeoForgeData."dungeonmanager:guardian_owner" set from entity @p UUID`（tick 30 打出 `GT_OWNER_OK`）→ tick 40 末地 forceload → tick 60 `fill` 7×7 石台 + `tp @a` 到 `the_end (0.5,101,0.5)` → 日志 `guardian follow: golem 4fc4b2f8-… followed TestPlayer from minecraft:overworld to minecraft:the_end` → tick 200 `execute as @a at @s if entity @e[tag=gt,distance=..30]` 打出 `GT_GOLEM_NEAR_PLAYER`。
 坑（测法）：`execute in <dim> if entity @e[tag=gt]` 在服务端控制台来源下不可靠（End / Nether / Overworld 三个都报 has），校验得用 `execute as @a at @s if entity @e[tag=gt,distance=..N]` 拿玩家当锚；`data modify … NeoForgeData` 用 `set from entity @p UUID` 能直接写绑定（int array 对得上 `hasUUID`）。
-代价/待验：① 没在游戏里亲眼看右键立约后手里换「已立约」版的画面、bound 模型在 GUI 的观感、脱战 60 tick 余量的手感；② `onOwnerChangedDimension` 那条事件路径实测没触发（见上），跨维度靠 tick 轮询（0.5 秒内）；③ 跨维度传送是「旧实体移除 + 新实体 restoreFrom」，新实体 UUID 会变（`saveWithoutId` 不带 UUID），`TRACKED` 下一轮按新实体重记、绑定 NBT 照旧——别的地方要是按铁傀儡 UUID 记账会断；④ 「脱战」里 `getRemainingPersistentAngerTime()>0` 是 NeutralMob 的怒气计时，玩家打自己铁傀儡会触发（20–40 秒不跟传）；⑤ 契约消耗逻辑对创造模式也生效（测试要用创造就得多拿几张）。
+代价/待验：① 没在游戏里亲眼看右键立约后手里换「已立约」版的画面、bound 模型在 GUI 的观感、脱战 60 tick 余量的手感；② `onOwnerChangedDimension` 那条事件路径实测没触发（见上），跨维度靠 tick 轮询（0.5 秒内）；③ 跨维度传送是「旧实体移除 + 新实体 restoreFrom」（**2026-12-19 更正：新实体 UUID 不变**——`Entity.saveWithoutId` 写 `UUID`、`load` 读回，javap 核过；原记「UUID 会变（saveWithoutId 不带 UUID）」有误，`TRACKED`/别处按 UUID 记账不会断；但 `tickCount` 不落盘会清零，`lastHurtByMobTimestamp` 会带回 → `inCombat` 误判，见 open-questions「守护协议复查」）；绑定 NBT 照旧；④ 「脱战」里 `getRemainingPersistentAngerTime()>0` 是 NeutralMob 的怒气计时，玩家打自己铁傀儡会触发（20–40 秒不跟传）；⑤ 契约消耗逻辑对创造模式也生效（测试要用创造就得多拿几张）。
 
+
+### D-163 渔夫小屋撤离条件改成「提交鱼 ×5（任意种类）」：撤离条件支持物品 tag（`#minecraft:fishes`）
+状态：`active`（2026-12-19 已实现、jar 已部署；存档副本实测混合鱼计数通过：0/5 → 5/5）
+理由：用户 2026-12-19 定「渔夫小屋撤离条件修改为五条鱼类，不局限于具体种类」。原条件是 `SUBMIT minecraft:cod ×5`（只认生鳕鱼），渔夫小屋箱里其它鱼不算。`#minecraft:fishes` 标签（1.21.1 原版，`data/minecraft/tags/item/fishes.json` 实测）含 cod / cooked_cod / salmon / cooked_salmon / pufferfish / tropical_fish 六种——生熟都算，最贴合「鱼类」口径。
+落地：
+- `RaidRequirement`（dungeon-manager）：`target` 以 `#` 开头 = 物品 tag；新增 `isTag()/targetId()/itemTag()/matches(ItemStack)/matchesItemId(String)`，`fullTarget()` 保留 `#`（`#fishes` 也补 `minecraft:`），`describe()` 日志写 `tag minecraft:fishes`，`targetName()` 走 lang `gui.dungeonmanager.tag.<ns>.<path>`（新增 `gui.dungeonmanager.tag.minecraft.fishes`：zh 鱼 / en Fish）。
+- `RaidObjectives`：`rawProgress` 的计数 `countItem(player, req)` 和 `consume` 的提交扣除都改成 `req.matches(stack)`（tag 用 `stack.is(tag)`），非 tag 条件的匹配逻辑不变。
+- `RaidStats.recordProgress`：tag 条件的 `have` 按 `outItems` 里属于该 tag 的件数合计。
+- `pool.json` `fishing_hut`：`target` `minecraft:cod` → `#minecraft:fishes`，`count` 5 不变（6000 tick / 固定夜 18000 / 难度 2 不动）。
+验证：`dungeon-manager-1.0.0.jar` 761,185 B md5 `c6b2fae934541e3b6c8cabf2eeec64f5` 已部署（构建 source 与上一版差异 = 本次三个类 + pool.json + 两个 lang）；存档副本 `d163-test` quickplay + datapack `d163` 实测：`/dungeon status` → `✘ 提交 鱼 0/5` → `give @a salmon 3` + `give @a tropical_fish 2` → `✔ 提交 鱼 5/5`（两种鱼混着、不是鳕鱼）；证据 `dungeon-manager/evidence/2026-12-19-d163-fishing-hut-tag.txt`。**未实测**：真从撤离舱读条扣掉 5 条混搭鱼（`consume` 与计数同一 `matches`，已走查）、终端/Chat 报幕里的「提交 鱼 × 5」文字画面。
+代价/待办：① 数据包把 target 写成 `#` 开头就按 tag 匹配，写错 tag = 永远 0；② `RaidStats` 的 `submitted` 这条记的是 `#minecraft:fishes` 而不是具体物品 id（离线按价折算收益时得特判）；③ 标签含熟鱼，玩家若把钓来的鱼烤熟一样算。
+
+### D-164 副本卡顿：掐掉 Distant Horizons 的远景世界生成（`PRE_EXISTING_ONLY` + 半径 4096→32 区块）
+状态：`active`（2026-12-19 已改实例 `config/DistantHorizons.toml`，起主菜单加载通过；**未重启后进副本复测**）
+理由：用户 2026-12-19 提「解决在副本中会卡顿的问题」。查上一局日志（`logs/2026-12-19-2.log.gz` + `debug-2.log.gz`，15:18–16:38）：整局 `Can't keep up!` 18 次，进每个新副本后 30–60 秒就报一次 `Running 2054–2864ms or ~40–57 ticks behind`（进本那一刻最大 5.8s）；同时每次开新副本维度 DH 都起 `DhClientServerLevel` + `WorldGenerationQueue`，`DH-World Gen Thread[1..4]` 挂着 Tectonic 的 mixin 不断在副本维度生成 LOD（debug 17 行，`15:58:20` 起）。根因：DH `chunkGeneratorMode = "FEATURES"`（自己按噪声算地形）+ `[server] maxGenerationRequestDistance = 4096`——**单位是区块**（javap 反查 `AbstractDhServerLevel`：`DhSectionPos.getChebyshevSignedBlockDistance(...)/16` 后跟 `Config.Server.maxGenerationRequestDistance` 比）→ 每个新副本都是全新维度、没有旧 LOD 缓存，等于每进一次本都要在 4096 区块半径里把 Tectonic 地形重算一遍。`ignoredDimensionCsv` 只管渲染，且只认精确维度 id（`dungeonmanager:raid_N` 动态 id 列不进去）。
+改法（`config/DistantHorizons.toml`，备份 `DistantHorizons.toml.bak-before-d163-raidgen`）：① `[common.worldGenerator] chunkGeneratorMode` `"FEATURES"` → **`"PRE_EXISTING_ONLY"`**（只用真实已生成区块建 LOD，不再自己跑噪声世界生成、不再让 Tectonic 地形在 DH 世界生成线程里重算）；② `[server] maxGenerationRequestDistance` 4096 → **32**、`maxSyncOnLoadRequestDistance` 4096 → **32**、`realTimeUpdateDistanceRadiusInChunks` 256 → **32**（32 区块 = 512 格，覆盖最大副本边界半径 160 格）；`ignoredDimensionCsv = "minecraft:overworld"` 不动。
+验证：起主菜单 108.7s、0 ERROR、`raid pool (46 entries)`、DH `Config initialised` + ignore overworld 正常；`config` 四值核过；前一天实测（D-163 的 `d163-test`）在 32 区块 cap 下 raid 期间 `DH-World Gen Thread` 0 行（同配置再切 PRE_EXISTING_ONLY）。**未做**：改完 PRE_EXISTING_ONLY 后进副本看画面/再看 `Can't keep up` 次数。
+代价：DH 在副本里只有「走过/已生成区块」的远景（不是全图 FEATURES 远景）；想要更远先把 `chunkGeneratorMode` 改回 `FEATURES`（32 区块 cap 仍生效）或调大 32。主世界空岛照旧不渲染 DH。副产物：每个副本维度 `data/DistantHorizons.sqlite`（此前 4–24MB/局写盘）应明显变小。
+
+### D-165 删除 Let's Do 系列模组（实例撤 5 个 jar + 6 个配置）
+状态：`active`（2026-12-19 已从实例移除；staging 在 `mcpack-dev/letsdo-staging/`）
+理由：用户 2026-12-19 定「删除let us do系列模组」。
+落地：从 `D:\MC\.minecraft\versions\1.21.1-NeoForge_21.1.268\mods\` 移走 `letsdo-meadow-neoforge-1.4.12.jar`、`letsdo-farm_and_charm-neoforge-1.1.31.jar`、`letsdo-lilis_pottery-neoforge-1.0.3.jar`、`letsdo-herbalbrews-neoforge-1.1.4.jar`、`letsdo-foundation-neoforge-1.1.0.jar`（Foundation 是 Let's Do 系前置；Architectury 13.0.12 保留，Epic Knights 还要用）；同时移走 `config/` 的 `farm_and_charm-common.toml` / `farm_and_charm-startup.toml` / `foundation-common.toml` / `herbalbrews-common.toml` / `meadow-common.toml` / `meadow-startup.toml`。实例 `mods/` 57 → 52 个 jar。
+保留：`handcrafted`、`arts_and_crafts`、`resourcefullib`、`jinxedlib`（不属 Let's Do 系）。
+验证：起主菜单 108.7s、0 ERROR、无 letsdo/meadow 系模组名出现在 mod 列表引用里。
+影响/待办：D-144 的「童话感方块 mod」里 Let's Do 三套（meadow 松木/家具、lilis_pottery 陶器、herbalbrews 茶具）现在不可用；`mcpack-dev/fairytale-staging/teahouse-smooth.nbt` 用到它们的方块需重做；目前池子里没有已部署结构或存档依赖这些方块（那几张茶屋 nbt 只在 staging、未进游戏/池子）。
+
+### D-166 守护协议：协议外观重做＋绑定傀儡换样（主人名字/捧花）＋立约给铁傀儡编码（协议不消耗）＋手持协议按编码配对收回
+状态：`active`（2026-12-19 已实现、jar 已部署、起主菜单 0 ERROR 加载过；**未进游戏实操**）
+
+理由：用户 2026-12-19 定「村民守护协议修改外观，绑定铁傀儡前后样貌不一样，绑定时对铁傀儡编码且协议不会消失。被绑定的铁傀儡显示主人是谁。玩家手持协议右键收回协议绑定的铁傀儡，当玩家背包有多个协议时自动配对协议和铁傀儡并收回」——取代当天早先那版「右键收离主人最近 / 摸到的那只」的临时收走逻辑。
+
+落地（`mcpack-dev/dungeon-manager`）：
+- **协议外观**：`models/item/villager_guardian_protocol.json` 从 `item/generated`＋原版 paper 贴图 换成 5 元素契约模型：石英纸面（`quartz_block_top`）＋顶部卷轴轴（`quartz_pillar`）＋金印章（`gold_block`）＋两行墨字（`gray_concrete`），四张贴图在 1.21.1 版本 jar 里核过；已立约版（红印＋三行字，D-162）不动 → 两版一眼分得开。离屏预览 `scratch/protocol_preview.png`（Pillow 渲，金印像素 464 在右下）。display 抄 bound 版。
+- **编码**：`GuardianProtocol.CODE_KEY = "dungeonmanager:guardian_code"`。立约时 `newCode(player)` 出 6 位号（100000–999999；避开玩家背包里已有已立约协议的号 + 他名下加载中绑定傀儡的号，最多试 64 次）→ 写进铁傀儡持久 NBT（`putInt`）＋写进协议物品 `CustomData.update(DataComponents.CUSTOM_DATA, boundStack, tag -> tag.putInt(...))`。**协议不消失**：未立约协议 `shrink(1)` 换出 1 张带同号的「已立约」版（背包满丢脚下），不是消耗掉。
+- **绑定后样貌**（`applyBoundLook`：绑定瞬间 + 之后每 10 tick 维持，主人在线就打）：`setCustomName("entity.dungeonmanager.guardian_golem" = "%s 的守护傀儡")` + `setCustomNameVisible(true)`（头顶常显）；`offerFlower(true)` 且 `getOfferFlowerTick() < 300` 就续 → 常捧原版小红花（`IronGolemFlowerLayer` 只看 `getOfferFlowerTick() != 0`，纯服务端状态 + entity event 11，不用客户端代码/新贴图）。名字只在文本变了才写。
+- **收回**：`VillagerGuardianProtocolItem.use()`（手持协议右键地面/空气）→ `recallAllPaired(player)`：遍历背包每一张「已立约」协议，按它自己的编码 `GuardianProtocol.recallByCode(server, player, code)` 找同主人同号傀儡（先扫 `level.getAllEntities()`，找不到再用 `TRACKED` 强载区块取）→ `discard()` + `TRACKED.remove`，那张协议槽位换回未立约版；**背包里多张协议时每张各自配对自己的傀儡**，一只对一只，没配到的协议原样不动。收回 0 只：已立约协议 → 动作栏「没有找到已立约的铁傀儡」，未立约协议 → `PASS`（两边用 `hasBoundProtocol` 判，客户端也一致）。对着自己已绑定的铁傀儡右键 → `recallGolem` 收它＋背包里同号协议换回未立约；别人的傀儡 →「这只铁傀儡的主人是别人」；已立约协议摸没立约的傀儡 →「这张协议已经立过约了」。
+- **tooltip**：已立约协议第二行金边「契约编号 %s」（`item.dungeonmanager.villager_guardian_protocol_bound.code`）；未立约/已立约 tooltip 改了措辞（编号不消耗 / 右键收回）。lang zh/en 新增 2 键 + 改 4 条。
+- 删掉旧的 `GuardianProtocol.recall(server, owner, preferred)` + `containsGolem`，换成 `recallByCode / recallGolem / discard / findOwnedByCode / newCode / codeOf(golem) / codeOf(stack) / writeCode`。
+
+验证：`build.sh` exit=0（54 条既有警告）；`dungeon-manager-1.0.0.jar` 765,218 B md5 `f684fd73f6ec2869180aeb69e1fce0b4` 已拷入实例 `mods/`（覆盖 17:48 那版 `3f843252`，备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d166`；这一版源码含 D-163 渔夫小屋 tag 改动，等于把 D-163 的 jar 一起带上了）；jar 内两版模型 / 新 lang 键 / `GuardianProtocol.class` 含 `dungeonmanager:guardian_code` 读写 + `guardian recall` 日志 / `VillagerGuardianProtocolItem.class` 都核过；`launch-instance.py` 拉起实例到主菜单（19:28→19:29，65 s）`/ERROR` 0 条、无 `villager_guardian` 模型告警、`loaded bundled raid pool (46 entries)`，随后杀进程。
+
+代价/待验：① 没进游戏真操作（未实测：右键立约换已立约 + 编号行、傀儡名字/花、手持右键收走、两张协议各对各傀儡）——**重启游戏后要测**；② 收回是 `discard()` 不带掉落，协议恢复未立约（「收进协议再放出来」要另存血量 NBT，用户没提，没做）；③ 6 位随机编号只避开自己背包 + 自己加载中傀儡，箱子里的协议撞号概率 ~1e-6；④ open-questions「守护协议复查」那三条旧 bug（inCombat tickCount 误判 / evacuate 只扫 ticking / 关服 purge 不 evacuate）这次没动；⑤ `use()` 对着可交互方块（箱子/门）不触发（原版 useOn 先吃），要对着空气/地面或傀儡。
+
+### D-167 资本的镰刀（`capital_scythe`）接入：连片收羊毛/成熟作物、耐久 1000，价值 2500 / 商店 2750
+状态：`active`（2026-12-19 已接入、jar 已部署、起主菜单 0 ERROR 加载过；**未进游戏真右键**）
+
+理由：用户 2026-12-19 给压缩包 `capital-scythe-2026-12-19(1).zip`（另一会话做好的单独代码剥离：`CapitalScytheItem.java` + 模型 + patch + README）并定「将镰刀加入游戏并列入商店，注意价格的计算」。
+
+落地（照包接，注释里包原写的 D-163 撞号 → 改 D-167）：
+- 拷 `item/CapitalScytheItem.java`、`models/item/capital_scythe.json`（6 元素：深色木柄 + 金柄尾/金箍 + 三片铁刃，全借原版贴图 `dark_oak_planks/iron_block/gold_block`）；`DungeonManager.CAPITAL_SCYTHE = ITEMS.registerItem("capital_scythe", CapitalScytheItem::new, new Item.Properties().durability(1000))` + 进口 + 创造「工具与实用物品」页签 `event.accept(CAPITAL_SCYTHE)`；lang zh/en 加 `item.dungeonmanager.capital_scythe(.tooltip)`。
+- 行为（包自带）：右键羊毛（`#minecraft:wool`）或成熟作物 → 六向 BFS 连片（不设块数上限/半径），逐块 `ServerPlayerGameMode.destroyBlock` 正常掉落/音效/过其它 mod 破坏拦截，每块 `hurtAndBreak(1)`（耐久 1000）；潜行不触发；未成熟/非目标方块 `PASS`。
+- **价格（按 D-145 口径算）**：`prices.json` 加 `"dungeonmanager:capital_scythe": 2500`（价值；之前包里漏了这条 → 回收价会算 0、也进不了价目表）；商店买价 = **ceil(价值 × 1.1) = 2500×1.1 = 2750**（与现有 49 条货对照全表的 `ceil(val*1.1)` 规则一致：如 2600→2861、2000→2200），`shop.json` 在 `villager_guardian_protocol` 后面加 `{item: dungeonmanager:capital_scythe, price: 2750}`（无 unlock，永远可见）；玩家回收 = ceil(价值 × 0.9 × 剩余耐久比例) = 满耐久 2250、按耐久折（下限 5%）。
+
+验证：`dungeon-manager` 与 `economy` 两个 `build.sh` 都 exit=0（54 / 6 警告）；`dungeon-manager-1.0.0.jar`（与守护协议改一起编的，md5 见 D-168）、`mcpack_economy-1.0.0.jar` 61,641 B md5 `3f2375ed33b9b1119eae9018366d70ce` 已拷入实例 `mods/`（备份 `scratch/*.bak-before-d167`）；起主菜单日志 `prices loaded bundled: 1443 entries`（1442+1）、`shop catalog loaded bundled: 37 entries`（可见货 36+1）、0 ERROR、无 `capital_scythe` 模型告警。
+
+代价/待验：① 没在游戏里真右键过（进创造拿一把点麦田 / 羊毛堆）；② `#minecraft:wool` 标签在离线没绑，要在游戏里验；③ 回收价按耐久折——刚买未用的镰刀回收 2250（亏 500），打过的更少；④ 无配方（只能商店买 / 创造拿）。
+
+### D-168 守护协议：收走改成「收进协议 / 再右键放出」（存血量与上限）＋修复查 3 个 bug＋重构
+状态：`active`（2026-12-19 已实现、jar 已部署、起主菜单 0 ERROR 加载过；**未进游戏实操**）
+
+理由：用户 2026-12-19 定「① 把 open-questions 里那三个 bug 也修了；② 收走是指存储在协议中，需要的时候对空气或地面右键再放出；③ 完成后检查村民守护协议相关代码，保证代码简单有效不会堆成屎山」。
+
+落地（`mcpack-dev/dungeon-manager`，在 D-166 的编码配对基础上改）：
+- **收进协议**（`GuardianProtocol.recallToProtocol`）：按物品 CUSTOM_DATA 里的编码找同主人同号傀儡 → 把 `health`（float）与 `MAX_HEALTH` 基数（double）写进协议 CUSTOM_DATA（key `dungeonmanager:guardian_stored_health` / `..._stored_max`，有 health 键 = 「存着」状态）→ `discard()` 移出世界（不带掉落）+ `TRACKED.remove` + 日志 `guardian recall: ... stored by`。
+- **放出**（`releaseProtocol`）：`EntityType.IRON_GOLEM.create(level)` 在主人周围 3 格（先跳过主人那格，找不到才允许叠主人格）落点生成 → `setPlayerCreated(true)` + owner + code + `MAX_HEALTH` 基数按存的恢复 + `setHealth` 按存的（clamp 到上限、下限 1）+ `setPersistenceRequired` + `addFreshEntity` + `applyBoundLook`（名字/花）+ `TRACKED` 记账 → 协议清掉存储 key（编码保留）→ 日志 `guardian release: ... ({}/{} hp)`。周围放不下返回 false，协议保持存储态并提示「这里放不下铁傀儡」。
+- **物品交互**（`VillagerGuardianProtocolItem`）：`use()`（手持协议右键地面/空气）—— 背包里**有**存储态协议 → 全部放出；**没有** → 把世界里配对的傀儡逐张收进各自协议（按编码，多张协议各对各的）；两种都没找到：已立约协议 →「没有找到已立约的铁傀儡」，未立约且背包无已立约协议 → `PASS`。对着自己的傀儡右键 → 收它，存进背包里同号那张协议。tooltip 按 `isStored` 切「收在协议里（右键放出）」那行，第二行金边编号不变。lang 加 `..._bound.stored` / `guardian_released` / `guardian_release_blocked`，改 `guardian_recalled` / `guardian_recall_none` / 两条 tooltip。
+- **修 bug**（open-questions「守护协议复查」①-④，这条已从 open-questions 删）：① `inCombat` 换成 `recentHit(now, ts)`：`ts > 0 && now >= ts && now - ts < 60`（tickCount 不落盘、`HurtByTimestamp` 会带回来 → 旧戳 `ts > now` 不算「刚挨打」；`ts == 0` 也不算）→ 进本/读档后不再误判一直「在打架」；② `evacuate` 在扫 ticking 实体之后，再按 `TRACKED` 里属于这个维度的记录 `loadTracked`（强载区块 + `getEntity(uuid)` + 同号验证）捞卸载了的；③ `ServerEvents.purgePersistedRaidLevels` 在拆维度前补 `GuardianProtocol.evacuate(server, key)`（关服/退世界时绑定的傀儡不再随副本没）；④ `findSpotNear(..., skipOrigin)` 跳过 origin 那一格（不再跟主人叠住）。
+- **重构**（清理 D-166 的一坨）：`findSpotNear` 抽出来给 `teleportNear` 和 `releaseProtocol` 共用；`loadTracked` 给 `onOwnerChangedDimension` / `findOwnedByCode` / `evacuate` 三处共用；`protocolTag(stack)` 统一读 CUSTOM_DATA（`codeOf(stack)` / `isStored(stack)` 都走它）；删 `recallByCode / recallGolem / discard` 旧方法、`handleGolem` 里 tick 外层已过滤的死分支；item 里 `boundProtocols(player)` 一个入口给 `use / recallGolem` 共用。
+
+验证：`build.sh` exit=0（54 警告 0 错）；`dungeon-manager-1.0.0.jar` 770,856 B md5 `28b89711bf91c97686a917380f2cbe51` 已部署（备份 `scratch/dungeon-manager-1.0.0.jar.bak-before-d167`）；jar 内 `GuardianProtocol.class` 含 `guardian release` / `stored by` 日志串、lang 167 键、两版协议模型 + `capital_scythe` 模型在；起主菜单两次（19:55、19:58，各 ~70 s）`/ERROR` 0、`raid pool (46 entries)`、无守护协议/镰刀模型告警，每次测完杀进程。
+
+代价/待验：① 没进游戏真操作：右键收进协议（血/上限是否还原、再右键放出、多张协议各对各、放不下提示）；② 放出的傀儡是新建实体、新 UUID（编码/主人/血量/上限/名字/花都在，`TRACKED` 重记）；③ 傀儡在副本里被留下且 `TRACKED` 过期（2 分钟没见）的釜底：`evacuate` 仍找不到（TRACKED 会被 prune）；④ 关服疏散依赖 `ServerStoppingEvent` 在 `stopServer()` 存档之前发（字节码核过顺序：`handleServerStopping` → 再 `stopServer` 存盘）；⑤ 存储态的协议丢掉 = 傀儡没了（设计如此）。
+
+### D-169 商店加弓 / 弩 / 箭；守护协议剩余尾巴用户拍板「无所谓」（不再修）
+状态：`active`（2026-12-19 已改 economy jar 并部署、起主菜单 0 ERROR 加载过；未进游戏看货单画面）
+
+理由：用户 2026-12-19 定「修不了算了，傀儡没收走跟副本一起消失也无所谓，保证协议功能正常使用就行。另外在商店增加弓、弩和箭，记得定价」。→ D-168 代价③（`TRACKED` 过期后被落在副本里的傀儡 evacuation 捞不到）**接受不修**，守护协议代码不再动；只补商店三条货。
+
+落地（`mcpack-dev/economy`，只改 `shop.json` 三条，价目表现成就有不用动）：
+- `prices.json` 原值：`minecraft:bow` 42、`minecraft:crossbow` 142、`minecraft:arrow` 6 → 按 D-145 口径 商店买价 = **ceil(价值 × 1.1)**：**弓 47**（46.2→47）、**弩 157**（156.2→157）、**箭 7**（6.6→7）。回收照旧 ceil(价值 × 0.9)：弓 ~38 / 弩 ~128 / 箭 ~6（弓弩按剩余耐久折）。
+- `shop.json` 插在铁系之后（`iron_boots` 与 `lantern` 之间），无 unlock 直接可见；货单 50 → 53 条（可见 37 → 40）。
+
+验证：economy `build.sh` exit=0；`mcpack_economy-1.0.0.jar` 61,663 B md5 `31d51f72990e00f8542412bf56415098` 已拷入实例 `mods/`（备份 `scratch/mcpack_economy-1.0.0.jar.bak-before-d169`）；jar 内 `shop.json` goods 53 条、三条新货在；起主菜单 `prices loaded bundled: 1443 entries`、`shop catalog loaded bundled: 40 entries`、`/ERROR` 0，测完杀进程。dungeon-manager jar 没动（仍 `28b89711`）。
+
+代价/待验：① 没进游戏看货单里三条新货的名字/价格/购买画面；② 箭一次只能买 1 支（购买页数量条 1 起）——要成组买得按数量条凑；③ 弓弩回收按耐久折（新弓回收 38、用过的更少）。
 

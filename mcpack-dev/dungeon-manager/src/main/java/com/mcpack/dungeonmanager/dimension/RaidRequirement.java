@@ -1,10 +1,13 @@
 package com.mcpack.dungeonmanager.dimension;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 /**
  * 撤离条件（D-036）。三类，见 knowledge/raid-pool-tuning.md：
  *
@@ -47,14 +50,65 @@ public record RaidRequirement(Kind kind, String target, int count) {
         return new RaidRequirement(Kind.CARRY, itemId, count);
     }
 
-    /** 物品 id 补上命名空间（写 {@code gunpowder} 也能用）。 */
+    /**
+     * 物品 id 补上命名空间（写 {@code gunpowder} 也能用）。
+     * {@code #} 开头 = 物品 tag（如 {@code #minecraft:fishes}），匹配这一类里的任意物品
+     * （D-163：渔夫小屋「五条鱼，不限种类」）。
+     */
     public String fullTarget() {
+        if (target.startsWith("#")) {
+            String body = target.substring(1);
+            return "#" + (body.contains(":") ? body : "minecraft:" + body);
+        }
         return target.contains(":") ? target : "minecraft:" + target;
+    }
+
+    /** 这一条按物品 tag 匹配（{@code #minecraft:fishes}）而不是单个物品 id。 */
+    public boolean isTag() {
+        return target.startsWith("#");
+    }
+
+    /** 去掉 {@code #} 之后的资源位置。 */
+    public ResourceLocation targetId() {
+        String t = fullTarget();
+        return ResourceLocation.parse(t.startsWith("#") ? t.substring(1) : t);
+    }
+
+    /** 物品 tag 的 key（只有 {@link #isTag()} 时用）。 */
+    public TagKey<Item> itemTag() {
+        return TagKey.create(Registries.ITEM, targetId());
+    }
+
+    /** 这一格物品算不算满足这条要求（tag 用 {@code stack.is(tag)}，否则按物品 id）。 */
+    public boolean matches(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (isTag()) {
+            return stack.is(itemTag());
+        }
+        Item item = BuiltInRegistries.ITEM.get(targetId());
+        return item != null && stack.is(item);
+    }
+
+    /** 按物品 id 字符串判断（RaidStats 的 outItems 是 id → 件数，统计 tag 条件时用）。 */
+    public boolean matchesItemId(String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) {
+            return false;
+        }
+        if (isTag()) {
+            Item item = BuiltInRegistries.ITEM.get(rl);
+            return item != null && new ItemStack(item).is(itemTag());
+        }
+        return fullTarget().equals(id);
     }
 
     /** 条件的短描述，给日志用（英文 id，别拿去做 UI）。 */
     public String describe() {
-        String name = fullTarget().substring(fullTarget().indexOf(':') + 1).replace('_', ' ');
+        String name = isTag()
+                ? "tag " + targetId()
+                : fullTarget().substring(fullTarget().indexOf(':') + 1).replace('_', ' ');
         return switch (kind) {
             case KILL -> "击杀 " + name + " × " + count;
             case SUBMIT -> "提交 " + name + " × " + count;
@@ -67,6 +121,12 @@ public record RaidRequirement(Kind kind, String target, int count) {
     public Component targetName() {
         if (kind == Kind.RAID_ENDED) {
             return Component.literal("袭击");
+        }
+        if (isTag()) {
+            ResourceLocation tagId = targetId();
+            return Component.translatableWithFallback(
+                    "gui.dungeonmanager.tag." + tagId.getNamespace() + "." + tagId.getPath(),
+                    "#" + tagId);
         }
         ResourceLocation id = ResourceLocation.parse(fullTarget());
         if (kind == Kind.KILL) {

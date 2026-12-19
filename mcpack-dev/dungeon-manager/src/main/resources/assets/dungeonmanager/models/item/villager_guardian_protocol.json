@@ -1,6 +1,114 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
   "textures": {
-    "layer0": "minecraft:item/paper"
+    "particle": "minecraft:block/quartz_block_top",
+    "paper": "minecraft:block/quartz_block_top",
+    "rod": "minecraft:block/quartz_pillar",
+    "seal": "minecraft:block/gold_block",
+    "ink": "minecraft:block/gray_concrete"
+  },
+  "elements": [
+    {
+      "name": "sheet",
+      "from": [3, 2, 7.6],
+      "to": [13, 13.2, 7.9],
+      "faces": {
+        "north": { "texture": "#paper" },
+        "south": { "texture": "#paper" },
+        "east": { "texture": "#paper" },
+        "west": { "texture": "#paper" },
+        "up": { "texture": "#paper" },
+        "down": { "texture": "#paper" }
+      }
+    },
+    {
+      "name": "scroll_top",
+      "from": [2.6, 13.0, 7.45],
+      "to": [13.4, 14.3, 8.05],
+      "faces": {
+        "north": { "texture": "#rod" },
+        "south": { "texture": "#rod" },
+        "east": { "texture": "#rod" },
+        "west": { "texture": "#rod" },
+        "up": { "texture": "#rod" },
+        "down": { "texture": "#rod" }
+      }
+    },
+    {
+      "name": "seal",
+      "from": [10.2, 3.0, 7.3],
+      "to": [12.8, 5.6, 8.2],
+      "faces": {
+        "north": { "texture": "#seal" },
+        "south": { "texture": "#seal" },
+        "east": { "texture": "#seal" },
+        "west": { "texture": "#seal" },
+        "up": { "texture": "#seal" },
+        "down": { "texture": "#seal" }
+      }
+    },
+    {
+      "name": "line1",
+      "from": [4.5, 10.2, 7.45],
+      "to": [10.0, 11.0, 8.05],
+      "faces": {
+        "north": { "texture": "#ink" },
+        "south": { "texture": "#ink" },
+        "east": { "texture": "#ink" },
+        "west": { "texture": "#ink" },
+        "up": { "texture": "#ink" },
+        "down": { "texture": "#ink" }
+      }
+    },
+    {
+      "name": "line2",
+      "from": [4.5, 8.4, 7.45],
+      "to": [8.2, 9.2, 8.05],
+      "faces": {
+        "north": { "texture": "#ink" },
+        "south": { "texture": "#ink" },
+        "east": { "texture": "#ink" },
+        "west": { "texture": "#ink" },
+        "up": { "texture": "#ink" },
+        "down": { "texture": "#ink" }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, -2.5, 0],
+      "scale": [0.72, 0.72, 0.72]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 0],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 1, 0],
+      "scale": [0.6, 0.6, 0.6]
+    },
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [75, 225, 0],
+      "translation": [0, 2.5, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [0, 1.5, 0],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [0, 1.5, 0],
+      "scale": [0.55, 0.55, 0.55]
+    }
   }
 }

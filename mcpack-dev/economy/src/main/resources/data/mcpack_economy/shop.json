@@ -77,6 +77,10 @@
    "price": 10000
   },
   {
+   "item": "dungeonmanager:capital_scythe",
+   "price": 2750
+  },
+  {
    "item": "minecraft:iron_ingot",
    "price": 77
   },
@@ -107,6 +111,18 @@
   {
    "item": "minecraft:iron_boots",
    "price": 308
+  },
+  {
+   "item": "minecraft:bow",
+   "price": 47
+  },
+  {
+   "item": "minecraft:crossbow",
+   "price": 157
+  },
+  {
+   "item": "minecraft:arrow",
+   "price": 7
   },
   {
    "item": "minecraft:lantern",

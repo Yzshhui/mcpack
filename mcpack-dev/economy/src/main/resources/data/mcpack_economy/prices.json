@@ -115,6 +115,7 @@
  "create:raw_zinc": 34,
  "create:zinc_ingot": 42,
  "create:zinc_ore": 46,
+ "dungeonmanager:capital_scythe": 2500,
  "dungeonmanager:insurance_case": 2000,
  "dungeonmanager:soul_lantern": 2600,
  "forge:ingots/copper": 28,

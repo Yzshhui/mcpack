@@ -214,6 +214,18 @@ public final class RaidStats {
             int have;
             if (req.kind() == RaidRequirement.Kind.KILL) {
                 have = kills.getOrDefault(req.fullTarget(), 0);
+            } else if (req.isTag()) {
+                // D-163：tag 条件（#minecraft:fishes）按 outItems 里属于这个 tag 的物品件数合计
+                int n = 0;
+                for (Map.Entry<String, Integer> e : pr.outItems.entrySet()) {
+                    if (req.matchesItemId(e.getKey())) {
+                        n += e.getValue();
+                    }
+                }
+                have = n;
+                if (req.kind() == RaidRequirement.Kind.SUBMIT) {
+                    have += run.submitted.getOrDefault(req.fullTarget(), 0);
+                }
             } else {
                 have = pr.outItems.getOrDefault(req.fullTarget(), 0);
                 if (req.kind() == RaidRequirement.Kind.SUBMIT) {

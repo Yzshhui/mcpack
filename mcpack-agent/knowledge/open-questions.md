@@ -73,3 +73,8 @@
 - [ ] **义体医生副本（用户 2026-12-18 提）**：「做解救义体医生副本，用废弃城市地图」。可走的点：Sandevistan 的医生 = 村民职业 `sandevistan:ripperdoc`（工作站点 POI `sandevistan:ripperdoc` 在 `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json`，诊所方块 `sandevistan:clinica_ripperdoc`；另有 `entity.minecraft.villager.ripperdoc` lang）→ 自定义 NBT 里放个带该 profession 的村民就是义体医生。未定：① 撤离条件只有提交/携带/击杀三类，「解救成功」没有对应类型（要加第四类 or 换成击杀守卫/带出医生）；② 「废弃城市」用现成结构 mod 还是自建 NBT（自建才能保证尺寸/布局塞得进 512 维度）；③ 医生交易怎么定价（mod 原设计吃绿宝石）。
 - [ ] **Sandevistan 机器人 raid 的主世界硬检**：`RobotRaid` 里有 `OVERWORLD` 字符串 + `sandevistan.raid.dimension`（"Only works in the Overworld."）→ 副本维度里使用警报信号只会提示不开打；要进副本得改 mod（MIT）或自写波次。
 - [ ] **economy 的商店购买页在单机里会把世界暂停（D-160 顺带发现，2026-12-19）**：`ShopBuyScreen extends Screen` 没覆写 `isPauseScreen()`，默认 true → 单机里开着购买页整合服被暂停（日志 `Saving and pausing game...`），时间/怪全停（在副本里开商店等于停表）。修法一行：`@Override public boolean isPauseScreen() { return false; }`。**没动**——economy jar 刚被别的会话改过（D-159 等），怕撞车；要改说一声。
+
+- [ ] **D-164 副本卡顿修复待复验（2026-12-19 改 DH 配置，未重启后进本）**：重启游戏开一局任意副本 → `logs/debug.log` 搜 `DH-World Gen Thread` 不应再出现 `dungeonmanager:raid_N` 的 `BlendingDataMixin`/地形生成行；`logs/latest.log` 的 `Can't keep up!` 应明显减少或消失（上一局 18 次 / 每次 2.0–2.9 s）。若仍有周期性 ~2 s 卡顿，说明还剩别的源头（候选：Tectonic 区块生成、G1 GC、服务端保存、`RaidPreparation` 同步 locate 的 1–4 s），得上 Spark 或 F3 帧时间再定。顺带看 `config/DistantHorizons.toml` 的 `PRE_EXISTING_ONLY` 后副本远景（只显示已生成区块的 LOD）。
+  来源：D-164 / facts「撤离条件物品 tag、DH 生成半径、Let's Do 移除」
+- [ ] **D-163 渔夫小屋 tag 条件真撤离扣鱼未实测**：进一局 fishing_hut，背包带任意 5 条鱼（例 3 鲑鱼 + 2 热带鱼）→ HUD/`/dungeon status` 变 `✔ 提交 鱼 5/5` → 在撤离舱起读条，读完确认 5 条鱼被扣掉、`raid-log.jsonl` 里 `submitted` 记的是 `#minecraft:fishes`。
+  来源：D-163

@@ -133,13 +133,16 @@ public final class RaidObjectives {
             Map<String, Integer> kills = KILLS_BY_DIM.get(player.level().dimension());
             return kills == null ? 0 : kills.getOrDefault(req.fullTarget(), 0);
         }
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(req.fullTarget()));
-        if (item == null) {
-            return 0;
+        // D-163：target 可以是物品 tag（#minecraft:fishes）——匹配这一类里的任意物品
+        if (!req.isTag()) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(req.fullTarget()));
+            if (item == null) {
+                return 0;
+            }
         }
         int n = 0;
         for (ServerPlayer p : team(player)) {
-            n += countItem(p, item);
+            n += countItem(p, req);
         }
         return n;
     }
@@ -206,10 +209,6 @@ public final class RaidObjectives {
             if (req.kind() != RaidRequirement.Kind.SUBMIT) {
                 continue;
             }
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(req.fullTarget()));
-            if (item == null) {
-                continue;
-            }
             int left = req.count();
             for (ServerPlayer p : pool) {
                 if (left <= 0) {
@@ -218,7 +217,7 @@ public final class RaidObjectives {
                 var inv = p.getInventory();
                 for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
                     ItemStack stack = inv.getItem(i);
-                    if (stack.isEmpty() || !stack.is(item)) {
+                    if (!req.matches(stack)) {
                         continue;
                     }
                     int take = Math.min(left, stack.getCount());
@@ -248,12 +247,12 @@ public final class RaidObjectives {
     public record Consumed(int total, List<Component> lines) {
     }
 
-    private static int countItem(ServerPlayer player, Item item) {
+    private static int countItem(ServerPlayer player, RaidRequirement req) {
         int n = 0;
         var inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty() && stack.is(item)) {
+            if (req.matches(stack)) {
                 n += stack.getCount();
             }
         }

@@ -525,7 +525,7 @@
     "requirements": [
       {
         "kind": "SUBMIT",
-        "target": "minecraft:cod",
+        "target": "#minecraft:fishes",
         "count": 5
       }
     ]
