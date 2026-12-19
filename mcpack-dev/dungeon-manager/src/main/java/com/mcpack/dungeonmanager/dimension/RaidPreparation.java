@@ -178,7 +178,8 @@ public final class RaidPreparation {
         long t0 = System.nanoTime();
         // D-045：按副本的维度地形族建（下界/末地建筑要用对应维度类型）
         ServerLevel raid = RaidDimensionFactory.create(server, seed, Set.of(target),
-                spec != null ? spec.kind() : RaidSpec.DimensionKind.OVERWORLD);
+                spec != null ? spec.kind() : RaidSpec.DimensionKind.OVERWORLD,
+                spec != null && spec.noVanillaMobs());
         if (raid == null) {
             player.displayClientMessage(
                     Component.translatable("gui.dungeonmanager.prep_failed"), false);
@@ -470,6 +471,12 @@ public final class RaidPreparation {
             int spawned = spawnExtraGolems(raid, prep.spawn, activeSpec.extraGolems());
             DungeonManager.LOGGER.info("[dungeonmanager] spawned {} extra iron golem(s) for {} around pod {}",
                     spawned, activeSpec.id(), prep.spawn);
+        }
+        // 霓虹界：撤离条件里 KILL 的 mod 怪在结构外接盒里补刷到「数量 + 缓冲」（jigsaw 随机拼不到的靠它）
+        int supplement = RaidSupplement.spawnFor(raid, activeSpec, prep.placement);
+        if (supplement > 0) {
+            DungeonManager.LOGGER.info("[dungeonmanager] spawned {} supplement mob(s) for {}",
+                    supplement, activeSpec.id());
         }
         // D-114 / D-127：村庄袭击副本——军械商放在村子中心（钢锭换 Epic Knights 装备），
         // 撤离舱里放个骑士交代一句，10 分钟后袭击才开打

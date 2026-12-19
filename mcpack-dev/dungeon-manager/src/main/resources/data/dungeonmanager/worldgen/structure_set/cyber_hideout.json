@@ -1,7 +1,7 @@
 {
   "structures": [
     {
-      "structure": "dungeonmanager:cyber_clinic",
+      "structure": "dungeonmanager:cyber_hideout",
       "weight": 1
     }
   ],
@@ -9,6 +9,6 @@
     "type": "minecraft:random_spread",
     "spacing": 16,
     "separation": 8,
-    "salt": 1648723
+    "salt": 5271903
   }
 }

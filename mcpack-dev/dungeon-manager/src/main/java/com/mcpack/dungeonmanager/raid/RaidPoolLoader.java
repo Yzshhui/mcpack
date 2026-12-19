@@ -288,9 +288,12 @@ public final class RaidPoolLoader {
             String worldRule = o.has("worldRule") && !o.get("worldRule").isJsonNull() ? o.get("worldRule").getAsString() : "";
             // D-161：hidden 条目不进终端左栏（临时副本用），只剩 /dungeon test 能进
             boolean hidden = o.has("hidden") && !o.get("hidden").isJsonNull() && o.get("hidden").getAsBoolean();
+            // 霓虹界副本：副本维度里关掉原版自然刷怪（noVanillaMobs）
+            boolean noVanillaMobs = o.has("noVanillaMobs") && !o.get("noVanillaMobs").isJsonNull()
+                    && o.get("noVanillaMobs").getAsBoolean();
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
                     entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), hostileGolems, story,
-                    epicGear, worldRule, hidden));
+                    epicGear, worldRule, hidden, noVanillaMobs));
         }
         return out;
     }

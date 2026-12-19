@@ -1,6 +1,6 @@
-# mcpack — 奇幻 boss × 搜打撤 整合包
+# mcpack — 我的空岛通万界 · 搜打撤整合包
 
-Minecraft **1.21.1 NeoForge** 整合包：主世界是空岛仓库，缴费进入一次性维度，维度里只生成一个 boss 建筑 + 一艘撤离舱，限时搜刮、活着撤离，离开即销毁，下次进入是全新地形。
+Minecraft **1.21.1 NeoForge** 整合包。世界主线是「我的空岛通万界」：空岛是家，一扇门通一界，每一界有自己的世界观、规则、力量体系、自家小兵与界主，副本按章节串成一条故事线、战力逐章递进。每局的玩法骨架是搜打撤——缴费进一次性维度，限时搜刮、活着撤离；维度不落盘，下次进入是全新地形。
 
 ## 目录
 
@@ -13,28 +13,36 @@ mcpack-agent/          项目知识库（改任何设计/数值前先看这里�
 │   ├── open-questions.md 待验证 / 待定
 │   ├── numeric-design.md 数值设计
 │   ├── raid-pool-tuning.md 副本池调参
+│   ├── drawn-magic-world-plan.md 等  各「界」副本策划书
 │   └── archives/      被推翻的决策
-└── AGENTS.md          协作/维护协议
+├── AGENTS.md          协作/维护协议
+└── mcpack-dev/        价目表脚本（price-baseline）、WDA 掉落扫描（wda-content）、lootrun-reference
 
 mcpack-dev/            源码与工具
-├── dungeon-manager/   副本主 mod（一次性维度、撤离、条件、HUD、双人同局）
-├── economy/           经济 mod mcpack_economy（余额、价目表、硬币、商店方块）
+├── dungeon-manager/   副本主 mod（一次性维度、撤离、条件、HUD、双人同局、世界规则之钥）
+├── economy/           经济 mod mcpack_economy（余额、价目表、硬币、回收/商店方块）
 ├── default-skyblock/  客户端小 mod（默认空岛世界 + 难度锁困难）
-├── price-baseline/    价目表生成脚本（prices.json）
-├── wda-content/       WDA 结构箱子/掉落扫描脚本与结果
+├── glyphcast-mana/    绘制魔法（Glyphcast）接入 Unified Mana：法力池、扣费、世界规则之钥门
+├── mana-bar/          客户端法力条 HUD（替代 Unified Mana 自带条）
+├── killpop/           客户端击杀弹窗（准星下方小模型 + 音效）
+├── pairlink-appearance/ 连结石外观候选
+├── resourcepacks/     资源包（汉化 / 材质）
 ├── skyblock-template-research/ 基地模板生成（base-5x5.nbt）
 ├── terrain-staging/   Tectonic 配置
-└── tools/             杂项工具脚本
+└── tools/             杂项工具脚本（启动实例、模型预览、八音盒音轨）
 ```
 
 ## 构建
 
-三个 mod 都是无 Gradle 构建（`javac` + `jar`）：
+六个 mod 都是无 Gradle 构建（`javac` + `jar`）：
 
 ```bash
 bash mcpack-dev/dungeon-manager/build.sh
 bash mcpack-dev/economy/build.sh
 bash mcpack-dev/default-skyblock/build.sh
+bash mcpack-dev/glyphcast-mana/build.sh
+bash mcpack-dev/mana-bar/build.sh
+bash mcpack-dev/killpop/build.sh
 ```
 
 `build.sh` 里的 `JDK_BIN`、`NF`、`LIB` 是本机路径（PCL2 实例 + 本地 JDK），换机器要改成自己的路径；`libs/` 下的官方名 jar 不入库，需要自备 1.21.1 NeoForge 21.1.268 的 client/universal jar 与 vanilla 官方名 jar。

@@ -64,17 +64,45 @@
 **拟**：第一版用 **Paladin's Furniture** 的厨房柜 / 抽屉 / 冰箱 当 6 个「箱子」（`LootTable` 直接写进 NBT，沿用 6 张表名）+ 它的床 / 椅子 / 台灯 / 沙发当家具；候诊室/办公室再补 **Deco+**（笔记本/电视/咖啡机）+ **NeonDeco**（霓虹灯牌）——这两加不加待拍板。外观不足再加，不一次塞满。
 - 风险：Paladin's 的容器是 mod 的菜单/界面，不是原版箱子 GUI；方块朝向 / 打开的动画要进游戏看；1 个 BE 可能只认 3×3 / 9×3 格；结构 NBT 要写对它的 blockstate（`facing` 等）
 
-### 2.2 怪（静态 NBT 预置，8 只，不设刷怪笼）
+### 2.2 敌人策划 v3（2026-12-19 定稿）
 
-| 实体 id | 数量 | 位置 |
-|---|---|---|
-| `sandevistan:robo_drone` Scrap Drone | 4 | 门厅上方 1、候诊 2、走廊 1 |
-| `sandevistan:robo_zumbi` Robot Zombie | 3 | 门厅 1、候诊 1、手术间 1 |
-| `sandevistan:robo_esqueleto` Robot Skeleton | 1 | 二层档案室 |
+**总纲**：1 号本「后巷手术间」15 分钟、难度 1，**静态 NBT 预置、不设刷怪笼**。怪不要求全是赛博造物：**行为模板照用现成的（近战冲锋 / 远程点射 / 重甲+电击），模型用谁家都行，故事设定我们自己写**。
 
-- 掉落沿用 mod：都只掉 `sandevistan:sucata` 1–3（平均 ~2.2 × 10 价值 ≈ 176）
-- 不引 Security Robot / Dog / Creeper（留给 2 档以后）
-- 机器人血量/伤害数值未测（mod 自带）——难度 1 是否合适要进游戏看
+**故事**：诊所的灯还亮着。手术台上留着没缝完的线，门外是还在巡逻的铁皮东西——医生没走，他被困在自己的手术间里了。
+
+#### A. 主线 9 实体（v11 已落 NBT：8 怪 + 医生）
+
+| 战场名 | 实体 id（来源） | 模板 | 数量 | 坐标（feet） | 设定 |
+|---|---|---|---|---|---|
+| 废料无人机 | `sandevistan:robo_drone` | 远程点射 | 3 | 门厅上方 (20.5,8,18.5)｜候诊 (9.5,7,19.5)｜走廊 (22.5,7,13.5) | 大楼旧清洁/送药无人机，程序没停，扫到人就当垃圾清 |
+| 机械狗 | `sandevistan:robo_cao` | 近战冲锋 | 2 | 候诊口 (8.5,5,22.5)｜梯底 (32.5,5,12.5) | 大楼保安的巡逻犬，就是故事里的「门外还在巡逻的铁皮东西」 |
+| 安保机器人 | `sandevistan:robo_seguranca` | 重甲 + 电击 | 1 | 地上门厅 (29.5,13,8.5) | 大楼原装保安，堵在楼梯口；医生出不来它也有份 |
+| 移动哨兵 | `sandevistan:robo_esqueleto` | 远程 | 1 | 走廊·手术间门口 (25.5,5,13.5) | 安保系统的走地哨戒机，堵在医生手术间门外 |
+| 自爆小车 | `sandevistan:robo_creeper` | 近战自爆 | 1 | 中间储物 (16.5,5,7.5) | 大楼拆迁/清运用的小推车，见人就撞上来炸（会炸墙炸箱） |
+| 义体医生（不攻击） | `minecraft:villager`，`VillagerData.profession=sandevistan:ripperdoc` | — | 1 | (25.5,5,8.5) | 被困手术间，RESCUE 目标 |
+
+- 译名（zh_cn 资源包已同步）：`robo_esqueleto`→移动哨兵、`robo_creeper`→自爆小车；`robo_zumbi` 仍删（设定拉胯）
+- 用户 2026-12-19：自爆小车、骷髅改移动哨兵都行（推翻之前「creeper 不用」）
+
+#### B. 换设定扩充（别的模组/原版现成实体，直接刷进结构，可混进 A 组）
+
+| 战场名 | 实体 id（来源） | 模板 | 拟放 | 设定 |
+|---|---|---|---|---|
+| 太平间残躯 | `cataclysm:draugr`（Cataclysm） | 近战 | 东室/档案间 2 只 | 排异死在诊所的病人，旧义体还带着动 |
+| 麻醉幻觉 | `cataclysm:the_watcher`（Cataclysm） | 远程悬浮 | 候诊 1–2 只 | 候诊室残余麻醉气没散，人看到的东西 |
+| 医疗废物虫 | `minecraft:cave_spider` | 近战 | 中间储物 2 只 | 医疗废料桶后面滋生的 |
+
+- cataclysm 实体掉落是奇幻物：生成 NBT 加 `DeathLootTable:"minecraft:empty"`（或改 sucata 表）防串味
+- 直接用别的模组的成品实体不需要许可；只有拿它的模型/贴图做**新实体**才要看许可
+- 已删：`robo_zumbi`（给原版僵尸换皮的拉胯设计）
+
+#### C. 数值 / 进度
+
+- v10：4 废料无人机 + 医生（zumbi/skeleton 删过一轮）
+- **v11（已写 repo structure + staging out/cyber_clinic_v11.nbt）**：+ 机械狗×2、安保×1、移动哨兵×1、自爆小车×1 → 共 10 实体
+- 游戏开着 jar 被锁：v11 的完整 jar 候补放 `Downloads/dungeon-manager-1.0.0_v11.jar`，关游戏替换进 mods 即可
+- 数值全是模组自带、未测（`RoboZombie` 30 血 / 4 伤只是参考），1 号本打不打得动进游戏测
+- 掉落：机器人照 mod（`sandevistan:sucata` 1–3），与 2.3 的 ~1,113 价值预算联动；B 组另算
 
 ### 2.3 箱子 6 个（各自独立 loot table）
 
@@ -240,3 +268,21 @@
 - 风格：handcrafted 橡木桌/椅/柜全撤（木和水泥诊所不搭），只用 Paladin's 白/灰/铁系列 + 白色混凝土柜体。
 - 修硬伤：叫号屏海晶灯 (19,6,15) 卡在门洞 y6；候诊药房台占 (8–9,5,16) 挡门后（删）；走廊垃圾桶 (7,5,13) + 零件箱 (7,5,14) 把 2 宽走廊堵死（删桶）；东室沙发悬中间朝墙；档案桌/椅挪 x8→x7 让开门口。
 - 新摆（facing=墙侧）：候诊南墙一排 3 张 `white_arm_chair` facing=south（人朝北）；药房台 x6–7 z16 + `white_fridge` (6,5,19) facing=west；门厅访客椅 (17,5,18) facing=north、职员椅 (19,5,22) facing=south、叫号屏旁灯 (22,6,15)；手术间无影灯改 x24 (24,9,8)+(24,8,8)、器械台 working_table (26,5,7) facing=east、白柜 (21–22,5–6,11)、医生椅 (29,5,9) facing=east；档案 working_table (7,5,9)+扶手椅 (7,5,10) facing=south；东室 sofa×2 (29–30,5,24) facing=south、扶手椅 (34,5,21) facing=east、冰箱+冷冻柜 (26,5,22/23) facing=west；地上门厅沙发 (35,13,7/8) facing 改 east。light_switch 一律 facing=north（墙 z15/z3，板朝房间）。
+
+### 2.1g 副本正式名（2026-12-19）
+- 用户吐槽「废弃诊所(临时)」→ 最终定名 **后巷手术间**（en: Back Alley Operating Room）；理由：黑诊所发「义体授权」逻辑冲突、拆线人备选未选。
+- 改了 `assets/dungeonmanager/lang/{zh_cn,en_us}.json` 的 `gui.dungeonmanager.raid.cyber_clinic`，并直接替换部署 jar 里的两个 lang 条目（build.sh 仍因缺 libs 跑不了，改 zip 资源）。
+
+### 2.1h sandevistan 汉化（2026-12-19）
+- 该 mod 只有 en_us/pt_br/pt_pt，缺 zh_cn；769 键翻译完（子任务，逐条人工式重写非机翻 API）：术语 斯安威斯坦/义体医生/赛博精神病/神经稳定剂/免疫抑制剂/义体/心智/疯狂/义体负荷；占位符 %s %d 等校验 0 差异；4 条原样留英文（两首歌名、LED、纯格式串）。
+- 许可核：jar 的 mods.toml 写 `license="MIT"`，但 CF 页面片段写 All Rights Reserved（互相冲突，CF 页被 Cloudflare 挡没能核实原文）→ 用户「要分发」→ **不发改过的 jar**，改发独立资源包：`resourcepacks/sandevistan-zh_cn.zip`（pack_format 34 / 1.21.1；`assets/sandevistan/lang/zh_cn.json` + README/LICENSE；已拷 Downloads）。改过的 jar 已挪到 scratch 备份不再分发。
+- 另外查到 12 个 mod 也没有 zh_cn（adm/apollib/drawn-magic/generatorgalore/letsdo-foundation/lilis_pottery/LibX/lionfishapi/sandevistan/tectonic/unifiedmana/wick），未动。
+
+### 2.1i 删掉 robot zombie/skeleton（2026-12-19）
+- 用户「机器人僵尸/骷髅设定太拉胯——不要他们了」→ 从结构 entities 里删掉 robo_zumbi×3 和 robo_esqueleto×1，只剩 robo_drone×4（门厅上方/候诊×2/走廊）+ 义体医生。`out/cyber_clinic_v10.nbt` → 已同步仓库 structure 并 patched 部署 jar（jar 66,211 B nbt 条目）。
+- 所以 2.2 表里的 8 怪变成 4 只（全是废料无人机）；要补怪待定（候选 robo_seguranca 安保机器人，未加）。
+
+### 2.1j 敌人 v11（2026-12-19）
+- 用户补：「自爆小车（robo_creeper）、骷髅改移动哨兵（robo_esqueleto）为什么不行」→ 收回之前 creeper 不用的判断，两只都进 v11（自爆小车 (16.5,5,7.5) 中间储物；移动哨兵 (25.5,5,13.5) 手术间门口走廊）；另加机械狗×2 (8.5,5,22.5)/(32.5,5,12.5)、安保×1 (29.5,13,8.5)。
+- zh_cn 资源包改名：robo_esqueleto→移动哨兵(+刷怪蛋)、robo_creeper→自爆小车(+刷怪蛋)，guide.6.b 列表同步；两个 zip（resourcepacks、Downloads）都更新为 769 键。
+- staging `out/cyber_clinic_v11.nbt` → repo structure 已换；jar 被 java.exe 锁 → 候补 `Downloads/dungeon-manager-1.0.0_v11.jar`。

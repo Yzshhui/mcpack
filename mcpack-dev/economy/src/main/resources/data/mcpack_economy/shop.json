@@ -125,6 +125,46 @@
    "price": 7
   },
   {
+   "item": "minecraft:potion",
+   "price": 354,
+   "potion": "minecraft:strong_healing"
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "price": 395,
+   "potion": "minecraft:strong_healing"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 150,
+   "potion": "minecraft:strong_strength"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 41,
+   "potion": "minecraft:strong_swiftness"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 475,
+   "potion": "minecraft:long_fire_resistance"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 475,
+   "potion": "minecraft:long_night_vision"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 211,
+   "potion": "minecraft:long_water_breathing"
+  },
+  {
+   "item": "minecraft:potion",
+   "price": 431,
+   "potion": "minecraft:long_slow_falling"
+  },
+  {
    "item": "minecraft:lantern",
    "price": 76
   },

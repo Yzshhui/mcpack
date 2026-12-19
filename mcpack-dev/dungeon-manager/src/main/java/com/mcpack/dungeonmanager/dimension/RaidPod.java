@@ -151,7 +151,9 @@ public final class RaidPod {
     private static int findBaseY(ServerLevel level, int x, int z) {
         if (!level.dimensionType().hasCeiling()) {
             int h = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-            return Math.max(h, level.getMinBuildHeight() + FOUNDATION + 8);
+            // 2026-12-20：原来 + FOUNDATION + 8（-53）在 FLAT 副本（地表 -60）里把舱抬高 7 格浮空，
+            // 从舱里看地面/建筑像埋在地里（cyber_hideout 实测）。抬到「地基不穿基岩」就够了。
+            return Math.max(h, level.getMinBuildHeight() + FOUNDATION);
         }
         int top = Math.min(NETHER_POD_MID_HIGH, level.getMaxBuildHeight() - ROOF - 8);
         for (int y = top; y >= NETHER_POD_MID_LOW; y--) {

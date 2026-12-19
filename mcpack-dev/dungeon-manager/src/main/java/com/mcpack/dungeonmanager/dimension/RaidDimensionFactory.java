@@ -65,18 +65,34 @@ public final class RaidDimensionFactory {
      */
     public static ServerLevel create(MinecraftServer server, long seed,
             java.util.Collection<ResourceKey<Structure>> curation, RaidSpec.DimensionKind kind) {
+        return create(server, seed, curation, kind, false);
+    }
+
+    /**
+     * 同上 + 要不要关掉原版自然刷怪（{@code noVanillaMobs}，霓虹界副本用）。
+     * 关法：噪声维度换一份 {@code disable_mob_generation=true} 的 NoiseGeneratorSettings；
+     * 超平坦维度换 the_void 群系（plains 会刷僵尸/史莱姆）。结构 NBT 里的实体、刷怪笼、我们的补刷都不受影响。
+     */
+    public static ServerLevel create(MinecraftServer server, long seed,
+            java.util.Collection<ResourceKey<Structure>> curation, RaidSpec.DimensionKind kind,
+            boolean noVanillaMobs) {
         if (curation == null || curation.isEmpty()) {
-            return createInternal(server, seed, kind);
+            return createInternal(server, seed, kind, noVanillaMobs);
         }
         RaidCuration.setPending(curation);
         try {
-            return createInternal(server, seed, kind);
+            return createInternal(server, seed, kind, noVanillaMobs);
         } finally {
             RaidCuration.clearPending();
         }
     }
 
     private static ServerLevel createInternal(MinecraftServer server, long seed, RaidSpec.DimensionKind kind) {
+        return createInternal(server, seed, kind, false);
+    }
+
+    private static ServerLevel createInternal(MinecraftServer server, long seed, RaidSpec.DimensionKind kind,
+            boolean noVanillaMobs) {
         // 进入前顺手清扫：没有玩家的副本维度直接拆（含用 tp/命令离开、退存档留下的）
         cleanupEmptyRaids(server);
         ServerLevel overworld = server.overworld();
@@ -106,14 +122,14 @@ public final class RaidDimensionFactory {
                         ResourceLocation.withDefaultNamespace("nether"));
                 generator = new NoiseBasedChunkGenerator(
                         MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(netherPreset)),
-                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.NETHER));
+                        quiet(noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.NETHER), noVanillaMobs));
             }
             case END -> {
                 dimType = dimTypes.getHolderOrThrow(ResourceKey.create(
                         Registries.DIMENSION_TYPE, ResourceLocation.withDefaultNamespace("the_end")));
                 generator = new NoiseBasedChunkGenerator(
                         TheEndBiomeSource.create(registries.registryOrThrow(Registries.BIOME).asLookup()),
-                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.END));
+                        quiet(noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.END), noVanillaMobs));
             }
             case FLAT -> {
                 // D-109：超平坦村庄袭击副本。基岩+土+草、plains 群系、无草花无湖；结构只放白名单里那几个
@@ -140,7 +156,8 @@ public final class RaidDimensionFactory {
                 DungeonManager.LOGGER.info("[dungeonmanager] flat raid curation: {} structure set(s) kept", sets.size());
                 FlatLevelGeneratorSettings fsettings = new FlatLevelGeneratorSettings(
                         Optional.of(HolderSet.direct(sets)),
-                        registries.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS),
+                        registries.registryOrThrow(Registries.BIOME).getHolderOrThrow(
+                                noVanillaMobs ? Biomes.THE_VOID : Biomes.PLAINS),
                         List.of());
                 fsettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
                 fsettings.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
@@ -156,7 +173,7 @@ public final class RaidDimensionFactory {
                         ResourceLocation.parse("minecraft:overworld"));
                 generator = new NoiseBasedChunkGenerator(
                         MultiNoiseBiomeSource.createFromPreset(presets.getHolderOrThrow(overworldPreset)),
-                        noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD));
+                        quiet(noiseSettings.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD), noVanillaMobs));
             }
         }
         LevelStem stem = new LevelStem(dimType, generator);
@@ -184,6 +201,24 @@ public final class RaidDimensionFactory {
         // D-035：钟不再从建维度起跑——准备期维度里还没人，烧的是玩家的时间。
         // 改由 RaidPreparation.enter 在真正传送那一刻调 RaidClock.begin。
         return raid;
+    }
+
+    /**
+     * {@code noVanillaMobs} 用：拿一份 disable_mob_generation=true 的 NoiseGeneratorSettings 副本。
+     * 只影响生物群系的自然刷怪；结构 NBT 里的实体、刷怪笼、命令/代码刷的怪都不受影响。
+     */
+    private static Holder<NoiseGeneratorSettings> quiet(Holder<NoiseGeneratorSettings> base, boolean noVanillaMobs) {
+        if (!noVanillaMobs) {
+            return base;
+        }
+        NoiseGeneratorSettings v = base.value();
+        if (v.disableMobGeneration()) {
+            return base;
+        }
+        return Holder.direct(new NoiseGeneratorSettings(
+                v.noiseSettings(), v.defaultBlock(), v.defaultFluid(), v.noiseRouter(), v.surfaceRule(),
+                v.spawnTarget(), v.seaLevel(), true, v.aquifersEnabled(), v.oreVeinsEnabled(),
+                v.useLegacyRandomSource()));
     }
 
     /** 删维度（先把玩家送回主世界再拆）。 */

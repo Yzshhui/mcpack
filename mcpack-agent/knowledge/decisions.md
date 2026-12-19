@@ -1589,3 +1589,135 @@ v1 范围：结构 NBT + 池条 + 2 新物品 + RESCUE + 首通发钥匙 + Sande
 
 代价/待验：① 没进游戏看货单里三条新货的名字/价格/购买画面；② 箭一次只能买 1 支（购买页数量条 1 起）——要成组买得按数量条凑；③ 弓弩回收按耐久折（新弓回收 38、用过的更少）。
 
+### D-170 霓虹界副本：关原版刷怪（noVanillaMobs）＋ 补刷 KILL 条件的 mod 怪 ＋ Cybernetics 中文名
+状态：`active`（2026-12-20 已实现、jar 已部署、未进游戏实测）
+
+理由：用户 2026-12-20 定：① cyberzombie / cyberskeleton 不叫僵尸/骷髅，按 mod 自带设定（死后尸体被残余义体驱动）定名「义体残躯」「残骸义体」；② 霓虹界副本维度要禁原版生物生成；③ lab 结构 jigsaw 权重太低（cyberzombie 5 个 piece 各 weight 1 / main 池总权重 251）拼不到怪，得补。
+
+落地（`mcpack-dev/dungeon-manager`）：
+- `RaidSpec` 加字段 `noVanillaMobs`（pool.json 同名 bool，默认 false）；`RaidDimensionFactory.create(..., kind, noVanillaMobs)`：噪声维度换一份 `disable_mob_generation=true` 的 `NoiseGeneratorSettings` 副本（`quiet()`），FLAT 维度换 `the_void` 群系（plains 会刷怪）。结构 NBT 实体 / 刷怪笼 / 命令刷的怪不受影响。**WDA 等靠自然刷怪的副本必须留 false**。
+- 新类 `RaidSupplement.spawnFor(raid, spec, placement)`：进本（`RaidPreparation.enter`）时对撤离条件里 `KILL` 且非 `minecraft` 命名空间的实体，在结构外接盒里随机找「脚下可站+头两格空气」补刷到 `count + 3` 只，并 `setPersistenceRequired` + `finalizeSpawn(STRUCTURE)`。
+- `pool.json`：`cyber_lab`、`cyber_clinic` 加 `"noVanillaMobs": true`。
+- 汉化：`resourcepacks/cybernetics-zh_cn.zip`（pack_format 34）最小集——实体名 cyberzombie=义体残躯 / cyberskeleton=残骸义体 / ripper=义体医生 / smasher=重锤 + 手术舱/手术台/手术机器人/电脑/电脑机箱/服务器机柜/数据缓存/工程台/移植台/全息投影器；已加进 options.txt 的 resourcePacks。
+- 构建：libs/ 之前丢失，已从 PCL libraries 重新拷回（`client-1.21.1-20240808.144430-srg.jar`→`mc-1.21.1-official-client.jar`、fancymodloader loader-4.0.45、sponge-mixin 0.16.4+mixin.0.8.7→改名 mixin-0.8.5、slf4j 2.0.9、brigadier 1.3.10、curios 9.6.1）。`build.sh` exit=0（56 警告 0 错）。
+
+待验：进 `/dungeon test cyber_lab` 看补刷数量/位置是否在实验室内、原版刷怪是否真停（overworld kind）；FLAT（cyber_clinic）换 the_void 群系后画面/刷怪是否正常。
+
+### D-171 原版价目补漏：双层大花 / 凋零玫瑰 / 开裂·破损铁砧 / 蜘蛛网（8 条）
+状态：`active`（2026-12-20 已写进 `prices.json` 1443 → 1451 条，economy jar 已重编部署；未进游戏看）
+
+理由：用户 2026-12-20 指出「破损铁砧、玫瑰花丛都没有价值，定价时候漏了东西」。根因：价目表靠「锚点 + 配方递归」生成，既没配方也没锚点的原版物品就不进表；D-156 审核只列了 17 种单层小花，漏了 4 种双层大花和凋零玫瑰；铁砧只给可合成的 `anvil` 推了价，`chipped_anvil` / `damaged_anvil` 没有配方所以没条目。
+落地（`price-baseline/apply_vanilla_gaps.py` 幂等，备份 `prices.json.bak-before-vanilla-gaps`；报告 `vanilla-price-audit.md` §8）：
+- `rose_bush` / `peony` / `lilac` / `sunflower` = **4**：配方 1 大花 → 2 染料，染料 2（D-156）→ 2×2。
+- `wither_rose` = **3**：只合成 1 黑染料（2），但来源是凋灵 / 副本箱子，按稀有花 3 档（WDA 8 张表掉）。
+- `chipped_anvil` = **1447**、`damaged_anvil` = **724**：`anvil` 2170 已自洽（3 铁块 630×3 + 4 铁锭 70×4）；每用一次 12% 降一档 → 三层剩余可用次数 25 / 16.7 / 8.3 = 3:2:1 → ceil(2170×2/3)、ceil(2170/3)。
+- `cobweb` = **12**：无配方、WDA 26 张箱子表都掉；剑挖掉 1 弦（12），剪刀得方块本身 → 同弦价。
+- 同批扫出但仍缺价、**未补**（留给用户定）：锁链甲四件（WDA 13–18 张表掉，没配方，得定和铁甲同价还是打折）、骷髅头 / 凋零骷髅头、海绵 / 湿海绵、试炼钥匙 / 不祥试炼钥匙 / 不祥之瓶、唱片、整类药水（`potion` / `splash_potion` / `lingering_potion` 靠物品 id 不能分效果，要单独设计）；另有大量「故意 0 价」的方块（圆石 / 石头 / 沙子 / 凝灰岩 / 混凝土 / 潜影盒 / 树苗树叶 / 黏土 / 雪）不是漏。
+验证：economy `build.sh` exit=0；`mcpack_economy-1.0.0.jar` 61,784 B md5 `20b305180a636febd43f4246e591122d` 已拷入实例 `mods/`（备份 `scratch/mcpack_economy-1.0.0.jar.bak-before-d171` = 旧 jar md5 `e2772f…`，1442 条/50 货 滞后于源码的 D-167/D-169）；jar 内 prices 1451 条（8 条新值已核，含 capital_scythe 2500）、shop 53 条、无 0 字节 class。游戏当时没开（tasklist 无 java）。**未进游戏看**回收口 / 提示框 / 商店页数字。
+代价/待验：① 提示框、回收口、商店页新数字没进游戏目测；② `cobweb` 12 让 WDA 箱子收益略涨（26 张表都有蜘蛛网）；③ 大花 4、凋零玫瑰 3 是我按染料链 / 稀有档定的，嫌不对一句话改；④ 重跑 `gen_prices.py` 后要再跑 `apply_vanilla_gaps.py`；⑤ 这次重编顺带把源码里已写好的 D-167 镰刀 2500、D-169 三货（弓 47 / 弩 157 / 箭 7）带进了实例 jar。
+
+### D-172 霓虹界第二章：潜客藏身处（cyber_hideout）
+状态：`active`（2026-12-20 已加 pool.json + lang、jar 已部署；未进游戏实测）
+
+理由：用户 2026-12-20 说「往下做」——第一章（lab，入门拆机义体）之后接 Cybernetics 的网络潜客线。
+落地：`pool.json` 加 `cyber_hideout` → 结构 `createcybernetics:netrunner_hideout_underground`（start_height -18 埋地下，12×6×7 单 piece）；`kind overworld`、`noVanillaMobs true`、`difficulty 0`、`durationTicks 36000`；撤离条件 KILL cyberzombie×6 + KILL cyberskeleton×2（结构里没怪，靠 D-170 补刷）+ CARRY `createcybernetics:quickhack_shard`×3（netrunning_gear/pc_tower 表有 quickhack shard）；lang 名「潜客藏身处」。详细见 `cyberpunk-dungeon-cyber_hideout-chapter2.md`。
+待验：underground 变体在副本维度里的落点；小屋外接盒小，补刷可能塞不满（看日志 supplement only placed）。
+
+### D-173 隔离 Cybernetics：去掉它的自然刷怪和钛矿（biome modifier）
+状态：`active`（2026-12-20 已写进 dungeon-manager 资源并部署；未进游戏验证）
+
+理由：用户 2026-12-20 说「你要隔离赛博朋克模组，阻止它的生物矿物机制什么的影响其他副本」。
+落地：`data/dungeonmanager/neoforge/biome_modifier/` 三个 JSON（NeoForge BiomeModifier 的 REMOVE 阶段，晚于 ADD）：
+- `isolate_cybernetics_remove_titanium_ore.json`：`neoforge:remove_features`，biomes `#minecraft:is_overworld`，features `createcybernetics:titaniumore_placed_key`，step underground_ores → 所有主世界群系不再长钛矿（主世界 + 所有 overworld kind 副本维度，包括我们自己的赛博副本）
+- `isolate_cybernetics_remove_overworld_spawns.json`：`neoforge:remove_spawns`，`#minecraft:is_overworld` 去掉 `createcybernetics:cyberzombie` / `cyberskeleton` 的自然刷怪
+- `isolate_cybernetics_remove_nether_spawns.json`：`remove_spawns`，soul_sand_valley / crimson_forest / warped_forest 去掉 hogboy / pigstrom / punklin
+影响面：全局（同一套群系注册表，没法只针对某维度）；赛博副本里的怪靠 NBT + RaidSupplement 补刷不受影响，钛靠 lab 的 `chests/lab/common` 里的 `rawtitanium`（+ 拆机义体）兜。
+未隔离的：Cybernetics 自己的结构（lab/data_center/ripper_clinic/netrunner_hideout）在主世界仍会按 biome tag 生成（副本维度有 RaidCuration 白名单所以不进别的副本）；它还有个自己的 cyberspace 维度（cyberdeck 入侵用）。
+
+### D-174 霓虹界总因：总控中枢失控（终章霓虹塔/主控核心）
+状态：`active`（2026-12-20 用户提出并采纳；已改 cyber_lab / cyber_hideout 的 story 并部署）
+
+理由：用户 2026-12-20 提「失控义体设定成总控中枢失控」——给 Cybernetics 线一个总因，串起 1→终章：中枢（霓虹塔的 mainframe_core）失控后还在给全城义体下指令 → 死人身上的义体继续供电、残躯/残骸会动；实验室是它维护的实验体，潜客藏身处是它养的节点。
+落地：pool.json 两条 story 加「中枢」——
+- cyber_lab：「…中枢还在给它们下指令：死在这儿的人没被抬走，身上的义体还在替他们动。清掉它们，从撤离舱走。」
+- cyber_hideout：「…数据可以拿，先问问看门的东西——它们听的不是潜客，是中枢。」
+待定：终章（霓虹塔 + 主控核心 boss/物品）仍没做；mod 自己的 cyberbestiary 说的是「残余义体供能」，中枢是上位解释，不冲突。
+
+### D-175 第二章改成自制结构：cyber_hideout（潜客藏身处）
+状态：`active`（2026-12-20 已构建 NBT、worldgen、pool 改 flat、jar 已部署；未进游戏实测）
+
+理由：用户 2026-12-20 说「第二章制作吧」。原版第二章借用 `createcybernetics:netrunner_hideout_underground`（12×6×7 单间，没怪，塞不下补刷）。
+落地：`scratch/build_hideout.py`（nbtlib）生成 33×14×33 自制结构 `data/dungeonmanager/structure/cyber_hideout.nbt`：灰混凝土盒子楼（西入口 + 工作区 + 储藏区 + 服务器机房），容器挂 mod 战利品表（netrunning_gear×3、pc_tower×3、data_cache×3、lab/common×2），预置 cyberzombie×4 + cyberskeleton×1；新增 `worldgen/{structure,template_pool,structure_set}/cyber_hideout.json`；pool 里 cyber_hideout 改 `structure=dungeonmanager:cyber_hideout`、`kind=flat`，story 改「废弃机房…」。
+关键坑：FLAT 维度 noVanillaMobs 用 the_void 群系（D-170）→ 结构 biomes 必须带 `minecraft:the_void`，否则 StructureSet 不登记 locate 不到；`cyber_clinic.json` 的 biomes 也补了 the_void。`server_tower_part` 有 part_index 0–11 不能单放；`titanium_clad_copper`/`computer_tower`/`computer` 要 facing 等属性。
+详见 `cyberpunk-dungeon-cyber_hideout-chapter2.md`。
+
+### D-176 修 D-173：biome_modifier remove_spawns 字段名是 entity_types（不是 entityTypes）
+状态：`active`（2026-12-20 已改 JSON、重打 jar 部署）
+
+2026-12-20 用户进世界报「数据包错误，世界无法加载」。latest.log：`Errors in registry neoforge:biome_modifier` → `No key entity_types in MapLike[...]`。NeoForge `neoforge:remove_spawns` 的 JSON 字段是 **`entity_types`**（snake_case），不是 record 组件名 entityTypes；`remove_features` 的 `features`/`steps` 没问题（那个文件解析通过了）。已改 `isolate_cybernetics_remove_overworld_spawns.json`、`isolate_cybernetics_remove_nether_spawns.json`，jar 重新部署。教训：改 biome_modifier 后至少看 latest.log 有没有 registry 解析错误。
+
+### D-177 修 RaidPod 在 FLAT 副本里浮空 7 格（findBaseY 的 clamp 太狠）
+状态：`active`（2026-12-20 改 RaidPod.findBaseY，jar 已部署；未进游戏复测）
+
+2026-12-20 用户报「貌似卡地里面了」→ clarify 选「能看到建筑但它埋在地里/位置不对」。日志：cyber_hideout 副本里 pod 建在 (56,-53,16)，结构 bbox 33x14x33（x16..48, z0..32, y-63..-50），FLAT 世界地表 -61（getHeight=-60）。`RaidPod.findBaseY` 原 clamp `Math.max(h, minBuildHeight + FOUNDATION + 8)` = max(-60,-53) = -53 → 舱底被抬高 7 格浮空，从舱里看地面/建筑像埋在地里。改成 `minBuildHeight + FOUNDATION`（-61）→ 舱底 = -60，正好落在地表。
+注意：之前 cyber_clinic（67 高）和 ctov 村庄测试时 pod 也在 -53，只是建筑高没暴露；改完后 FLAT 副本 pod 落在地表（-60）。
+
+### D-178 药水按效果定价（同附魔思路）＋ 其余缺价原版掉落补齐（锁链甲 / 头颅 / 海绵 / 试炼钥匙 / 唱片 / 海龟鳞甲）
+状态：`active`（2026-12-20 已实现、economy jar 已重编部署（md5 `21337e00…`）；离线探针跑过 `potionValue` 数值，**未进游戏实测**；同日两次追加：① 有害效果按进攻用途也计价；② 中性效果也计价（发光按原料）+ 收藏品方向价值）
+
+理由：用户 2026-12-20 接 D-171 的漏价清单说「定价吧。药水要根据效果定价喔，类似附魔（wda好像会加多效果药剂）」。
+落地（`mcpack-dev/economy`，`price-baseline/apply_vanilla_gaps.py` 扩成 D-171 + D-178 两段，幂等，备份 `prices.json.bak-before-vanilla-gaps`；报告 `vanilla-price-audit.md` §9）：
+- **药水效果加价 `PriceTable.potionValue(stack)`**（与附魔 `enchantValue` 并列，`unitSell` 里 `value = lookup + enchanted + effects`）：读 `DataComponents.POTION_CONTENTS` 的 `getAllEffects()`（原版底药效果 + WDA `custom_effects` 一起算，所以多效果药剂有效）。每个效果 `权重(每分钟 I 级) × 等级 × 时长(分)` 加分（`instant_health` 这种瞬时效果按每级一次）；等级封顶 V 级（amp 4）、时长封顶 8 分钟（9600 tick）——WDA 有 jump_boost 80 / 15 分钟的恶搞药水，不封顶会爆。多效果乘协同 `1 + 0.15×(条数−1)`（和附魔同一个系数）；有有效效果再加地狱疣底价 28。药水箭效果 × 1/8（1 滞留药水兑 8 箭）。
+- **权重表**（`PriceTable.POTION_EFFECT_MINUTE_VALUE`，按原版酿造原料价 ÷ 基础时长标定）：再生 560、力量 35、治疗 145/级、跳跃 32、防火 50、迅捷 2、夜视 50、隐身 70、水肺 20、缓降 90、吸收 80、抗性 100、急迫 30、生命提升 120、饱和 20、幸运 60、村庄英雄 2；**有害效果也按进攻用途计正价**（用户 2026-12-20 定「玩家可以用它进攻」）：伤害 185/级（治疗 145 + 发酵蛛眼 43）、缓慢 30/分（糖 4 + 发酵蛛眼 43 / 1.5 分）、虚弱 30/分（发酵蛛眼 43 / 1.5 分）、中毒 35/分（蜘蛛眼 28 / 45 秒）、凋零 60/分、漂浮 40/分、失明 / 黑暗 25/分、饥饿 / 挖掘疲劳 10/分、反胃 5/分、渗浆 / 寄生 / 织网 / 蓄风 10/分；**中性效果也计价**（用户「中性也计价。发光根据原料来吧，不祥可以触发袭击，有点用的」）：发光 1/分（发光墨囊 2 ÷ 3 分 ≈ 0.7，四舍五入）、不祥之兆 20/分（能触发袭击）、袭击之兆 20/分、试炼之兆 15/分（开不祥试炼）、厄运 2/分（收藏/恶作剧）——39 个原版效果全部有正权重。**收藏品 / 战利品方向价值**（用户「可以考虑收藏品战利品方向价值，比如山羊角」）：goat_horn 600、dragon_head 2000、sniffer_egg 1000、turtle_egg 150、armadillo_scute 140、wolf_armor 840（6 鳞甲）；23 种陶片 120/片（kisegi_sanctuary 考古等 loot）；flow / guster 旗帜图案 240（不祥宝库独占）、globe / piglin 120。
+- **药水物品底价**（prices.json，效果再叠上去）：potion 3（玻璃瓶）、splash_potion 41（+火药 38）、lingering_potion 801（+龙息 760）、tipped_arrow 106（箭 6 + (瓶+火药+龙息)/8）。
+- **其余缺价原版掉落**：锁链甲 = 铁甲价 × 护甲点比例（ArmorMaterials.CHAIN 2/5/6/2 vs IRON 3/6/8/3；铁甲 350/560/490/280）→ helmet 350 / chest 420 / legs 408 / boots 187；头颅 skeleton_skull 150、wither_skeleton_skull 450、zombie_head 120、creeper_head 150、piglin_head 150；sponge 200、wet_sponge 197（倒扣一次燃料 3）；trial_key 450、ominous_trial_key 900、ominous_bottle 200；18 张唱片 = 1620（照表里已有的 music_disc_5 = 1620 旧锚点）；`minecraft:scute` 是 1.21.1 改名后的废键（D-156 漏的）→ 删掉、补 `turtle_scute` 140 + `turtle_helmet` 700（5 鳞甲）。
+- `prices.json` 1451 → 1488（+38、−1 废键 scute）→ **1521**（再 +33 收藏品：山羊角 / 龙头 / 嗅探兽蛋 / 海龟蛋 / 犰狳鳞甲 / 狼铠 6 件 + 4 个旗帜图案 + 23 种陶片）。
+验证：economy `build.sh` exit=0；`mcpack_economy-1.0.0.jar` 64,253 B md5 `21337e00d223ba5a8735361dfcc2359a` 已拷入实例 `mods/`（备份 `scratch/mcpack_economy-1.0.0.jar.bak-before-d178-neutral` = 上一版 `bc0f0533…`；再往前 `bak-before-d178-harmful` = `bf784a2a`、`bak-before-d178` = D-171 那版 `20b30518`）；jar 内 prices 1521 条、shop 53 条、无 0 字节 class。离线探针 `scratch/PotionProbe.java`（喂空 LoadingModList + `Bootstrap.bootStrap()` + 加载 jar 的价目表，**实跑输出**）：
+  - 力量 3:00 → value 136（回收 123，配方成本 3+28+105=136），强效力量 II/迅捷 II 同样 136（等级 × 时长互换，总量不变）；治疗 176、强效治疗 II 321；再生 0:45 451（回收 406）；再生 8:00 871；迅捷 37；**有害**：伤害药水 216（回收 195）、强效伤害 II 401、缓慢 / 虚弱 76、长缓慢 / 长虚弱 4:00 151、中毒 0:45 57（长 84）、喷溅伤害 254；
+  - 喷溅治疗 214、滞留治疗 974；WDA「Tequila」（力量 II 90s + 反胃 + 瞬间伤害）478；WDA 吸收 III 2:00 + 治疗 934；WDA 跳跃提升 80（封顶 IV）+ 不祥之兆 4:00 → 246；WDA 防火 II 15:00（封顶 8:00）831；WDA 防火+力量+迅捷 1:00 三效果 144（含协同）；WDA 凋零 III 20:00（封顶 8:00）1951、漂浮 II 8:00 671、发光 5:00 36、不祥之兆 4:00 111、试炼之兆 4:00 91、厄运 3:00 37；
+  - 药水箭（中毒）113、箭 6；锁链胸甲 420、骷髅头 150、海绵 200、试炼钥匙 450、唱片 11 1620；**收藏品**：山羊角 600（回收 540）、龙头 2000、嗅探兽蛋 1000、海龟蛋 150、犰狳鳞甲 140、狼铠 840、陶片 120、flow 旗帜图案 240；玫瑰花丛 4、开裂铁砧 1447、破损铁砧 724。
+代价/待验：① 提示框 / 回收口 / 商店页数字**没进游戏目测**；② 权重、协同 15%、等级/时长封顶、地狱疣 +28 都是拍的（附魔那套同款拍法），调参改 `PriceTable` 常量重编；③ 现在 39 个效果全有正权重（有害按进攻用途、中性给小价：发光 1/分、厄运 2/分、不祥 / 袭击之兆 20/分、试炼之兆 15/分），只有完全没效果的水瓶 / 粗制药水值底价 3；④ `lingering_potion` 底价 801 让滞留药水回收 721 起步（来自表里龙息 760），可能偏高；⑤ 唱片 1620、山羊角 600、龙头 2000、陶片 120、旗帜图案 120–240 是照「收藏品 / 稀有掉落」拍的，贵了贱了一句话改；⑥ 重跑 `gen_prices.py` 后要再跑 `apply_vanilla_gaps.py`。
+
+### D-179 server_tower 是多段方块：core + 12 个 server_tower_part（part_index 0..11）
+状态：`active`（2026-12-20 cyber_hideout 机房重排并部署；未进游戏复测）
+
+用户报机房里的 server_tower「没有实体、可以穿过、贴图乱闪」——只放 `createcybernetics:server_tower`（core）不行，它是多段方块：mod 自己 netrunner_hideout1 里是 core（facing west，nbt {Energy:0,Provisioned:1}）+ 12 个 `server_tower_part`（facing west, part_index 0..11）拼成 3×3×2 的塔。相对 core 的偏移（facing west）：y0: (+1,0,+1)=0,(+1,0,0)=1,(+1,0,-1)=2,(0,0,+1)=3,(0,0,-1)=4,(-1,0,0)=5；y+1: (+1,+1,+1)=6,(+1,+1,0)=7,(+1,+1,-1)=8,(0,+1,+1)=9,(0,+1,0)=10,(0,+1,-1)=11。
+cyber_hideout 改成 18 座塔（cx 20/24/28 × cz 5/9/13/20/24/28，core y3），computer_tower/data_cache 挪到 x=30 一排。校验：core 18、part 216 = 18×12。
+
+### D-180 残骸义体去弓：副本里改成无弓近战
+状态：`active`（2026-12-20 新类 RaidCyberMobs + ServerEvents 挂 EntityJoinLevelEvent，jar 已部署；未进游戏复测）
+
+用户 2026-12-20 说「骷髅还拿着弓，这不合理吧」。查 `CyberskeletonEntity`（extends Skeleton）：`populateDefaultEquipmentSlots -> forceBow()` 写死主手弓，`registerGoals/reassessWeaponGoal` 加 `CyberentityDynamicBowAttackGoal`（+ Sandevistan、PneumaticCalvesJump goal）。
+落地：`RaidCyberMobs.onEntityJoin(mob, loadedFromDisk)`（只在副本维度里触发）：识别 `createcybernetics:cyberskeleton` → 清主手（dropChance 0）→ 移除类名含 `BowAttack` 的所有 goal（原版 BowAttackGoal + mod 的 CyberentityDynamicBowAttackGoal）→ 补 `MeleeAttackGoal(pm, 1.1, true)`（原版骷髅没近战 goal）→ 打日志 `cyberskeleton: stripped bow (...)`。mod 的 Sandevistan / 跳跃 goal 保留。
+
+### D-181 请离 Sandevistan + 删后巷手术间；Cybernetics 汉化现状；改 lab 战利品；残骸义体臂炮远程
+状态：`active`（2026-12-20 已改 jar 并部署；未进游戏复测）
+
+用户 2026-12-20 四件事：
+1. **手术间/后巷手术间（cyber_clinic）下线 + Sandevistan 请离**：删 `mods/sandevistan-6.2.1.jar`、`resourcepacks/sandevistan-zh_cn.zip`、options.txt 里那条；dungeonmanager 资源里删 `structure/cyber_clinic.nbt` + `worldgen/{structure,template_pool,structure_set}/cyber_clinic.json`，pool.json 删 `cyber_clinic`（48→47 条），lang 删 `gui.dungeonmanager.raid.cyber_clinic`。现在霓虹界只剩 cyber_lab、cyber_hideout。
+2. **汉化**：Cybernetics 0.5.3 自带 `assets/createcybernetics/lang/zh_cn.json`（1154/1629 条，translation_authors=OrzMirror、MoFish）→ 有现成汉化，不用等百科；但里面 cyberzombie=改造僵尸、cyberskeleton=改造骷髅 → 由我们的 `resourcepacks/cybernetics-zh_cn.zip` 覆盖成义体残躯/残骸义体（资源包在 mod_resources 之后，优先级高）。缺 475 条（长文本/提示）。
+3. **战利品铁矿**：`createcybernetics:chests/lab/common` pool3（70%）有 raw_iron/raw_copper/raw_gold/coal/lapis/diamond/emerald。在 dungeonmanager jar 里放同名 `data/createcybernetics/loot_table/chests/lab/common.json` 覆盖：删掉那 7 种原版矿，rawtitanium 权重 10→24，保留 redstone，新增 crushedtitanium(10)、titaniumnugget(12)。（靠 mod 包顺序 dungeonmanager 在 createcybernetics 后，覆盖是否生效待进游戏看）
+4. **残骸义体远程**：`RaidCyberMobs` 加 `ArmCannonGoal`（priority 2，只占 LOOK flag）：目标 16 格内 + 有视线 → 每 45–65 tick 朝目标打一发 `createcybernetics:nugget_projectile`（ArmCannon 的弹丸，有伤害，item 设 iron_nugget）。近战 MeleeAttackGoal 保留。不再拿弓。
+
+### D-182 README / AGENTS 的项目一句话改回「我的空岛通万界」主线口径
+状态：`active`（2026-12-20 已改 README.md 标题与简介、mcpack-agent/AGENTS.md 项目一句话）
+理由：用户 2026-12-20 指出「mcpack — 奇幻 boss × 搜打撤」这个介绍过时了，新理念早说过——即 D-123 的「我的空岛通万界」：空岛是家、一扇门通一界，每一界自己的世界观、规则、力量体系、自家小兵与界主，副本按章节串成故事线、战力逐章递进；搜打撤只是每局的玩法骨架，不是标题的全部。旧标题的「奇幻 boss」也不准（WDA 副本无 boss、霓虹界不设界主）。
+代价：README 简介里的「自家小兵与界主」是通用口径，霓虹界无界主属例外（D-149/D-147 策划书里已写）；目录树同批更新（六个 mod / 子目录位置修正）。
+
+### D-183 Cybernetics 汉化补全：514 条缺的译进 cybernetics-zh_cn.zip
+状态：`active`（2026-12-20 已重打资源包并放进实例 resourcepacks + Downloads；未进游戏看）
+
+mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gui 77、tooltip 70、microprogram 46、message 37、macroprogram 34、config 21、hud 15、block 13、screen 10、jei 9…）。脚本 `scratch/build_zh_cn_pack.py` 里手写全部 514 条译文（含 microprogram/macroprogram 名称与描述、quickhack IDE 界面、导航数据库、赛博空间消息、tooltips、surgery warnings、config 项、长文 quickhack_tutorial.text 整篇），合并原 16 条改名覆盖 → 527 条写进 `assets/createcybernetics/lang/zh_cn.json`；资源包 pack_format 34，options.txt 已开（在 mod_resources 之后，覆盖 mod 自带同名 key）。
+校验：与 missing_zh.json 对照，未覆盖 0 条；zip 527 条，cyberzombie=义体残躯 / cyberskeleton=残骸义体。
+
+### D-184 商店上 8 种药水 + 商品简介面板；shop.json 加 potion 字段；ShopBuyScreen 覆写 isPauseScreen
+状态：`active`（2026-12-20 已实现、economy jar 已重编部署 md5 `c4d655337acb414ba96348098904ca05`、起主菜单加载通过；离线探针实跑；**未进游戏看画面**）
+
+用户 2026-12-20：药水清单「批准了」，另提「点击商品需要显示商品简介，比如连接石，新手不知道怎么用，不会买」。
+
+- **药水 8 条**（买价 = D-178 效果价值 × 1.1，插在箭后面，shop.json 53 → 61 条）：治疗 II 354（价值 321）、喷溅治疗 II 395（359）、力量 II 1:30 150（136）、迅捷 II 1:30 41（37）、防火 8:00 475（431）、夜视 8:00 475（431）、水肺 8:00 211（191）、缓降 4:00 431（391）。没上的：伤害 442、再生 497 起、隐身 266、缓慢/虚弱/中毒 76。
+- **shop.json 加可选 `"potion": "<药水 id>"`**：药水靠组件分效果，只给物品 id 出来是水瓶。`ShopCatalog.Entry` 加 `potionId`，`stack()` 走 `PotionContents.createItemStack(item, BuiltInRegistries.POTION.getHolder(prl))`，查不到就打 warn 退回普通物品。药水不堆叠 → 一次买一瓶。
+- **商品简介面板**：`ShopBuyScreen` 列表一屏 8 → 6 行，列表下方加 32px 简介框（3 行，`font.split` 折行），只画选中项；键 `gui.mcpack_economy.desc.<命名空间>.<路径>`（药水再拼效果 path，如 `gui.mcpack_economy.desc.minecraft.potion.strong_healing`），`ShopCatalog.descriptionKey(index)` 生成，lang 缺键不画。zh_cn / en_us 各补 61 条简介（联结石、引魂灯、保险匣、守护协议、镰刀、RS 套、发电机……全写了）。面板仍 296×220，数量条 y172、购买 y194 不动。
+- 同批修 `ShopBuyScreen.isPauseScreen()` → false（D-160 记的「单机开商店停表」缺口）。
+- 验证：`build.sh` exit=0；jar 72,431 B md5 见上已部署（⚠ 另一会话 07:01 改的 prices.json（1868 条）+ PriceTable 也在这次重编里）；离线探针 `scratch/ShopProbe.java` 实跑输出：可见货 48（61 − 13 条下界合金未解锁）、8 条药水 `effects=1`、`value=321/359/136/37/431/431/191/391`、`calcBuy` 与 shop 价逐条相等、61 条简介键全有；起主菜单（pid 33028）日志 `prices loaded bundled: 1868 entries`、`shop catalog loaded bundled: 48 entries`、0 ERROR，已杀进程。
+- 代价/待验：① 没进游戏目测（6 行列表 + 3 行简介框的行距字宽、药水图标/名字、点购买、简介折行）；② 原版 1.21.1 药水名不带等级/时长（strong_healing 显示也叫「治疗药水」），等级时长靠简介；③ 一次买一瓶，批量得点多次；④ 回收仍按 D-145（价值 × 0.9），药水买回再卖亏差价。

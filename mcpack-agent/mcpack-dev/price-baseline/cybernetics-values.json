@@ -1,0 +1,1390 @@
+{
+ "createcybernetics:armupgrades_arccannon": {
+  "value": 1100,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_armcannon": {
+  "value": 900,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_claws": {
+  "value": 420,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_crafthands": {
+  "value": 380,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_drillfist": {
+  "value": 520,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_firestarter": {
+  "value": 520,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_flywheel": {
+  "value": 300,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_heavyknuckles": {
+  "value": 300,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_copper": {
+  "value": 700,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_diamond": {
+  "value": 1500,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_gold": {
+  "value": 1100,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_iron": {
+  "value": 900,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_netherite": {
+  "value": 1800,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_mantisblade_titanium": {
+  "value": 2000,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_pneumaticwrist": {
+  "value": 260,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_reinforcedknuckles": {
+  "value": 220,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:armupgrades_ripperclaw": {
+  "value": 420,
+  "reason": "手臂义体升级"
+ },
+ "createcybernetics:basecyberware_cybereyes": {
+  "value": 300,
+  "reason": "基础义体义眼"
+ },
+ "createcybernetics:basecyberware_leftarm": {
+  "value": 350,
+  "reason": "基础义体肢体"
+ },
+ "createcybernetics:basecyberware_leftarm_copperplated": {
+  "value": 380,
+  "reason": "基础义体肢体（铜镀层）"
+ },
+ "createcybernetics:basecyberware_leftarm_goldplated": {
+  "value": 520,
+  "reason": "基础义体肢体（金镀层）"
+ },
+ "createcybernetics:basecyberware_leftarm_ironplated": {
+  "value": 420,
+  "reason": "基础义体肢体（铁镀层）"
+ },
+ "createcybernetics:basecyberware_leftleg": {
+  "value": 350,
+  "reason": "基础义体肢体"
+ },
+ "createcybernetics:basecyberware_leftleg_copperplated": {
+  "value": 380,
+  "reason": "基础义体肢体（铜镀层）"
+ },
+ "createcybernetics:basecyberware_leftleg_goldplated": {
+  "value": 520,
+  "reason": "基础义体肢体（金镀层）"
+ },
+ "createcybernetics:basecyberware_leftleg_ironplated": {
+  "value": 420,
+  "reason": "基础义体肢体（铁镀层）"
+ },
+ "createcybernetics:basecyberware_linearframe": {
+  "value": 900,
+  "reason": "线性框架，全身义体底座"
+ },
+ "createcybernetics:basecyberware_rightarm": {
+  "value": 350,
+  "reason": "基础义体肢体"
+ },
+ "createcybernetics:basecyberware_rightarm_copperplated": {
+  "value": 380,
+  "reason": "基础义体肢体（铜镀层）"
+ },
+ "createcybernetics:basecyberware_rightarm_goldplated": {
+  "value": 520,
+  "reason": "基础义体肢体（金镀层）"
+ },
+ "createcybernetics:basecyberware_rightarm_ironplated": {
+  "value": 420,
+  "reason": "基础义体肢体（铁镀层）"
+ },
+ "createcybernetics:basecyberware_rightleg": {
+  "value": 350,
+  "reason": "基础义体肢体"
+ },
+ "createcybernetics:basecyberware_rightleg_copperplated": {
+  "value": 380,
+  "reason": "基础义体肢体（铜镀层）"
+ },
+ "createcybernetics:basecyberware_rightleg_goldplated": {
+  "value": 520,
+  "reason": "基础义体肢体（金镀层）"
+ },
+ "createcybernetics:basecyberware_rightleg_ironplated": {
+  "value": 420,
+  "reason": "基础义体肢体（铁镀层）"
+ },
+ "createcybernetics:bodypart_brain": {
+  "value": 400,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_eyeballs": {
+  "value": 160,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_heart": {
+  "value": 320,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_intestines": {
+  "value": 100,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_leftarm": {
+  "value": 120,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_leftleg": {
+  "value": 120,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_liver": {
+  "value": 180,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_lungs": {
+  "value": 260,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_muscle": {
+  "value": 80,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_rightarm": {
+  "value": 120,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_rightleg": {
+  "value": 120,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_skeleton": {
+  "value": 260,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:bodypart_skin": {
+  "value": 60,
+  "reason": "人体部件（手术/移植用）"
+ },
+ "createcybernetics:boneupgrades_bonebattery": {
+  "value": 420,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_boneflex": {
+  "value": 260,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_bonelacing": {
+  "value": 320,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_capacitorframe": {
+  "value": 600,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_cyberskull": {
+  "value": 420,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_elytra": {
+  "value": 900,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_piezo": {
+  "value": 500,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_sandevistan": {
+  "value": 1600,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:boneupgrades_spinalinjector": {
+  "value": 520,
+  "reason": "骨骼义体升级"
+ },
+ "createcybernetics:brainupgrades_berserk": {
+  "value": 900,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_chipwareslots": {
+  "value": 420,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_coaxialport": {
+  "value": 380,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_consciousnesstransmitter": {
+  "value": 700,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_corticalstack": {
+  "value": 900,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_cyberbrain": {
+  "value": 800,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_cyberdeck": {
+  "value": 1500,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_enderjammer": {
+  "value": 420,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_eyeofdefender": {
+  "value": 420,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_iceprotocol": {
+  "value": 520,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_idem": {
+  "value": 600,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_kerenzikov": {
+  "value": 700,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_matrix": {
+  "value": 600,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_neuralcontextualizer": {
+  "value": 520,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_neuralprocessor": {
+  "value": 520,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_ramdeck": {
+  "value": 520,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:brainupgrades_spelljammer": {
+  "value": 520,
+  "reason": "脑部义体升级"
+ },
+ "createcybernetics:component_actuator": {
+  "value": 75,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_diodes": {
+  "value": 28,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_fiberoptics": {
+  "value": 60,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_graphicscard": {
+  "value": 150,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_led": {
+  "value": 18,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_mesh": {
+  "value": 45,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_plating": {
+  "value": 50,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_ssd": {
+  "value": 110,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_storage": {
+  "value": 85,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_synthnerves": {
+  "value": 95,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_titaniumrod": {
+  "value": 45,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:component_wiring": {
+  "value": 22,
+  "reason": "义体零件，工程台材料"
+ },
+ "createcybernetics:data_shard_black": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_blue": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_brown": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_cyan": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_game_chess": {
+  "value": 45,
+  "reason": "小游戏数据碎片"
+ },
+ "createcybernetics:data_shard_game_minesweeper": {
+  "value": 45,
+  "reason": "小游戏数据碎片"
+ },
+ "createcybernetics:data_shard_gray": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_green": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_infolog_ai_chat": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_chromatophore_field_note": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_cpu_install": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_cyberchems": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_cyberdeck_security_brief": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_cyberpsycho_transcript": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_datura": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_dense_battery_ad": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_drillfist_ad": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_fbc_guide": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_getting_started": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_house_rules": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_idem_article": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_immunosuppressor_advisory": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_lunch_break": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_mom_im_fine": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_omniscient_optics_ad": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_private_ward_report": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_robosurgeon_manual": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_sunset_shift": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_surgery_table_manual": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_the_breach": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_the_raise": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_infolog_wait_your_turn": {
+  "value": 15,
+  "reason": "信息日志碎片（文本）"
+ },
+ "createcybernetics:data_shard_microprograms": {
+  "value": 400,
+  "reason": "微程序开发库（存赛博空间下载的微程序）"
+ },
+ "createcybernetics:data_shard_orange": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_pink": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_purple": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_red": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:data_shard_yellow": {
+  "value": 12,
+  "reason": "空白数据碎片"
+ },
+ "createcybernetics:emp_grenade": {
+  "value": 80,
+  "reason": "EMP 手雷"
+ },
+ "createcybernetics:empty_autoinjector": {
+  "value": 40,
+  "reason": "空注射器"
+ },
+ "createcybernetics:eyeupgrades_biomonitor": {
+  "value": 300,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_hudjack": {
+  "value": 300,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_hudlens": {
+  "value": 180,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_monovision": {
+  "value": 380,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_multioptics1": {
+  "value": 250,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_multioptics2": {
+  "value": 380,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_multioptics3": {
+  "value": 520,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_multioptics4": {
+  "value": 700,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_navigationchip": {
+  "value": 320,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_nightvision": {
+  "value": 250,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_targeting": {
+  "value": 320,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_trajectorycalculator": {
+  "value": 350,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_underwatervision": {
+  "value": 180,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:eyeupgrades_zoom": {
+  "value": 200,
+  "reason": "义眼升级模块"
+ },
+ "createcybernetics:heartupgrades_anomaly": {
+  "value": 900,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_coupler": {
+  "value": 380,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_creeperheart": {
+  "value": 420,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_cyberheart": {
+  "value": 700,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_defibrillator": {
+  "value": 420,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_platelets": {
+  "value": 300,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:heartupgrades_stemcell": {
+  "value": 420,
+  "reason": "心脏义体升级"
+ },
+ "createcybernetics:legupgrades_anklebracers": {
+  "value": 220,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:legupgrades_jumpboost": {
+  "value": 260,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:legupgrades_metaldetector": {
+  "value": 220,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:legupgrades_ocelotpaws": {
+  "value": 260,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:legupgrades_propellers": {
+  "value": 320,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:legupgrades_spurs": {
+  "value": 260,
+  "reason": "腿部义体升级"
+ },
+ "createcybernetics:link_cable": {
+  "value": 180,
+  "reason": "连接线（jack in 服务器用）"
+ },
+ "createcybernetics:lungsupgrades_hyperoxygenation": {
+  "value": 320,
+  "reason": "肺部义体升级"
+ },
+ "createcybernetics:lungsupgrades_oxygen": {
+  "value": 320,
+  "reason": "肺部义体升级"
+ },
+ "createcybernetics:lungsupgrades_synthlungs": {
+  "value": 520,
+  "reason": "肺部义体升级"
+ },
+ "createcybernetics:lungsupgrades_vampyres": {
+  "value": 320,
+  "reason": "肺部义体升级"
+ },
+ "createcybernetics:macroprogram_administrator_access_armor": {
+  "value": 520,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_advanced_armor": {
+  "value": 360,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_banhammer": {
+  "value": 420,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_basic_armor": {
+  "value": 180,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_bit_crusher": {
+  "value": 260,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_data_miner": {
+  "value": 220,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_ddos": {
+  "value": 180,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_firewall": {
+  "value": 260,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_icebreaker": {
+  "value": 320,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_intermediate_armor": {
+  "value": 260,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_packet_sniffer": {
+  "value": 260,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_ping": {
+  "value": 140,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_stack_overflow": {
+  "value": 300,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:macroprogram_vpn_shroud": {
+  "value": 260,
+  "reason": "宏程序（赛博空间工具/武器）"
+ },
+ "createcybernetics:microprogram_active_cyberware": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_arms": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_auditory": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_burnout": {
+  "value": 130,
+  "reason": "微程序·功能（高）"
+ },
+ "createcybernetics:microprogram_cascade": {
+  "value": 120,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_contagion": {
+  "value": 130,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_corrupt": {
+  "value": 130,
+  "reason": "微程序·功能（高）"
+ },
+ "createcybernetics:microprogram_cyberdeck": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_cyberoptics": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_delay": {
+  "value": 80,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_dermal": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_desync": {
+  "value": 130,
+  "reason": "微程序·功能（高）"
+ },
+ "createcybernetics:microprogram_drain": {
+  "value": 100,
+  "reason": "微程序·功能（中）"
+ },
+ "createcybernetics:microprogram_duration_plus": {
+  "value": 100,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_duration_plus_plus": {
+  "value": 140,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_efficiency": {
+  "value": 110,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_highest_draw": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_intensity_plus": {
+  "value": 110,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_internal_organs": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_legs": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_loop": {
+  "value": 100,
+  "reason": "微程序·功能（中）"
+ },
+ "createcybernetics:microprogram_malfunction": {
+  "value": 100,
+  "reason": "微程序·功能（中）"
+ },
+ "createcybernetics:microprogram_motor_control": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_neural_system": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_overclock": {
+  "value": 100,
+  "reason": "微程序·功能（中）"
+ },
+ "createcybernetics:microprogram_persistent": {
+  "value": 120,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_ping": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:microprogram_power_system": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_processor": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_purge": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:microprogram_random_implant": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_randomize": {
+  "value": 100,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_reboot": {
+  "value": 100,
+  "reason": "微程序·功能（中）"
+ },
+ "createcybernetics:microprogram_repeat": {
+  "value": 120,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_silent": {
+  "value": 90,
+  "reason": "微程序·修饰"
+ },
+ "createcybernetics:microprogram_skeleton": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_spike": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:microprogram_system_all": {
+  "value": 60,
+  "reason": "微程序·目标"
+ },
+ "createcybernetics:microprogram_toggle_off": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:microprogram_toggle_on": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:microprogram_trace": {
+  "value": 80,
+  "reason": "微程序·功能（低）"
+ },
+ "createcybernetics:muscleupgrades_ballisticgel": {
+  "value": 300,
+  "reason": "肌肉义体升级"
+ },
+ "createcybernetics:muscleupgrades_reinforcedtendons": {
+  "value": 320,
+  "reason": "肌肉义体升级"
+ },
+ "createcybernetics:muscleupgrades_synthmuscle": {
+  "value": 420,
+  "reason": "肌肉义体升级"
+ },
+ "createcybernetics:muscleupgrades_wiredreflexes": {
+  "value": 520,
+  "reason": "肌肉义体升级"
+ },
+ "createcybernetics:neuropozyne_autoinjector": {
+  "value": 240,
+  "reason": "Neuropozyne 注射器（免疫抑制剂，撑一天）"
+ },
+ "createcybernetics:organsupgrade_creativebattery": {
+  "value": 800,
+  "reason": "内脏/能源义体升级（重复键）"
+ },
+ "createcybernetics:organsupgrade_densebattery": {
+  "value": 600,
+  "reason": "内脏/能源义体升级（重复键）"
+ },
+ "createcybernetics:organsupgrades_adrenaline": {
+  "value": 420,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_battery": {
+  "value": 420,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_diamondwaferstack": {
+  "value": 700,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_dualisticconverter": {
+  "value": 520,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_heatengine": {
+  "value": 520,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_liverfilter": {
+  "value": 320,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_magiccatalyst": {
+  "value": 600,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_manabattery": {
+  "value": 520,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_metabolic": {
+  "value": 380,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:organsupgrades_oregrinder": {
+  "value": 420,
+  "reason": "内脏/能源义体升级"
+ },
+ "createcybernetics:potion_autoinjector": {
+  "value": 120,
+  "reason": "药水注射器"
+ },
+ "createcybernetics:quickhack_shard": {
+  "value": 250,
+  "reason": "快速破解程序碎片（编译好的 .exe）"
+ },
+ "createcybernetics:rawtitanium": {
+  "value": 120,
+  "reason": "粗钛，钛锭原料（对齐 Sandevistan 钛锭 180 的原料档）"
+ },
+ "createcybernetics:scavenged_adrenaline": {
+  "value": 230,
+  "reason": "拆机义体（成品 organsupgrades_adrenaline 的 55%）"
+ },
+ "createcybernetics:scavenged_anklebracers": {
+  "value": 120,
+  "reason": "拆机义体（成品 legupgrades_anklebracers 的 55%）"
+ },
+ "createcybernetics:scavenged_arccannon": {
+  "value": 605,
+  "reason": "拆机义体（成品 armupgrades_arccannon 的 55%）"
+ },
+ "createcybernetics:scavenged_armcannon": {
+  "value": 495,
+  "reason": "拆机义体（成品 armupgrades_armcannon 的 55%）"
+ },
+ "createcybernetics:scavenged_arterialturbine": {
+  "value": 210,
+  "reason": "拆机义体（成品 skinupgrades_arterialturbine 的 55%）"
+ },
+ "createcybernetics:scavenged_ballisticgel": {
+  "value": 165,
+  "reason": "拆机义体（成品 muscleupgrades_ballisticgel 的 55%）"
+ },
+ "createcybernetics:scavenged_battery": {
+  "value": 230,
+  "reason": "拆机义体（成品 organsupgrades_battery 的 55%）"
+ },
+ "createcybernetics:scavenged_berserk": {
+  "value": 495,
+  "reason": "拆机义体（成品 brainupgrades_berserk 的 55%）"
+ },
+ "createcybernetics:scavenged_biomonitor": {
+  "value": 165,
+  "reason": "拆机义体（成品 eyeupgrades_biomonitor 的 55%）"
+ },
+ "createcybernetics:scavenged_bonebattery": {
+  "value": 230,
+  "reason": "拆机义体（成品 boneupgrades_bonebattery 的 55%）"
+ },
+ "createcybernetics:scavenged_boneflex": {
+  "value": 145,
+  "reason": "拆机义体（成品 boneupgrades_boneflex 的 55%）"
+ },
+ "createcybernetics:scavenged_bonelacing": {
+  "value": 175,
+  "reason": "拆机义体（成品 boneupgrades_bonelacing 的 55%）"
+ },
+ "createcybernetics:scavenged_capacitorframe": {
+  "value": 330,
+  "reason": "拆机义体（成品 boneupgrades_capacitorframe 的 55%）"
+ },
+ "createcybernetics:scavenged_chipwareslots": {
+  "value": 230,
+  "reason": "拆机义体（成品 brainupgrades_chipwareslots 的 55%）"
+ },
+ "createcybernetics:scavenged_chromatophores": {
+  "value": 175,
+  "reason": "拆机义体（成品 skinupgrades_chromatophores 的 55%）"
+ },
+ "createcybernetics:scavenged_claws": {
+  "value": 230,
+  "reason": "拆机义体（成品 armupgrades_claws 的 55%）"
+ },
+ "createcybernetics:scavenged_coaxialport": {
+  "value": 210,
+  "reason": "拆机义体（成品 brainupgrades_coaxialport 的 55%）"
+ },
+ "createcybernetics:scavenged_consciousnesstransmitter": {
+  "value": 385,
+  "reason": "拆机义体（成品 brainupgrades_consciousnesstransmitter 的 55%）"
+ },
+ "createcybernetics:scavenged_corticalstack": {
+  "value": 495,
+  "reason": "拆机义体（成品 brainupgrades_corticalstack 的 55%）"
+ },
+ "createcybernetics:scavenged_coupler": {
+  "value": 210,
+  "reason": "拆机义体（成品 heartupgrades_coupler 的 55%）"
+ },
+ "createcybernetics:scavenged_crafthands": {
+  "value": 210,
+  "reason": "拆机义体（成品 armupgrades_crafthands 的 55%）"
+ },
+ "createcybernetics:scavenged_creeperheart": {
+  "value": 230,
+  "reason": "拆机义体（成品 heartupgrades_creeperheart 的 55%）"
+ },
+ "createcybernetics:scavenged_cyberdeck": {
+  "value": 825,
+  "reason": "拆机义体（成品 brainupgrades_cyberdeck 的 55%）"
+ },
+ "createcybernetics:scavenged_cybereyes": {
+  "value": 165,
+  "reason": "拆机义体（成品 basecyberware_cybereyes 的 55%）"
+ },
+ "createcybernetics:scavenged_cyberheart": {
+  "value": 385,
+  "reason": "拆机义体（成品 heartupgrades_cyberheart 的 55%）"
+ },
+ "createcybernetics:scavenged_defibrillator": {
+  "value": 230,
+  "reason": "拆机义体（成品 heartupgrades_defibrillator 的 55%）"
+ },
+ "createcybernetics:scavenged_densebattery": {
+  "value": 330,
+  "reason": "拆机义体（成品 organsupgrades_densebattery 的 55%）"
+ },
+ "createcybernetics:scavenged_diamondwaferstack": {
+  "value": 385,
+  "reason": "拆机义体（成品 organsupgrades_diamondwaferstack 的 55%）"
+ },
+ "createcybernetics:scavenged_drillfist": {
+  "value": 285,
+  "reason": "拆机义体（成品 armupgrades_drillfist 的 55%）"
+ },
+ "createcybernetics:scavenged_dualisticconverter": {
+  "value": 285,
+  "reason": "拆机义体（成品 organsupgrades_dualisticconverter 的 55%）"
+ },
+ "createcybernetics:scavenged_elytra": {
+  "value": 495,
+  "reason": "拆机义体（成品 boneupgrades_elytra 的 55%）"
+ },
+ "createcybernetics:scavenged_enderjammer": {
+  "value": 230,
+  "reason": "拆机义体（成品 brainupgrades_enderjammer 的 55%）"
+ },
+ "createcybernetics:scavenged_eyeofdefender": {
+  "value": 230,
+  "reason": "拆机义体（成品 brainupgrades_eyeofdefender 的 55%）"
+ },
+ "createcybernetics:scavenged_faceplate": {
+  "value": 165,
+  "reason": "拆机义体（成品 skinupgrades_faceplate 的 55%）"
+ },
+ "createcybernetics:scavenged_firestarter": {
+  "value": 285,
+  "reason": "拆机义体（成品 armupgrades_firestarter 的 55%）"
+ },
+ "createcybernetics:scavenged_flywheel": {
+  "value": 165,
+  "reason": "拆机义体（成品 armupgrades_flywheel 的 55%）"
+ },
+ "createcybernetics:scavenged_heatengine": {
+  "value": 285,
+  "reason": "拆机义体（成品 organsupgrades_heatengine 的 55%）"
+ },
+ "createcybernetics:scavenged_hudjack": {
+  "value": 165,
+  "reason": "拆机义体（成品 eyeupgrades_hudjack 的 55%）"
+ },
+ "createcybernetics:scavenged_hudlens": {
+  "value": 100,
+  "reason": "拆机义体（成品 eyeupgrades_hudlens 的 55%）"
+ },
+ "createcybernetics:scavenged_hyperoxygenation": {
+  "value": 175,
+  "reason": "拆机义体（成品 lungsupgrades_hyperoxygenation 的 55%）"
+ },
+ "createcybernetics:scavenged_iceprotocol": {
+  "value": 285,
+  "reason": "拆机义体（成品 brainupgrades_iceprotocol 的 55%）"
+ },
+ "createcybernetics:scavenged_idem": {
+  "value": 330,
+  "reason": "拆机义体（成品 brainupgrades_idem 的 55%）"
+ },
+ "createcybernetics:scavenged_immuno": {
+  "value": 145,
+  "reason": "拆机义体（成品 skinupgrades_immuno 的 55%）"
+ },
+ "createcybernetics:scavenged_jumpboost": {
+  "value": 145,
+  "reason": "拆机义体（成品 legupgrades_jumpboost 的 55%）"
+ },
+ "createcybernetics:scavenged_kerenzikov": {
+  "value": 385,
+  "reason": "拆机义体（成品 brainupgrades_kerenzikov 的 55%）"
+ },
+ "createcybernetics:scavenged_leftarm": {
+  "value": 195,
+  "reason": "拆机义体（成品 basecyberware_leftarm 的 55%）"
+ },
+ "createcybernetics:scavenged_leftleg": {
+  "value": 195,
+  "reason": "拆机义体（成品 basecyberware_leftleg 的 55%）"
+ },
+ "createcybernetics:scavenged_linearframe": {
+  "value": 495,
+  "reason": "拆机义体（成品 basecyberware_linearframe 的 55%）"
+ },
+ "createcybernetics:scavenged_liverfilter": {
+  "value": 175,
+  "reason": "拆机义体（成品 organsupgrades_liverfilter 的 55%）"
+ },
+ "createcybernetics:scavenged_manabattery": {
+  "value": 285,
+  "reason": "拆机义体（成品 organsupgrades_manabattery 的 55%）"
+ },
+ "createcybernetics:scavenged_manaskin": {
+  "value": 285,
+  "reason": "拆机义体（成品 skinupgrades_manaskin 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_copper": {
+  "value": 385,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_copper 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_diamond": {
+  "value": 825,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_diamond 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_gold": {
+  "value": 605,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_gold 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_iron": {
+  "value": 495,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_iron 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_netherite": {
+  "value": 990,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_netherite 的 55%）"
+ },
+ "createcybernetics:scavenged_mantisblade_titanium": {
+  "value": 1100,
+  "reason": "拆机义体（成品 armupgrades_mantisblade_titanium 的 55%）"
+ },
+ "createcybernetics:scavenged_matrix": {
+  "value": 330,
+  "reason": "拆机义体（成品 brainupgrades_matrix 的 55%）"
+ },
+ "createcybernetics:scavenged_metabolic": {
+  "value": 210,
+  "reason": "拆机义体（成品 organsupgrades_metabolic 的 55%）"
+ },
+ "createcybernetics:scavenged_metaldetector": {
+  "value": 120,
+  "reason": "拆机义体（成品 legupgrades_metaldetector 的 55%）"
+ },
+ "createcybernetics:scavenged_metalplating": {
+  "value": 210,
+  "reason": "拆机义体（成品 skinupgrades_metalplating 的 55%）"
+ },
+ "createcybernetics:scavenged_monovision": {
+  "value": 210,
+  "reason": "拆机义体（成品 eyeupgrades_monovision 的 55%）"
+ },
+ "createcybernetics:scavenged_navigationchip": {
+  "value": 175,
+  "reason": "拆机义体（成品 eyeupgrades_navigationchip 的 55%）"
+ },
+ "createcybernetics:scavenged_netheriteplating": {
+  "value": 385,
+  "reason": "拆机义体（成品 skinupgrades_netheriteplating 的 55%）"
+ },
+ "createcybernetics:scavenged_neuralcontextualizer": {
+  "value": 285,
+  "reason": "拆机义体（成品 brainupgrades_neuralcontextualizer 的 55%）"
+ },
+ "createcybernetics:scavenged_neuralprocessor": {
+  "value": 285,
+  "reason": "拆机义体（成品 brainupgrades_neuralprocessor 的 55%）"
+ },
+ "createcybernetics:scavenged_nightvision": {
+  "value": 140,
+  "reason": "拆机义体（成品 eyeupgrades_nightvision 的 55%）"
+ },
+ "createcybernetics:scavenged_ocelotpaws": {
+  "value": 145,
+  "reason": "拆机义体（成品 legupgrades_ocelotpaws 的 55%）"
+ },
+ "createcybernetics:scavenged_oregrinder": {
+  "value": 230,
+  "reason": "拆机义体（成品 organsupgrades_oregrinder 的 55%）"
+ },
+ "createcybernetics:scavenged_oxygen": {
+  "value": 175,
+  "reason": "拆机义体（成品 lungsupgrades_oxygen 的 55%）"
+ },
+ "createcybernetics:scavenged_piezo": {
+  "value": 275,
+  "reason": "拆机义体（成品 boneupgrades_piezo 的 55%）"
+ },
+ "createcybernetics:scavenged_platelets": {
+  "value": 165,
+  "reason": "拆机义体（成品 heartupgrades_platelets 的 55%）"
+ },
+ "createcybernetics:scavenged_pneumaticwrist": {
+  "value": 145,
+  "reason": "拆机义体（成品 armupgrades_pneumaticwrist 的 55%）"
+ },
+ "createcybernetics:scavenged_propellers": {
+  "value": 175,
+  "reason": "拆机义体（成品 legupgrades_propellers 的 55%）"
+ },
+ "createcybernetics:scavenged_ramdeck": {
+  "value": 285,
+  "reason": "拆机义体（成品 brainupgrades_ramdeck 的 55%）"
+ },
+ "createcybernetics:scavenged_reinforcedknuckles": {
+  "value": 120,
+  "reason": "拆机义体（成品 armupgrades_reinforcedknuckles 的 55%）"
+ },
+ "createcybernetics:scavenged_reinforcedtendons": {
+  "value": 175,
+  "reason": "拆机义体（成品 muscleupgrades_reinforcedtendons 的 55%）"
+ },
+ "createcybernetics:scavenged_rightarm": {
+  "value": 195,
+  "reason": "拆机义体（成品 basecyberware_rightarm 的 55%）"
+ },
+ "createcybernetics:scavenged_rightleg": {
+  "value": 195,
+  "reason": "拆机义体（成品 basecyberware_rightleg 的 55%）"
+ },
+ "createcybernetics:scavenged_sandevistan": {
+  "value": 880,
+  "reason": "拆机义体（成品 boneupgrades_sandevistan 的 55%）"
+ },
+ "createcybernetics:scavenged_solarskin": {
+  "value": 230,
+  "reason": "拆机义体（成品 skinupgrades_solarskin 的 55%）"
+ },
+ "createcybernetics:scavenged_spelljammer": {
+  "value": 285,
+  "reason": "拆机义体（成品 brainupgrades_spelljammer 的 55%）"
+ },
+ "createcybernetics:scavenged_spinalinjector": {
+  "value": 285,
+  "reason": "拆机义体（成品 boneupgrades_spinalinjector 的 55%）"
+ },
+ "createcybernetics:scavenged_spurs": {
+  "value": 145,
+  "reason": "拆机义体（成品 legupgrades_spurs 的 55%）"
+ },
+ "createcybernetics:scavenged_stemcell": {
+  "value": 230,
+  "reason": "拆机义体（成品 heartupgrades_stemcell 的 55%）"
+ },
+ "createcybernetics:scavenged_subdermalarmor": {
+  "value": 285,
+  "reason": "拆机义体（成品 skinupgrades_subdermalarmor 的 55%）"
+ },
+ "createcybernetics:scavenged_subdermalspikes": {
+  "value": 230,
+  "reason": "拆机义体（成品 skinupgrades_subdermalspikes 的 55%）"
+ },
+ "createcybernetics:scavenged_sweat": {
+  "value": 145,
+  "reason": "拆机义体（成品 skinupgrades_sweat 的 55%）"
+ },
+ "createcybernetics:scavenged_syntheticsetules": {
+  "value": 165,
+  "reason": "拆机义体（成品 skinupgrades_syntheticsetules 的 55%）"
+ },
+ "createcybernetics:scavenged_synthlungs": {
+  "value": 285,
+  "reason": "拆机义体（成品 lungsupgrades_synthlungs 的 55%）"
+ },
+ "createcybernetics:scavenged_synthmuscle": {
+  "value": 230,
+  "reason": "拆机义体（成品 muscleupgrades_synthmuscle 的 55%）"
+ },
+ "createcybernetics:scavenged_synthskin": {
+  "value": 165,
+  "reason": "拆机义体（成品 skinupgrades_synthskin 的 55%）"
+ },
+ "createcybernetics:scavenged_targeting": {
+  "value": 175,
+  "reason": "拆机义体（成品 eyeupgrades_targeting 的 55%）"
+ },
+ "createcybernetics:scavenged_trajectorycalculator": {
+  "value": 195,
+  "reason": "拆机义体（成品 eyeupgrades_trajectorycalculator 的 55%）"
+ },
+ "createcybernetics:scavenged_ultraviolent": {
+  "value": 230,
+  "reason": "拆机义体（成品 skinupgrades_ultraviolent 的 55%）"
+ },
+ "createcybernetics:scavenged_underwatervision": {
+  "value": 100,
+  "reason": "拆机义体（成品 eyeupgrades_underwatervision 的 55%）"
+ },
+ "createcybernetics:scavenged_vampyres": {
+  "value": 175,
+  "reason": "拆机义体（成品 lungsupgrades_vampyres 的 55%）"
+ },
+ "createcybernetics:scavenged_wiredreflexes": {
+  "value": 285,
+  "reason": "拆机义体（成品 muscleupgrades_wiredreflexes 的 55%）"
+ },
+ "createcybernetics:scavenged_zoom": {
+  "value": 110,
+  "reason": "拆机义体（成品 eyeupgrades_zoom 的 55%）"
+ },
+ "createcybernetics:skinupgrades_arterialturbine": {
+  "value": 380,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_chromatophores": {
+  "value": 320,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_empthreading": {
+  "value": 420,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_faceplate": {
+  "value": 300,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_immuno": {
+  "value": 260,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_manaskin": {
+  "value": 520,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_metalplating": {
+  "value": 380,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_netheriteplating": {
+  "value": 700,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_solarskin": {
+  "value": 420,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_subdermalarmor": {
+  "value": 520,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_subdermalspikes": {
+  "value": 420,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_sweat": {
+  "value": 260,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_syntheticsetules": {
+  "value": 300,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_synthskin": {
+  "value": 300,
+  "reason": "皮肤义体升级"
+ },
+ "createcybernetics:skinupgrades_ultraviolent": {
+  "value": 420,
+  "reason": "皮肤义体升级"
+ }
+}

@@ -525,6 +525,12 @@ public final class ServerEvents {
         }
         // D-108：按副本白名单给怪穿 Epic Knights 装备（内部自己判客户端 / 读档）
         RaidEpicGear.onEntityJoin(event.getLevel(), event.getEntity(), event.loadedFromDisk());
+        // 2026-12-20：残骸义体去弓改近战（只在副本维度里）
+        if (event.getEntity() instanceof Mob cm
+                && com.mcpack.dungeonmanager.dimension.RaidDimensions.isRaidDimension(
+                        event.getLevel().dimension())) {
+            com.mcpack.dungeonmanager.dimension.RaidCyberMobs.onEntityJoin(cm, event.loadedFromDisk());
+        }
     }
 
     /** 这个怪是不是「非灾变副本里的灾变怪」——是就返回 true（要拦）。 */

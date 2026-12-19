@@ -8,11 +8,15 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
 
 /**
  * 商店货单（D-053）：数值真源是数据包里的 data/mcpack_economy/shop.json（jar 自带同名文件当出厂兜底），
@@ -25,7 +29,14 @@ public final class ShopCatalog {
     public record Unlock(int difficulty, int clears) {
     }
 
-    public record Entry(String itemId, int price, Unlock unlock) {
+    /**
+     * potionId 可选（D-184）：填了就是「这个物品 + 这个药水效果」的货（药水 / 喷溅药水），
+     * 空 = 普通物品。药水靠组件分效果，光给物品 id 出来的是一瓶水。
+     */
+    public record Entry(String itemId, int price, Unlock unlock, String potionId) {
+        public boolean hasPotion() {
+            return potionId != null && !potionId.isEmpty();
+        }
     }
 
     /** 数据包里的资源 id：{@code data/mcpack_economy/shop.json}。 */
@@ -87,7 +98,14 @@ public final class ShopCatalog {
                         unlock = new Unlock(u.get("difficulty").getAsInt(), u.get("clears").getAsInt());
                     }
                 }
-                next.add(new Entry(o.get("item").getAsString(), price, unlock));
+                String potionId = null;
+                if (o.has("potion") && o.get("potion").isJsonPrimitive()) {
+                    String p = o.get("potion").getAsString();
+                    if (!p.isEmpty()) {
+                        potionId = p;
+                    }
+                }
+                next.add(new Entry(o.get("item").getAsString(), price, unlock, potionId));
             }
             ALL_ENTRIES = List.copyOf(next);
             refresh();
@@ -123,7 +141,8 @@ public final class ShopCatalog {
         if (index < 0 || index >= list.size()) {
             return ItemStack.EMPTY;
         }
-        ResourceLocation rl = ResourceLocation.tryParse(list.get(index).itemId());
+        Entry entry = list.get(index);
+        ResourceLocation rl = ResourceLocation.tryParse(entry.itemId());
         if (rl == null) {
             return ItemStack.EMPTY;
         }
@@ -131,7 +150,40 @@ public final class ShopCatalog {
         if (item == null || item == Items.AIR) {
             return ItemStack.EMPTY;
         }
+        if (entry.hasPotion()) {
+            ResourceLocation prl = ResourceLocation.tryParse(entry.potionId());
+            Optional<Holder.Reference<Potion>> holder = prl == null
+                    ? Optional.empty()
+                    : BuiltInRegistries.POTION.getHolder(prl);
+            if (holder.isPresent()) {
+                return PotionContents.createItemStack(item, holder.get());
+            }
+            EconomyMod.LOGGER.warn("[mcpack_economy] shop potion '{}' (index {}) not found, showing plain item",
+                    entry.potionId(), index);
+        }
         return new ItemStack(item);
+    }
+
+    /**
+     * 第 index 个商品的简介翻译键（D-184）：{@code gui.mcpack_economy.desc.<命名空间>.<路径>}，
+     * 药水再加效果 id（去掉 minecraft: 前缀）——{@code gui.mcpack_economy.desc.minecraft.potion.strong_healing}。
+     * 越界返回 null。键在 lang 里缺了就照原样返回键本身，界面按「没有简介」处理。
+     */
+    public static String descriptionKey(int index) {
+        List<Entry> list = entries();
+        if (index < 0 || index >= list.size()) {
+            return null;
+        }
+        Entry entry = list.get(index);
+        String key = "gui.mcpack_economy.desc." + entry.itemId().replace(':', '.');
+        if (entry.hasPotion()) {
+            String p = entry.potionId();
+            if (p.startsWith("minecraft:")) {
+                p = p.substring("minecraft:".length());
+            }
+            key += "." + p.replace(':', '.');
+        }
+        return key;
     }
 
     /** 第 index 个商品的价格；越界返回 -1。 */

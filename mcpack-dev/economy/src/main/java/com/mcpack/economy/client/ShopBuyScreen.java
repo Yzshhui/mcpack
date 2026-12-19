@@ -6,14 +6,15 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 商店购买页（D-084，D-146 重排）：点货单只选中，不发货；数量选择（-16 / -1 / +1 / +16）和「购买」在下方，
+ * 商店购买页（D-084，D-146 重排，D-184 加商品简介）：点货单只选中，不发货；数量选择（-16 / -1 / +1 / +16）和「购买」在下方，
  * 按下购买才发一次 clickMenuButton（id = 100 + 序号 * 64 + 数量 - 1），服务端扣款发货。
- * 面板 296x220；行高固定 18（16 图标 + 上下各 1），一屏 8 行 × 2 列 = 16 项，其余滚右侧独立滚动条。
- * 选中标记在列内左侧留 9px 位置，不再画到列外/压住左列价格。
+ * 面板 296x220；行高固定 18（16 图标 + 上下各 1），一屏 6 行 × 2 列 = 12 项，其余滚右侧独立滚动条。
+ * 选中项下方是简介框（3 行，键 gui.mcpack_economy.desc.*，缺键就不画）。选中标记在列内左侧留 9px 位置。
  */
 public class ShopBuyScreen extends Screen {
 
@@ -30,8 +31,13 @@ public class ShopBuyScreen extends Screen {
     private static final int LIST_TOP = 20;
     /** 行高固定 18：16px 图标 + 上下各 1px，绝不压行。 */
     private static final int ROW_H = 18;
-    private static final int VISIBLE_ROWS = 8;
+    /** 一屏 6 行（D-184 从 8 行缩下来，给下面 3 行简介腾位置）。 */
+    private static final int VISIBLE_ROWS = 6;
     private static final int LIST_H = ROW_H * VISIBLE_ROWS;
+    /** 简介框：3 行文字（行距 10）。 */
+    private static final int DESC_H = 32;
+    private static final int DESC_LINES = 3;
+    private static final int DESC_LINE_H = 10;
 
     /** 列内布局：选中标记 0..7，图标 9..24，名字 28..，价格贴右。 */
     private static final int MARK_X = 1;
@@ -55,6 +61,8 @@ public class ShopBuyScreen extends Screen {
     private static final int BUY_BG = 0xFF2E7D32;
     private static final int BUY_BG_HOVER = 0xFF3C9440;
     private static final int COUNT_BG = 0xFF101010;
+    private static final int DESC_BG = 0xFF181818;
+    private static final int DESC_TEXT = 0xFFBFBFBF;
     private static final int TRACK_BG = 0xFF141414;
     private static final int TRACK_THUMB = 0xFF6E6E6E;
 
@@ -151,12 +159,17 @@ public class ShopBuyScreen extends Screen {
         return this.topPos + LIST_TOP + LIST_H;
     }
 
+    /** 简介框上沿（列表下方隔 8px）。 */
+    private int descTop() {
+        return listBottom() + 8;
+    }
+
     private int barX() {
         return this.leftPos + PANEL_W - MARGIN - BAR_W;
     }
 
     private int barY() {
-        return this.topPos + LIST_TOP + LIST_H + 8;
+        return descTop() + DESC_H + 4;
     }
 
     private int minus16X() {
@@ -228,7 +241,38 @@ public class ShopBuyScreen extends Screen {
 
         renderEntries(guiGraphics, mouseX, mouseY);
         renderScrollbar(guiGraphics);
+        renderDescription(guiGraphics);
         renderFooter(guiGraphics, mouseX, mouseY);
+    }
+
+    /** 简介框（D-184）：只画选中商品的；键在 lang 里缺了（翻译回来还是键本身）就不画。 */
+    private void renderDescription(GuiGraphics guiGraphics) {
+        int x = this.leftPos + MARGIN;
+        int top = descTop();
+        guiGraphics.fill(x, top, this.leftPos + PANEL_W - MARGIN, top + DESC_H, DESC_BG);
+        if (this.selected < 0) {
+            return;
+        }
+        String key = ShopCatalog.descriptionKey(this.selected);
+        if (key == null) {
+            return;
+        }
+        Component desc = Component.translatable(key);
+        if (desc.getString().equals(key)) {
+            return;
+        }
+        List<FormattedCharSequence> lines = this.font.split(desc, CONTENT_W - 8);
+        int y = top + 2;
+        for (int i = 0; i < lines.size() && i < DESC_LINES; i++) {
+            guiGraphics.drawString(this.font, lines.get(i), x + 4, y, DESC_TEXT, false);
+            y += DESC_LINE_H;
+        }
+    }
+
+    /** 自绘界面默认会把单机整合服暂停（在副本里开商店等于停表），这里必须返回 false。 */
+    @Override
+    public boolean isPauseScreen() {
+        return false;
     }
 
     private void renderEntries(GuiGraphics guiGraphics, int mouseX, int mouseY) {

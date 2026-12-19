@@ -12,6 +12,8 @@ mcpack-agent/
 │   ├── facts.md         # 硬数据（有来源，不许改写）
 │   ├── decisions.md     # 决策台账（做了什么决定、为什么、现在是否有效）
 │   ├── open-questions.md# 待验证 / 待定
+│   ├── numeric-design.md / raid-pool-tuning.md / wda-community-ratings.md
+│   ├── drawn-magic-world-plan.md / cyberpunk-world-plan.md 等  # 各「界」副本策划书
 │   └── archives/        # 被推翻的决策（不删除，移到这里）
 └── README.md            # 本文件
 ```

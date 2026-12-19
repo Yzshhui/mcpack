@@ -164,6 +164,7 @@
   "gui.dungeonmanager.qm_sold_out": "Sold out",
   "gui.dungeonmanager.qm_no_emeralds": "Not enough emeralds (need %s, have %s)",
   "gui.dungeonmanager.qm_closed": "The quartermaster does not trade here",
-  "gui.dungeonmanager.raid.cyber_clinic": "Abandoned Clinic (temp)",
-  "gui.dungeonmanager.tag.minecraft.fishes": "Fish"
+  "gui.dungeonmanager.tag.minecraft.fishes": "Fish",
+  "gui.dungeonmanager.raid.cyber_lab": "Cybernetics Lab",
+  "gui.dungeonmanager.raid.cyber_hideout": "Netrunner Hideout"
 }

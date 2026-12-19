@@ -1105,16 +1105,58 @@
     "story": ""
   },
   {
-    "id": "cyber_clinic",
-    "structure": "dungeonmanager:cyber_clinic",
-    "durationTicks": 18000,
+    "id": "cyber_lab",
+    "structure": "createcybernetics:lab",
+    "durationTicks": 36000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberzombie",
+        "count": 4
+      },
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberskeleton",
+        "count": 1
+      }
+    ],
+    "story": "地下义体实验室还亮着灯——手术舱没停。中枢还在给它们下指令：死在这儿的人没被抬走，身上的义体还在替他们动。清掉它们，从撤离舱走。",
+    "hidden": false,
+    "noVanillaMobs": true
+  },
+  {
+    "id": "cyber_hideout",
+    "structure": "dungeonmanager:cyber_hideout",
+    "durationTicks": 36000,
     "borderMargin": 40,
     "difficulty": 0,
     "entryTime": -1,
     "holdTime": -1,
     "kind": "flat",
-    "requirements": [],
-    "story": "临时副本：废弃诊所（自由看地图用）",
-    "hidden": true
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberzombie",
+        "count": 6
+      },
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberskeleton",
+        "count": 2
+      },
+      {
+        "kind": "CARRY",
+        "target": "createcybernetics:quickhack_shard",
+        "count": 3
+      }
+    ],
+    "story": "废弃机房里的服务器还在转，机柜的灯一闪一闪。潜客跑路前只留了一句话：数据可以拿，先问问看门的东西——它们听的不是潜客，是中枢。",
+    "hidden": false,
+    "noVanillaMobs": true
   }
 ]

@@ -164,6 +164,7 @@
   "gui.dungeonmanager.qm_sold_out": "这件卖完了",
   "gui.dungeonmanager.qm_no_emeralds": "绿宝石不够（要 %s，你有 %s）",
   "gui.dungeonmanager.qm_closed": "军械商不在这里卖东西",
-  "gui.dungeonmanager.raid.cyber_clinic": "废弃诊所(临时)",
-  "gui.dungeonmanager.tag.minecraft.fishes": "鱼"
+  "gui.dungeonmanager.tag.minecraft.fishes": "鱼",
+  "gui.dungeonmanager.raid.cyber_lab": "赛博义体实验室",
+  "gui.dungeonmanager.raid.cyber_hideout": "潜客藏身处"
 }

@@ -22,8 +22,12 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -57,6 +61,74 @@ public final class PriceTable {
 
     /** 多条附魔的协同加成（1+1>2）：每多一条，附魔总价值 × (1 + 0.15 × (条数 − 1))。 */
     public static final double ENCHANT_SYNERGY = 0.15;
+
+    /**
+     * 药水效果加价（D-178）：按效果计价，思路同附魔（D-088）——每个效果按「权重 × 等级 × 时长」加分，
+     * 多效果乘协同系数；有害效果按进攻用途计正价（伤害药水 / 缓慢 / 虚弱 / 凋零…），中性效果也给小价
+     * （发光按发光墨囊原料、不祥之兆 / 袭击之兆能引袭击、试炼之兆能开不祥试炼、厄运收藏）；有有效效果时再加地狱疣底价 28。
+     * 权重 = 该效果 I 级每分钟的价值（instant_health 这种瞬时效果按「每级一次」计）。
+     * 等级按原版最高 V 级封顶（amp 4）、持续按 8 分钟（9600 tick）封顶——
+     * WDA 的恶搞药水有 jump_boost 80 / 15 分钟的，不能线性放开。
+     */
+    public static final int POTION_AMP_CAP = 4;
+    public static final double POTION_DURATION_CAP_TICKS = 9600.0;
+    public static final double POTION_SYNERGY = 0.15;
+    public static final int POTION_BASE_VALUE = 28;
+    /** 药水箭：1 瓶滞留药水 + 8 支箭 → 8 支药水箭，效果部分按 1/8 算（底价里已含材料）。 */
+    public static final double TIPPED_ARROW_RATE = 0.125;
+
+    /**
+     * 每种效果 I 级每分钟的价值（instant_health 是每级一次）；没列的效果 = 0 = 不计价。
+     * 标定依据：原版酿造配方里该效果的原料价 ÷ 基础时长——再生（恶魂之泪 420 / 45 秒）= 560/分、
+     * 力量（烈焰粉 105 / 3 分）= 35/分、跳跃（兔脚 95 / 3 分）≈ 32/分、防火（岩浆膏 150 / 3 分）= 50/分、
+     * 迅捷（糖 4 / 3 分）≈ 2/分、夜视（金胡萝卜 156 / 3 分）≈ 50/分、缓降（幻翼膜 140 / 90 秒）≈ 90/分、
+     * 治疗（闪烁的西瓜 145 一次）= 145；吸收 / 抵抗 / 急迫这些没有酿造配方按强弱给档。
+     * 有害效果按进攻用途计正价（用户定：玩家可以用它进攻）：伤害 185/级（治疗 145 + 发酵蛛眼 43）、
+     * 缓慢 30/分（糖 4 + 发酵蛛眼 43 / 1.5 分）、虚弱 30/分（发酵蛛眼 43 / 1.5 分）、中毒 35/分（蜘蛛眼 28 / 45 秒）、
+     * 凋零 60/分、漂浮 40/分、失明 / 黑暗 25/分、饥饿 / 挖掘疲劳 10/分、反胃 5/分、渗浆 / 寄生 / 织网 / 蓄风 10/分；
+     * 中性效果（用户 2026-12-20 定「中性也计价」）：发光 1/分（发光墨囊 2 ÷ 3 分 ≈ 0.7）、不祥之兆 20/分（触发袭击）、
+     * 袭击之兆 20/分、试炼之兆 15/分（不祥试炼）、厄运 2/分（收藏/恶作剧）。所有 39 个原版效果现在都有权重。
+     */
+    private static final Map<String, Double> POTION_EFFECT_MINUTE_VALUE = Map.ofEntries(
+            Map.entry("minecraft:speed", 2.0),
+            Map.entry("minecraft:slowness", 30.0),
+            Map.entry("minecraft:haste", 30.0),
+            Map.entry("minecraft:mining_fatigue", 10.0),
+            Map.entry("minecraft:strength", 35.0),
+            Map.entry("minecraft:instant_health", 145.0),
+            Map.entry("minecraft:instant_damage", 185.0),
+            Map.entry("minecraft:jump_boost", 32.0),
+            Map.entry("minecraft:nausea", 5.0),
+            Map.entry("minecraft:regeneration", 560.0),
+            Map.entry("minecraft:resistance", 100.0),
+            Map.entry("minecraft:fire_resistance", 50.0),
+            Map.entry("minecraft:water_breathing", 20.0),
+            Map.entry("minecraft:invisibility", 70.0),
+            Map.entry("minecraft:blindness", 25.0),
+            Map.entry("minecraft:night_vision", 50.0),
+            Map.entry("minecraft:hunger", 10.0),
+            Map.entry("minecraft:weakness", 30.0),
+            Map.entry("minecraft:poison", 35.0),
+            Map.entry("minecraft:wither", 60.0),
+            Map.entry("minecraft:health_boost", 120.0),
+            Map.entry("minecraft:absorption", 80.0),
+            Map.entry("minecraft:saturation", 20.0),
+            Map.entry("minecraft:levitation", 40.0),
+            Map.entry("minecraft:luck", 60.0),
+            Map.entry("minecraft:slow_falling", 90.0),
+            Map.entry("minecraft:conduit_power", 50.0),
+            Map.entry("minecraft:dolphins_grace", 20.0),
+            Map.entry("minecraft:hero_of_the_village", 2.0),
+            Map.entry("minecraft:darkness", 25.0),
+            Map.entry("minecraft:wind_charged", 10.0),
+            Map.entry("minecraft:weaving", 10.0),
+            Map.entry("minecraft:oozing", 10.0),
+            Map.entry("minecraft:infested", 10.0),
+            Map.entry("minecraft:glowing", 1.0),
+            Map.entry("minecraft:bad_omen", 20.0),
+            Map.entry("minecraft:raid_omen", 20.0),
+            Map.entry("minecraft:trial_omen", 15.0),
+            Map.entry("minecraft:unluck", 2.0));
 
     /** 物品上的附魔挂这两个组件之一：装备/附魔书各一个。 */
     private static final List<DataComponentType<ItemEnchantments>> ENCHANT_COMPONENTS =
@@ -210,6 +282,45 @@ public final class PriceTable {
         return (int) Math.round(sum * synergy);
     }
 
+    /**
+     * 药水效果加价（价值口径、未打折）；0 = 没效果或只有不计价的效果（D-178）。
+     * 读 {@code POTION_CONTENTS} 的 {@code getAllEffects()}——原版基础药水效果 + WDA 自定义的 custom_effects 一起算，
+     * 所以「多效果药剂」每个效果各自计分再乘协同。喷溅 / 滞留只差表里的物品底价；药水箭效果部分 × 1/8。
+     */
+    public static int potionValue(ItemStack stack) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        if (contents == null) {
+            return 0;
+        }
+        double sum = 0;
+        int count = 0;
+        for (MobEffectInstance eff : contents.getAllEffects()) {
+            MobEffect def = eff.getEffect().value();
+            String id = eff.getEffect().unwrapKey().map(k -> k.location().toString()).orElse("");
+            double weight = POTION_EFFECT_MINUTE_VALUE.getOrDefault(id, 0.0);
+            if (weight <= 0) {
+                continue;
+            }
+            int level = Math.min(Math.max(eff.getAmplifier(), 0), POTION_AMP_CAP) + 1;
+            if (def.isInstantenous()) {
+                sum += weight * level;
+            } else {
+                double ticks = Math.min(Math.max(eff.getDuration(), 0), POTION_DURATION_CAP_TICKS);
+                sum += weight * level * (ticks / 1200.0);
+            }
+            count++;
+        }
+        if (count == 0) {
+            return 0;
+        }
+        double synergy = 1.0 + POTION_SYNERGY * (count - 1);
+        double value = Math.round(sum * synergy) + POTION_BASE_VALUE;
+        if (stack.is(Items.TIPPED_ARROW)) {
+            value *= TIPPED_ARROW_RATE;
+        }
+        return (int) Math.round(value);
+    }
+
     /** 这件东西的回收单价；0 = 不收。硬币本身也走回收，按面值算。 */
     public static int unitSell(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -221,7 +332,8 @@ public final class PriceTable {
         } else {
             int lookup = lookup(stack);
             int enchanted = enchantValue(stack); // 附魔加价（D-088），与表里价值同口径
-            int value = lookup + enchanted;
+            int effects = potionValue(stack); // 药水效果加价（D-178），同一套价值口径
+            int value = lookup + enchanted + effects;
             // 回收二手折扣：只对物品打，硬币按面值
             base = value > 0 ? (int) Math.ceil(value * RECYCLE_RATE) : 0;
         }

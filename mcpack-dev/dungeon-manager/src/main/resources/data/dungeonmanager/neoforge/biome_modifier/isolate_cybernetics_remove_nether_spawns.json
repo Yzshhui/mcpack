@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:remove_spawns",
+  "biomes": [
+    "minecraft:soul_sand_valley",
+    "minecraft:crimson_forest",
+    "minecraft:warped_forest"
+  ],
+  "entity_types": [
+    "createcybernetics:hogboy",
+    "createcybernetics:pigstrom",
+    "createcybernetics:punklin"
+  ]
+}
