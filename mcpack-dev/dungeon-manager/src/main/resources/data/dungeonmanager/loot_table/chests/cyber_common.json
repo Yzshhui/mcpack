@@ -1,0 +1,440 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:scavenged_cyberware",
+          "expand": true,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:component_item",
+          "expand": true,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 5,
+                "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:lab_loot/finished_cyberware",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.7
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:rawtitanium",
+          "weight": 24,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 5,
+                "max": 13
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:crushedtitanium",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 9
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:titaniumnugget",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.9
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cobweb",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.33333334
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:lab_loot/standard_data_shards",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.33333334
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:lore_shards",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:quickhack_shards",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:bodypart_drops",
+          "expand": true,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.14
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:neuropozyne_autoinjector"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cheeseburger"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_wrap"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_nuggets"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:french_fries"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cola_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:orange_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:lemon_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:iced_tea"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:ice_cream"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chocolate_ice_cream"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:milk_tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:vitamin_water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:apple_cider_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:grilled_chicken_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_sandwich_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:fried_rice_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_steak_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:bread_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:mushroom_stew_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_beef"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_chicken"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:hardtack"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:hamburger"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:bacon_sandwich"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:chicken_sandwich"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:dumplings"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:noodle_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:beef_stew"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:chicken_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:vegetable_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:fried_rice"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:hot_cocoa"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:apple_cider"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:melon_juice"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:can_opener"
+        }
+      ]
+    }
+  ]
+}

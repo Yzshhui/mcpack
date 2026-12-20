@@ -27,6 +27,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  */
 public final class RaidSupplement {
 
+    /** 补刷出来的怪的持久化标记：noVanillaMobs 的 EntityJoinLevel 兜底据此放行（保守，防命名空间变化误杀）。 */
+    public static final String SUPPLEMENT_TAG = "dungeonmanager:raid_supplement";
+
     /** 多刷几只，防掉虚空 / 闷墙里 / 玩家没看见漏杀导致差一只卡关。 */
     private static final int BUFFER = 3;
     private static final int MAX_ATTEMPTS_PER_MOB = 80;
@@ -68,8 +71,12 @@ public final class RaidSupplement {
             }
             int want = req.count() + BUFFER;
             int done = 0;
+            // 霓虹界副本（地下/室内）补刷只在看不到天空的位置，避免刷到屋顶/地表；
+            // 第三章 cyber_data_center 是地表城市街区（露天），不限制。
+            boolean indoorOnly = spec.id() != null && spec.id().startsWith("cyber_")
+                    && !"cyber_data_center".equals(spec.id());
             for (int i = 0; i < want; i++) {
-                BlockPos pos = findSpot(raid, box);
+                BlockPos pos = findSpot(raid, box, indoorOnly);
                 if (pos == null) {
                     break;
                 }
@@ -80,6 +87,7 @@ public final class RaidSupplement {
                 e.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, raid.random.nextFloat() * 360.0F, 0.0F);
                 if (e instanceof Mob mob) {
                     mob.setPersistenceRequired();
+                    mob.getPersistentData().putBoolean(SUPPLEMENT_TAG, true);
                     mob.finalizeSpawn(raid, raid.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
                 }
                 if (raid.addFreshEntity(e)) {
@@ -96,7 +104,7 @@ public final class RaidSupplement {
     }
 
     /** 在外接盒里随机找一块「脚下能站、头两格是空气」的地方。 */
-    private static BlockPos findSpot(ServerLevel raid, BoundingBox box) {
+    private static BlockPos findSpot(ServerLevel raid, BoundingBox box, boolean indoorOnly) {
         for (int attempt = 0; attempt < MAX_ATTEMPTS_PER_MOB; attempt++) {
             int x = box.minX() + raid.random.nextInt(Math.max(1, box.getXSpan()));
             int z = box.minZ() + raid.random.nextInt(Math.max(1, box.getZSpan()));
@@ -107,6 +115,9 @@ public final class RaidSupplement {
                     continue;
                 }
                 if (!raid.getBlockState(pos.above()).isAir()) {
+                    continue;
+                }
+                if (indoorOnly && raid.canSeeSky(pos)) {
                     continue;
                 }
                 BlockState below = raid.getBlockState(pos.below());

@@ -1721,3 +1721,217 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 同批修 `ShopBuyScreen.isPauseScreen()` → false（D-160 记的「单机开商店停表」缺口）。
 - 验证：`build.sh` exit=0；jar 72,431 B md5 见上已部署（⚠ 另一会话 07:01 改的 prices.json（1868 条）+ PriceTable 也在这次重编里）；离线探针 `scratch/ShopProbe.java` 实跑输出：可见货 48（61 − 13 条下界合金未解锁）、8 条药水 `effects=1`、`value=321/359/136/37/431/431/191/391`、`calcBuy` 与 shop 价逐条相等、61 条简介键全有；起主菜单（pid 33028）日志 `prices loaded bundled: 1868 entries`、`shop catalog loaded bundled: 48 entries`、0 ERROR，已杀进程。
 - 代价/待验：① 没进游戏目测（6 行列表 + 3 行简介框的行距字宽、药水图标/名字、点购买、简介折行）；② 原版 1.21.1 药水名不带等级/时长（strong_healing 显示也叫「治疗药水」），等级时长靠简介；③ 一次买一瓶，批量得点多次；④ 回收仍按 D-145（价值 × 0.9），药水买回再卖亏差价。
+
+### D-185 CityWorld ReForged 7.7.1 + CityWorld: Cyberpunk 1.0.1 装进实例看地图；风格拆解出稿
+状态：`active`（2026-12-20 两个 jar 已装实例 mods/（65 项）；试验存档 `cityworld-show` 留实例 saves/；风格文档出稿；**去留待用户定**）
+
+用户 2026-12-20 提「构建包，让我看看 CityWorld: Cyberpunk 地图什么样」→ 装好并生成了一局给用户进去看，用户看完评「地图很强」，问能不能学它的建筑风格。
+
+- 两个 jar 从 GitHub release 下（本机走 `api.github.com/.../releases/assets/<id>` + `Accept: application/octet-stream`；`github.com` 直连被 reset）：`cityworld-7.7.1+mc1.21.1.jar`（3,411,191 B，sha256 `c07c282…`，md5 `40a60b7b5a274e050cf6e72e57fbac01`，modid `cityworld`）、`cityworld_cyberpunk-1.0.1+mc1.21.1.jar`（8,171,581 B，sha256 `a9ab787…`，md5 `10c806a55770974f9f2044c6d5451975`，modid `cityworld_cyberpunk`，required 依赖 `cityworld [7.5,)`）。都 GPL-3.0-only。staging：`mcpack-dev/cityworld-staging/`（两个 jar 副本，别入库）。
+- 生成试验世界：不动原存档，复制 `新的世界` → `saves/cityworld-show`，只留 `level.dat` 然后改它——`WorldGenSettings.dimensions.minecraft:overworld.generator` 换成 preset `data/cityworld_cyberpunk/worldgen/world_preset/cyberpunk.json` 那套：`{type: cityworld:city, made_with: 75, settings: cityworld_cyberpunk:cyberpunk, style: modern, biome_source: {type: cityworld:climate}}`，seed 20261220，`GameType=1`(创造)、`Difficulty=0`、`allowCommands=1`、spawn (0,100,0)；nether/end 保留原 skyblock 生成器。`launch-instance.py` 带 `MC_GAME_EXTRA="--quickPlaySingleplayer cityworld-show"` 进世界，日志 `CityWorld: no mod supplies #cityworld:...` 一堆 fallback 提示（`#cityworld:fittings` 标签没供应商时就回退原版方块，正常）、无崩溃；进世界后是楼里/地下，传送到路面外围后是成片赛博城（霓虹招牌、广告牌、消防梯、售货机、飞车）。用户随后自己进去看了。
+- 风格拆解（文档 `knowledge/cityworld-cyberpunk-style.md` + 色板页 `cityworld-cyberpunk-palette.html` 85 个贴图）：它的好看来自可写成表的规则——5 条自定建筑定义（corporate_pyramid / corporate_spire / executive_apartments / megabuilding / market_square）每条 = 体量 + 立面语法（层高 4–5、底层 6–8、inset 1–2、across 窗带 wg/wgg/wwgg、up band/sill/glass、taper、屋顶 flat/edged + helipad/skylight/conditioners/antennas/tile）+ 材质槽表（wall/window/trim/floor/roof/foundation/post/door/stairs）+ 室内布局；160 个方块（路面/面板/玻璃/7 色霓虹+闪烁版/立面附着/消防梯/街具/围栏/家具）；241 条 spawn 规则 + 67 个 NBT 道具模板（全息猫 12×23×7、飞艇 19×12×11、屋顶广告牌 6×5×2、kiosk 1–3 宽、消防梯 6×4×2 等）；world_settings 区配比 highrise11/midrise18/lowrise13/industrial7/municipal2/neighborhood2/shopping6/farm1、marketStreets 0.2、boulevards 0.15、maxBuildingFloors 60、streetVehicles 10。
+- 可用性：方块已在实例可用，可直接写进我们自己的 NBT（英文名、无 zh_cn 要自补 lang）；美术（art/ 贴图/招牌/广告/车模型）同为 GPL-3.0，拷进我们自己 mod 就要 GPL 兼容发布，只装 mod 引用方块不触发。
+- 代价/待验：① 两个 jar 留不留包（用户未拍板）——留着会把 160 方块/配方/创造页签/Create World 世界类型列表一起带进来，跟空岛主线不冲突；② 没量生成耗时分/内存/和 Tectonic/DH 同开；③ 没用这套方块搭样板间；④ `cityworld-show` 存档 69MB+ 占实例 saves，用户不要可直接删。
+
+### D-186 CityWorld 世界设置开关：地下水道战利品箱（已做 datapack）/ 居民实体列表（可行，待做）
+状态：`active`（2026-12-20；sewer 数据包已进 `cityworld-show` 并启用，未下井实巡；居民替换未动）
+理由：用户 2026-12-20 问「可以禁用地下水系统的战利品箱生成吗」「城市里的村民我不喜欢，可以替换成那种 npc 吗，另外会还手」。
+- 地下水道战利品箱走 `world_settings.treasures`：`treasuresInSewers:false` + `spawnersInSewers:false` + `oddsOfTreasureInSewers:0.0`（`RoadLot.generateTreat` 判这两个字段）。datapack registry 覆盖要整份文件：`data/cityworld_cyberpunk/cityworld/world_settings/cyberpunk.json` = mod 原文件 + `treasures` 块。已在 `saves/cityworld-show/datapacks/cw_cyber_no_sewer_loot/` 做好（源 `mcpack-dev/cityworld-staging/datapack-sewer-no-loot/`，pack_format 48）；开过一次世界：日志无 world_settings 解析错、`level.dat` DataPacks.Enabled 含 `file/cw_cyber_no_sewer_loot`。
+- 居民：`SpawnProvider` 的 `itemsEntities_Goodies` 写死 10× `minecraft:villager`；世界设置 `mobs.goodies` 可整表覆盖（`append:false` 默认）成任意实体 id（`adm:dialogue_npc` 可），非村民实体不走进 `instanceof Villager` 的就业/起名分支。`adm:dialogue_npc` 的 `NpcCombatProfile.policy = RETALIATE` 就是被打还手；模板 JSON 在 `config/adm-dialogues/npc_templates/`，CityWorld 生成不带 NBT → 要套模板得加 `EntityJoinLevelEvent` 钩子。街区售货摊/商店里的村民不在 goodies 里（`shop_kind`/结构室内）还是村民，要一起换得同一钩子处理。
+- 待定：居民换 `adm:dialogue_npc` 还是别的实体；是否真的动手改（要改 dungeonmanager 加事件）；数据包放存档还是放全局（pack 级）。
+
+### D-187 守护协议立约/收回修复 + 绑定铁傀儡卡墙免伤
+状态：`active`（2026-12-20 已实现并入部署 jar；未进游戏实测）
+用户报「立约后协议消失，没出现已立约的协议，更别说收起来；铁傀儡传送卡墙掉血，允许取消卡墙掉血加强它」。
+根因：`Player.interactOn` 在 `interactLivingEntity` 返回 consumesAction 后会检查手里原 stack 是否为空，为空就 `setItemInHand(EMPTY)`；我们 `shrink(1)` 后 `Inventory.add(boundStack)` 通常正好放回同一格，随后被 EMPTY 覆盖 → 协议凭空消失，D-166/D-168 收回链路本身没问题（只是没物品可收）。修法：`VillagerGuardianProtocolItem.handOverBoundProtocol`——手里多张时照常 add；最后一张则 `server.execute(...)` 等交互收尾后再处理（手空则 `setItemInHand`，否则进背包/掉脚边 + 动作栏提示）。另加 `inCombat` 落点优化（`scanSpotNear` 查 3 格高碰撞箱），新增 `GuardianDamageEvents` 取消已绑定铁傀儡的 `in_wall` 伤害。代价：未实测 `server.execute` 时机、观感；对着箱子等交互方块右键不触发放出（照旧）。
+
+### D-188 世界观隔离：Cybernetics 越界拦截 + Arts & Crafts 白垩岩移除 + 审计
+状态：`active`（2026-12-20 已实现并入部署 jar；起服加载过，未实机复测）
+根因：Cybernetics 两个 `EntityJoinLevelEvent` 监听（`SpawnHijackHandler` / `VanillaMobReplacementHandler`）不看维度，把各维度原版僵尸/骷髅换 cyberzombie/cyberskeleton；322 条实体 `loot_modifiers/bodypart_*` 给所有生物掉义体部件。白垩岩是 Arts & Crafts 的 `chalk_patch`/`shore_chalk_patch` 等 9 个 biome_modifier 注入 `#minecraft:is_overworld`（WDA 副本复用 overworld 群系源所以长了出来）。
+落地：新 `isolation/WorldIsolationEvents`（HIGHEST 给非霓虹维度的僵尸/骷髅置 `cc_no_hijack`+spawnType COMMAND；LOWEST 兜底取消非霓虹副本的 cyber 怪并补回原版；`LivingDropsEvent` 非霓虹副本清 `createcybernetics:*` 掉落；`MixinRandomizableContainer` 开箱后清 cyber 物品）+ `Mixin(Mob)` accessor `MobSpawnTypeAccessor`。新增 4 个 `neoforge:remove_features` biome_modifier 对 `#minecraft:is_overworld` 全部移除 Arts&Crafts 世界生成（chalk/shore_chalk/cork_tree/gypsum/soapstone/4×pietraforte）。审计脚本 `mcpack-dev/tools/isolation_audit.py`（实例 mods 扫描：biome_modifier 仅 A&C/Cybernetics/Cataclysm/Architectury，loot modifier 仅 Cybernetics/A&C，实体替换只有 Cybernetics）。`RaidPreparation` 里把 `RaidObjectives.bind` 提前到建维度后：准备期结构生成时实体 join 也认得出霓虹副本（不然隔离误把赛博怪当非霓虹）。代价：主世界 cyber 自然替换也一并禁掉；cyber 箱子 modifier 对灾变 simple_dungeon/end_city 表仍注入 → 由开箱清理兜底（非霓虹副本）。
+
+### D-189 终端三列「系列选择」；WDA 除难度 1 外单列自选；删渔夫小屋
+状态：`active`（2026-12-20 已实现并入部署 jar；未进游戏目测）
+用户定「WDA 除难度 1 都拆分不再随机、删渔夫小屋、终端最左加选系列」。落地：新 `RaidSeries`（WDA / 灾变 / 霓虹界；按 `worldRule=cataclysm` / structure 命名空间 `createcybernetics` 或 id 前缀 `cyber_` / 其余推导，无硬编码名单）。WDA 列表 = 难度 1 档保留随机 + 难度 2–5/袭击副本逐个单列；灾变 9 单列；霓虹 2 单列。按钮 id：选条目 `100+全局序号`、选系列 `200+枚举序号`；服务端只存 selected 全局序号，两边同一份 POOL 算。布局 272×236：系列列 46 宽 / 中列 80 宽可滚 / 右栏 110 宽折行；池子 47→46（删 `fishing_hut` 及 lang 键）。代价：未目测按钮/中文截断；Screen 重开丢选中沿用旧行为。
+
+### D-190 通用副本入口辅助：地下结构打竖井+标记柱，水淹入口排干密封
+状态：`active`（2026-12-20 已实现并入部署 jar；实测 cyber_lab 走 CityWorld 时 `entrance aid: skipped（top 65=surface）`，水患路径未实测）
+新 `dimension/RaidEntranceAid`：只对 overworld 类生效（NETHER/END/纯 FlatLevelSource 跳过并日志）。在 `RaidPod.build` 之后调用：结构 `bbox.maxY < surfaceY-1` 且中心柱没有直通空气柱 → 判定埋地；从 bbox 中心与舱同 z 轴挖 1×1 梯子竖井到地表，3×3 石壳、每 5 格海晶灯、井口 3×3 磨制石沿 + 4 格高荧光/海晶标记柱，再横向 1×2 短通道接结构顶部空腔。检测到流体则：井段石壳密封、地表 5×5 干平台、从平台到舱侧铺 3 宽石栈桥（只替换水/空气），入口空腔 3×3 抽水+外壳石头防回流；舱体 AABB 与结构原有固体不动。`RaidPlacement.Result` 加 `BoundingBox box` 传下去；传送后/拆维度释放强制区块。
+
+### D-191 霓虹界副本背景改用 CityWorld: Cyberpunk 生成器（codec 运行时解析 + 回退）
+状态：`active`（2026-12-20 已实现并入部署 jar；quickplay 实测 `cyber_lab` 用上 CityWorld：`city background ready: CityWorldChunkGenerator (settings dungeonmanager:cyber_raid, biome source CityWorldClimateBiomeSource, biomes 53)` → 创建维度 → locate/建舱/进本成功；cyber_hideout 因测试存档玩家死亡没走完，未实测）
+新 `dimension/RaidCityBackground.create()` 用 `ChunkGenerator.CODEC.parse(RegistryOps, json)` 解析 `{type:cityworld:city, made_with:75, settings:dungeonmanager:cyber_raid, style:modern, biome_source:{type:cityworld:climate}}`（不自带 wildernessOnly 时用 own world_settings 显式 `structures.wildernessOnly=false`，否则 CityWorld modern 会把结构全当野地剪掉）；失败/类缺失/资源缺失 catch → warn 回退现行生成器。新增 `data/dungeonmanager/cityworld/world_settings/cyber_raid.json`（quiet：wildernessOnly=false + spawns/treasures/spawners 全关）、`cyber_raid_lively.json`；`data/cityworld/data_maps/worldgen/structure/dungeonmanager_raid_fit.json`（lab/cyber_hideout reserve）；`RaidSpec` 加 `cityBackground` 字段，pool 两条 cyber 显式 true（kind 保留作回退）；`RaidEntranceAid` 把 cityBackground 视为类主世界。CityWorld `createStructures` 先调 super → 原版 structure placement 与 `MixinChunkGeneratorStructureState` 白名单照生效。代价：CityWorld 楼体可能盖住结构（结构方块在 placeStructures 后写，会覆盖楼体；reserve 对埋地结构 SKIP buried）；真实画面/性能未目测；CityWorld 生成器 53 个 climate 原版群系，结构 biome 匹配才 locate 得到。
+
+### D-192 霓虹副本 noVanillaMobs 真正生效 + 残骸义体去弓补齐
+状态：`active`（2026-12-20 已实现并入部署 jar；quickplay 实测：`blocking vanilla natural spawns in noVanillaMobs raid dungeonmanager:raid_3 (first: minecraft:bat)`；`cyberskeleton: stripped bow (1 bow goal(s) removed, melee=added, cannon=added)`）
+① `NoiseGeneratorSettings.disable_mob_generation` 只在 `NoiseBasedChunkGenerator.spawnOriginalMobs`（区块生成期）生效，拦不住 NaturalSpawner 持续自然刷怪 → `ServerEvents.onMobSpawnPositionCheck` 对所有 `noVanillaMobs` 副本维度按 `minecraft` 命名空间对 NATURAL/CHUNK_GENERATION/REINFORCEMENT/PATROL 统一 FAIL（结构 NBT/刷怪笼/RaidSupplement/命令/刷怪蛋不拦）。
+② `CyberskeletonEntity.reassessWeaponGoal()` 覆写每 tick 无条件把 `CyberentityDynamicBowAttackGoal` 加回来，`Skeleton.tick()` 每 tick 调它；join 时剥一次会被立刻加回。新增 `MixinCyberskeletonBow`（`targets` 字符串点名 `remap=false`）HEAD 取消 `forceBow()` 与 `reassessWeaponGoal()`；`RaidCyberMobs` join 清主/副手弓 + 删全部 `BowAttack` goal + 补近战/臂炮。基础是 D-180/D-181。
+
+### D-193 Let's Do 系列从实例真正移走（补 D-179/D-165 的路径错位）
+状态：`active`（2026-12-20 已从实例 `E:\Program Files\PCL2\...\mods` 移走 5 个 letsdo jar + `config/` 6 个配置到 `mcpack-dev/letsdo-staging/`）
+理由：用户说删除 letsdo 系列但实例里还在——D-165 当年删的是另一份 D:\MC 路径，PCL2 实例 E 路径没删。mods 现剩 52 个 jar；Architectury 保留（Epic Knights 还要）。代价：童话系方块（meadow/lilis_pottery/herbalbrews）不可用；手头没有已部署结构依赖它们。
+
+### D-194 霓虹界副本夜锁 + 空气炮归位残骸义体
+状态：`active`（2026-12-20 已部署 jar md5 `bf8860e5e1c2be4a300fe5f972f3bd9b`；起服到主菜单无错，未进本实测）
+用户定「进赛博世界优先调到夜晚」「空气炮跑到赛博僵尸手上、骷髅空手」。
+① `pool.json` 两条 cyber 副本加 `entryTime=18000`、`holdTime=18000`（现有 `RaidTimeoutHandler.holdTime` 时间锁钉在午夜）。② 那个「锥形/空气炮」是 Cybernetics 的 `CyberentityAttachmentLayer` 按已装义体渲染的 3D 臂炮：结构 NBT 里 `lab_cyberzombie2/5` 的 cyberzombie 装了 `armupgrades_armcannon`，骷髅模板没装。`RaidCyberMobs` 现在：cyberzombie join 时 `commandRemove(armupgrades_armcannon)` 并清主副手 cannon 物品；cyberskeleton join 时 `commandInstall(armupgrades_armcannon)`（反射调 `ModMobAttachments.CYBERENTITY_CYBERWARE` 附件数据，装不上则退回主手 `scavenged_armcannon`）。代价：反射调用未实测（hasSpecificItem/commandInstall/commandRemove 靠 mod 类名，mod 改名/移除会静默跳过）。
+
+### D-195 资本镰刀掉落物集中到玩家脚下
+状态：`active`（2026-12-20 已部署 jar；未实机测）
+用户定「镰刀破坏后掉落物全集中到玩家脚下」。新 `item/ScytheDropsEvents`（`@EventBusSubscriber` GAME，`BlockDropsEvent` LOWEST）：`CapitalScytheItem.useOn` 连锁循环期间 `begin(player)` 记玩家+落点，事件里 `event.getBreaker()==player` 的掉落 `setPos(脚下)` + 速度归零；`finally end()`。仍走 `ServerPlayerGameMode.destroyBlock`，掉落表/拦截/耐久照旧。代价：经验球没挪（只挪 ItemEntity）；同 tick 玩家自己破别的方块也会被一起挪到脚下（循环是同步的，正常碰不到）。
+
+### D-196 霓虹副本赛博装饰替换 + 全命名空间禁自动刷怪（含刷怪笼/地铁）
+状态：`active`（2026-12-20 已合入部署 jar；未实机测）
+① `RaidCyberDecor`（`RaidPreparation.build` 入口辅助之后调用）：扫描 `placement.box`，只在霓虹副本（spec id `cyber_*` / createcybernetics 命名空间 / cyber_hideout）里替换：`bookshelf`→`cityworld_cyberpunk:server_rack`（`BlockDropsEvent` 改成掉 3 本 `minecraft:book`）、`chest`/`trapped_chest`→新方块 `dungeonmanager:cyber_crate`（`CyberCrateBlock extends ChestBlock` + 自注册 BE，`RenderShape.MODEL` 用 `cityworld_cyberpunk:block/crate_stack` 模型；替换前保存旧 BE NBT 再 `loadWithComponents` 保留 LootTable/Items，先摘旧 BE 防 `dropContentsOnDestroy` 撒一地）、`brewing_stand`→`createcybernetics:machine_casing`；改过的区块钉强制加载到进本再释放。② 刷怪：`ServerEvents.onMobSpawnPositionCheck` 对 `noVanillaMobs` 副本任何命名空间的 NATURAL/CHUNK_GENERATION/REINFORCEMENT/PATROL/SPAWNER/TRIAL_SPAWNER 全部 FAIL（结构 NBT/RaidSupplement/命令/刷怪蛋/桶/转换/发射器放行）；`WorldIsolationEvents.onEntityJoinNoVanillaMobs` 兜底取消 CityWorld `SpawnProvider`（`STRUCTURE` spawnType）和其它 mod 直接 addFreshEntity 的怪，白名单 = createcybernetics/dungeonmanager 命名空间 + `RaidSupplement.SUPPLEMENT_TAG` 标记 + 手动 spawnType；`cyber_raid.json` 补 `subways.spawners=false`（原来漏了，CityWorld 地铁会放刷怪笼）。代价：未实测 cyber_crate 模型/GUI/破坏掉内容物、bbox 扫描耗时、`server_rack` 掉落事件在 CityWorld 方块自定义 playerDestroy 时是否仍走 BlockDropsEvent。
+
+### D-197 霓虹界力量体系改 Cybernetics 义体；终章改为潜入大厦偷东西 + 中枢（炮台 boss）
+状态：`active`（2026-12-20 用户定；仅设定，代码未动）
+用户定：① 霓虹界的力量体系换成 **Cybernetics 自己的义体体系**（Sandevistan 已于 D-181 请离；义体装/拆/升级、义体件与组件产出都走 createcybernetics，不再有 sandevistan 执照线；旧策划书里的 License II–IV / 义体医生 / cyber_clinic 一套全部作废）；② 终章不急，方向是**潜入大厦偷某样东西**，期间与**中枢（炮台 boss）**战斗（不是单纯打主控核心木桩；CityWorld 高楼可当大厦背景，结构/炮台 boss 未定）。
+章节骨架顺延 D-196 后讨论：1 `cyber_lab`、2 `cyber_hideout` 已落地；3 拟 `cybernetics:data_center`（数据中心节点）；终章 = 潜入大厦 + 中枢炮台 boss。
+待定：旧 `dungeonmanager:cyber_license` 钥匙/门控是否保留或取消；义体体系的门槛（义体槽/人性/零件）怎么串章节；炮台 boss 用现有 mod 实体还是自制；偷的东西是什么（mainframe_core / 某数据碎片 / 义体原型）。
+
+### D-198 霓虹界第三章「数据中心」落地（自制 41×16×41 结构 + 撤离条件 + CityWorld 夜城）
+状态：`active`（2026-12-20 已部署 jar md5 `6cd3770ec1bcf44f61d3c345cc39723b`；quickplay 实测 `cyber_data_center` 定位/建舱/进本成功）
+用户「继续往下做副本，保证可玩性平衡性丰富性」。落地：
+- 结构 `dungeonmanager:cyber_data_center`（自制 NBT，`scratch/build_data_center.py` → `mcpack-dev/cyber-data-center-staging/cyber_data_center.nbt`，41×16×41）：西入口 + 中区服务器大厅（12 座 server_tower 多段塔）+ 西北控制室 + 西南冷却储藏 + 东北数据金库 + 东南备份机房；8 扇门洞互通；预置 cyberzombie×5 + cyberskeleton×2；容器：netrunning_gear 箱×4、`lab/fbc_room` 箱×1（义体件）、`lab/common` 箱×1 + 桶×3（钛/矿）、computer_tower 带 pc_tower 表×3、data_cache 带 data_cache 表×10；书架/箱子/酿造台走 RaidCyberDecor 自动换赛博外观。
+- worldgen：`worldgen/{structure,template_pool,structure_set}/cyber_data_center.json`（jigsaw size 1，biomes plains+the_void，start_height -3 + WORLD_SURFACE_WG，spacing 16/separation 8/salt 5271904）；`dungeonmanager_raid_fit.json` 加 `reserve:true`（CityWorld 留空地）。
+- pool.json 47 条，插在 cyber_hideout 后：`cyber_data_center`，48000 ticks（40 分）、borderMargin 48、difficulty 0、entryTime/holdTime 18000（夜锁）、kind overworld、cityBackground true、noVanillaMobs true；撤离条件 KILL cyberzombie×8 + KILL cyberskeleton×4 + CARRY quickhack_shard×4；story「中枢把整座城的记忆都存在这里…」。lang 加 `gui.dungeonmanager.raid.cyber_data_center`（数据中心 / Data Center）。
+- 实测日志（`/dungeon test cyber_data_center` quickplay）：`city background ready` → `created raid dimension` → locate `bbox 41x16x41` → `cyber decor: replaced bookshelf 0, chest 6, brewing 0 ... in 2162 ms` → `pod intact before teleport` → `spawned 18 supplement mob(s)` → `entered ... (Cyber Data Center)`；`blocking automatic mob join ... first: cityworld_cyberpunk:rat`、`blocking any-namespace natural/spawner ... first: minecraft:bat`；无掉虚空、无 registry 报错。
+代价/待验：未实际走通内部房间/开门/开箱（只验证到进本）；decor 扫描 2.1s；金库 fbc_room 箱掉落内容未实开；第三章的「偷东西」终章关联未做。
+
+### D-199 霓虹界 2/3 章地下化 + 美术/战利品返工 + 赛博食物（2026-12-21）
+用户反馈：二三章结构长得像、放地表不合理且房顶刷怪、赛博储物箱名字/木外观、数据缓存里有金币、还有木桶。处理：
+- **地下化**：`cyber_hideout` start_height -24、`cyber_data_center` -28，结构本体埋到地表下 10+ 格；两结构在 bbox 正中留 1×1 竖井（hideout (16,16)、data center (22,22)）通到室内地板；`RaidEntranceAid.findEntryCavity` 先扫中心柱再扫半径 6，避免被机柜/箱顶空腔截胡。实测 hideout：buried=true bboxTop=53 surfaceY=65 shaft=(96,16) y43..64 ladder=yes lights=3 marker 17x4 cavity=96,43,16 corridorCells=0，decor 箱 23（含木桶）、补刷 14、进本成功。
+- **数据中心重做**：45×18×45（旧 41×16×41 灰盒子），深色工业风：polished_blackstone/deepslate/tuff 壳 + 黑混凝土吊顶 + 海晶灯 + 青色/浅蓝地灯带；中央大厅 16 座 server_tower（cores 12/17/27/32 网格）+ 北档案（data_cache×12、pc_tower×2、netrunning 箱）+ 东金库（data_cache×6、fbc 箱、netrunning×2、pc_tower×2）+ 南冷却（blue_ice/铜管/cyber_common 箱×2）+ 西控制室（terminal/电脑/箱）；预置 5 僵尸+2 骷髅；容量同前：箱 7、机箱 4、data_cache 14。
+- **屋顶/表面刷怪修**：`RaidSupplement` 对 `cyber_*` 副本 findSpot 加 `!raid.canSeeSky(pos)`，只刷室内/地下。
+- **赛博储物箱→加密储物柜**：lang 改名（zh 加密储物柜 / en Encrypted Locker），模型换成自制 `models/block/cyber_crate.json`（CWC furniture/dark+front_dark+chrome + cyan_neon + pink_neon 霓虹灯条），方块 `lightLevel 7`；`RaidCyberDecor` 把 `minecraft:barrel` 也换成它并保留 NBT（修木桶）。
+- **战利品去金币**：容器改用自有表 `dungeonmanager:chests/cyber_common / cyber_fbc / cyber_data_cache`（复制并改造自 cybernetics 表，无金币/绿宝石/钻石；data_cache 加 quickhack_shards×1-2 + microprogram 碎片）。原 mod lab/common 覆盖保留。
+- **赛博食物 6 种**（dungeonmanager 新物品，自制 16×16 像素贴图）：合成蛋白棒（6 饿快吃）、义体营养膏（8 饿）、霓虹能量饮（迅捷 I 45s+夜视 30s）、街头合成拉面（10 饿+再生 I 5s）、数据薄荷糖（夜视 20s+迅捷 10s）、中枢特调（稀有：力量 I+吸收 I+迅捷 I 15-20s）。
+  获取：合成（棒=小麦×3+纸+糖→2；膏=小麦+海带+碗→2；能量饮=玻璃瓶+糖+红石；拉面=碗+小麦+熟鸡肉+海带；薄荷糖=糖+萤石粉→2；中枢特调无配方）、副本箱（cyber_common 55% 池 4 种、lab/common 同池、data_cache 40% 池含薄荷糖/能量饮/中枢特调）、基地商店（economy 加 5 种，价 12-40，无中枢特调）。
+  经济包：shop 66 条、prices +6、描述 zh/en；实测主菜单无报错（shop 需进存档由 data pack 重载为 66）。
+状态：jar dungeon-manager md5 `52167719c9d3efb09050df7c701a868f`、economy `55ed8027d11e0a5065adca12b300fad6` 已部署。待验：新数据中心进本/室内观感、加密储物柜霓虹模型观感、食物贴图观感。
+
+### D-200 现成食物 mod 扩量（2026-12-21）
+用户：别全自制，找现成 mod 弄更多种类；可以没配方、只能副本里买/拿；没特殊效果也行，形式不同就是内容。
+- 实例新装（NeoForge 1.21.1）：`FarmersDelight-1.21.1-1.3.4.jar`（97 物品）、`FastFoodDelightUnofficial-neoforge-1.21.1-1.0.5.jar`（26 街头快餐/汽水/冰淇淋，依赖 FD）、`provisionersdelight-0.9.31neoforge.jar`（172 罐头/口粮/干粮，依赖 FD+Patchouli）、`Patchouli-1.21.1-93-NEOFORGE.jar`；另检 `fast_food-2.0.0`（仅 13 实物品 + 17MB 贴图，弃）、`vending-1.0.1`（玩家自设交易售货机，未装）。
+- 集成：economy shop 123 条（运行时解析 110，历史恒定过滤 13 条促销/重复）、prices 1931；新增 57 条食物/开罐器（FFD 街头快餐、PD 罐头+口粮+干肉+hardtack+can_opener、FD 家常菜/热饮），价格 buy 9-45，卖价 55%。dungeon 战利品表：cyber_common & lab/common 加 60% 食物大池（街头+口粮+家常）+ 35% can_opener；cyber_fbc 80% 口粮池；cyber_data_cache 50% 汽水/冰淇淋池。
+- 罐头需 `provisionersdelight:can_opener`（已进掉落/商店）；自制 6 种保留为霓虹界招牌食物，如要纯 mod 可再删。
+- 实测：装齐 4 个 mod 后主菜单+存档 mt1 加载无新增报错（商规 110 条含全部 57 新增；loot 表解析无误；旧有 wares/generatorgalore/createcybernetics 缺 Create 配方报错照旧）。                   
+- 注意：FD 自带 overworld 野生作物 biome modifier 与 vanilla 箱子 loot modifier、FFD 带 village fastfood 模板；目前不影响 WDA/赛博维度，后续如见串味按隔离原则处理。jar md5 dungeon `020ae441200f1c52d89c74464814257f`、economy `26de0ce97065c79cdf24c1288a105a74`。
+
+### D-201 副本特产不进商店 + 第二章网潜入门箱 + 城市可进入待定（2026-12-21）
+用户反馈：第二章的东西不会用（截图显示 `MicroprogramItem` Processor.mprog 界面：TARGET/以安装在大脑与处理子系统的义体为目标/RAM Cost 2/Hold Right Click to Download）；商店不要卖这些，它们是副本特产；问什么时候能进入城市。
+- **商店**：economy shop 移除全部 62 条赛博食物（57 条 FD/FFD/PD + 自制 6 个），现 61 条（只留原非赛博货）；prices 保留录入价供回收。食物获取 = 副本箱（cyber_common/lab/common/cyber_fbc/cyber_data_cache 池）或自带配方（mod 食物配方保留）。
+- **第二章可用性**：截图物品是 CreateCybernetics 的微程序（microprogram），本身不是直接消耗品，需要 Cyberdeck（`scavenged_cyberdeck`）+ `data_shard_microprograms`（微程序设计库）+ Quickhack IDE 才能用；之前第二章出微程序/quickhack shard 却不担保出 Cyberdeck/库，是断链。已在 hideout 工作间 chest (14,3,14) 的战利品表换成 `dungeonmanager:chests/cyber_netrunner_kit`：必出 scavenged_cyberdeck×1、data_shard_microprograms×1、`data_shard_infolog_cyberdeck`、`data_shard_infolog_quickhack_tutorial`、`data_shard_infolog_robosurgeon_manual`、quickhack_shard×2，50% 加 `data_shard_infolog_cpu_install`。安装路径：Robosurgeon+Surgery Chamber 自装或 Surgery Table 找 Ripper；如玩家需要基地/藏身处放手术舱，后续再加。
+- **城市**：当前 CityWorld 霓虹城只是 raid 维度的背景（边界锁 + noVanillaMobs，打完撤离），不可自由进入；要做「可进入的霓虹城」= 新独立维度（CityWorld 生成整城）+ 固定入口/传送 + 安全区/商店/终章大厦地标，建议在终章前做，用户拍板即可开工。
+- jar md5 economy `2edb983c9018814e5258736f24c5177e`、dungeon `d356d46c31b4c29b29752a2f14c599ae`。
+
+### D-202 删掉自制 6 种赛博食物（2026-12-21）
+用户：自制食物贴图丑、名字像无厘头拼接。决定不自制，全部用现成 mod 食物。已从 dungeon-manager 删除 6 个物品注册/贴图/模型/配方/语言/掉落表池，economy 删对应价格与描述；食物来源 = FD/FFD/Provisioner's Delight（D-200 的 57 种进副本掉落，不进商店）。jar：dungeon `9fc6cdd5ef759fd002071a9dc7024832`、economy `fbfa28a3fac27b0a9ea1a6720251bce4`。
+
+
+### D-203 引导补丁 + 城市搜刮/通缉模式提案（2026-12-21）
+用户：建议副本可以搜城市，拿箱子/破坏方块叠加通缉被追捕；另吐槽 CreateCybernetics 引导弱，进副本拿了东西不会用；前一条还提了 NPC/机器人点餐商店。
+- 已做（引导）：`RaidPreparation.enter` 对 cyber_* 副本进本时发一条 chat 提示：先开工作间加密储物柜（网潜入门箱：废 Cyberdeck / 微程序设计库 / 教程碎片）→ 找手术台或 Robosurgeon 手术舱装义体 → 装 Cyberdeck 后快捷键打开 / Quickhack IDE 用 微程序 Target+Function+Modifier 拼程序 → 装 Quickhack 程序碎片对赛博怪用 → 电脑/服务器塔 jack in 赛博空间拿微程序（长按右键下载）。jar md5 `671d36af90d447f12139634b2e054b73`。
+- 待拍板（城市搜刮/通缉）：新 raid spec（CityWorld 城市维度放开街区范围），容器/方块破坏加 heat 分级（0-5），按 heat 刷追兵（保安→小队→封锁撤离/ boss），撤离清零；NPC/机器人点餐售货机放城里用副本硬币买食物（不进基地商店，不触发或微加 heat）。引导后续可加 Patchouli/告示牌。
+
+### D-204 进本引导文案重写（2026-12-21）
+用户批 D-203 的 chat 引导像开发说明（快捷列堆术语，玩家不想看）。改为两句人话：`[霓虹界] 工作间角落的柜子里留了一套网潜装备和教程碎片，先拿上` / `把废终端装进脑子后，打开它就能把捡到的碎片拼成破解程序；不会就先看教程碎片`。不再在 chat 写快捷键/IDE/步骤清单，深层教学交给教程碎片与后续指南书。jar md5 `91fe4ba432df9fe7963dcaa8ac6a2534`。
+
+### D-205 禁止开局赠手册 + 引导只在第二章藏身处播（2026-12-21）
+用户：开局不要赠送手册，以后加模组注意；在第一章两个加密柜子里找不到网潜设备和教程碎片。
+- Provisioner's Delight 自带 Patchouli 手册（无配置）在 PlayerLoggedInEvent 首次登录无条件塞背包。dungeonmanager 里 `suppressProvisionersManual`（HIGHEST）先写 `PlayerPersisted.provisionersdelight.received_manual=true` 拦截；`stripProvisionersManual`（LOWEST）扫背包移除 `patchouli:guide_book` 兜底。以后选 mod 先查有没有首次登录送物品/手册。
+- 引导之前对所有 cyber_* 副本播，导致第一章 `cyber_lab` 也出现「工作间角落柜子留了网潜装备」，而网潜入门箱只在第二章 `cyber_hideout` 工作间 (14,3,14)；已改为 `"cyber_hideout".equals(spec.id())` 才播。第一章两个柜子只有普通实验室补给（钛/义体件/数据碎片）。
+- jar md5 `a703a885d330a5ac8f8aa846f7885126`。
+
+### D-206 修 CityWorld structure_fit 数据图路径（第一章穿模）（2026-12-21）
+用户：第一章 `createcybernetics:lab` 结构里很多穿模方块。根因：之前写的 `data/cityworld/data_maps/worldgen/structure/dungeonmanager_raid_fit.json` 文件名不是 CityWorld 注册的 DataMap 名 `cityworld:structure_fit`，一直被忽略 → `fitReserves()` 对 lab/藏身处/数据中心都是 false → CityWorld 城市建筑/道路照常生成、与 lab 结构重叠穿模。
+修法：删旧文件，新写 `data/cityworld/data_maps/worldgen/structure/structure_fit.json`（同路径覆盖 CityWorld 原表：拷入原 14 条默认 + 新增 `createcybernetics:lab`、`dungeonmanager:cyber_hideout`、`dungeonmanager:cyber_data_center` 各 `{"reserve": true}`，共 17 条）。quickplay 实测 cyber_lab：无 datapack/数据图解析错误，CityWorld 背景 ready、结构 bbox 178..215/24..65/47..71、decor 书柜28/箱4/酿造2、补刷11、进本成功。待用户进游戏看穿模是否消失。jar md5 `81b470f486de87f3b997bfdf15f9c687`。
+
+### D-207 第一章定位反思（待拍板）（2026-12-21）
+用户问第一章进度是做什么、能否引导入门/了解 mod/获取有用物品。现状核查：`cyber_lab` 条件只有 KILL 4 cyberzombie + 1 cyberskeleton、36000 ticks、入口夜锁、difficulty 0；lab 结构自带 `lab_surgery_chamber` 件；lab/common 池有 scraped/finished cyberware、component_item、钛/组件、data shards、quickhack shards、bodypart、neuropozyne autoinjector + mod food，但全随机且无任何提示。= 有料但没教学，不算入门章。
+建议改成入门章：撤离条件加 CARRY 1 件义体件（或一个入门标记物）；进本一句目标式提示「找一件义体件，到手术舱装上，再撤离」；箱子里固定给 1 件报废义体+手术/安装说明碎片（放在副本内，不是开局送）；第一关只教「义体/手术舱」，网潜/Quickhack 留第二章藏身处，第三章综合。待用户点头再改。
+
+### D-208 第一章改入门章（2026-12-21 已落地）
+用户：「这是你的策划问题，想办法」。落地：
+- `cyber_lab` 撤离条件加 `CARRY #createcybernetics:scavenged_cyberware ×1`（lab/common 每箱必出报废义体，必满足）；击杀线保持 4 zombie + 1 skeleton；story 改为「柜子里能翻到义体件…拿一件带在身上，清掉看守，从撤离舱走」。
+- 进本提示只在 cyber_lab 播两行：「这层是废弃义体实验室。柜子里翻一件义体件带上，清掉看守，再从撤离舱走 / 手术舱房里有说明碎片，想装义体就照着看」；lang 加 `gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware`（义体件（报废义体））。
+- `lab/common` 加 40% 概率 `data_shard_infolog_getting_started` 碎片池。手术舱房（lab_surgery_chamber 件）自带 getting_started/robosurgeon manual/fbc guide 碎片；注意 mod 的 Robosurgeon 需要 100 FE/t，lab 件里只有 charging_block + redstone_block，自装义体供电链路未实测；第一章现阶段目标是「认识义体件+搜刮撤离」，安装留待后续补供电/手术台。
+- jar md5 `28d82ddf4ee6d703865039528d9fbd43`。
+
+### D-209 进本不再弹 chat 提示 + 第一章简介定稿（2026-12-21）
+用户：进副本不要弹乱七八糟的；第一章简介改成「这是废弃义体实验室。实验品貌似成为了看守；手术舱房里存放着说明碎片，或许可以为想装义体的黑户提供一些指导」。
+已删 RaidPreparation.enter 里 cyber_lab / cyber_hideout 的两段 displayClientMessage 提示；pool.json cyber_lab story 改为用户原话（引导只靠简介+副本内说明碎片）。jar md5 `2fb842cb743c4278737f70cb4e2aa533`。
+
+### D-210 第一章补「入门诊所」：想让第一章真能装芯片槽读说明碎片（2026-12-21）
+用户问第一章能不能做到（装 Chipware Slots + 放说明碎片按 J 读）。核查：mod 的 Robosurgeon 在 config `createcybernetics-common.toml` 里 `useForgeEnergy=false` → 走红石信号供电，不需要 FE；lab 的 surgery_chamber 件只有空手术舱+充电站+红石块（红石块位置正好邻接舱顶上方），没放 robosurgeon；芯片槽也不保证掉。
+已做：`RaidCyberDecor.buildLabClinic(level, spawn)` —— 在 `cyber_lab` 撤离舱旁（spawn+7x,+2z）程序化搭 7×7 石砖平台：`surgery_chamber`(floor+1)+`surgery_chamber_top`(floor+2, connected=true)+`robosurgeon`(floor+3)+邻接 `redstone_block`，旁边箱子 LootTable `dungeonmanager:chests/cyber_field_clinic` = 报废芯片槽×1、报废义眼×1、赛博义体入门指南、机械手术仪操作手册、手术台操作手册；平台 chunk 用 forceChunk 固定到进本释放。RaidPreparation 建舱与重建舱时都调用。实测 quickplay cyber_lab：`lab clinic placed at 230, 67, 62 (chamber 2, chest 228, 67, 62)`，进本成功，无新报错。未实测：实际右键机械手术仪装芯片槽/躺舱手术流程、connected 状态是否够用。jar md5 `01614fce08708ef4cb4eb8a1187f3bf7`。
+
+### D-211 撤掉撤离舱旁平台，改成修实验室自己的手术舱房（2026-12-21）
+用户：「直接搭建？合理吗堆在那里？」+「要考虑可推进、剧情合理性、平衡性，记起来」（三原则已写进 index 顶部 + 记忆）。
+- 删掉 `buildLabClinic` 平台逻辑与 `cyber_field_clinic` 表；不再在撤离舱旁凭空堆方块。
+- 改为覆盖 createcybernetics 自己的 `lab_surgery_chamber.nbt`：在 [3,3,1] 补 `createcybernetics:robosurgeon`（就在舱顶上方、紧挨着原有红石块供电），舱顶 connected=true；覆盖 `lab/main.json` 把手术舱房权重 6→30（更常见但不刷屏）；覆盖 `lab/surgery_chamber` 箱表，加 100% 报废芯片槽、100% 报废义眼，80% 三张说明碎片（入门/机械手术仪/手术台）。原有 40% lab/common 入门指南池保留。
+- 第一章撤离条件仍只是「杀 4+1 + 带 1 件报废义体」，不强制手术，进度不会卡；手术舱房出现时是完整可用的教学房。实测 quickplay cyber_lab 生成进本正常无解析错误（jar md5 `7c0d2e786de5b8d949c72e7cf0856d4f`）；尚未实测机械手术仪 UI 与手术流程。
+
+### D-212 第一章手术位必出（撤离舱附医疗舱）+ 上手卡（2026-12-21）
+用户：手术房必刷；玩家拿到指南依旧不会用。
+- 必出手术位：`RaidCyberDecor.buildPodMedBay(level, spawn)` 在 `cyber_lab` 撤离舱东侧接一间 7×7 医疗舱（与撤离舱同材质 hull/POD_GLASS/smooth_stone/海晶灯、带门洞打通舱壁），内置 surgery_chamber+top+robosurgeon+邻接红石块+箱子（`cyber_field_clinic`：上手卡、报废芯片槽、报废义眼、三张说明碎片）。`RaidPreparation` 建舱/补建舱时调用，条件 `isCyberLab(spec,target)`（`/dungeon test` 时 spec=null 走 target=createcybernetics:lab）。实测 quickplay：`pod med bay built beside pod at 227, 66, 45`，进本成功。实验室自带手术房的 robosurgeon 补丁与权重 30 保留作加餐。
+- 上手卡：新物品 `dungeonmanager:quickstart_card`（QuickstartCardItem，悬停直接显示四步：①箱子给你芯片槽/义眼/说明碎片 ②对机械手术仪右键把芯片槽放脑部槽（变蓝）→进手术舱关门听“叮” ③芯片槽装好后把说明碎片放芯片槽按 J 读 ④义眼同理，带 1 件报废义体撤离；红石块别拆）。放医疗舱箱子与 lab 手术房箱表里；模型借原版 paper 贴图。
+- jar md5 `78e75a900e5129786d9b1d7698db914f`。待实测：机械手术仪 UI 安装/芯片槽读碎片流程。
+
+### D-213 手术房改成原版固定入口房 + 驻场义体医生（删掉医疗舱/上手卡）（2026-12-21）
+用户：拒绝在撤离舱旁搭医疗舱（不是这个世界的）；「原本结构不是就会生成这些吗？让它百分百生成」；批义体上手卡是元说明、玩家想不到；要求符合剧情的引导。
+- 删：`buildPodMedBay` 及其调用、`cyber_field_clinic` 表、`dungeonmanager:quickstart_card` 物品/模型/lang。
+- 必出手术房：复制 mod 原 `lab_surgery_chamber` NBT（已补 robosurgeon+红石供电）为 `lab_entry_surgery.nbt`（7×5×9，加南北两个 lab_connector jigsaw，池 lab/main），并覆盖 `createcybernetics:lab/entry.json` 只放这一个元素——实验室入口接出的第一间房固定是原版手术舱房（不再走随机权重，也不额外搭结构）。删掉之前的 lab_hall_clinic / lab_entrance / surgery_forced 尝试。surgery_chamber 战利品表保留（芯片槽/义眼/三张说明碎片）。
+- 剧情化引导：在手术房内刷 mod 自带的 `createcybernetics:ripper`（义体医生）——黑市诊所里有医生，玩家直接找她交易/做手术；不再是教程卡。`RaidCyberDecor` 扫到 surgery_chamber_top 后在旁边找落点 spawn Ripper（仅 createcybernetics:lab），带 PersistenceRequired。
+- 实测 quickplay cyber_lab：`lab surgery room present (1 chamber top)`、`lab ripper doctor placed at 190, 25, 58`、preparation 11.8s、进本成功。未实测：Ripper 交互/手术流程、手术舱自装流程。jar md5 `9f278dea615606805608874f55f7d2a7`。
+
+### D-214 义体医生回归 + NPC 台词引导（2026-12-21）
+用户：医生不能告诉玩家怎么做、告诉这里没手术台做不了吗？玩家能自己装医生还有什么用。
+- Ripper 重新在 `cyber_lab` 手术房刷出（`RaidCyberDecor.spawnRipperDoctor`，surgery_chamber_top 旁找空位，PersistenceRequired）；右键 Ripper（EntityInteract/EntityInteractSpecific）时 dungeonmanager 在聊天栏发他的台词（200 tick 冷却，不拦 mod 交易界面）：「这地方连手术台都没有，我动不了刀。要装义体就自己钻进那个舱——对着顶上那台机器把东西排进槽位，变蓝就是排上了，关上门等它响一声。说明书在箱子里；脑子里的芯片槽装上以后，把说明碎片插进去按 J 看。想买义体、翻新报废件，再来找我。」
+- 医生在 mod 里的定位：手术台手术（收费绿宝石）+ 买卖/翻新报废义体（手术舱自助是另一条线：需要 robosurgeon+供电，免费但要自己排槽位）。本房只摆了手术舱+robosurgeon，医生＝交易/翻新+口头指路。若要把医生做成唯一安装途径，可改成只留手术台+医生、不放 robosurgeon。
+- jar md5 `a2afc600c46c23ceb8ebca8683bc20e2`；未实测：右键台词与交易 UI 同触发表现、手术流程。
+
+### D-215 义体医生右键改走 adm 对话窗（2026-12-21）
+- 修 ServerEvents 编译错误 2 个：`mob.mobInteract` 是 protected → 改 `mob.interact`（public final，内部转调 mobInteract）；`PlayerInteractEvent` 基类无 setCanceled → `ripperHint` 改返回 boolean，由 `EntityInteract`/`EntityInteractSpecific` 两个子类事件里各自 `setCanceled(true)`。
+- 行为保持：adm（Aviel's Dialogue Mischiefs）可用时 raid 维度右键 `createcybernetics:ripper` 打开 `dungeonmanager:ripper_guide` 对话窗并取消原版交互；选项「买义体 / 翻新」动作 `dungeonmanager:ripper_trade` 入队，ServerTick 下一 tick 用 `Mob.interact` 打开 RipperTradeMenu；adm 不可用时退回聊天栏文本（正式方块名：机械手术仪、手术舱）。
+- 实测 quickplay cyber_lab（labtest_agent 存档拷贝，tick 140 执行 `/dungeon test cyber_lab`）：`lab surgery room present (1 chamber top)`、`lab ripper doctor placed at 190, 25, 58`、`entered dungeonmanager:raid_1 (Cyber Lab / createcybernetics:lab)`，dungeonmanager 无 ERROR/异常。jar md5 `286c40b84e639b74cb65494ed9dd43ab`。
+- 验证边界：未实测实际右键 Ripper 触发 adm 对话窗/选项下一 tick 开交易菜单（需人工交互），也未测 adm 缺失时的聊天退回路径；本次只验证编译、部署与进本生成。
+
+### D-216 第二章潜客藏身处：自助手术位 + 入门箱补芯片槽 + 潜客引导 NPC（2026-12-21）
+- NBT `cyber_hideout.nbt` 工作间局部坐标（33×14×33，室内 y3..8，地板 y2）：`surgery_chamber` (11,3,13, slave=false,facing=north,opened=false,surgery_done=false)、`surgery_chamber_top` (11,4,13, connected=true,slave=true,facing=north,opened=false)、`robosurgeon` (11,5,13)、邻接 `redstone_block` (12,5,13)。选点原为空地（y3..5 air、y2 polished_andesite），未覆盖任何箱子/机柜/电脑/怪。注意 jigsaw 会把整座结构旋转 180°（实测世界坐标 chamber=101,43,19、入门箱=98,43,18），代码里按 bbox 扫描手术舱找落点，不能按局部坐标硬算。
+- `cyber_netrunner_kit` 表：quickhack_shard 2→3，新增必出 `scavenged_chipwareslots`×1（原必出 Cyberdeck / 微程序库 / 三张说明碎片保留）。
+- `pool.json`：`cyber_hideout` 的 kind `flat`→`overworld`（与 cyber_lab / cyber_data_center / CityWorld 一致；cityBackground 优先，kind 只影响回退生成器）。
+- 新类 `dimension/HideoutNetrunner.java`：`RaidCyberDecor.apply` 里对 cyber_hideout 调 `spawn(level, box)`，扫 bbox 找 surgery_chamber，在旁边空地刷 `adm:dialogue_npc`「潜客」（NoAI / 无敌 / PersistenceRequired / setDialogueFile=dungeonmanager:netrunner；注册对话 JSON 一段人话讲清 Cyberdeck→微程序→程序碎片→对怪用、服务器塔长按右键下载、旁边手术舱自装）；getChunk+setChunkForced，进本 `RaidPreparation.enter` 调 `release` 放开；`RaidDimensionFactory.remove` 调 `forget`；`RaidCyberDecor.reset` 调 `reset`。没装 adm 只 log 跳过。
+- 修 `WorldIsolationEvents.onEntityJoinNoVanillaMobs`：放行 `adm` 命名空间（原来 noVanillaMobs 副本把 adm:dialogue_npc 当普通怪拦掉，实测 `addFreshEntity failed`）。
+- 实测 quickplay cyber_hideout（hidetest_agent 存档拷贝，tick 140 执行 `/dungeon test cyber_hideout`）：`hideout surgery bay at 101, 43, 19: createcybernetics:surgery_chamber`、`hideout netrunner spawned at 100, 43, 19 in dungeonmanager:raid_1 (admNpc=true, dialogue=dungeonmanager:netrunner, chunk 6 1 forced)`、`hideout netrunner: released forced chunk 6 1`、`TestPlayer entered dungeonmanager:raid_1 (Cyber Hideout / dungeonmanager:cyber_hideout)`、`announced 潜客藏身处`；dungeonmanager 无 ERROR/异常、无 UNLOADED_TO_CHUNK。部署 jar md5 `c1480808566676a4e7032153ecd6336c`（与 D-215 并发重建后的 jar，含 ServerEvents 修改与本次改动；本会话自建中间 jar md5 `0e9221d825b08d94766c6ddca3c35fbf`）。未实测：实际右键潜客弹对话窗与选项关闭（需人工交互）、躺舱自装流程、开箱实际掉落。
+
+### D-217 义体医生移到第一章实验室地表入口 + adm 多节点短句对话树（2026-12-21）
+- 落点：`RaidCyberDecor.spawnRipperDoctor(level, placement)` 不再用手术房 `surgery_chamber_top`，改以 `placement.structurePos()`（lab_entrance 竖井地表开口，结构起点）为圆心、半径 2..10 格逐环找 `getHeight(WORLD_SURFACE)` 处「脚/头两格空气、脚下实心、不泡水」的露天格；找不到只 log warn 不强刷。自定义名「义体医生」、`PersistenceRequired`，`forceChunk` 钉住到进本 `release` 放开（走 RaidCyberDecor.FORCED）。
+- 对话：`dungeonmanager:ripper_guide` 改 4 节点短句树 `intro` / `install`（怎么装义体）/ `why`（为什么不下刀）/ `manual`（说明书在哪怎么看），子节点均带「再问别的」回 `intro` 与「明白了」关闭；`intro` 保留「买义体 / 翻新」→ `actions:[{type:dungeonmanager:ripper_trade}]` 开交易界面 + 「先走了」关闭。跳转字段经 `javap` 核实 adm-0.10.0 `NpcDialogueDefinition$Choice` 有 `next`（另有 `close`/`action`/`actions`/`trade`）；文本全用方块名手术舱 / 机械手术仪 / 芯片槽，每句 ≤ 35 字。fallback 聊天栏同步改短句。
+- 实测 quickplay cyber_lab（labdoc_agent 存档拷贝，tick 140 `/dungeon test cyber_lab`）：`locate createcybernetics:lab -> 192, 0, 64`、bbox `181..193/24..65/34..68`、`lab ripper doctor placed at 190, 65, 62 (surface entrance near 192, 0, 64)`（离撤离舱 201,65,51 约 15 格、不在手术房 y24-40）、`entered dungeonmanager:raid_1 (Cyber Lab / createcybernetics:lab)`、`released 3 forced chunk(s)`；dungeonmanager 无 ERROR、adm/dialogue 无解析报错。另用 adm jar 的 `NpcDialogueDefinition.fromJson` 离线校验该 JSON：4 节点、next/close/actions 解析正确。部署 jar md5 `c1480808566676a4e7032153ecd6336c`（含 D-216 hideout 全部类与资源）。
+- 未实测：实际右键医生开对话窗、点选项跳节点/「再问别的」/开交易界面（需人工交互）；医生保留 AI 可能自行走动，未验证是否一直守在入口。
+
+
+### D-218 第三章数据中心改地表 CityWorld 霓虹街区搜刮 + 通缉追捕（2026-12-21）
+用户：「第三章怎么还在草地地下，审美疲劳了」+「第三关把搜东西和追捕端上来」；追加：不许程序化自摆藏货箱，用 CityWorld 自带容器换外观保留战利品；城市区域的书架/箱子/木桶都换外观；第二章 HideoutNetrunner / pool story 别覆盖。
+- 地表化：`worldgen/structure/cyber_data_center.json` start_height absolute -28→-3（+WORLD_SURFACE_WG：结构底 = 地表-3，45×18×45 底三层埋入、地板与地表齐平、顶高 14 格）；NBT 四面外墙各开 2 宽×3 高门洞（局部 y3..5、z/x=21..22；jigsaw 随机旋转 4 向，四面都开保证有一面门朝撤离舱）。实测 bbox `68..112 / 61..78 / 64..108`、surface 64、`entrance aid: skipped (top 78 vs surface 64, buried=false, openColumn=true)`。
+- CityWorld 容器调查（cityworld_cyberpunk 1.0.1 + cityworld 7.7.1）：`data/cityworld_cyberpunk/cityworld/spawn/*.json`（cityworld:spawn 数据图，base 的 `worldgen/Spawns.apply` 世界生成时摆放）→ `cityworld_cyberpunk:dumpster{LootTable:"cityworld_cyberpunk:chests/dumpster"}`（DumpsterBlock，27 格 `BinBlockEntity extends RandomizableContainerBlockEntity`，巷子/gap odds 0.3-0.9）、`cityworld_cyberpunk:garbage_can{LootTable:"cityworld_cyberpunk:chests/garbage_can"}`（BinBlock 9 格，人行道/巷口 odds 0.25-0.8）；`crate_stack` / `vending_machine` 只是装饰不带战利品。原版箱子（`LootProvider_LootTable` 给 cityworld:<loc>_N）受 treasures.treasuresInBuildings 控制，我们的 cyber_raid.json 已关（false/0）→ 建筑里不刷原版箱；但城市里仍有大量 CityWorld 家具/房间自带 vanilla barrel 556、chest 63、bookshelf 1192。
+- 城市装饰替换（`RaidCyberDecor.applyCity`，`RaidPreparation.build` 在 `apply` 之后调）：以撤离舱为圆心 r=96（按 border 收窄，实测 94）扫 169 区块，section palette `maybeHas` 先筛；dumpster / garbage_can / chest / trapped_chest / barrel → `dungeonmanager:cyber_crate`（`replaceChest` 改名 `replaceContainer`：旧 BE `saveWithFullMetadata` → `removeBlockEntity` → `setBlock` → `loadWithComponents`，保留 LootTable/LootTableSeed/Items；BinBlockEntity 的 saveAdditional 确认写的就是标准 LootTable/Items 键），bookshelf → `cityworld_cyberpunk:server_rack`；避开 RaidPod 保护区；改动区块 forceChunk，进本 `release`（实测 released 75 forced chunk(s)）。日志：`city decor: scanned 169 chunk(s) r=94 around pod (120, 86) in 33235 ms (chunk load 25405 ms, scan 7822 ms), replaced bookshelf 1192, chest 63, container 633 (dumpster 41, garbage_can 36, barrel 556) failed 0`。
+- pool.json：只改 cyber_data_center：borderMargin 48→220（边界半 132 容下城市搜索半径；出界会扣血）、story 改街区搜刮/通缉调；cyber_hideout story 与 HideoutNetrunner 未动。
+- 新类 `dimension/CityHeat`（@EventBusSubscriber GAME，只对 spec.id=cyber_data_center 维度）：阈值 15/35/60/90/130；RightClickBlock 开容器（ChestBlock/BarrelBlock/ShulkerBoxBlock/CYBER_CRATE/BE instanceof RandomizableContainerBlockEntity）+8（维度+坐标去重只记一次）；BreakEvent 每块 +1、容器 +4；每 20 tick actionbar（`§c通缉 Lv.2 §7热值 40/60`，未到线 `§7热值 x/15`）；升档 chat 剧情短句；≥Lv1 首队 3s 后、之后每 30-45s 在玩家 8-16 格露天安全地面（脚/头空气、脚下实心、无液体、不在撤离舱保护区、与玩家高差≤6、canSeeSky）刷队：Lv1 2 僵尸 / Lv2 2+1 骷髅 / Lv3 3+2 / Lv4 3+2+1 追猎者 / Lv5 4+2+1；追猎者=cyberzombie 40 血 / +3 攻 / 1.2 速 / 名「追猎者」；同维度追兵上限 12（PURSUER_TAG 计数）；5 分钟没涨热值每 5 秒 -1；`forget` 在 RaidDimensionFactory.remove，`reset` 在 ServerEvents.onServerStarted，tick 挂 ServerEvents.onServerTick。离线探针验 tierOf：14→0、15→1、34→1、35→2、59→2、60→3、89→3、90→4、129→4、130→5。
+- 新类 `dimension/CityInformant`：撤离舱旁地面刷 `adm:dialogue_npc`「线人」（NoAI/无敌/PersistenceRequired/setDialogueFile=dungeonmanager:city_informant），3 节点短句树 intro（街区规矩）/how（怎么搜）/heat（通缉会怎么样）+「再问别的」「明白了」；getChunk+setChunkForced，进本 release、拆维 forget；没装 adm 只 log。实测 `city informant spawned at 114, 65, 86 in dungeonmanager:raid_1 (admNpc=true, dialogue=dungeonmanager:city_informant, chunk 7 5 forced)` + `released forced chunk 7 5`；JSON 用 adm jar `NpcDialogueDefinition.fromJson` 离线校验通过（3 节点、choices next/close 正确）。lang 加 `entity.dungeonmanager.city_informant`（线人 / Informant）。
+- 补刷放开地表：`RaidSupplement` indoorOnly 只对 cyber_lab / cyber_hideout 生效，cyber_data_center 不限制；实测 `spawned 18 supplement mob(s)`。
+- 修 `WorldIsolationEvents`：NEON_SPEC_IDS / NEON_STRUCTURES 加 cyber_data_center（原来不在 → onEntityJoinLowest 会把 cyberskeleton/cyberzombie 当非霓虹副本取消、LivingDrops/开箱剥 createcybernetics 物品，追兵和城市箱子战利品都靠这条放行）。
+- 实测 quickplay cyber_data_center（citytest_agent 存档拷贝 + datapack tick 140）：`city background ready (CityWorldChunkGenerator, settings dungeonmanager:cyber_raid, biomes 53)` → `locate -> 112, 0, 64` → `bbox 45x18x45` → `extraction pod built at (120, 65, 86)` → `entrance aid: skipped (... buried=false)` → decor（结构内 chest 7）→ city decor → 线人 → `preparation built in 37916 ms` → `spawned 18 supplement mob(s)` → `entered dungeonmanager:raid_1 (Cyber Data Center / dungeonmanager:cyber_data_center) at pod (120.5, 66.0, 87.5)`；dungeonmanager 无 ERROR；已杀进程、删测试存档。部署 jar md5 `5846848c4c10feb6e970dc6b023a0b6e`。
+- 未实测 / 代价：准备期 38s（169 区块生成 25.4s + 扫描 7.8s，玩家等 boss 栏；嫌长可把 CITY_SCAN_RADIUS 降到 64→81 区块）；右键开箱/破坏涨热、actionbar、升档 chat、追兵刷出与追猎者属性、5 分钟衰减、adm 对话窗右键交互都需人工实机验证；门洞旋转后的朝向、地表起伏处建筑底边可能露缝；半径 94 内强制区块进本 release 后若被卸载重生成会退回原 CityWorld 外观（默认视距下一般不会）；城市容器换成加密储物柜后外观统一（原 cityworld 战利品表不变）。
+
+
+### D-219 第三章城市装饰与战利品修正：金属书架 + 只换带 LootTable 容器 + CityWorld 垃圾表重映射（2026-12-21）
+用户反馈：城市书架换 `cityworld_cyberpunk:server_rack` 不搭、机箱掉 3 本书不合逻辑；CityWorld 自带 dumpster/garbage_can 战利品表是原版垃圾（rotten_flesh/paper/bone 等），且 556 个木桶被换成空 `CYBER_CRATE` 满城空箱还触发通缉。追加纠正：不要原版木书架，也不要用 server_rack。
+- 新方块 `dungeonmanager:metal_bookshelf`（`DungeonManager.METAL_BOOKSHELF`，普通整方块，strength 1.5F / METAL，无 BE、无自定义类）；blockstate/model/item 模型用 `minecraft:block/bookshelf` 书本侧板 + `cityworld_cyberpunk:block/furniture/chrome` 金属框架（顶底盖板 + 四角立柱）；lang `block.dungeonmanager.metal_bookshelf` = 金属书架 / Metal Bookshelf；创造页签已加。掉落走 `data/dungeonmanager/loot_table/blocks/metal_bookshelf.json`：`alternatives` + `match_tool` 带 `minecraft:enchantments` silk_touch min 1 → 掉方块本身，否则 `minecraft:book` ×3。撤掉 `RaidCyberDecor.onBlockDrops`（BlockDropsEvent 拦截 server_rack 掉 3 本书）与 `CYBER_DIMS`/`isCyberDimension`，`RaidCyberDecor` 不再挂 `@EventBusSubscriber`。
+- `RaidCyberDecor.apply`（第一章等结构 bbox）与 `applyCity`（第三章 r=94 城市）的 bookshelf 都统一换成 `dungeonmanager:metal_bookshelf`；日志 `cyber decor: replaced bookshelf N -> metal_bookshelf, chest C, brewing B ...` / `city decor: ... replaced bookshelf N -> metal_bookshelf, ...`。
+- 城市容器只替换**真正带 LootTable 的容器**：扫描 dumpster/garbage_can/chest/trapped_chest/barrel，读 BE（`instanceof RandomizableContainerBlockEntity` + `getLootTable()!=null`），无 LootTable 的跳过（skippedEmpty，保持原方块不动）；有 LootTable 的保留 NBT（LootTableSeed/Items/CustomName）并把 LootTable 改写后写入 `cyber_crate`。`remapCityLoot` 规则：`cityworld_cyberpunk:chests/dumpster`→`dungeonmanager:chests/city_dumpster`、`garbage_can`→`city_garbage_can`、`shop_cyberdecks`→`city_shop_cyberdecks`、`shop_noodle_bar`→`city_shop_noodle`、`shop_street_doc`→`city_shop_doc`、其他 `shop_*`→`city_shop_cyberdecks`；另发现 CityWorld 本体 ContainerLoot 会给建筑里的木桶/箱子挂 `cityworld:chests/*`（modern/building、warehouse、nightstand、shop_* 等原版杂物/金币表），也一并重映射：food/bakery/cafe/grocer/butcher/fishmonger/greengrocer→`city_shop_noodle`，pharmacy/hospital/apothecary/medical→`city_shop_doc`，shop*→`city_shop_cyberdecks`，其余（building/warehouse/nightstand/bunker…）→`city_garbage_can`；`minecraft:chests/*` 保留原表。日志带 `loot tables {...}` 映射计数。
+- 新战利品表（均 `minecraft:chest`，无金币，只用现有 mod 物品）：`city_dumpster` 3-6 抽主池（component_wiring/diodes/led/mesh/fiberoptics/actuator/ssd/graphicscard、raw_data_fragment、plastic_sheet、crushedtitanium、titaniumnugget）+ 3-6 抽 15% quickhack_shard ×1-2 + 30% 食物 + 12% 药（neuropozyne/potion autoinjector）+ 3% 报废义体件（tag scavenged_cyberware）；`city_garbage_can` 1-3 抽主池 + 1-3 抽 8% quickhack_shard ×1 + 25% 食物 + 6% 药 + 1.5% 报废义体件；`city_shop_cyberdecks`（元件/数据碎片/25% microprograms 碎片/10% quickhack/10% 报废义体）；`city_shop_noodle`（fastfooddelight/provisionersdelight/farmersdelight 食物）；`city_shop_doc`（potion/empty/neuropozyne autoinjector、免疫抑制剂说明碎片、12% 报废芯片槽/义眼、8% quickhack）。77 个 dumpster/garbage_can 期望 quickhack 约 47+，足够 CARRY quickhack_shard×4；结构内 netrunner 箱未动。
+- 实测 quickplay cyber_data_center（citytest_agent 存档拷贝 + datapack tick 140）：`cyber decor: replaced bookshelf 0 -> metal_bookshelf, chest 7, brewing 0`；`city decor: scanned 169 chunk(s) r=94 ... replaced bookshelf 1192 -> metal_bookshelf, replaced container 685 (dumpster 39, garbage_can 41, chest 63, barrel 542), skippedEmpty 14, failed 0; loot tables {...}`（其中 542 桶来自 cityworld:chests/modern/building 147、warehouse 291、nightstand 29 等 + shop_*，全部重映射；仅 2 个 minecraft:chests/simple_dungeon 保留）；进本 `TestPlayer entered dungeonmanager:raid_1 (Cyber Data Center / dungeonmanager:cyber_data_center)`；dungeonmanager 无 ERROR、无 loot table 解析错误（仅其他 mod wares/generatorgalore 原有解析错误）、无 metal_bookshelf 模型/blockstate 报错；已杀进程并删临时存档。部署 jar md5 `3d0a1e560297e069e0b88dd9df9c9548`。
+- 未实测：实机打开 city_dumpster/city_garbage_can/city_shop_* 看实际掉落列表与 quickhack 出率（按 loot table 权重静态核对）；金属书架破坏/精准采集掉 3 书/掉方块本身的实际挖取验证（仅确认 loot JSON 已进 jar 且运行时无解析错误）；右键金属书架/开箱触发通缉热值联动。

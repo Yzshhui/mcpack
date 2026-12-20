@@ -31,6 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * 村民的守护协议：玩家造的铁傀儡绑定到一个玩家之后跟着他走（狗 AI：近处跟、掉队远了传送到身边），
@@ -240,6 +241,8 @@ public final class GuardianProtocol {
             tag.putFloat(HEALTH_KEY, health);
             tag.putDouble(MAX_KEY, maxBase);
         });
+        // 协议物品的 CUSTOM_DATA 变了：让背包容器尽快把这一格同步给客户端（tooltip 的「收在协议里」）
+        owner.getInventory().setChanged();
         discardStoring(owner, golem);
         return true;
     }
@@ -279,7 +282,11 @@ public final class GuardianProtocol {
         }
         golem.setHealth(Math.max(1.0F, Math.min(health, golem.getMaxHealth())));
         golem.setPersistenceRequired();
-        level.addFreshEntity(golem);
+        if (!level.addFreshEntity(golem)) {
+            // 没能放进世界：把临时造出来的实体清掉，协议保持存储态，别让傀儡凭空消失
+            golem.discard();
+            return false;
+        }
         applyBoundLook(golem, owner);
         TRACKED.put(golem.getUUID(), new Track(owner.getUUID(), level.dimension(),
                 golem.blockPosition(), server.getTickCount()));
@@ -287,6 +294,7 @@ public final class GuardianProtocol {
             t.remove(HEALTH_KEY);
             t.remove(MAX_KEY);
         });
+        owner.getInventory().setChanged();
         DungeonManager.LOGGER.info(
                 "[dungeonmanager] guardian release: golem {} (code {}) released by {} at {} {} ({}/{} hp)",
                 golem.getUUID(), code, owner.getName().getString(),
@@ -593,11 +601,23 @@ public final class GuardianProtocol {
                 Set.<RelativeMovement>of(), golem.getYRot(), golem.getXRot());
     }
 
+    /** 铁傀儡碰撞箱宽 1.4 / 高 2.7（格）；落点按这个尺寸留余量，别让它贴墙挤进 in_wall。 */
+    private static final double GOLEM_HALF_WIDTH = 0.65D;
+    private static final double GOLEM_HEIGHT = 2.7D;
+
     /**
      * 在 origin 周围 3 格内找一个「脚下实心 + 三格空气」的落脚点，找不到返回 null。
      * {@code skipOrigin} 时跳过 origin 那一格（不跟主人自己叠住，D-168 修）。
+     *
+     * <p>先按严格标准找（铁傀儡整个碰撞箱 {@code level.noCollision} 不碰任何方块，贴着墙 / 天花板的不算，
+     * 避免传送进去卡墙掉血）；16 次尝试都找不到再退回只查三格空气的老标准。</p>
      */
     private static BlockPos findSpotNear(ServerLevel level, BlockPos origin, boolean skipOrigin) {
+        BlockPos strict = scanSpotNear(level, origin, skipOrigin, true);
+        return strict != null ? strict : scanSpotNear(level, origin, skipOrigin, false);
+    }
+
+    private static BlockPos scanSpotNear(ServerLevel level, BlockPos origin, boolean skipOrigin, boolean requireRoom) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int attempt = 0; attempt < 16; attempt++) {
             int dx = level.random.nextInt(7) - 3;
@@ -617,6 +637,17 @@ public final class GuardianProtocol {
                 if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()
                         || !level.getBlockState(pos.above(2)).isAir()) {
                     continue;
+                }
+                if (requireRoom) {
+                    double x = pos.getX() + 0.5D;
+                    double y = pos.getY();
+                    double z = pos.getZ() + 0.5D;
+                    AABB box = new AABB(x - GOLEM_HALF_WIDTH, y, z - GOLEM_HALF_WIDTH,
+                            x + GOLEM_HALF_WIDTH, y + GOLEM_HEIGHT, z + GOLEM_HALF_WIDTH);
+                    // 铁傀儡碰撞箱和周围方块（相邻墙 / 低天花板）有交叠 → 会卡墙掉血，跳过这个点
+                    if (!level.noCollision(box)) {
+                        continue;
+                    }
                 }
                 return pos.immutable();
             }

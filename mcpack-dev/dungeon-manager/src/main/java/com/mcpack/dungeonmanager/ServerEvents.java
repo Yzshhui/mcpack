@@ -4,6 +4,7 @@ import com.mcpack.dungeonmanager.dimension.IRaidServerAccessor;
 import com.mcpack.dungeonmanager.dimension.RaidClock;
 import com.mcpack.dungeonmanager.dimension.RaidEpicGear;
 import com.mcpack.dungeonmanager.dimension.RaidMerchant;
+import com.mcpack.dungeonmanager.dimension.RaidCyberDecor;
 import com.mcpack.dungeonmanager.dimension.RaidDimensions;
 import com.mcpack.dungeonmanager.dimension.RaidDown;
 import com.mcpack.dungeonmanager.dimension.RaidExtraction;
@@ -77,6 +78,9 @@ public final class ServerEvents {
     /** D-148：已经记过「平原村庄禁史莱姆」日志的维度（每维度只记一条）。 */
     private static final java.util.Set<ResourceKey<Level>> SLIME_GUARD_LOGGED = ConcurrentHashMap.newKeySet();
 
+    /** noVanillaMobs 兜底拦截：已经记过日志的维度（每维度只记一条）。 */
+    private static final java.util.Set<ResourceKey<Level>> NO_VANILLA_GUARD_LOGGED = ConcurrentHashMap.newKeySet();
+
     private ServerEvents() {
     }
 
@@ -87,6 +91,9 @@ public final class ServerEvents {
         com.mcpack.dungeonmanager.worldrule.AbilityCore.tick(event.getServer());
         // 村民的守护协议：绑定的铁傀儡跟随主人 + 残血吃铁锭修复
         com.mcpack.dungeonmanager.guardian.GuardianProtocol.tick(event.getServer());
+        tickRipperPending(event.getServer());
+        // 第三章通缉追踪：actionbar / 热值衰减 / 追兵（只对 cyber_data_center 副本维度生效）
+        com.mcpack.dungeonmanager.dimension.CityHeat.tick(event.getServer());
         if (probeDelayTicks < 0) {
             return;
         }
@@ -233,6 +240,8 @@ public final class ServerEvents {
         RaidExtraction.reset();
         RaidPreparation.reset();
         RaidObjectives.reset();
+        com.mcpack.dungeonmanager.dimension.RaidCyberDecor.reset();
+        com.mcpack.dungeonmanager.dimension.CityHeat.reset();
         RaidDown.reset();
         RaidPair.reset();
         RaidStats.reset();
@@ -265,6 +274,37 @@ public final class ServerEvents {
      * 主人换维度（进副本 / 撤离回主世界，D-162）：绑定的铁傀儡跟着跨维度过去。
      * 走事件是因为玩家一走旧区块就可能卸载，等每 10 tick 的轮询会找不到它。
      */
+    // 2026-12-21 用户定：开局不要赠送手册。Provisioner's Delight 没有配置项，首次登录无条件塞一本 Patchouli 手册；
+    // 在它的事件之前把「已领」标记写上，并在登录完再扫一遍背包兜底删掉已存在的 PD 手册。
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void suppressProvisionersManual(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag data = player.getPersistentData();
+        net.minecraft.nbt.CompoundTag persisted = data.getCompound("PlayerPersisted");
+        persisted.putBoolean("provisionersdelight.received_manual", true);
+        data.put("PlayerPersisted", persisted);
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void stripProvisionersManual(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.isEmpty()) {
+                continue;
+            }
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(st.getItem());
+            if (id != null && id.getNamespace().equals("patchouli") && id.getPath().equals("guide_book")) {
+                inv.setItem(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -313,6 +353,163 @@ public final class ServerEvents {
      * D-087：副本维度里村民不交易。右键村民（普通/流浪商人都算）直接取消，交易界面不打开，
      * 动作栏给一句「村民拒绝交易」。两个事件都挂：不同点击路径各走一个。
      */
+    // 2026-12-21：手术房义体医生（Ripper）走 adm 对话窗（同骑士/军械商），台词用方块正式名称；选项里的「买/翻新」下一 tick 打开 mod 自带交易界面。
+    private static final String RIPPER_DIALOGUE_ID = "dungeonmanager:ripper_guide";
+    private static final String RIPPER_ACTION_TYPE = "dungeonmanager:ripper_trade";
+    private static final String RIPPER_DIALOGUE_JSON = """
+            {
+              "title": "义体医生",
+              "speaker": "义体医生",
+              "start": "intro",
+              "nodes": {
+                "intro": {
+                  "speaker": "义体医生",
+                  "text": ["这地方连手术台都没有，我动不了刀。机械手术仪和手术舱还能用，想问什么？"],
+                  "choices": [
+                    {"text": "怎么装义体？", "next": "install"},
+                    {"text": "为什么不下刀？", "next": "why"},
+                    {"text": "说明书在哪？怎么看？", "next": "manual"},
+                    {"text": "买义体 / 翻新", "close": true, "actions": [{"type": "dungeonmanager:ripper_trade"}]},
+                    {"text": "先走了", "close": true}
+                  ]
+                },
+                "install": {
+                  "speaker": "义体医生",
+                  "text": ["把义体放进机械手术仪槽位，变蓝就是排上了。再进手术舱关上门，等它响一声。"],
+                  "choices": [
+                    {"text": "再问别的", "next": "intro"},
+                    {"text": "明白了", "close": true}
+                  ]
+                },
+                "why": {
+                  "speaker": "义体医生",
+                  "text": ["这儿没手术台，我下不了刀。只能买卖、翻新报废义体。"],
+                  "choices": [
+                    {"text": "再问别的", "next": "intro"},
+                    {"text": "明白了", "close": true}
+                  ]
+                },
+                "manual": {
+                  "speaker": "义体医生",
+                  "text": ["工作间角落的柜子里有说明碎片。芯片槽装上后，把碎片插进插槽，按 J 看。"],
+                  "choices": [
+                    {"text": "再问别的", "next": "intro"},
+                    {"text": "明白了", "close": true}
+                  ]
+                }
+              }
+            }
+            """;
+    private static boolean ripperAdmUnavailable;
+    private static boolean ripperActionRegistered;
+    private static final List<UUID> RIPPER_PENDING_TRADE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static boolean ripperAdmRegister() {
+        if (ripperAdmUnavailable) return false;
+        try {
+            Class<?> api = Class.forName("net.aviel.dialogue.api.AdmDialogueApi");
+            api.getMethod("registerDialogue", String.class, String.class).invoke(null, RIPPER_DIALOGUE_ID, RIPPER_DIALOGUE_JSON);
+            if (!ripperActionRegistered) {
+                Class<?> handlerType = Class.forName("net.aviel.dialogue.api.DialogueActionHandler");
+                Object handler = java.lang.reflect.Proxy.newProxyInstance(handlerType.getClassLoader(), new Class<?>[]{handlerType},
+                        (proxy, method, args) -> {
+                            switch (method.getName()) {
+                                case "run": {
+                                    if (args != null && args.length >= 1 && args[0] instanceof ServerPlayer sp) {
+                                        RIPPER_PENDING_TRADE.add(sp.getUUID());
+                                    }
+                                    return null;
+                                }
+                                case "hashCode":
+                                    return System.identityHashCode(proxy);
+                                case "equals":
+                                    return args != null && args.length == 1 && proxy == args[0];
+                                case "toString":
+                                    return "dungeonmanager ripper trade action";
+                                default:
+                                    return null;
+                            }
+                        });
+                api.getMethod("registerActionType", String.class, handlerType).invoke(null, RIPPER_ACTION_TYPE, handler);
+                ripperActionRegistered = true;
+            }
+            return true;
+        } catch (Throwable t) {
+            ripperAdmUnavailable = true;
+            DungeonManager.LOGGER.warn("[dungeonmanager] dialogue mod adm unavailable for ripper ({}), fallback chat line",
+                    t.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private static boolean ripperAdmOpen(ServerPlayer player, Entity speaker) {
+        if (!ripperAdmRegister()) return false;
+        try {
+            Class<?> api = Class.forName("net.aviel.dialogue.api.AdmDialogueApi");
+            api.getMethod("openDialogue", ServerPlayer.class, Entity.class, String.class)
+                    .invoke(null, player, speaker, RIPPER_DIALOGUE_ID);
+            return true;
+        } catch (Throwable t) {
+            DungeonManager.LOGGER.warn("[dungeonmanager] ripper dialogue failed to open: {}", t.toString());
+            return false;
+        }
+    }
+
+    private static void tickRipperPending(net.minecraft.server.MinecraftServer server) {
+        if (RIPPER_PENDING_TRADE.isEmpty()) return;
+        for (UUID id : new ArrayList<>(RIPPER_PENDING_TRADE)) {
+            RIPPER_PENDING_TRADE.remove(id);
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null || !player.isAlive()) continue;
+            for (Entity e : player.level().getEntities(player, player.getBoundingBox().inflate(8.0D),
+                    ent -> {
+                        ResourceLocation k = BuiltInRegistries.ENTITY_TYPE.getKey(ent.getType());
+                        return k != null && "createcybernetics".equals(k.getNamespace()) && "ripper".equals(k.getPath());
+                    })) {
+                if (e instanceof Mob mob) {
+                    // mobInteract 是 protected；Mob.interact 是 public final，内部就是转调 mobInteract
+                    mob.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+                break;
+            }
+        }
+    }
+
+    /** 返回 true 表示已由 adm 对话窗接管，调用方应取消原版交互。 */
+    private static boolean ripperHint(Entity target, Player actor) {
+        if (!(actor instanceof ServerPlayer player)) return false;
+        ResourceLocation tid = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
+        if (tid == null || !"createcybernetics".equals(tid.getNamespace()) || !"ripper".equals(tid.getPath())) return false;
+        ResourceLocation dim = player.level().dimension().location();
+        if (!"dungeonmanager".equals(dim.getNamespace()) || !dim.getPath().startsWith("raid_")) return false;
+        if (ripperAdmOpen(player, target)) {
+            return true;
+        }
+        long now = player.level().getGameTime();
+        Long last = RIPPER_HINT_AT.get(player.getUUID());
+        if (last != null && now - last < 200L) return false;
+        RIPPER_HINT_AT.put(player.getUUID(), now);
+        player.displayClientMessage(Component.literal(
+                "§b[义体医生] §f这地方连手术台都没有，我动不了刀。机械手术仪和手术舱还能用。\n§7装义体：义体放进机械手术仪槽位变蓝，再进手术舱关上门等响。\n§7说明书：工作间角落柜子里的说明碎片，芯片槽装上后插进插槽按 J 看。"), false);
+        return false;
+    }
+
+    private static final Map<UUID, Long> RIPPER_HINT_AT = new ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    public static void onRipperInteract(PlayerInteractEvent.EntityInteract event) {
+        if (ripperHint(event.getTarget(), event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRipperInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (ripperHint(event.getTarget(), event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onVillagerInteract(PlayerInteractEvent.EntityInteract event) {
         if (refuseVillagerTrade(event.getTarget(), event.getEntity())) {
@@ -559,15 +756,25 @@ public final class ServerEvents {
      * （{@code Slime.checkSlimeSpawnRules}），1/10 区块是史莱姆区块 → 整个村子白天黑夜都在刷。
      * 用 {@code MobSpawnEvent.PositionCheck} 在生成位置检查阶段直接 FAIL（NaturalSpawner 与刷怪笼都走这里），
      * 只拦自然刷怪，不拦刷怪蛋 / 命令召唤。
+     *
+     * <p>noVanillaMobs（霓虹界）：这里按「任何命名空间」拦自然刷怪 + 刷怪笼（含其它 mod 生物、CityWorld 自己
+     * 的生成 / 刷怪笼）；CityWorld 直接往区块 NBT / 世界塞实体的路径绕不过 PositionCheck，另由
+     * {@code WorldIsolationEvents} 的 {@code EntityJoinLevelEvent} 兜底。</p>
      */
     @SubscribeEvent
     public static void onMobSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
         Mob mob = event.getEntity();
-        if (mob == null || mob.getType() != EntityType.SLIME) {
+        if (mob == null) {
             return;
         }
-        if (event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.NATURAL
-                && event.getSpawnType() != net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) {
+        net.minecraft.world.entity.MobSpawnType spawnType = event.getSpawnType();
+        boolean natural = spawnType == net.minecraft.world.entity.MobSpawnType.NATURAL
+                || spawnType == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION
+                || spawnType == net.minecraft.world.entity.MobSpawnType.REINFORCEMENT
+                || spawnType == net.minecraft.world.entity.MobSpawnType.PATROL;
+        boolean spawner = spawnType == net.minecraft.world.entity.MobSpawnType.SPAWNER
+                || spawnType == net.minecraft.world.entity.MobSpawnType.TRIAL_SPAWNER;
+        if (!natural && !spawner) {
             return;
         }
         if (!(event.getLevel().getLevel() instanceof ServerLevel level)) {
@@ -578,7 +785,31 @@ public final class ServerEvents {
             return;
         }
         RaidSpec spec = RaidObjectives.specOf(key);
-        if (spec == null || spec.kind() != RaidSpec.DimensionKind.FLAT) {
+        if (spec == null) {
+            return;
+        }
+        // noVanillaMobs（霓虹界）：副本里只保留结构 NBT 与 RaidSupplement 的怪。任何命名空间的生物
+        // 走自然刷怪（NATURAL / CHUNK_GENERATION / REINFORCEMENT / PATROL）或刷怪笼（SPAWNER / TRIAL_SPAWNER）
+        // 一律 FAIL——其它 mod 的生物、CityWorld 的刷怪笼也一样。结构模板（STRUCTURE）、补刷（MOB_SUMMONED /
+        // COMMAND）、刷怪蛋（SPAWN_EGG）、桶（BUCKET）、转换（CONVERSION）、发射器（DISPENSER）不在这里拦。
+        if (spec.noVanillaMobs()) {
+            ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            if (NO_VANILLA_GUARD_LOGGED.add(key)) {
+                DungeonManager.LOGGER.info("[dungeonmanager] blocking any-namespace natural/spawner spawns in "
+                        + "noVanillaMobs raid {} (first: {} via {})", key.location(), entityId, spawnType);
+            }
+            return;
+        }
+        // D-148：超平坦副本（平原村庄）不刷史莱姆——只处理剩下的史莱姆自然/区块生成刷怪
+        if (!natural) {
+            return;
+        }
+        if (mob.getType() != EntityType.SLIME || spec.kind() != RaidSpec.DimensionKind.FLAT) {
+            return;
+        }
+        if (spawnType != net.minecraft.world.entity.MobSpawnType.NATURAL
+                && spawnType != net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) {
             return;
         }
         event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
@@ -587,9 +818,10 @@ public final class ServerEvents {
         }
     }
 
-    /** 维度拆掉时清掉「已经记过日志」的那条（D-148）。 */
+    /** 维度拆掉时清掉「已经记过日志」的那条（D-148 / noVanillaMobs 兜底）。 */
     public static void forgetSpawnGuard(ResourceKey<Level> key) {
         SLIME_GUARD_LOGGED.remove(key);
+        NO_VANILLA_GUARD_LOGGED.remove(key);
     }
 
     /** 进世界时清掉指向副本维度的脏出生点记录（D-077：副本里的出生点不算数）。 */

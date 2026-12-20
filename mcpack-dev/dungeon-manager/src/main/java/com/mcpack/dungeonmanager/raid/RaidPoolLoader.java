@@ -291,9 +291,13 @@ public final class RaidPoolLoader {
             // 霓虹界副本：副本维度里关掉原版自然刷怪（noVanillaMobs）
             boolean noVanillaMobs = o.has("noVanillaMobs") && !o.get("noVanillaMobs").isJsonNull()
                     && o.get("noVanillaMobs").getAsBoolean();
+            // 霓虹界副本：维度地形背景用 CityWorld 赛博城市生成器（显式字段优先，缺省按 id 前缀 cyber_ 判定）
+            boolean cityBackground = o.has("cityBackground") && !o.get("cityBackground").isJsonNull()
+                    ? o.get("cityBackground").getAsBoolean()
+                    : id.startsWith("cyber_");
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
                     entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), hostileGolems, story,
-                    epicGear, worldRule, hidden, noVanillaMobs));
+                    epicGear, worldRule, hidden, noVanillaMobs, cityBackground));
         }
         return out;
     }

@@ -70,14 +70,20 @@ public class CapitalScytheItem extends Item {
         EquipmentSlot slot = context.getHand() == InteractionHand.MAIN_HAND
                 ? EquipmentSlot.MAINHAND
                 : EquipmentSlot.OFFHAND;
-        for (BlockPos pos : chain) {
-            if (stack.isEmpty()) {
-                break; // 耐久扣完了，连锁停在这
+        // 2026-12-20：连锁收下来的掉落物统一落到玩家脚下（ScytheDropsEvents 在 BlockDropsEvent 里挪）
+        ScytheDropsEvents.begin(serverPlayer);
+        try {
+            for (BlockPos pos : chain) {
+                if (stack.isEmpty()) {
+                    break; // 耐久扣完了，连锁停在这
+                }
+                if (serverPlayer.gameMode.destroyBlock(pos)) {
+                    // 每收掉一块扣 1 点耐久（创造模式 ItemStack.hurtAndBreak 自己跳过、不扣）
+                    stack.hurtAndBreak(1, serverPlayer, slot);
+                }
             }
-            if (serverPlayer.gameMode.destroyBlock(pos)) {
-                // 每收掉一块扣 1 点耐久（创造模式 ItemStack.hurtAndBreak 自己跳过、不扣）
-                stack.hurtAndBreak(1, serverPlayer, slot);
-            }
+        } finally {
+            ScytheDropsEvents.end();
         }
         player.swing(context.getHand());
         return InteractionResult.SUCCESS;

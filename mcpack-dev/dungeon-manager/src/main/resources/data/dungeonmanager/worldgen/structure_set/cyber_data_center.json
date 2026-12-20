@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "dungeonmanager:cyber_data_center",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 8,
+    "salt": 5271904
+  }
+}

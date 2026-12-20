@@ -51,7 +51,7 @@ public final class RaidPlacement {
      * 玩家一进副本就被边界扣血扣死）。
      */
     public record Result(int podX, int podZ, int areaX, int areaZ, BlockPos structurePos,
-            int borderSize, boolean found) {
+            int borderSize, boolean found, BoundingBox box) {
     }
 
     private RaidPlacement() {
@@ -84,7 +84,7 @@ public final class RaidPlacement {
                     "[dungeonmanager] structure {} not found within {} chunks of origin, pod falls back to (0,0)",
                     target.location(), SEARCH_RADIUS_CHUNKS);
             RaidBoundary.set(raid.dimension(), 0, 0, FALLBACK_BORDER_SIZE);
-            return new Result(0, 0, 0, 0, BlockPos.ZERO, FALLBACK_BORDER_SIZE, false);
+            return new Result(0, 0, 0, 0, BlockPos.ZERO, FALLBACK_BORDER_SIZE, false, null);
         }
 
         BoundingBox box = boundingBox(raid, structurePos, target);
@@ -125,7 +125,7 @@ public final class RaidPlacement {
                 target.location(), structurePos.toShortString(),
                 box == null ? "none" : (box.getXSpan() + "x" + box.getYSpan() + "x" + box.getZSpan()),
                 podX, podZ, areaX, areaZ, size);
-        return new Result(podX, podZ, areaX, areaZ, structurePos, size, true);
+        return new Result(podX, podZ, areaX, areaZ, structurePos, size, true, box);
     }
 
     /** 单次 locate，半径由调用方给（准备期分片用，D-035）；没找到返回 null。 */

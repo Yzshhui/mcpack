@@ -1202,3 +1202,23 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - **实例配置现状（2026-12-19 改后）**：`config/DistantHorizons.toml`：`realTimeUpdateDistanceRadiusInChunks = 32`、`maxSyncOnLoadRequestDistance = 32`、`maxGenerationRequestDistance = 32`、`chunkGeneratorMode = "PRE_EXISTING_ONLY"`、`ignoredDimensionCsv = "minecraft:overworld"`；备份 `DistantHorizons.toml.bak-before-d163-raidgen`。
 - **Let's Do 系列已从实例移除（2026-12-19）**：`mods/` 移走 5 个 jar（`letsdo-meadow 1.4.12` 2,300,513B / `letsdo-farm_and_charm 1.1.31` 2,881,634B / `letsdo-lilis_pottery 1.0.3` 893,592B / `letsdo-herbalbrews 1.1.4` 760,078B / `letsdo-foundation 1.1.0` 784,047B）+ 6 个配置（`farm_and_charm-common/-startup`、`foundation-common`、`herbalbrews-common`、`meadow-common/-startup`），存 `mcpack-dev/letsdo-staging/{mods,config}/`；`mods/` 生效 jar 数 57 → 52。`handcrafted` / `arts_and_crafts` / `resourcefullib` / `jinxedlib` 保留。起主菜单 0 ERROR。
   来源：本机文件操作 + `launch-instance.py` 启动日志（2026-12-19）。
+
+## 抖音「三位一体x熵」126 集那个赛博义体模组 = Create: Chromeware（2026-12-20 查）
+
+- 识别依据：视频章节里 手术台/机械臂、普通+军用两级抗排异药剂（金苹果+粗制药水 → 附魔金苹果升级）、义体容量→人性值/赛博精神病、Cyberdeck 快速破解（要义眼）、全身机械改造（Body Pod）都对上 CF 项目 `cyberpunk2077-mod`（breenihilation，标题 **Create: Chromeware**，modid `chromeware`）。1.21.1 NeoForge（另有 1.20.1 Forge 不稳定 beta）；**硬依赖 Create（机械动力）6.0.x**——我们实例 63 个 jar 里没有 Create；可选依赖 TACZ / Superb Warfare / Vista / SecurityCraft / Hemodynamics 等。
+- 内容：5 个方块（Surgery Chair / Augment Table / Body Pod / Standard Grade Immunosuppressant / Military Grade Immunosuppressant）+ 229 物品、70+ 植入物；3D 斯安威斯坦 / 螳螂刀 / 单分子线 / 投射物发射系统、Gorilla Arms；Cyberdeck 快速破解；手术椅 + 机械臂手术（不用义体医生）；人性/负荷/赛博精神病（0% 变赛博精神病，周围怪敌对，军用免疫抑制剂或死亡才恢复）；肢体系统/假肢、义体可重染色。
+- 成熟度/许可：作者自标 WIP（数值/效果/配方全是占位，许多功能没做）、FAQ 明说「不是为多人游戏设计的」；不做 NPC / MaxTac / 任务 / 枪 / 载具 / 死亡掉植入体；CF 记录 All Rights Reserved（MC百科标闭源）→ 只能原样装，不能抠资源/改；CF 173.5K 下载、项目约创建 1 个月前、12-08 发 1.4.0、12-11 发 1.4.3（版本翻得快）。附属 Immersive Chromeware（Coffej_co，ARR，3.0.0，12-08）：冰浴进网络 + 破译协议小游戏、Soulkiller/Mikoshi、断肢、cosmetic 义体、Cyberbody（Eclipse / Synthetic / 亚当·重锤 2.5 格高）、注射器式免疫抑制剂（10 发，标准/军用）。
+- 对照现行选型 **Cybernetics 0.5.3**（`createcybernetics`，MIT，无硬依赖，81MB，1629 lang / 638 item 键，100+ 植入物、螳螂刀 6 档材质、骨骼 sandevistan、cyberdeck + quickhack shard + micro/macroprogram + cyberspace 维度、Humanity / cyberpsychosis、FBC 8 型号、6 个 jigsaw 结构、自带 zh_cn 1154 + 我们补 527）：已为它铺两章（cyber_lab / cyber_hideout）、347 件定价进 prices.json、生化刷怪与钛矿隔离、残骸义体去弓改臂炮、lab 战利品表覆盖；D-181（12-20）已请离 Sandevistan 6.2.1 并删 cyber_clinic，霓虹界现在只剩这两个副本、义体授权/cyberpunk 钥匙门尚未进 world_rule_keys。
+  来源：CurseForge 项目页 + blocksitems.com + 抖音视频章节文本（2026-12-20 查）。
+
+## 用户拿来对比的两家地图（2026-12-20 用户发抖音链接，「人家地图」）
+
+- **血月月月月《凌城》系列**：「【MC】耗时一年制作真正能玩的赛博朋克世界！？丨RPG剧情向地图丨」——B 站/抖音的**手工 RPG 剧情向地图**，凌城系列从 2022-10 起更（B 站个人空间「系列·凌城RPG地图进度」8 期，2023-07「凌城：九龙天基」自称两年打造），单人搭城，靠光影+材质出效果。不是可复用的副本/结构资产。
+  来源：B 站空间与搜索页、233乐园转载（2026-12-20 查）。
+- **糖羊东京日记本《Bleed Zone 7 / 痕：七号区》**：1.20.1 Forge 大型生存模组（+ 整合包 1.0/1.1），修仙十境 + 世界道武器 + 「机械纪元」维度（赛博废土 + 霓虹城市，城市由**成批预制建筑**生成，0.0.9 版起换成全新建筑组并给了维度重置入口）；另有团队/人数缩放 Boss/多人仇恨；BBSMC 整合包页标「保留所有权益/无许可证」。1.20.1 Forge，不兼容我们 1.21.1 NeoForge。
+  来源：CurseForge 文件页、modpacks.ch、bbsmc.net（2026-12-20 查）。
+- **我方霓虹界实际尺寸（2026-12-20 量）**：`cyber_hideout.nbt` 33×14×33、palette 31、blocks 11025；`cyber_lab` 用的 `createcybernetics` 自带结构全是小块 jigsaw（ripper_clinic 9×7×14、netrunner_hideout1 12×6×7、data_center1 15×6×10、tattooist_hut 5×5×5，lab/ 下 62 个模板）。对照上文两家的体量，用户评「小儿过家家」成立。
+  来源：本机解 NBT（2026-12-20）。
+- **可借的现成赛博城美术源（2026-12-20 查，未装未测 → 2026-12-20 晚已装实测）**：`CityWorld ReForged`（Sablednah，GPL-3.0-only，NeoForge 21.1.251+ / 1.21.1，世界类型级程序化城市生成）+ `CityWorld: Cyberpunk`（同作者，**GPL-3.0-only，art/ 贴图/招牌/广告/车模型同许可**（GitHub `Sablednah/CityWorld-Cyberpunk`「Licence and credits」），需 CityWorld ReForged 7.5+；霓虹赛博城世界类型：招牌塔楼、小吃街、小巷垃圾涂鸦、公司金字塔、全息、飞车，自己没抄 Neon Alley 那三个）；街道细节模组 `Neon Alley`（线缆/售货机/空调外机/蒸汽/涂鸦，1.21.1 NeoForge）、`Neon Signs Unlimited`、`One Thousand Cyberpunk City Signs`（1000 块现成招牌，1.21.1 NeoForge）。注意：CityWorld 是 world-type 整城生成，不是可塞进 512 格一次性副本维度的结构，可行性未测。
+  - 已装版本：`cityworld-7.7.1+mc1.21.1.jar`（md5 `40a60b7b5a274e050cf6e72e57fbac01`）+ `cityworld_cyberpunk-1.0.1+mc1.21.1.jar`（md5 `10c806a55770974f9f2044c6d5451975`，required 依赖 `cityworld [7.5,)`，无其它必需依赖）。两 jar 已进实例 mods/ 和 `mcpack-dev/cityworld-staging/`。实测：改 `level.dat` 的 overworld generator 为 `cityworld:city`（settings `cityworld_cyberpunk:cyberpunk`、style `modern`、biome_source `cityworld:climate`）能生成整城（存档 `cityworld-show`）。风格拆解与 85 个方块贴图色板见 `cityworld-cyberpunk-style.md` / `cityworld-cyberpunk-palette.html`；160 blockstates、1550 贴图、只有 en_us（357 键）。
+  来源：CurseForge 项目页 + GitHub Sablednah/CityWorld-ReForged、Sablednah/CityWorld-Cyberpunk（2026-12-20 查）。

@@ -76,5 +76,4 @@
 
 - [ ] **D-164 副本卡顿修复待复验（2026-12-19 改 DH 配置，未重启后进本）**：重启游戏开一局任意副本 → `logs/debug.log` 搜 `DH-World Gen Thread` 不应再出现 `dungeonmanager:raid_N` 的 `BlendingDataMixin`/地形生成行；`logs/latest.log` 的 `Can't keep up!` 应明显减少或消失（上一局 18 次 / 每次 2.0–2.9 s）。若仍有周期性 ~2 s 卡顿，说明还剩别的源头（候选：Tectonic 区块生成、G1 GC、服务端保存、`RaidPreparation` 同步 locate 的 1–4 s），得上 Spark 或 F3 帧时间再定。顺带看 `config/DistantHorizons.toml` 的 `PRE_EXISTING_ONLY` 后副本远景（只显示已生成区块的 LOD）。
   来源：D-164 / facts「撤离条件物品 tag、DH 生成半径、Let's Do 移除」
-- [ ] **D-163 渔夫小屋 tag 条件真撤离扣鱼未实测**：进一局 fishing_hut，背包带任意 5 条鱼（例 3 鲑鱼 + 2 热带鱼）→ HUD/`/dungeon status` 变 `✔ 提交 鱼 5/5` → 在撤离舱起读条，读完确认 5 条鱼被扣掉、`raid-log.jsonl` 里 `submitted` 记的是 `#minecraft:fishes`。
-  来源：D-163
+- ~~D-163 渔夫小屋 tag 条件真撤离扣鱼未实测~~：渔夫小屋已从池子删除（D-189），本条作废。

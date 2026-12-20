@@ -257,6 +257,199 @@
           "name": "createcybernetics:neuropozyne_autoinjector"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.6
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cheeseburger"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_wrap"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_nuggets"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:french_fries"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cola_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:orange_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:lemon_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:iced_tea"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:ice_cream"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chocolate_ice_cream"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:milk_tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:vitamin_water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:apple_cider_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:grilled_chicken_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_sandwich_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:fried_rice_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_steak_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:bread_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:mushroom_stew_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_beef"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_chicken"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:hardtack"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:hamburger"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:bacon_sandwich"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:chicken_sandwich"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:dumplings"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:noodle_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:beef_stew"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:chicken_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:vegetable_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:fried_rice"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:hot_cocoa"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:apple_cider"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:melon_juice"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:can_opener"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:data_shard_infolog_getting_started"
+        }
+      ]
     }
   ]
 }

@@ -16,8 +16,10 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.attachment.AttachmentType;
 
 /**
  * 霓虹界 mod 怪的本地改造（2026-12-20）。
@@ -43,14 +45,31 @@ public final class RaidCyberMobs {
             return;
         }
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
-        if (id == null || !"createcybernetics".equals(id.getNamespace()) || !"cyberskeleton".equals(id.getPath())) {
+        if (id == null || !"createcybernetics".equals(id.getNamespace())) {
+            return;
+        }
+        if ("cyberzombie".equals(id.getPath())) {
+            // 2026-12-20：结构 NBT 里部分 cyberzombie 装了 armupgrades_armcannon 义体，渲染层会在它手臂上
+            // 画出空气炮/锥形，但 mod 没给僵尸臂炮 AI——把臂炮挪给残骸义体，僵尸只留近战。
+            boolean clearedHand = clearCannonItems(mob);
+            boolean removed = removeCyberware(mob, ARM_CANNON_ID) | removeCyberware(mob, SCAVENGED_ARM_CANNON_ID);
+            if (clearedHand || removed) {
+                DungeonManager.LOGGER.info("[dungeonmanager] cyberzombie: removed arm cannon (cyberware={}, hand={})",
+                        removed, clearedHand);
+            }
+            return;
+        }
+        if (!"cyberskeleton".equals(id.getPath())) {
             return;
         }
         boolean changed = false;
-        if (!mob.getMainHandItem().isEmpty()) {
-            mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
-            changed = true;
+        // 主手 / 副手的弓都清掉（mod 的目标 isHoldingBow 主副手都看）
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            if (mob.getItemBySlot(slot).getItem() instanceof net.minecraft.world.item.BowItem) {
+                mob.setItemSlot(slot, ItemStack.EMPTY);
+                mob.setDropChance(slot, 0.0F);
+                changed = true;
+            }
         }
         List<Goal> bowGoals = new ArrayList<>();
         for (WrappedGoal wg : mob.goalSelector.getAvailableGoals()) {
@@ -80,9 +99,121 @@ public final class RaidCyberMobs {
             mob.goalSelector.addGoal(2, new ArmCannonGoal(mob));
             changed = true;
         }
+        // 2026-12-20：把臂炮装到残骸义体手臂上（Cybernetics 的 CyberentityAttachmentLayer 按已装义体渲染
+        // 3D 臂炮）；装不上就退回主手拿 scavenged_armcannon 物品，保证外观和远程能力都跟着它走。
+        boolean cannonInstalled = hasCyberware(mob, ARM_CANNON_ID);
+        if (!cannonInstalled) {
+            cannonInstalled = installCyberware(mob, ARM_CANNON_ID);
+            if (!cannonInstalled && mob.getMainHandItem().isEmpty()) {
+                Item fallback = BuiltInRegistries.ITEM.getOptional(SCAVENGED_ARM_CANNON_ID).orElse(null);
+                if (fallback != null) {
+                    mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(fallback));
+                    mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+                    changed = true;
+                }
+            }
+            changed = true;
+        }
         if (changed) {
-            DungeonManager.LOGGER.info("[dungeonmanager] cyberskeleton: stripped bow ({} bow goal(s) removed, melee={}, cannon={})",
-                    bowGoals.size(), hasMelee ? "kept" : "added", hasCannon ? "kept" : "added");
+            DungeonManager.LOGGER.info("[dungeonmanager] cyberskeleton: stripped bow ({} bow goal(s) removed, melee={}, cannon={}, armcannonCyberware={})",
+                    bowGoals.size(), hasMelee ? "kept" : "added", hasCannon ? "kept" : "added", cannonInstalled);
+        }
+    }
+
+    private static final ResourceLocation ARM_CANNON_ID =
+            ResourceLocation.parse("createcybernetics:armupgrades_armcannon");
+    private static final ResourceLocation SCAVENGED_ARM_CANNON_ID =
+            ResourceLocation.parse("createcybernetics:scavenged_armcannon");
+
+    private static boolean clearCannonItems(Mob mob) {
+        boolean cleared = false;
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            ItemStack st = mob.getItemBySlot(slot);
+            if (st.isEmpty()) {
+                continue;
+            }
+            ResourceLocation iid = BuiltInRegistries.ITEM.getKey(st.getItem());
+            if (iid != null && "createcybernetics".equals(iid.getNamespace())
+                    && iid.getPath().contains("armcannon")) {
+                mob.setItemSlot(slot, ItemStack.EMPTY);
+                mob.setDropChance(slot, 0.0F);
+                cleared = true;
+            }
+        }
+        return cleared;
+    }
+
+    /** 取 Cybernetics 挂在生物身上的 EntityCyberwareData（不编译期依赖 mod 类，反射拿附件类型）。 */
+    private static Object cyberwareData(Mob mob) {
+        try {
+            Class<?> cls = Class.forName("com.perigrine3.createcybernetics.common.capabilities.ModMobAttachments");
+            Object type = cls.getField("CYBERENTITY_CYBERWARE").get(null);
+            if (type instanceof AttachmentType<?> attachmentType) {
+                return mob.getData((AttachmentType) attachmentType);
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static boolean hasCyberware(Mob mob, ResourceLocation itemId) {
+        Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+        Object data = cyberwareData(mob);
+        if (item == null || data == null) {
+            return false;
+        }
+        try {
+            Class<?> slotClass = Class.forName("com.perigrine3.createcybernetics.api.CyberwareSlot");
+            java.lang.reflect.Method m = data.getClass().getMethod("hasSpecificItem", Item.class, slotClass.arrayType());
+            Object emptySlots = java.lang.reflect.Array.newInstance(slotClass, 0);
+            return Boolean.TRUE.equals(m.invoke(data, item, emptySlots));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean installCyberware(Mob mob, ResourceLocation itemId) {
+        Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+        Object data = cyberwareData(mob);
+        if (item == null || data == null) {
+            return false;
+        }
+        try {
+            java.lang.reflect.Method m = data.getClass().getMethod("commandInstall",
+                    net.minecraft.world.entity.Entity.class, ItemStack.class);
+            boolean ok = Boolean.TRUE.equals(m.invoke(data, mob, new ItemStack(item)));
+            if (ok) {
+                markDirty(data);
+            }
+            return ok;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean removeCyberware(Mob mob, ResourceLocation itemId) {
+        Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
+        Object data = cyberwareData(mob);
+        if (item == null || data == null) {
+            return false;
+        }
+        try {
+            java.lang.reflect.Method m = data.getClass().getMethod("commandRemove",
+                    net.minecraft.world.entity.Entity.class, Item.class);
+            boolean ok = Boolean.TRUE.equals(m.invoke(data, mob, item));
+            if (ok) {
+                markDirty(data);
+            }
+            return ok;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void markDirty(Object data) {
+        try {
+            data.getClass().getMethod("setDirty").invoke(data);
+        } catch (Throwable ignored) {
         }
     }
 

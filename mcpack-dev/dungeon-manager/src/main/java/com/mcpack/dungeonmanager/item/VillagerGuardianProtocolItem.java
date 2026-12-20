@@ -74,14 +74,61 @@ public class VillagerGuardianProtocolItem extends Item {
         // 未立约的协议 + 没立过约的玩家造铁傀儡：立约 → 给傀儡编号，同号写进协议，协议不消耗
         int code = GuardianProtocol.newCode(serverPlayer);
         if (GuardianProtocol.tryBind(serverPlayer, golem, code)) {
-            stack.shrink(1);
             ItemStack boundStack = new ItemStack(DungeonManager.VILLAGER_GUARDIAN_PROTOCOL_BOUND.get());
             GuardianProtocol.writeCode(boundStack, code);
-            if (!serverPlayer.getInventory().add(boundStack)) {
-                serverPlayer.drop(boundStack, false);
-            }
+            handOverBoundProtocol(serverPlayer, stack, hand, boundStack);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());
+    }
+
+    /**
+     * 立约成功后把手里那张未立约协议换成「已立约」那张（带同一个 code）。
+     *
+     * <p>根因（实测「协议直接没了」）：原版 {@code Player.interactOn} 在本方法返回 consumesAction 之后，
+     * 会再看手里原来那格 stack 是否变空，空就 {@code setItemInHand(hand, EMPTY)}。而
+     * {@link Inventory#add} 恰好把新物品放进「最小的空位」——通常就是手里刚空出来的这一格——
+     * 紧接着被原版那句 EMPTY 覆盖，结果原协议被 shrink 掉、已立约那张也被抹掉，手里背包都没有。
+     * 所以这里绝不能在 shrink 之后直接 {@code Inventory.add}：</p>
+     * <ul>
+     *   <li>手里还剩 ≥1 张未立约的（剩余 stack 非空）：这一格不会被清，已立约那张正常 add 到别处；</li>
+     *   <li>手里只有这一张（剩余 stack 变空）：这一格马上会被原版写成 EMPTY，不能往里塞；
+     *       等这次交互收尾（{@code server.execute}）再把已立约那张放回这只手（还空着的话），
+     *       否则塞背包空位，背包也满了就掉在脚边并动作栏提示。</li>
+     * </ul>
+     */
+    private static void handOverBoundProtocol(ServerPlayer player, ItemStack handStack, InteractionHand hand,
+            ItemStack boundStack) {
+        MinecraftServer server = player.server;
+        int before = handStack.getCount();
+        handStack.shrink(1);
+        if (before > 1) {
+            if (!player.getInventory().add(boundStack)) {
+                dropBoundProtocol(player, boundStack);
+            }
+            return;
+        }
+        if (server == null) {
+            dropBoundProtocol(player, boundStack);
+            return;
+        }
+        server.execute(() -> {
+            if (player.isRemoved()) {
+                return;
+            }
+            if (player.getItemInHand(hand).isEmpty()) {
+                player.setItemInHand(hand, boundStack);
+                player.getInventory().setChanged();
+            } else if (!player.getInventory().add(boundStack)) {
+                dropBoundProtocol(player, boundStack);
+            }
+        });
+    }
+
+    /** 背包放不下：掉在脚边 + 动作栏说一句，别让已立约的协议无声消失。 */
+    private static void dropBoundProtocol(ServerPlayer player, ItemStack boundStack) {
+        player.drop(boundStack, false);
+        player.displayClientMessage(
+                Component.translatable("gui.dungeonmanager.guardian_protocol_dropped"), true);
     }
 
     /**

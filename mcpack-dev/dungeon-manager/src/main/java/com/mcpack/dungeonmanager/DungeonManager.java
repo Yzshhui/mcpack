@@ -1,5 +1,7 @@
 package com.mcpack.dungeonmanager;
 
+import com.mcpack.dungeonmanager.block.CyberCrateBlock;
+import com.mcpack.dungeonmanager.block.CyberCrateBlockEntity;
 import com.mcpack.dungeonmanager.block.GraveBlock;
 import com.mcpack.dungeonmanager.block.RaidPortalBlock;
 import com.mcpack.dungeonmanager.item.CapitalScytheItem;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -50,6 +53,8 @@ public final class DungeonManager {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
 
     /** 副本入口方块：右键开 UI。不可破坏（D-033）：挖不动、炸不掉、活塞推不动，交互不受影响。 */
     public static final DeferredBlock<RaidPortalBlock> RAID_PORTAL = BLOCKS.register("raid_portal",
@@ -83,6 +88,39 @@ public final class DungeonManager {
 
     public static final DeferredItem<BlockItem> POD_GLASS_ITEM =
             ITEMS.registerSimpleBlockItem("pod_glass", POD_GLASS);
+
+    /**
+     * 赛博储物箱（2026-12-20）：霓虹界副本结构里的箱子 / 陷阱箱替换成的方块。
+     * 继承原版 ChestBlock（GUI / 战利品 / 比较器照旧），渲染走静态模型（cityworld 的板条箱堆）。
+     */
+    public static final DeferredBlock<CyberCrateBlock> CYBER_CRATE = BLOCKS.register("cyber_crate",
+            () -> new CyberCrateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.5F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 7), () -> DungeonManager.CYBER_CRATE_BE.get()));
+
+    public static final DeferredItem<BlockItem> CYBER_CRATE_ITEM =
+            ITEMS.registerSimpleBlockItem("cyber_crate", CYBER_CRATE);
+
+    /**
+     * 金属书架（2026-12-21）：霓虹界副本（实验室 / 城市）里的原版书架统一换成它。
+     * 普通整方块，无方块实体；掉落走 data/dungeonmanager/loot_table/blocks/metal_bookshelf.json：
+     * 无精准采集掉 3 本书，精准采集掉方块本身。
+     */
+    public static final DeferredBlock<Block> METAL_BOOKSHELF = BLOCKS.register("metal_bookshelf",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.5F)
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredItem<BlockItem> METAL_BOOKSHELF_ITEM =
+            ITEMS.registerSimpleBlockItem("metal_bookshelf", METAL_BOOKSHELF);
+
+    /** 赛博储物箱的方块实体类型（ChestBlockEntity 子类；CYBER_CRATE 的 supplier 延迟取，声明顺序无所谓）。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CyberCrateBlockEntity>> CYBER_CRATE_BE =
+            BLOCK_ENTITIES.register("cyber_crate",
+                    () -> BlockEntityType.Builder.of(CyberCrateBlockEntity::new, CYBER_CRATE.get()).build(null));
 
     /** 撤离遥控器：仅创造模式可获得（无配方、无掉落）。 */
     public static final DeferredItem<Item> RAID_REMOTE =
@@ -128,6 +166,7 @@ public final class DungeonManager {
             ITEMS.registerItem("capital_scythe", CapitalScytheItem::new,
                     new Item.Properties().durability(1000));
 
+
     /** 声音注册（sounds.json 里同名条目的 JSON 侧在 assets/dungeonmanager/sounds.json）。 */
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final DeferredHolder<SoundEvent, SoundEvent> TRINKET_MUSIC_1 = regTrinketMusic("trinket_music_1");
@@ -159,6 +198,7 @@ public final class DungeonManager {
         ITEMS.register(modBus);
         SOUNDS.register(modBus);
         MENUS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         modBus.addListener(this::addCreative);
         modBus.addListener(this::registerPayloads);
         // 数值真源在数据包（data/dungeonmanager/raid/pool.json）：构造时先把 jar 自带的读进来，
@@ -268,6 +308,7 @@ public final class DungeonManager {
             event.accept(VILLAGER_GUARDIAN_PROTOCOL);
             event.accept(VILLAGER_GUARDIAN_PROTOCOL_BOUND);
             event.accept(CAPITAL_SCYTHE);
+            event.accept(METAL_BOOKSHELF_ITEM);
         }
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "arts_and_crafts:ivory_pietraforte_patch",
+    "arts_and_crafts:marlot_pietraforte_patch",
+    "arts_and_crafts:ochre_pietraforte_patch",
+    "arts_and_crafts:verdant_pietraforte_patch"
+  ],
+  "steps": [
+    "underground_decoration"
+  ]
+}

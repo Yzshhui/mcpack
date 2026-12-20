@@ -12,7 +12,9 @@
     "MixinRandomState",
     "MixinChunkGeneratorStructureState",
     "MixinRandomizableContainer",
-    "MixinCataclysmArmorKey"
+    "MobSpawnTypeAccessor",
+    "MixinCataclysmArmorKey",
+    "MixinCyberskeletonBow"
   ],
   "injectors": {
     "defaultRequire": 1

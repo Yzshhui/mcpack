@@ -1,0 +1,135 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "dungeonmanager:chests/cyber_common"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:data_shard_infolog_fbc_guide"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:data_shard_infolog_surgery_table_manual"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.21
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "createcybernetics:lab_loot/scavenged_energy_generators",
+          "expand": true
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.8
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:milk_tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:vitamin_water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:apple_cider_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:grilled_chicken_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_sandwich_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:fried_rice_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_steak_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:bread_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:mushroom_stew_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_beef"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:dried_chicken"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:hardtack"
+        }
+      ]
+    }
+  ]
+}

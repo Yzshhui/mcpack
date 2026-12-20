@@ -514,23 +514,6 @@
     ]
   },
   {
-    "id": "fishing_hut",
-    "structure": "dungeons_arise:fishing_hut",
-    "durationTicks": 6000,
-    "borderMargin": 40,
-    "difficulty": 2,
-    "entryTime": 18000,
-    "holdTime": 18000,
-    "kind": "overworld",
-    "requirements": [
-      {
-        "kind": "SUBMIT",
-        "target": "#minecraft:fishes",
-        "count": 5
-      }
-    ]
-  },
-  {
     "id": "heavenly_challenger",
     "structure": "dungeons_arise:heavenly_challenger",
     "durationTicks": 24000,
@@ -1110,8 +1093,8 @@
     "durationTicks": 36000,
     "borderMargin": 40,
     "difficulty": 0,
-    "entryTime": -1,
-    "holdTime": -1,
+    "entryTime": 18000,
+    "holdTime": 18000,
     "kind": "overworld",
     "requirements": [
       {
@@ -1123,11 +1106,17 @@
         "kind": "KILL",
         "target": "createcybernetics:cyberskeleton",
         "count": 1
+      },
+      {
+        "kind": "CARRY",
+        "target": "#createcybernetics:scavenged_cyberware",
+        "count": 1
       }
     ],
-    "story": "地下义体实验室还亮着灯——手术舱没停。中枢还在给它们下指令：死在这儿的人没被抬走，身上的义体还在替他们动。清掉它们，从撤离舱走。",
+    "story": "这是废弃义体实验室。实验品貌似成为了看守；手术舱房里存放着说明碎片，或许可以为想装义体的黑户提供一些指导",
     "hidden": false,
-    "noVanillaMobs": true
+    "noVanillaMobs": true,
+    "cityBackground": true
   },
   {
     "id": "cyber_hideout",
@@ -1135,9 +1124,9 @@
     "durationTicks": 36000,
     "borderMargin": 40,
     "difficulty": 0,
-    "entryTime": -1,
-    "holdTime": -1,
-    "kind": "flat",
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
     "requirements": [
       {
         "kind": "KILL",
@@ -1155,8 +1144,40 @@
         "count": 3
       }
     ],
-    "story": "废弃机房里的服务器还在转，机柜的灯一闪一闪。潜客跑路前只留了一句话：数据可以拿，先问问看门的东西——它们听的不是潜客，是中枢。",
+    "story": "潜客跑路后，中枢的看守占了这间废弃机房，在服务器和机柜之间来回巡着。潜客临走只留了一段全息留言和一只入门箱：数据可以拿，先问问看门的东西——它们听的不是潜客，是中枢。",
     "hidden": false,
-    "noVanillaMobs": true
+    "noVanillaMobs": true,
+    "cityBackground": true
+  },
+  {
+    "id": "cyber_data_center",
+    "structure": "dungeonmanager:cyber_data_center",
+    "durationTicks": 48000,
+    "borderMargin": 220,
+    "difficulty": 0,
+    "entryTime": 18000,
+    "holdTime": 18000,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberzombie",
+        "count": 8
+      },
+      {
+        "kind": "KILL",
+        "target": "createcybernetics:cyberskeleton",
+        "count": 4
+      },
+      {
+        "kind": "CARRY",
+        "target": "createcybernetics:quickhack_shard",
+        "count": 4
+      }
+    ],
+    "story": "数据中心就立在街区正中，可整条街的货不只在地下——巷口的垃圾箱、路边的储物柜、楼里的机柜，撬开一个通缉就涨一截。巡逻队、追猎者，一级比一级难缠。搜够快速破解碎片，从撤离舱走。",
+    "cityBackground": true,
+    "noVanillaMobs": true,
+    "hidden": false
   }
 ]

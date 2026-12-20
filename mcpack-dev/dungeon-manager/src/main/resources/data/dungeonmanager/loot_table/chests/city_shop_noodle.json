@@ -1,0 +1,82 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cheeseburger"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_wrap"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:chicken_nuggets"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:french_fries"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:cola_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:orange_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:lemon_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "fastfooddelight:iced_tea"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:beef_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:grilled_chicken_dinner_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:chicken_sandwich_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:fried_rice_ration"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:milk_tea_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "provisionersdelight:vitamin_water_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:noodle_soup"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:dumplings"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "farmersdelight:fried_rice"
+        }
+      ]
+    }
+  ]
+}

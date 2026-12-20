@@ -41,6 +41,7 @@ public enum RaidTier {
         return RaidSpec.POOL.stream()
                 .filter(spec -> !spec.hidden())
                 .filter(spec -> spec.difficulty() == this.difficulty)
+                .filter(spec -> RaidSeries.of(spec) == RaidSeries.WDA)
                 .filter(spec -> spec.requirements().stream()
                         .noneMatch(r -> r.kind() == RaidRequirement.Kind.RAID_ENDED))
                 .toList();

@@ -1,0 +1,89 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:potion_autoinjector",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:empty_autoinjector",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:raw_data_fragment",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:data_shard_infolog_immunosuppressor_advisory",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:plastic_sheet",
+          "weight": 6
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:neuropozyne_autoinjector"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:scavenged_chipwareslots",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:scavenged_cybereyes"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.08
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "createcybernetics:quickhack_shard"
+        }
+      ]
+    }
+  ]
+}

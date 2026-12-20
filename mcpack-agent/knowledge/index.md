@@ -3,12 +3,22 @@
 > 更新规则：每次有实质进展就改这里，改完在 `decisions.md` 留一条记录。
 > 最后更新：2026-12-20
 
+## ⚠️ 每次会话开始先做（硬性，别跳）
+
+1. 读 `knowledge/lessons.md` —— 教训清单，全是返工换来的红线，动手前逐条对照
+2. 读 `AGENTS.md`（`E:\Hermes_Program_WorkSpace\mcpack-agent\AGENTS.md`）—— 项目规则 + 改动纪律
+3. `decisions.md` 已近 500KB，**不要整篇读**，用检索找相关条目（搜 `D-###` 或关键词），只读命中的段落
+
+动手前先回答三句：用户要解决的是什么（设计 / 操作 / 排错，别答非所问）→ mod 自己或已装的 mod 有没有现成的东西可直接用（没有才自制）→ 能不能只改数据（权重、概率、战利品表、已有说明）。
+
 ## 一句话
 
 MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一次性维度**，维度里只有一个**灾变 boss 建筑** + 一艘**撤离飞船**，限时约 30 分钟，离开即销毁，下次进入全新地形。boss 建筑 = 夜莺老巢，维度 = 地图，飞船 = 撤离点（同时也是出生点）。
 
 ## 已定的骨架
 
+- **霓虹界章节骨架（D-197/198/199，2026-12-21）**：力量体系 = Cybernetics 义体体系（Sandevistan 已删）；1 `cyber_lab`、2 `cyber_hideout`（D-199 地下化）、3 `cyber_data_center`（D-199 重做 45×18×45 地下工矿风）已做；终章 = 潜入大厦偷东西 + 中枢（炮台 boss），不急；旧 5 章与 License 线作废。霓虹界通用：地下+中央竖井入口、补刷仅室内（!canSeeSky）、木桶/箱子→加密储物柜（霓虹金属柜 light 7）、战利品走自有 cyber_* 表（无金币）、赛博食物：全用现成 mod（FD/FFD/Provisioner's Delight，D-200；自制 6 种已删，D-202），57 种只进副本掉落不进商店（副本特产），罐头需开罐器；第二章藏身处 chest(14,3,14) 改网潜入门箱（Cyberdeck+微程序库+教程+Quickhack）+进本 chat 引导（D-203）；城市搜刮/通缉与点餐机器人待拍板）
+- **2026-12-20 晚批量改动（D-187~D-193，dungeon-manager jar md5 `241be288e44875d842da5f5a952b381b` 已部署实例，需重启加载）**：守护协议立约/收回修复 + 绑定铁傀儡卡墙免伤；Cybernetics 跨界拦截（非霓虹维度不换赛博怪、非霓虹副本清义体掉落）+ Arts & Crafts 白垩岩等世界生成全清 + 隔离审计脚本；副本终端改三列（WDA/灾变/霓虹界系列列）、WDA 除难度 1 外逐个单列自选、删渔夫小屋（池 46 条）；地下结构入口竖井/水淹入口排水密封（`RaidEntranceAid`）；霓虹副本背景改 CityWorld Cyberpunk 生成器（codec 解析 + 失败回退，实测 cyber_lab 成功进本）；noVanillaMobs 真正生效（PositionCheck 拦原版自然刷怪）+ 残骸义体去弓 mixin（取消 forceBow/reassessWeaponGoal）。Let's Do 5 个 jar 从实例真实移走（staging `mcpack-dev/letsdo-staging/`）
 - 版本：**1.21.1 NeoForge**（理由见 decisions）
 - 世界主线「我的空岛通万界」（D-123，2026-12-17 用户提）：空岛 = 基地、每个副本维度 = 一界，副本按章节串成一条完整故事（story 走 `pool.json` 的 `story` 字段、终端右栏已显示，D-100/D-106）；**章节表和战力线表（章节 → 入口装档 → boss 破防 → 本章产出 → 下一章门槛）未定**，`numeric-design.md` 里战力线目前记为缺；**绘制魔法层也要世界观说法、副本同接进世界观（D-130，2026-12-17）**——方向是拿已落地的能力核心/世界规则之钥当设定本体，待定
 - 建筑不手工摆，用 worldgen 自然生成；靠「维度小 + 禁其它结构」保证一个维度只有一个建筑
@@ -136,4 +146,5 @@ MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一�
 - 赛博（霓虹界）系列副本策划书（v0.1，2026-12-18）：`cyberpunk-world-plan.md`（D-147 / D-149）
 - 赛博 1 号副本「废弃诊所」规划书（v1.0，2026-12-18）：`cyberpunk-dungeon-cyber_clinic-plan.md`（D-158）
 - WDA 社区评级汇总（2026-12-18）：`wda-community-ratings.md`（33 个池内 WDA 的社区星级 / 博主 tier / 推断装备线；含与 `pool.json` 难度档的错位清单）
+- **CityWorld: Cyberpunk 建筑风格拆解（2026-12-20，D-185）**：`cityworld-cyberpunk-style.md`（5 条建筑定义 + 立面语法 + 材质槽 + 160 方块 + 241 spawn 规则 + 67 道具 NBT 尺寸）+ `cityworld-cyberpunk-palette.html`（85 方块贴图色板）；两个 jar 已装实例（`cityworld` 7.7.1 + `cityworld_cyberpunk` 1.0.1，GPL-3.0），试验存档 `cityworld-show`（seed 20261220），去留待定
 - **补装前置 mod + 村庄袭击修复（D-117，2026-12-17）**：本机实例 mods 37→47（CTOV 3.6.4 / Epic Knights 10.17 + Architectury 13.0.12 / Better Combat 2.4.0 + Cloth Config 15.0.166 + player-animation-lib 2.0.4 / Drawn Magic 1.1.0 + Unified Mana 0.18.2 / 本地编 killpop 1.0.0 与 glyphcastmana 1.0.0）；`RaidAssault.start` 改用结构中心 `arm` 的 BlockPos 触发原版袭击（撤离舱离村 ~96 格时原版秒结束的 bug）；`dungeon-manager` md5 `4c458038…` 已部署，实测 village_plains 袭击 35s 未结束、军械商 9 offers、村民穿 EpicGear

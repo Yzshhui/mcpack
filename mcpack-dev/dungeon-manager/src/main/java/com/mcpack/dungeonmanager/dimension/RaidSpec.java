@@ -53,10 +53,19 @@ public record RaidSpec(
          */
         boolean hidden,
         /**
-         * 副本维度里关掉原版自然刷怪（生物群系刷怪）。霓虹界这类自研副本靠结构 NBT / 补刷出怪，
-         * 不想看见原版僵尸骷髅；WDA 那种靠自然刷怪填房间的副本必须留 false。
+         * 副本维度里关掉所有自动生成的生物（生物群系刷怪 + 刷怪笼，任何命名空间，含其它 mod 与 CityWorld
+         * 自己的生成），只保留结构 NBT 里的怪和 RaidSupplement 补刷的怪（以及刷怪蛋 / 命令 / 桶等手动生成）。
+         * 霓虹界这类自研副本靠结构 NBT / 补刷出怪，不想看见野外 / 地铁 / 黑暗处乱刷的生物；
+         * WDA 那种靠自然刷怪填房间的副本必须留 false。
          */
-        boolean noVanillaMobs) {
+        boolean noVanillaMobs,
+        /**
+         * 副本维度要不要用 CityWorld 赛博城市生成器当背景地形（霓虹界副本，D-旧版之后新加）。
+         * 打开时优先用 CityWorld 的 cityworld:city 生成器（楼群/街道/霓虹），我们的结构仍走原版
+         * structure set + 白名单；CityWorld 不在 / 解析失败 / 资源缺失 → 日志 warn 并回退现行生成器。
+         * 数据包 pool.json 的 {@code cityBackground} 字段可显式开关；缺省按 id 前缀 {@code cyber_} 判定。
+         */
+        boolean cityBackground) {
 
     /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
     public enum DimensionKind {
@@ -101,28 +110,28 @@ public record RaidSpec(
     /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
     }
 
     /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     DimensionKind kind) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, false,
-                "", false, "", false, false);
+                "", false, "", false, false, false);
     }
 
     /** 有撤离条件但还没评难度、不锁时间。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
     }
 
     /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
     }
 
     /**
@@ -225,17 +234,17 @@ public record RaidSpec(
 
     public RaidSpec withDuration(int ticks) {
         return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
     }
 
     public RaidSpec withBorderMargin(int margin) {
         return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
     }
 
     public RaidSpec withRequirements(List<RaidRequirement> reqs) {
         return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
-                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs);
+                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
     }
 
     /** 要不要管这一局的时间。 */

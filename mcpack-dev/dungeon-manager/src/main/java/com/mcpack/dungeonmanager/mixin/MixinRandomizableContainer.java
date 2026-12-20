@@ -49,4 +49,19 @@ public interface MixinRandomizableContainer {
             RaidCoins.onContainerUnpacked(self.getLevel(), self);
         }
     }
+
+    /**
+     * 世界观隔离（2026-12-20）：非霓虹副本维度里开箱时清掉 {@code createcybernetics:*} 物品
+     * （Cybernetics 的 global loot modifier 给原版箱子战利品表加义体部件）。
+     * 放在 LootTable.fill 之后、硬币注入之后；硬币注入是另一个 inject，顺序不影响——
+     * 硬币不是 createcybernetics 命名空间，不会被误删。
+     */
+    @Inject(method = "unpackLootTable",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/storage/loot/LootTable;fill(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/storage/loot/LootParams;J)V",
+                    shift = At.Shift.AFTER))
+    private void dungeonmanager$stripCyberLoot(Player player, CallbackInfo ci) {
+        RandomizableContainer self = (RandomizableContainer) this;
+        com.mcpack.dungeonmanager.isolation.WorldIsolationEvents.cleanContainerLoot(self, self.getLevel());
+    }
 }

@@ -1,0 +1,114 @@
+{
+  "features": {
+    "includeSchematics": true,
+    "includeAirborneStructures": true
+  },
+  "terrain": {
+    "windingCaves": true,
+    "largeCaverns": true,
+    "includeMountains": false
+  },
+  "world": {
+    "maxBuildingFloors": 60,
+    "wildDecoration": "VANILLA",
+    "look": "cyberpunk"
+  },
+  "overgrowth": {
+    "enabled": false,
+    "intensity": 2.0,
+    "capVines": false
+  },
+  "shops": {
+    "enabled": true
+  },
+  "cities": {
+    "rivers": true,
+    "boulevards": 0.15,
+    "districtMix": {
+      "highrise": {
+        "highrise": 11,
+        "midrise": 18,
+        "lowrise": 13,
+        "industrial": 7,
+        "municipal": 2,
+        "neighborhood": 2,
+        "shopping": 6,
+        "farm": 1
+      },
+      "farm": {
+        "farm": 1,
+        "industrial": 3,
+        "lowrise": 3,
+        "highrise": 2
+      },
+      "outland": {
+        "lowrise": 2,
+        "industrial": 1
+      },
+      "neighborhood": {
+        "neighborhood": 1,
+        "midrise": 1
+      },
+      "construction": {
+        "construction": 1,
+        "industrial": 1
+      },
+      "park": {
+        "park": 2,
+        "midrise": 5
+      }
+    },
+    "lots": {
+      "greenhouses": 1.0,
+      "zenGardens": 0.33,
+      "verticalFarms": 0.5,
+      "marketRoundabouts": 0.25,
+      "verticalFarmTiers": 9,
+      "barns": 1.0,
+      "streetAirships": 0.04,
+      "fallowFields": false,
+      "utilityPoleDistricts": [
+        "neighborhood",
+        "farm",
+        "lowrise",
+        "industrial",
+        "construction",
+        "outland",
+        "midrise"
+      ]
+    },
+    "districtGrain": 2,
+    "districtRuin": {
+      "lowrise": 0.06,
+      "industrial": 0.05,
+      "neighborhood": 0.04,
+      "construction": 0.08
+    },
+    "marketStreets": 0.2,
+    "oceans": {
+      "seas": 0.8,
+      "rarity": 0.62
+    }
+  },
+  "spawns": {
+    "residents": {
+      "streets": 1.0
+    }
+  },
+  "roads": {
+    "skybridges": true,
+    "vehicles": {
+      "enabled": true,
+      "carParkVehicles": 3,
+      "oddsOfParkedVehicle": 0.6,
+      "streetVehicles": 10,
+      "oddsOfStreetVehicle": 1.0
+    }
+  },
+  "decay": {
+    "oddsOfDecayFire": 0.03
+  },
+  "structures": {
+    "wildernessOnly": false
+  }
+}

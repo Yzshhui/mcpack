@@ -179,11 +179,17 @@ public final class RaidPreparation {
         // D-045：按副本的维度地形族建（下界/末地建筑要用对应维度类型）
         ServerLevel raid = RaidDimensionFactory.create(server, seed, Set.of(target),
                 spec != null ? spec.kind() : RaidSpec.DimensionKind.OVERWORLD,
-                spec != null && spec.noVanillaMobs());
+                spec != null && spec.noVanillaMobs(),
+                spec != null && spec.cityBackground());
         if (raid == null) {
             player.displayClientMessage(
                     Component.translatable("gui.dungeonmanager.prep_failed"), false);
             return false;
+        }
+        // 提前把这一局的 RaidSpec 绑到维度上：结构区块在准备期就生成，实体（霓虹界结构里的赛博骷髅 /
+        // 世界观隔离判断）在 enter 之前就会 join 维度，等 enter 才 bind 会让隔离/识别逻辑把它当非霓虹副本。
+        if (spec != null) {
+            RaidObjectives.bind(player, raid.dimension(), spec);
         }
         DungeonManager.LOGGER.info("[dungeonmanager] preparation started for {} ({}): dimension {} in {} ms",
                 player.getName().getString(), target.location(), raid.dimension().location(),
@@ -330,6 +336,12 @@ public final class RaidPreparation {
         }
         long t0 = System.nanoTime();
         prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ());
+        // 入口辅助（2026-12-20）：结构和舱体都已生成后，给埋地结构修可见入口、给水淹入口排干密封
+        RaidEntranceAid.apply(prep.raid, prep.placement, prep.target, prep.spec);
+        // 霓虹界装饰替换（2026-12-20）：书架→机柜、箱子→赛博储物箱（保留战利品）、酿造台→赛博机壳
+        RaidCyberDecor.apply(prep.raid, prep.placement, prep.target, prep.spec);
+        // 第三章城市搜刮（2026-12-21）：撤离舱周边城市区域的 CityWorld 容器/箱子/书架换外观（保留战利品）+ 线人 NPC
+        RaidCyberDecor.applyCity(prep.raid, prep.placement, prep.target, prep.spec);
         DungeonManager.LOGGER.info("[dungeonmanager] preparation built {} in {} ms (pod {}, spawn {})",
                 prep.raid.dimension().location(), (System.nanoTime() - t0) / 1_000_000L,
                 prep.placement.found() ? prep.placement.structurePos().toShortString() : "origin",
@@ -454,6 +466,13 @@ public final class RaidPreparation {
         // 放开准备期挂的强制加载（玩家自己的 ticket 已经接上了）
         BlockPos podCenter = BlockPos.containing(prep.spawn);
         raid.setChunkForced(podCenter.getX() >> 4, podCenter.getZ() >> 4, false);
+        RaidEntranceAid.release(raid);
+        // 装饰改动过的区块也放开（玩家自己的 ticket 已接上）
+        RaidCyberDecor.release(raid);
+        // 藏身处引导 NPC 所在的区块也放开
+        HideoutNetrunner.release(raid);
+        // 第三章线人 NPC 所在的区块也放开
+        CityInformant.release(raid);
         // D-035：限时的钟从玩家真正进来那一刻起算，准备期不烧
         // D-036：时长是每副本参数
         int duration = prep.spec != null ? prep.spec.durationTicks() : RaidClock.DURATION_TICKS;
