@@ -1069,6 +1069,79 @@
     ]
   },
   {
+    "id": "mvs_red_tower",
+    "structure": "mvs:red_tower",
+    "story": "针叶林深处立着一座赤红的高塔，木梁被雨水泡得发黑，却始终没塌。当初守塔的人早走了，只剩空瞭望台、几箱旧箭和塔顶一直没修好的烽火口。爬上去的人说，站得够高能看见很远的地方在烧。",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "spawnerMob": "minecraft:skeleton",
+    "spawnerCount": 6,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:skeleton",
+        "count": 6
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:arrow",
+        "count": 16
+      }
+    ]
+  },
+  {
+    "id": "mvs_mine_with_campsite",
+    "structure": "mvs:mine_with_campsite",
+    "story": "一座挖到一半就停下的矿坑，井架还立着，灶上的锅冷了。矿工要么跑了，要么再没从井底上来。坑道有几处塌方，能带走的东西不算多，倒也够换一趟路费。",
+    "durationTicks": 21600,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "spawnerMob": "minecraft:zombie",
+    "spawnerCount": 4,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:zombie",
+        "count": 6
+      },
+      {
+        "kind": "SUBMIT",
+        "target": "minecraft:raw_iron",
+        "count": 6
+      }
+    ]
+  },
+  {
+    "id": "mvs_ocean_tower",
+    "structure": "mvs:ocean_tower",
+    "story": "海上的孤塔，塔基一半泡在盐水里。守塔的人原本给过往的船指路，后来船不来了，灯也灭了。涨潮时塔身进水，溺者沿着楼梯慢慢往上走，海晶碎片在潮声里发着冷光。",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 2,
+    "entryTime": -1,
+    "holdTime": -1,
+    "kind": "overworld",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "minecraft:drowned",
+        "count": 6
+      },
+      {
+        "kind": "CARRY",
+        "target": "minecraft:prismarine_shard",
+        "count": 8
+      }
+    ]
+  },
+  {
     "id": "village_plains",
     "structure": "ctov:medium/village_plains",
     "durationTicks": 36000,

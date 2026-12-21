@@ -25,6 +25,7 @@ import net.minecraft.util.RandomSource;
 public enum RaidSeries {
 
     WDA("gui.dungeonmanager.series.wda"),
+    MVS("gui.dungeonmanager.series.mvs"),
     CATACLYSM("gui.dungeonmanager.series.cataclysm"),
     CYBER("gui.dungeonmanager.series.cyber");
 
@@ -48,6 +49,9 @@ public enum RaidSeries {
             return CATACLYSM;
         }
         ResourceLocation loc = spec.structure().location();
+        if ("mvs".equals(loc.getNamespace())) {
+            return MVS;
+        }
         if ("createcybernetics".equals(loc.getNamespace()) || spec.id().startsWith("cyber_")) {
             return CYBER;
         }

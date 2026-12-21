@@ -65,7 +65,18 @@ public record RaidSpec(
          * structure set + 白名单；CityWorld 不在 / 解析失败 / 资源缺失 → 日志 warn 并回退现行生成器。
          * 数据包 pool.json 的 {@code cityBackground} 字段可显式开关；缺省按 id 前缀 {@code cyber_} 判定。
          */
-        boolean cityBackground) {
+        boolean cityBackground,
+        /**
+         * 结构里空刷怪笼（{@code SpawnData} 没有实体的那种）要填的怪 id（D-222）；空串 = 不填。
+         * MVS 那类结构把笼子位置摆好了却没填怪，进本时按副本主题补上，位置仍是作者设计的。
+         */
+        String spawnerMob,
+        /**
+         * 这一局希望有多少个刷怪笼在工作（D-222）。空笼够就随机挑这么多个填，不够就在结构内部补放补齐；
+         * 0 = 一个都不填（结构作者自己填好的笼保持原样）。
+         * 补放的格子只选「脚下实心 + 上方两格空气 + 不在撤离舱保护区」，优先看不到天空的室内。
+         */
+        int spawnerCount) {
 
     /** 副本维度用哪套维度类型 + 噪声设置 + 生物群系源。 */
     public enum DimensionKind {
@@ -110,28 +121,28 @@ public record RaidSpec(
     /** 没有撤离条件、不评难度、不锁时间的副本用这个（主世界地形）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(),
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false, "", 0);
     }
 
     /** 同上，但指定维度地形族（灾变的下界/末地副本用）。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     DimensionKind kind) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, List.of(), kind, 0, false,
-                "", false, "", false, false, false);
+                "", false, "", false, false, false, "", 0);
     }
 
     /** 有撤离条件但还没评难度、不锁时间。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, 0, NO_LOCK_TIME, NO_LOCK_TIME, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false, "", 0);
     }
 
     /** 老参数表（不写地形族 = 主世界）——D-045 之前池子里的副本全是主世界。 */
     public RaidSpec(String id, ResourceKey<Structure> structure, int durationTicks, int borderMargin,
                     int difficulty, int entryTime, int holdTime, List<RaidRequirement> requirements) {
         this(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime, requirements,
-                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false);
+                DimensionKind.OVERWORLD, 0, false, "", false, "", false, false, false, "", 0);
     }
 
     /**
@@ -234,17 +245,20 @@ public record RaidSpec(
 
     public RaidSpec withDuration(int ticks) {
         return new RaidSpec(id, structure, ticks, borderMargin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground,
+                spawnerMob, spawnerCount);
     }
 
     public RaidSpec withBorderMargin(int margin) {
         return new RaidSpec(id, structure, durationTicks, margin, difficulty, entryTime, holdTime, requirements, kind,
-                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
+                extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground,
+                spawnerMob, spawnerCount);
     }
 
     public RaidSpec withRequirements(List<RaidRequirement> reqs) {
         return new RaidSpec(id, structure, durationTicks, borderMargin, difficulty, entryTime, holdTime,
-                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground);
+                List.copyOf(reqs), kind, extraGolems, hostileGolems, story, epicGear, worldRule, hidden, noVanillaMobs, cityBackground,
+                spawnerMob, spawnerCount);
     }
 
     /** 要不要管这一局的时间。 */

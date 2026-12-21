@@ -342,6 +342,8 @@ public final class RaidPreparation {
         RaidCyberDecor.apply(prep.raid, prep.placement, prep.target, prep.spec);
         // 第三章城市搜刮（2026-12-21）：撤离舱周边城市区域的 CityWorld 容器/箱子/书架换外观（保留战利品）+ 线人 NPC
         RaidCyberDecor.applyCity(prep.raid, prep.placement, prep.target, prep.spec);
+        // D-222：结构里摆好位置却没填怪的刷怪笼，按副本主题填上；空笼不够就在结构内部补放
+        RaidSpawnerFill.apply(prep.raid, prep.placement, prep.target, prep.spec);
         DungeonManager.LOGGER.info("[dungeonmanager] preparation built {} in {} ms (pod {}, spawn {})",
                 prep.raid.dimension().location(), (System.nanoTime() - t0) / 1_000_000L,
                 prep.placement.found() ? prep.placement.structurePos().toShortString() : "origin",
@@ -469,6 +471,8 @@ public final class RaidPreparation {
         RaidEntranceAid.release(raid);
         // 装饰改动过的区块也放开（玩家自己的 ticket 已接上）
         RaidCyberDecor.release(raid);
+        // 刷怪笼填过 / 补放过的区块也放开
+        RaidSpawnerFill.release(raid);
         // 藏身处引导 NPC 所在的区块也放开
         HideoutNetrunner.release(raid);
         // 第三章线人 NPC 所在的区块也放开

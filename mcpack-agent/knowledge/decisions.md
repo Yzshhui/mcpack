@@ -1935,3 +1935,50 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 新战利品表（均 `minecraft:chest`，无金币，只用现有 mod 物品）：`city_dumpster` 3-6 抽主池（component_wiring/diodes/led/mesh/fiberoptics/actuator/ssd/graphicscard、raw_data_fragment、plastic_sheet、crushedtitanium、titaniumnugget）+ 3-6 抽 15% quickhack_shard ×1-2 + 30% 食物 + 12% 药（neuropozyne/potion autoinjector）+ 3% 报废义体件（tag scavenged_cyberware）；`city_garbage_can` 1-3 抽主池 + 1-3 抽 8% quickhack_shard ×1 + 25% 食物 + 6% 药 + 1.5% 报废义体件；`city_shop_cyberdecks`（元件/数据碎片/25% microprograms 碎片/10% quickhack/10% 报废义体）；`city_shop_noodle`（fastfooddelight/provisionersdelight/farmersdelight 食物）；`city_shop_doc`（potion/empty/neuropozyne autoinjector、免疫抑制剂说明碎片、12% 报废芯片槽/义眼、8% quickhack）。77 个 dumpster/garbage_can 期望 quickhack 约 47+，足够 CARRY quickhack_shard×4；结构内 netrunner 箱未动。
 - 实测 quickplay cyber_data_center（citytest_agent 存档拷贝 + datapack tick 140）：`cyber decor: replaced bookshelf 0 -> metal_bookshelf, chest 7, brewing 0`；`city decor: scanned 169 chunk(s) r=94 ... replaced bookshelf 1192 -> metal_bookshelf, replaced container 685 (dumpster 39, garbage_can 41, chest 63, barrel 542), skippedEmpty 14, failed 0; loot tables {...}`（其中 542 桶来自 cityworld:chests/modern/building 147、warehouse 291、nightstand 29 等 + shop_*，全部重映射；仅 2 个 minecraft:chests/simple_dungeon 保留）；进本 `TestPlayer entered dungeonmanager:raid_1 (Cyber Data Center / dungeonmanager:cyber_data_center)`；dungeonmanager 无 ERROR、无 loot table 解析错误（仅其他 mod wares/generatorgalore 原有解析错误）、无 metal_bookshelf 模型/blockstate 报错；已杀进程并删临时存档。部署 jar md5 `3d0a1e560297e069e0b88dd9df9c9548`。
 - 未实测：实机打开 city_dumpster/city_garbage_can/city_shop_* 看实际掉落列表与 quickhack 出率（按 loot table 权重静态核对）；金属书架破坏/精准采集掉 3 书/掉方块本身的实际挖取验证（仅确认 loot JSON 已进 jar 且运行时无解析错误）；右键金属书架/开箱触发通缉热值联动。
+
+### D-220 用户连发的 11 个候选 mod 暂不加入，留作素材库（2026-12-22）
+用户：「这些都是不错的素材，先不加以后再说」。不装任何 jar、不动实例 mods/。
+- 版本核实结论（详见 `facts.md`「用户 2026-12-21 深夜~12-22 零点提的 11 个候选 mod」）：只有 4 条有 1.21.1 NeoForge 文件——Witcher Creatures（0.7.0，26.3 已到 0.8.0）、Orient's Hotpot Chronicles 火锅（0.3.1-alpha）、Crazy Hunters Manhunt AI（3.1.0）、Straja（21.1.x，需 Envelope 0.6.2+）；卡 1.20.1 Forge 的四条是 The Outriders Anomaly Infection、METRA ULTIMAL、Project Ascension（还必需 BioForge 2.2）、Make Tarkov（`extraction-raid-forge-*`，本身是搜打撤玩法）；The_Stalker 只有 26.3/26.4；Soul Link Speedrun 只有 Fabric（1.21.11/26.1/26.2）；「cosy-fair还有游乐场」链接 404，slug 未核实。Voice Physics 版本够但是 Simple Voice Chat 附属，包内没前置。
+- 以后真要挑的顺序（我的判断，用户未拍板）：Manhunt AI 接「撤离阶段追猎」线（D-070 三方向之一）、Witcher Creatures 当某一界的怪源、火锅当空岛生活玩法；Straja 因自带第二套硬币经济 + 罗马尼亚语，除非改用它替 `mcpack_economy` 否则不装。
+- 状态 active（= 暂不加入，素材备选）。
+
+### D-221 Moog's Voyager Structures 独立成「遗构」系列，三本分开入口不随机（2026-12-22）
+用户：「先做，分开入口不要随机。浮空就正常做，像 wda 的浮空结构」。
+- 装 `MoogsVoyagerStructures-universal-1.21-5.2.1.jar` + 前置 `MoogsStructureLib-neoforge-1.21.1-4.1.1.jar` 进实例 mods。jar 内 `mods.toml` 声明的许可是 **LGPL-3.0**（Modrinth 项目页标 MIT，以 jar 为准），可改可分发。
+- 加系列枚举 `RaidSeries.MVS`（`gui.dungeonmanager.series.mvs` = 遗构 / Voyager），`RaidSeries.of()` 里 `"mvs".equals(namespace)` → MVS，放在 CYBER 判断之前。理由：WDA 的难度 1 档是「合并成一行随机抽」（`RaidTier.options()` 对 `difficulty==1` 且非袭击的条目 `continue`），MVS 混进去就没有确定入口；单开系列后三本各自一行，`RaidPreparation` 本来就用 `Set.of(target)` 单条白名单，放置逻辑一行没改。
+- `pool.json` 加三条，全 `difficulty: 2`（>1 才单列）、`kind: overworld`、`borderMargin: 40`、`entryTime/holdTime: -1`：`mvs_red_tower`（`mvs:red_tower`，41×48×41，24000 tick=20 分，KILL skeleton×6 + CARRY arrow×16）、`mvs_mine_with_campsite`（29×15×48，21600 tick=18 分，KILL zombie×6 + SUBMIT raw_iron×6）、`mvs_ocean_tower`（32×44×30，24000 tick=20 分，KILL drowned×6 + CARRY prismarine_shard×8）。三条都是原版怪 + 原版材料，零写死属性，不碰 WDA 那批。
+- lang：zh_cn 加 `series.mvs` 与三本中文名（赤红高塔 / 矿坑营地 / 望海塔），en_us 同步。
+- 实测（2026-12-22 quickplay 启动到主菜单）：`Moog's Structure Lib 4.1.1 (moogs_structures)` 与 `MoogsVoyagerStructures 5.2.1 (mvs)` 均正常注册、`loaded bundled raid pool (50 entries)`、latest.log 里 `ERROR` 计数 0。部署 jar md5 `4e9d0a459eea0223a8e71e49b98521a0`。
+- 三本逐本实测（quickplay「新的世界」+ 存档 datapack `minecraft:tick` 在第 140 tick 执行 `/dungeon test <id>`，测完删包删 `dimensions/dungeonmanager`）：
+  - `mvs:red_tower`：locate 1072/12768 → `bbox 65x97x65`，`surface 134~136`、`top 148~150`（塔身高约 14 格），`entrance aid: skipped (buried=false, openColumn=true)` 即露天地表塔不用挖竖井，`preparation built` 5.0~5.7s，`TestPlayer entered ... clock started (24000 ticks)`。locate 耗时 3.2s / 25.3s。
+  - `mvs:mine_with_campsite`：locate 1472,0,0 → `bbox 72x51x53`，`top 88 vs surface 63`，同样 skip entrance aid，进本成功（21600 ticks）。locate 6.8s / 21.6s。
+  - `mvs:ocean_tower`：locate -12752,0,3920 → `bbox 32x44x30`，`top 78 vs surface 74`，进本成功（24000 ticks）。**locate 46.8s / 97.7s** —— 海洋群系在该维度稀疏，搜索距离 13340~17380 格，明显比其他两本慢。
+  - 三本都 `kind: overworld` 走默认回退生成器，`#mvs:is_overworld` / `#mvs:is_ocean` 群系 tag 在副本维度里能匹配，jigsaw 依赖 `moogs_structures` 正常。
+- 测试方法坑：玩家已在副本维度里再执行 `/dungeon test` 会被 `RaidPreparation.enter` 的 `already inside another raid` 挡掉（`preparation ... aborted`，维度留着等清理）。连测多本必须先 `/dungeon leave` 再 test，否则第二本只建维度不传送。
+- **三本结构自身没有怪（2026-12-22 解析 NBT 确认）**：`entities` 段全为 0、无任何写死 `Health`/`ArmorItems`；刷怪笼共 15 个（`ocean_tower` 14 + `mine_with_campsite_lower` 1），但 `SpawnData.entity` 是空 compound、`SpawnPotentials` 空数组 —— **空笼，不刷任何东西**。`mine_with_campsite_lower` 里那两处 `minecraft:skeleton` 是 `skeleton_skull` 装饰方块，不是怪。容器倒是足量且都挂 MVS 自家战利品表：`red_tower` 112 桶 + 8 箱（common 34 / uncommon 17 / treasure 2）、`ocean_tower` 16 箱（common 9 / uncommon 5 / treasure 2）、`mine_with_campsite` 主体 12 + lower 14 容器（general 5 / rare 4 / abandoned 2 / houses_* 11）。`WorldIsolationEvents.cleanContainerLoot` 只摘 `createcybernetics:*`，不动这些表。
+- **由此暴露的卡关风险**：`RaidSupplement.spawnFor` 对 `minecraft` 命名空间的实体直接 `continue`（只补 mod 怪），而三本撤离条件全是「杀 6 只原版怪」→ 补刷不兜底，怪只能靠副本维度自然刷；白天露天塔里刷不够 6 只骷髅/溺者就撤不出去。要么把条件换成搜刮类（改动仅 `pool.json`），要么放开 `RaidSupplement` 支持原版怪（同时得处理白天露天僵尸骷髅烧死的问题）。
+- 未实测：进终端 UI 点「遗构」栏三本（走的是同一条 `preparation started` 路径，但 UI 分组与按钮翻译没实际看过）、实际战利品与刷怪密度、20 分钟限时在三本里的松紧。
+- 浮空那批（MSS / Moog's Soaring Structures）按用户「浮空就正常做，像 WDA 的浮空结构」处理：WDA 的 `heavenly_*` 三本本来就跑得通，照它的 entryTime/holdTime 配即可，不进这一轮。
+### D-222 刷怪笼填充：只补作者没给的，不覆盖作者已给的（2026-12-22，状态 active）
+
+**决定**：`dungeonmanager` 在准备期多跑一道 `RaidSpawnerFill`，按 `pool.json` 的两个新字段给结构配怪：
+
+- `spawnerMob`：这一局要往笼子里放什么怪（实体 id，空 = 不干预）
+- `spawnerCount`：这一局总共要有几个笼子在刷（作者自己填好怪的笼子算数，不够才填空笼、再不够在结构内部补放）
+
+当前配置：`mvs_red_tower` = 6 只 `minecraft:skeleton`（它一个笼子都没有，全靠补放）；`mvs_mine_with_campsite` = 目标 4 个，作者那 1 个 skeleton 笼保留，补 3 个 zombie；`mvs_ocean_tower` = **不配**（作者已经给了 14 个 drowned 笼，再塞就是画蛇添足）。
+
+**为什么这么切**：
+- 玩家「铁套进去被抽飞 / 进去是空副本」两个抱怨是同一件事的两头：MVS 的建筑做得好但**笼子要玩家走近 16 格才启动**，撤离舱在建筑外，所以进门那一段永远安静。补放位置因此圈在结构中心 6~22 格内，走几步就该撞上，不是绕完整座塔才碰到东西。
+- 作者的笼子一律不动。起初我写成了「按主题覆盖所有笼子」，实测发现望海塔 14 个是配好的 `drowned`（4 只/6 nearby/10~40 秒），覆盖等于把密度砍到四分之一，属于没事找事。改成「作者笼子算数、只补差额」。
+- 我们补/填的笼子用保守参数：每次 1 只、附近最多 3 只、20~60 秒一次，避免十几个笼同时开火把前期玩家压死。
+- 只改数据（`pool.json` 两条字段）+ 一个新 pass，不新增结构、不往建筑上贴东西，符合改动纪律的「先改数据、再改机制」。
+
+**实测（2026-12-22 本机 `/dungeon test` 连跑两本）**：
+- `mvs:red_tower`：`scanned 0 spawner block(s); filled 0, placed 6 (4183 ms, 6x minecraft:skeleton)`，6 个笼子落在 `center -1392,0,-4960` 周围 6~22 格；进本后 45 秒采样 `SKEL_1200` **18 只骷髅**。
+- `mvs:mine_with_campsite`：`scanned 1 spawner block(s); filled 0, placed 3 (2864 ms, 3x minecraft:zombie)` —— 作者那 1 个笼子保留；进本后 45 秒采样 **19 只骷髅（作者笼刷的）+ 15 只僵尸（补的）**。
+- 前一轮对照（覆盖写法）：`mvs:ocean_tower scanned 14, filled 5` 把作者笼改成 1 只/20~60 秒后，进本 40 秒内 `DROWNED` 采样 0 只 —— 反证覆盖是错的。
+
+**已知未解决**：玩家站在撤离舱不动时，离笼子超过 16 格的那些仍然不刷（原版 `RequiredPlayerRange` 行为）。这不违背「可推进」，但意味着「进门先安静一段」是常态。要做「一进门就热闹」得另加一条「入口附近必刷点」的规则，不在这一条里。
+
+**测试方法坑（继承 D-221 并补充）**：`raidtest` datapack 的 `raidtick` 记分板会在结束时被设成 `-1000000`，下次启动得先 `execute as @a[scores={raidtick=-1000000..-1}] run scoreboard players set @s raidtick 0` 复位，否则 tick 函数要跑 100 万 tick 才触发。

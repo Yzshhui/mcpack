@@ -54,6 +54,8 @@ MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一�
 
 ## 下一步（按优先级）
 
+- **「遗构」三本补怪已实现并实测（D-222，2026-12-22）**：`RaidSpawnerFill` pass + `pool.json` 两个字段（`spawnerMob` / `spawnerCount`），jar md5 `f84ad7f8`。三本现在的怪：`mvs_red_tower` 补 6 个骷髅笼（原地一个笼子都没有）→ 进本 45 秒实测 18 只骷髅；`mvs_mine_with_campsite` 保留作者那 1 个骷髅笼 + 补 3 个僵尸笼 → 19 只骷髅 + 15 只僵尸；`mvs_ocean_tower` 不动（作者自带 14 个溺者笼）。待看：终端左栏「遗构」按钮与三本中文名、塔里坑道里的战利品密度、20/18 分钟够不够；`mvs_ocean_tower` 的 locate 要 47~98 秒（海洋群系稀疏），嫌久就换 `mvs:large_warped_tower` 或 `mvs:tree_monument`
+- **下一件要解决的问题（用户 2026-12-22 的批评还在）**：故事和玩法。刷怪笼只补了「有怪」，`pool.json` 的 `story` 只是终端右栏一段字，三本没有第一章那种对话 NPC、没有专属机制（塔顶点烽火 / 矿坑塌方 / 潮汐），进本体验和普通搜刮没区别
 - **进副本复验 D-164（卡顿）**：重启游戏开一局任意副本，看 `logs/debug.log` 不应再出现 `DH-World Gen Thread` 在 `dungeonmanager:raid_N` 里跑 Tectonic 世界生成，`Can't keep up!` 应明显减少/消失；顺带看远景（`PRE_EXISTING_ONLY` 后只显示已生成区块的 LOD，嫌不够把 `chunkGeneratorMode` 改回 `FEATURES`，32 区块上限仍生效）；另外 D-165 删了 Let's Do 五件（meadow/farm_and_charm/lilis_pottery/herbalbrews/foundation），童话茶屋 nbt 里用了它们的方块要重做
 - **实测 D-163 渔夫小屋**：进一局渔夫小屋（终端难度 2 随机或 `/dungeon test fishing_hut`），看到 HUD/`/dungeon status` 写「提交 鱼 0/5」；背包放任意 5 条鱼（生熟都行）变绿 → 撤离舱读条看是否扣掉那 5 条鱼并放行（`consume` 已走查未实测）
 - ⏸ ~~**实测 Glyphcast Mana（D-112）**~~：**已停用（D-118）不用再测**；以下旧步骤留档——重启游戏 → 开单人看 Unified Mana 蓝条是否出现（应 100/100、2/s 回）；断开手画一笔看扣 2（连起几笔连扣）；法力打空再画应中断绘制 + 动作栏「法力耗尽 · 绘制中断」；施法看按 `casting.*` 扣（fireball 15 等），不够出「法力不足 · 需要 X，当前 Y」且不施放；glyphcast 冷却中 / 画歪哑火 / 被禁用法术不扣；登录不再收到 Spell Tome（日志 `blocked the automatic Glyphcast spell tome gift for <名>`）；法术书配方（书+青金石+荧光石粉）还在，获取途径待定；**自绘法力条（D-115）也一起看**：满池 3 秒后隐藏、花蓝立刻出现、显示在血/甲行上方不叠、右数字「当前/上限」大小色对不对；`config/glyphcastmana-client.toml` 的 `replace_unified_bar=false` 应还原成 Unified Mana 原条

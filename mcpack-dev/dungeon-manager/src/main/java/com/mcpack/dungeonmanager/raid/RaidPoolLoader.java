@@ -297,7 +297,10 @@ public final class RaidPoolLoader {
                     : id.startsWith("cyber_");
             out.add(new RaidSpec(id, RaidSpec.key(structure), duration, margin, difficulty,
                     entryTime, holdTime, List.copyOf(reqs), kind, intOf(o, "extraGolems", 0), hostileGolems, story,
-                    epicGear, worldRule, hidden, noVanillaMobs, cityBackground));
+                    epicGear, worldRule, hidden, noVanillaMobs, cityBackground,
+                    o.has("spawnerMob") && !o.get("spawnerMob").isJsonNull()
+                            ? o.get("spawnerMob").getAsString() : "",
+                    intOf(o, "spawnerCount", 0)));
         }
         return out;
     }

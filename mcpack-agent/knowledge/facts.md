@@ -1058,6 +1058,86 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
   来源：见 `wda-community-ratings.md` 来源表（2026-12-18）。
 - **旅商营地补刷铁傀儡实测（2026-12-18 群内反馈）**：进本确实刷出 `extraGolems: 3` 的 3 只敌对铁傀儡，但能卡位打死、不算难度 → 战斗难度按原版 0★ 计（1 档）。
   来源：实测／群内反馈（2026-12-18）。
+- **WDA 怪数值第二次被反馈「打不过」（2026-12-21 群内）**：用户原话「wda建筑质量很高，但是修改怪物数值太多，我们打不过」——跟 2026-12-18 那条钻装反馈同一个根：血量/护甲写死在模板 NBT 里，不是 WDA 全局改属性。用户这次问的是「有没有其他挑战 mod」，候选与解法记在 `open-questions.md`。
+  来源：群内反馈（2026-12-21）。
+
+### 替代/补充 WDA 的结构包实查（2026-12-21，用户要求「不改 WDA，找其他 mod，继续查」）
+
+检索口径：Modrinth API `/v2/search` facets `versions:1.21.1` + `categories:neoforge` + `project_type:mod`，23 个关键词（dungeon / structure / castle / ruins / boss / fortress / tower / temple / catacomb / citadel / labyrinth / worldgen / tavern / keep / palace / crypt / outpost / raid / mobs / enemy / dungeons / adventure / exploration），去重 **514 个项目**，按下载量取前 190 人工筛，**19 个 jar 下载解包**（zipfile + gzip 解 NBT，统计 `data/*/worldgen/structure/*.json` 的 biomes/step/size、模板里 `Attributes` / `ArmorItems` / `HandItems` / `Health` 的写死次数与数值）。判据：**模板里写死血量的数值 = 打不过的真正来源**（WDA 就是这一条，见上）。
+
+| mod | 1.21.1-neoforge | 许可 | 结构 json | 最大单块 NBT | 写死 Health | ArmorItems | 位置 |
+|---|---|---|---|---|---|---|---|
+| YUNG's Better Dungeons | 5.1.4（2024-12-01） | LGPL-3.0-only | 5（+227 模板） | 31×13×31 | **0** | **0** | 地下（y -50~51） |
+| YUNG's Better Mineshafts | 5.1.1 | LGPL-3.0-only | 13（纯 jigsaw，无单块模板） | — | **0** | **0** | 地下 |
+| YUNG's Better Strongholds | 5.1.3 | LGPL-3.0-only | 1（15 拼块） | 35×24×43 | 10 处，全 20 | 10 | 地下（y -30~11） |
+| YUNG's Better Nether Fortresses | 3.1.5 | LGPL-3.0-only | 1（46 拼块） | 37×32×25 | 7 处（16/20） | 7 | 下界 y 80~100 |
+| YUNG's Better Jungle Temples | 3.1.2 | LGPL-3.0-only | 1（10 拼块） | 60×54×51 | 9 处（8/10/30） | 6 | 地表（y -30~-25） |
+| YUNG's Better Desert Temples | 4.1.5 | LGPL-3.0-only | 1（20 拼块） | 30×16×30 | 5 处（1/20/**60**） | 5 | 地表（y -24~-4） |
+| YUNG's Better Ocean Monuments | 4.1.2 | LGPL-3.0-only | 1（20 拼块） | **115×64×126** | 4 处（14/30/74.1/80＝原版守卫者线） | 4 | 海底（y 54~64） |
+| YUNG's Better Witch Huts | 4.1.1 | LGPL-3.0-only | 2 | 15×9×13 | 2 处（10/26） | 2 | 地表 |
+| YUNG's Extras | 5.1.1 | LGPL-3.0-only | 0（62 个装饰 nbt） | 13×13×5 | 0 | 0 | 地表 |
+| Decubed Dungeons | 1.10.1+mod | CC-BY-NC-SA-4.0 | 12（主题地牢变体） | 23×14×15 | **0** | **0** | 地下（y -55~32） |
+| Golem Dungeons | 2.0.9 | LGPL-2.1-or-later | 3（7 拼块：废弃/猪灵/幽匿工厂） | 47×22×47 | **0** | **0** | 地表 0 / 下界 33 / 地下 -27 |
+| Dungeon Crawl | 2.3.17 | GPL-3.0-only | 1（纯 jigsaw） | — | **0** | 0 | 地下 |
+| Valhelsia Structures | 1.1.2 | Valhelsia 自有许可 | 11（城堡/城堡废墟/塔废墟/forge/沙漠屋/女巫小屋…） | — | **0** | 66 | 地表为主 + 3 个地下刷怪房 |
+| Adventure Dungeons | 1.3.1 | ARR | 12（bygonedungeon/coldlair/murkydungeon/trialrooms/ruins…） | 47×31×47 | 21 处（6/20） | 21 | 地下 + 地表废墟 |
+| Battle Towers | 1.3.0+mod | GPL-2.0-or-later | 2（主世界塔/下界塔） | 16×8×16 | 2 处 **200** | 2 | 地表 |
+| Red's More Structures | 1.1.3 | ARR | 21（塔/神殿/狮身人面/先贤祠…） | 43×48×37 | 140 处（20/24/26 为主） | **138** | 地表 |
+| Awesome Dungeon: Ocean | 3.3.0 | ARR | 10（大帆船/护卫舰/海底神殿…） | 48×48×25 | 24 处（5/6/20/24） | 15 | 海底 |
+| Formations Overworld | 1.0.5c | ARR | 30（小村舍/塔/神庙/坟场…） | 21×49×21 | 3 处（20） | 3 | 地表 |
+| Villages & Pillages | 2.0.1 | CC-BY-NC-ND-4.0 | 1（女巫村） | 15×10×19 | 5 处（10/20/26） | 5 | 地表 |
+| WDA: Seven Seas | 1.0.4（2025-10-24，239KB） | ARR | 5（corsair_corvette / pirate_junk / small_yacht / unicorn_galleon / victory_frigate） | —（36 模板） | **71 处**（30×14、40×4、26×8…） | 63 | 海上 |
+| Towns and Towers | 1.13.11（前置 Cristel Lib） | CC-BY-NC-SA-4.0 | 47（840 模板） | 76×65×27 | 104 处（>30 只 40×3 / 32×1） | 96 | 地表 |
+| Structory | 1.3.17 | Stardust Labs 自有 | 16 | 32×25×40 | 89 处（1 处 100） | 87 | 地表 |
+| Explorify | v1.6.6 | ARR | 13 | 25×23×25 | 4 处 | 2 | 地表 |
+| Additional Structures | 6.3.2 | ARR-Expanded | **209** | 31×17×31 | 129 处（全 ≤30） | 129 | 地表 |
+| Medieval Buildings | 1.1.1 | ARR | 5（fort 68×30×55） | 68×30×55 | 24 处（全 ≤30） | 23 | 地表 |
+| The Lost Castle | 2.1.0 | LGPL-3.0 | 2 | 单块 44×48×47（12 块拼 ≈116×46×116） | **8 处（全 ≤30）** | 8 | 地表 |
+| Hopo Better Underwater Ruins | 1.2.1b | LGPL-3.0-or-later | 4（shipwreck 系列） | 32×19×31 | 20 处（1 处 50） | 20 | 水下 |
+| ATi Structures Vanilla | 1.4.7 | ARR | **55** | **48×48×48** | 1129 处，>24 血仅 **8%**（438 处 20、402 处 24；100 血 12、200 血 7、600 血 2＝精英/boss） | 1118 | 地表 |
+| Grim Kingdoms (Vanilla) | 2.0.2+mod | ARR | **65** | **48×48×48** | 1966 处，>24 血仅 **8%**（515 处 20、413 处 24） | 1801 | 地表 |
+| Repurposed Structures | 7.5.22 | LGPL-3.0 | **126**（3162 模板） | 38×48×38 | 784 处，>24 血仅 **10%**（321 处 20、178 处 24） | 773 | 地表/地下 |
+| Dimensional Dungeons | 203（jar 标 202，1.21.0） | ARR | 0（**代码程序生成**，381 个房间 nbt） | 32×24×32 | 239 处，**>24 血 0 处**（128 处 20、90 处 3） | 248 | 自带维度 |
+
+- **结论一：模板里写死血量的只有 5 个包** —— YUNG 全家（Better Dungeons / Mineshafts / Extras 是 0 处，其余 2–10 处且都是原版线数值）、Decubed Dungeons、Golem Dungeons、Dungeon Crawl、Valhelsia（0 处血量但 66 处怪穿甲）。**这六个是「怪不超模」的干净名单**。
+- **结论二：干净的名单里，地表大建筑很少** —— 三个 YUNG 的 0 血量包（Dungeons / Mineshafts / Extras）全是地下或装饰件；Decubed / Dungeon Crawl 也全在地下；Golem 只有废弃工厂在地表（单块 47×22×47、7 拼块）。地表+干净 只有 YUNG 丛林神庙（60×54×51）、沙漠神庙（含 1 只 60 血精英）、海底神殿（115×64×126）。
+- **结论三：地表大建筑 + 写死血量/穿甲 = WDA 同一个毛病** —— Red's More Structures（138 处 ArmorItems）、Valhelsia（66 处）、Awesome Dungeon Ocean（15 处）、Battle Towers（塔顶 200 血 boss）都属这类。
+- **结论四：YUNG 全系列是 LGPL-3.0**（比 WDA 的 ARR 松，能改数据/结构），但它们的 structure key 在自家命名空间、biome tag 也是自家的（`#betterdungeons:has_structure/...`），入池要往副本维度结构白名单加 key；`start_height` 多为极窄的地下 y 区间，撤离舱还在地表 → 入口问题跟 WDA 的悬空/海底那批同类。
+- **结论五：WDA 家族整体都这个毛病** —— WDA 自己的官方海上附属 `DungeonsAriseSevenSeas`（5 艘船）同样是写死怪：30 血 ×14、40 血 ×4、26 血 ×8、63 处穿甲。想在 WDA 谱系里找「低难度」没有出路。
+- ~~**结论六：够大 + 怪干净，全批 27 个包里只有 The Lost Castle**~~ **← 已被下面这批推翻，别再用**（当时的样本只覆盖 WDA 系 + 小品结构包，漏了 ATi / Grim Kingdoms / Repurposed 三个多结构大包，是抽样偏差）。原话留档：~~12 块拼 ≈116×46×116，8 处写死血量全 ≤30，敌对模板只有唤魔者/卫道士/女巫，无刷怪笼，LGPL-3.0 可改 loot；次一档 Towns and Towers……「大 + 有新意 + 铁套能打」这三个条件在现成结构包里没有交集~~。
+- **结论七（2026-12-21 晚，推翻结论六）**：补拆 4 个大包后数据反过来 —— `ATi Structures Vanilla`（55 结构、最大单块 48×48×48）1129 处写死血量里 **>24 只占 8%**（20 血 438、24 血 402 是主体）；`Grim Kingdoms`（65 结构、48×48×48）1966 处里 **>24 也 8%**（20 血 515、24 血 413）；`Repurposed Structures`（126 结构、3162 模板）**10%**。**「大建筑必然超模」这个说法不成立** —— 超模怪是某些包的作者习惯（WDA、Seven Seas、Red's、Battle Towers），不是大包的普遍属性。注意这三个包的 `ArmorItems` 也接近满配（1118 / 1801 / 773 处），穿甲普遍但血量在原版量级。
+- **结论八：`Dimensional Dungeons` 203 是全批最贴「前期过渡副本」的**：结构 json 0 个，靠 `dimdungeons:dimdungeons_chunkgen` 代码生成（`data/dimdungeons/dimension/dungeon_dimension.json` + `build_dimension.json`，空 biome 无 spawners/features），381 个房间 nbt；**写死血量 239 处，>24 的 0 处**（128 处 20、90 处 3）；29 张战利品表本身就带梯度（`chestloot_basic_easy/hard` → `advanced_easy/hard` → `crazy`/`lucky` + `kit_*` 套件）；入口是传送门 + 钥匙充能（`portal_keyhole` / `portal_crown` / `key_charger`）。**许可 ARR**，它自己管维度生命周期（不是我们的「限时 + 不落盘」）——接入要么当独立入口原样用、要么我们这层改。
+- **结论九（ATi Structures 逐怪拆核，2026-12-21）**：72 个结构模板里 **1118 只写死血的怪，1118 只全部带甲**（`ArmorItems` 与怪 1:1，没有一只裸怪）。血量：20 血 438 只、24 血 402 只、30 血 16、100 血 12、200 血 7、600 血 2，另有 0.1 血 79（装饰性小生物）。怪种：掠夺者 251、僵尸 224、卫道士 138、骷髅 89、尸壳 68、村民 45。**与 WDA 同档甚至更硬**（WDA 还有不穿甲的怪，ATi 是 100% 穿甲），单本密度也高（marble_chateau 59 只、granite_fort 51 只、fortified_temple 48 只）。
+- **结论十（Grim Kingdoms 逐怪拆核，2026-12-21）**：五套群系主题（snowy 32 文件 626 只 / plains 51 文件 429 只 / taiga 37 文件 337 只 / water 13 文件 91 只 / forest 9 文件 62 只），合计 **1545 只写死血的怪**、`ArmorItems` 标记 1801 处（多件甲重复计数）。怪种：僵尸村民 277、掠夺者 174、卫道士 125、僵尸 167、骷髅 93、流髑 61、凋灵骷髅 10、盔甲架 116（装饰）。血量主体 20/24，另有 2/3/5 血小生物与 26/30/34/48 精英。**同为 WDA 档**。
+- **结论十一（Golem Dungeons 是关键发现，2026-12-21）**：**0 处写死血量、0 处护甲**——怪是 `modulargolems`（Module Golems 模块化傀儡）的傀儡，用默认数值，不是原版怪也不是自定义怪。**硬依赖 `modulargolems` + `l2library` 两个前置**（mods.toml 里 required）。`data/cataclysm/golemdungeons_config/spawn/*.json` 是**可选的灾变联动配置**（把 ender_guardian / ignis / scylla / harbinger / monstrosity / meknight 做成傀儡派系，可配装备、材质、坐骑权重），我们本来就装灾变 → 这条天然接得上。三座工厂 = 废弃 / 猪灵 / 幽匿，单块 47×22×47、7 拼块，入口方块是 `golem_spawner`（有 activated / charging / victory 三种状态）。
+- 本轮仍未核：Trek B0.6.2（MIT，12.17MB，Modrinth 下载超时没下完）；ATi 与 Repurposed 已在本轮补核完。
+  来源：Modrinth API 搜索 + 版本接口 + 19 个 jar 解包（2026-12-21），jar 缓存在 `%TMPDIR%/structjars/`
+
+### 第二批素材实查（2026-12-21 晚，用户给 Modrinth / CurseForge 后继续扩搜）
+
+检索口径：Modrinth 按分类 `worldgen` + `adventure` × `versions:1.21.1` × `categories:neoforge` × `project_type:mod` 各拉 200 条（去重 268 个此前未核项目），按下载量排序后人工筛出 53 个结构类，取其中 10 个下载解包（同上一节的方法：逐模板抽 `Health` 并对齐最近实体 id + 数 `ArmorItems` + 读 `size`）。
+
+| mod | 1.21.1-neoforge | 许可 | 结构 | 最大单块 | 写死血怪 | >26 血占比 | 甲 | 位置 |
+|---|---|---|---|---|---|---|---|---|
+| **MVS - Moog's Voyager Structures** | 5.2.1（前置 `moogs-structure-lib`） | **MIT** | **138** | 47×47×43 | **仅 14 处（10/20/24 全原版线）** | **0%** | 8 | 地表 |
+| **MSS - Moog's Soaring Structures** | 2.3.1 | GPL-3.0-only | **48**（浮空） | 48×48×48 | **6 处（16/24）** | 0% | 4 | 浮空 |
+| MNS - Moog's Nether Structures | 3.2.2 | LGPL-3.0-only | 67 | 48×41×47 | 109 处 | 28%（30/40/50/80/90/160） | 20 | 下界 |
+| MES - Moog's End Structures | 2.2.1 | LGPL-3.0-only | 36 | 48×48×48 | 136 处 | **100%**（30×94、150×18） | 34 | 末地 |
+| Tidal Towns | 2.0+mod | ARR | 1（潮汐城镇） | 27×21×27 | **0** | 0% | 0 | 水边 |
+| Towers of the Wild Modded | 1.1.5 | ARR | 22（塔） | 18×48×18 | **0** | 0% | 0 | 地表 |
+| AdoraBuild: Structures | 2.11.0 | ARR | 107 | 24×18×24 | 189 处 | 19%（50×14、100×2） | 162 | 地表 |
+| Philips Ruins | 2.0 | ARR | 17 | 37×31×30 | 139 处 | 34%（60×18） | 101 | 地表 |
+| Luki's Grand Capitals | 1.1.3+mod | ARR | 7（巨型首都） | 41×48×41 | 220 处 | **仅 3%**（8×70、20×96、24×18） | **220（全穿甲）** | 地表 |
+| ChoiceTheorem's Overhauled Village | 3.6.4 | CC-BY-NC-ND-4.0 | 39 | 24×30×24 | 268 处 | 32%（60×21、100×21） | 268 | 地表 |
+
+- **结论十二：Moog 系是这轮最大的收获** —— `MVS` 138 个结构、368 个模板、最大单块 47×47×43，写死血量的怪只有 14 只且全是原版线（10/20/24），护甲只有 8 处，**MIT 许可可以随便改**；`MSS` 48 个浮空结构、48×48×48、写死血 6 处，GPL-3.0；两者都靠 `moogs-structure-lib`（LGPL-3.0）。**这两个是「量大 + 够大 + 怪原版」第一次同时成立的组合。**
+- **结论十三：末地那套不能用** —— `MES` 写死血怪 136 只里 100% 超过 26 血（30 血 94 只、150 血 18 只），跟 WDA 同级；`MNS` 下界 67 个结构里 28% 超 26 血（160 血 4 只），比 WDA 温和但不算干净。
+- **结论十四：村庄/首都类要分两种** —— `Tidal Towns`、`ToTW Modded` 是 0 写死血（纯建筑）；`Luki's Grand Capitals` 血量温和（8/20/24）但 **220 只怪全部穿甲**；`CT Overhauled Village` 32% 超 26 血且有 60/100 血精英，村庄里藏着硬怪。
+- **挑出来的大型件（2026-12-21，逐结构读 `size` + `step` + 群系 tag，全是 `surface_structures` 地表生成）**
+  - MVS（138 结构 / 220 个 nbt / 89 个能对上尺寸）：`red_tower` 41×48×41（`#mvs:is_taiga`）、`ocean_tower` 32×44×30（`#mvs:is_ocean`）、`large_warped_tower` 24×44×30、`mine_with_campsite` 29×15×48、`tree_monument` 37×11×37、`log_ruin` 30×13×30、`castle_ruins` 21×22×18（后五个 `#mvs:is_overworld`）。
+  - MSS（48 结构 / 94 nbt / 34 个能对上尺寸，全部 `#mss:has_structure/*` 群系子 tag）：`white_house`、`diorite_house`、`large_tower`、`desert_pyramid`、`leaf_hollow`、`castle_ruin` 40×35×43、`volcano` 48×41×48、`taiga` 45×48×42、`red_sand` 48×35×48、`castle_tower` 29×48×31、`frozen_pond` 36×38×35、`small_tower` 33×48×38。
+  - 注意：MSS 是**浮空结构**（soaring，整岛悬在 y 高处），入口不能沿用 `RaidEntranceAid` 的竖井/水淹路线，得单独解决玩家怎么上去。
+  - 前面这批里真正的「大件 + 怪原版」综合第一仍是 `The Lost Castle`（116×46×116，8 处写死血全 ≤30）。
 
 ### Drawn Magic（内部 modid `glyphcast`）候选 mod（2026-12-17 用户提；用户方向：用它做「绘符施法 + 外置法力值」，未定）
 - CurseForge `drawn-magic`（项目 1786311，作者 ZombieFighter），1.21.1 只有 NeoForge 一版 `drawn-magic-1.21.1-neoforge.jar`（392,251 字节，sha1 `8378a618229f8a3e97b3c05619fca79cd665ca07`，2026-11-07 上传，总下载 8,176）。**jar 内 `META-INF/neoforge.mods.toml`：modId=`glyphcast`、version=`1.1.0`、displayName=Glyphcast、license=MIT**，唯一依赖 neoforge `[21.1.200,)` + mc `[1.21.1,1.21.2)`，无其它前置；CurseForge 页面标 All Rights Reserved —— **两处许可对不上**，按严格口径只原样装、不改它 jar（钩子写我们自己 mod 里）。
@@ -1222,3 +1302,66 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - **可借的现成赛博城美术源（2026-12-20 查，未装未测 → 2026-12-20 晚已装实测）**：`CityWorld ReForged`（Sablednah，GPL-3.0-only，NeoForge 21.1.251+ / 1.21.1，世界类型级程序化城市生成）+ `CityWorld: Cyberpunk`（同作者，**GPL-3.0-only，art/ 贴图/招牌/广告/车模型同许可**（GitHub `Sablednah/CityWorld-Cyberpunk`「Licence and credits」），需 CityWorld ReForged 7.5+；霓虹赛博城世界类型：招牌塔楼、小吃街、小巷垃圾涂鸦、公司金字塔、全息、飞车，自己没抄 Neon Alley 那三个）；街道细节模组 `Neon Alley`（线缆/售货机/空调外机/蒸汽/涂鸦，1.21.1 NeoForge）、`Neon Signs Unlimited`、`One Thousand Cyberpunk City Signs`（1000 块现成招牌，1.21.1 NeoForge）。注意：CityWorld 是 world-type 整城生成，不是可塞进 512 格一次性副本维度的结构，可行性未测。
   - 已装版本：`cityworld-7.7.1+mc1.21.1.jar`（md5 `40a60b7b5a274e050cf6e72e57fbac01`）+ `cityworld_cyberpunk-1.0.1+mc1.21.1.jar`（md5 `10c806a55770974f9f2044c6d5451975`，required 依赖 `cityworld [7.5,)`，无其它必需依赖）。两 jar 已进实例 mods/ 和 `mcpack-dev/cityworld-staging/`。实测：改 `level.dat` 的 overworld generator 为 `cityworld:city`（settings `cityworld_cyberpunk:cyberpunk`、style `modern`、biome_source `cityworld:climate`）能生成整城（存档 `cityworld-show`）。风格拆解与 85 个方块贴图色板见 `cityworld-cyberpunk-style.md` / `cityworld-cyberpunk-palette.html`；160 blockstates、1550 贴图、只有 en_us（357 键）。
   来源：CurseForge 项目页 + GitHub Sablednah/CityWorld-ReForged、Sablednah/CityWorld-Cyberpunk（2026-12-20 查）。
+
+## 进副本卡顿实测归因（2026-12-21）
+
+- **DH 已排除**：`logs/debug.log`（12-21 17:50–18:03，玩家 yzshhui，幽灵海盗船 + 荆棘城堡两局）`DH-World Gen Thread` **0 行**，副本维度仍照常起 `DhClientServerLevel`/`WorldGenerationQueue` 但不再自己算地形 → D-164 的 `PRE_EXISTING_ONLY` + 32 区块 cap 生效，卡顿另有源头。
+- **卡顿全部落在服务端主线程的同步世界生成**（`latest.log` 5 次 `Can't keep up`：3721 / 4280 / 6916 / 7413 / **20473** ms）：
+  - 准备期 `RaidPreparation` 把 locate → 结构区块 → 舱体 → 装饰串在一个 tick 里：`locate` 770 / 3623 ms、`structure chunk ... generated in 2744 ms (217 pieces)`、`extraction pod ... chunk 2002 ms`、`preparation built ... in 6046 ms`
+  - 传送后 17:52:48.7→17:52:54.5 六秒 debug 整份无输出（主线程生成玩家周围区块），紧接着报 6916 ms
+  - 进本后走动每 10–20 秒一次 3.7–7.4 秒（新到区块 = 全套 overworld 噪声 + WDA jigsaw）
+  - 撤离 17:56:14.948 → 17:56:35.110 之间 **20.2 秒整份 debug.log 零行**（服务端和客户端都没输出）、409 ticks behind —— 这段未定位，需 spark/F3 帧时间
+- **霓虹界数据中心另有自家代码账**：`RaidCyberDecor.applyCity` 以撤离舱为心扫半径 96 格 = 169 区块，逐块 `level.getChunk` 强制生成；12-21 早上 3 局 `preparation built` 37916 / 44090 / 42077 ms，日志里 `city decor: scanned 169 chunk(s) r=94 ... in 37964 ms (chunk load 30050 ms, scan 7906 ms)`。同一段在 cyber_hideout 上是 7560 ms（半径被边界收小）。
+- **为什么主世界不卡**：主世界是空岛（Skyblock 生成器 + 5×5 平台），基地附近几乎不触发地形生成；副本维度是 overworld 噪声（Tectonic 3.0.28 重写 density function）+ 上百 piece 的 jigsaw 结构，而且一次性维度每次都是全新种子、没有旧区块可复用。
+- 实例现状：Intel Core 5 210H（8C/12T）、16 GB、Samsung NVMe；`options.txt` `renderDistance=5` / `simulationDistance=7` / `maxFps=60` / `graphicsMode=0` / 无光影包；`mods/` 57 个 jar（含 tectonic 3.0.28、cityworld 7.7.1 + cyberpunk 1.0.1、DistantHorizons 3.4.1）。
+- **实例路径变更（2026-12-21 核对）**：实例现在在 `E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\`（旧记录里的 `D:\MC\.minecraft\...` 已不存在），日志在其 `logs/` 子目录。
+
+  来源：读本机实例 `logs/latest.log`、`logs/debug.log`、`logs/2026-12-21-*.log.gz` + `dungeon-manager` 源码 `RaidPreparation` / `RaidDimensionFactory` / `RaidCyberDecor`（2026-12-21）。
+
+## 用户 2026-12-21 深夜~12-22 零点提的 11 个候选 mod：1.21.1 NeoForge 版本核实
+
+油炸石灰在群里连发 11 个 CurseForge 链接（原话「加」「我想要这个」「还有监狱副本」「还有成品」「还有猎人」），以下逐个查 files 页确认能否进本包（1.21.1 NeoForge）。
+
+**有 1.21.1 NeoForge 文件（能装）**
+
+- **Witcher Creatures**（sikorski1）：`witcher_creatures-neoforge-1.21.1-0.7.0.jar`，6.7 MB，2026-12-06 上传，37 下载。mod 自标 alpha；1.21.1 停在 0.7.0，而 26.1.2 / 26.3 已到 0.8.0（`...-neoforge-26.3-0.8.0.jar` 2026-12-14）。内容 = 猎魔人风格怪物 + 炼金台/药水/剑油/炸弹 + 法印（独立选择菜单 + 耐力 HUD，按键可在控制里改）。全项目只有 5 个文件。
+- **Orient's Hotpot Chronicles 之晗的火锅物语**（Orient / 蘧白川 mryt233）：1.21.1 Fabric/NeoForge（主版本），当前 `0.3.1-alpha`，最低 NeoForge 21.1.186，内置 `orient_framework 0.2.2` 无需另下。纯生活玩法：灶台+铁/铜锅、6 汤底 4 档辣度、9 作物 9 野植、豆腐工坊、15 蘸料、竹筷互动、桌子 16 层叠、围裙、2 个火锅小游戏、24 成就、JEI/REI/Jade 原生支持、71 套 LabPBR 贴图。源码 MIT，素材 CC BY-NC-SA 4.0。
+- **Crazy Hunters: Manhunt AI**（DeamON）：`Crazy Hunters - 3.1.0 Neoforge 1.21.1`，1.6 MB，2026-12-21 上传。猎手 AI（会建会挖会追，躲墙后也不安全）。老版本 1.20.1 名 `CrazySpeedrunManhunt` 已标 Legacy。
+- **Straja**（dwurdy）：NeoForge **21.1.x / 1.21.1 / Java 21**（项目页 Requirements 明写）。警局/监狱/军队 RP 系统：NPC 柜台（接待员/教官/秘书/军械师/档案员/指挥官/狱警）、6 题入警考试、按分钟发实体硬币工资、巡逻 NPC 抓通缉玩家入狱、保释/上诉/越狱/造假证件/面具。**前置 Envelope 0.6.2+ 必需**；可选 Ady's Decorations 当默认硬币、Vampirism。自带 64:1 四级硬币阶梯（bronze/brass/silver/gold），**与 `mcpack_economy` 是两套货币**；游戏内文本为罗马尼亚语（物品名与部分界面有英文）；LGPL-3.0-only；`/straja setup` 三步配置；约 120 条规则可 `/straja policy set` 热调。
+
+**没有 1.21.1（装不上）**
+
+- **The_Stalker**（pajaropvp）：全部 9 个文件只有 26.3 / 26.4 两个游戏版本（最早 `stalker-1.0.0.jar` 也是 26.3），**没有 1.21.1**。
+- **The Outriders Anomaly Infection**（ApocolucciaZ）：4 个文件全是 `outriders_monster-*-forge-1.20.1.jar`（最新 1.132.3，60.5 MB，2026-12-21），**只有 1.20.1 Forge**。内容体量大（81 种生物、9 个 Enoch 群系、三阶段感染扩散到主世界、Trench Town / Rift Town / Infested Munot 三座城、10 件武器、3 套传奇甲、4 个职业核心）。
+- **METRA ULTIMAL**（DUCANHBIN / TEAM DAB）：项目页 Technical Information 明写 **Minecraft Java 1.20.1 / Forge 47.x / Java 17**，GeckoLib 4 可选。60 格可变形的 LUNA Metra 机甲 + 100 格 Metragodzilla boss。
+- **Project Ascension**（Autocrat）：**Beta 1 / Minecraft 1.20.1 / Forge**，**必需 BioForge 2.2（单独下载）**。实验室派系 + 雇佣研究员 + 病毒/寄生虫/DNA 三条变身路线 + 克隆 Vatborn 兵团。
+- **Make Tarkov**（immse_，项目名 Make Tarkov / 文件名 `extraction-raid-forge-*`）：46 个文件全为 `extraction-raid-forge-1.20.1-*`（最新 1.6.18，8.4 MB，2026-12-21），**只有 1.20.1 Forge**。这是个搜打撤（extraction raid）玩法的 mod，玩点与本包骨架高度重合但版本不符。
+- **Soul Link Speedrun**（zenzty）：Fabric Loader 0.18.4+ / Fabric API，**只有 Fabric，且只支持 1.21.11 / 26.1 / 26.2**；服务端 only，自带 Fantasy 库做每局临时世界生成，玩法是共享血量/饥饿/背包 + 一死全灭 + 打末影龙计时。与本包的维度体系、双人同局存档逻辑是两套。
+- **cosy-fair还有游乐场**：用户贴的 `https://www.curseforge.com/minecraft/mc-mods/cosy-fair还有游乐场` 是 404（CurseForge 的笑话 404 页），链接本身带中文后缀，抓不到项目 → **slug 未核实，需用户重发**。
+
+**版本够但要注意的**
+
+- **Simple Voice Chat: Voice Physics**（Shamanalle）：1.21.1 走 `voice-physics-forge-neoforge-…` 同一个文件（NeoForge 1.20.1–26.3 覆盖），**但它是 [Simple Voice Chat](https://www.curseforge.com/minecraft/mc-mods/simple-voice-chat) 的附属**，规则是客户端/服务端各自独立生效（不装的人也会听到穿墙闷音）；与 Sound Physics Remastered 可共存（一个开关决定声音走谁的墙）。本包当前**没有装 Simple Voice Chat**，要装得连前置一起。
+
+**判断口径（2026-12-22）**：11 条里 4 条能装进 1.21.1 NeoForge（Witcher Creatures / 火锅 / Manhunt AI / Straja），4 条卡 1.20.1 Forge、1 条卡 26.x、1 条只有 Fabric、1 条链接 404。能不能装 ≠ 该不该装：Straja 自带另一套硬币经济与 Envelope 前置、罗马尼亚语文本，和 `mcpack_economy` 直接撞；火锅是纯生活向，不影响搜打撤但会增加 jar 数与加载（实例已 57 个 jar，Intel Core 5 210H / 16 GB）。
+
+  来源：各项目 CurseForge files 页（`/files/all?page=1&pageSize=20`）与项目页 Requirements 段，2026-12-22 逐条查。
+
+
+## MVS 三本刷怪笼的真实内容（2026-12-22 实机确认，修正旧结论）
+
+`knowledge/decisions.md` 的 D-221 里写过「三本结构自身没有怪，15 个笼子 `SpawnData.entity` 是空 compound」。**这条只对模板 NBT 文件成立，对运行时是错的**：结构在副本维度里生成完之后，笼子里是有怪的。
+
+实测读到的一手 NBT（`RaidSpawnerFill` 日志原样打印 `BaseSpawner.save()` 结果）：
+
+| 结构 | 笼子数 | 笼里的怪 | 原参数 |
+|---|---|---|---|
+| `mvs:red_tower` | 0 | — | — |
+| `mvs:mine_with_campsite` | 1 | `minecraft:skeleton` | `SpawnCount 4` / `MaxNearbyEntities 6` / `MinSpawnDelay 200` / `MaxSpawnDelay 800` / `RequiredPlayerRange 16` / `SpawnRange 4` |
+| `mvs:ocean_tower` | 14 | `minecraft:drowned` | 同上 |
+
+- `SpawnData:{entity:{id:"minecraft:drowned"}}`、`SpawnPotentials:[{data:{entity:{id:"minecraft:drowned"}},weight:1}]` —— 真填了，不是空壳。
+- 所以「进本没怪」的真实原因不是没笼子，是**笼子要玩家进 16 格才启动**，而撤离舱在建筑外，站着不动时一只都不刷。`red_tower` 才是真的一个笼子都没有（连模板都没有）。
+- 这推翻了「MVS 留了一堆空笼白送」的假设，也推翻了 D-222 最初的「按主题覆盖作者的笼子」写法：覆盖等于把作者配好的 4 只/6 nearby 改成 1 只/3 nearby，把望海塔的溺者密度砍掉。
+
+来源：2026-12-22 本机实跑 `/dungeon test` + `dungeonmanager` 日志（`spawner fill: first cage nbt = {...}`）。
