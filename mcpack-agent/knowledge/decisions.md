@@ -1990,3 +1990,14 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 回滚：删 `ConfluenceOtherworld-…1.2.11….jar` + `geckolib-neoforge-1.21.1-4.9.6.jar`，Curios 9.5.1 → 恢复 9.6.1；mods 61 → 59 文件。汇流生成的 11 个配置（confluence-*、confluence_magic_lib-*、datatrap/opallight/particlestorm/terra_curio/trackers）挪到 `mcpack-dev/confluence-staging/generated-configs/`；jar 与 Curios 备份留在 `mcpack-dev/confluence-staging/`。回滚后起主菜单 55.9s、0 ERROR、日志无汇流。
 - 存档提醒：21:46 崩之前进过一次「新的世界」，存档被写过（level.dat / region / entities / data/neoforge_data_attachments.dat），12-17 之后无备份，没法回滚；下次进世界需确认正常。
 - 教训：装大 mod 之前先查它自带哪些 mixin 集成（Sodium/Curios 这类），版本对不上不是「能启动」就算完，要进世界。
+
+### D-224 汇流来世重新加入：1.2.15 + 删掉 Unified Mana 的汇流法力桥（2026-12-21）
+状态：`active`（启动到主菜单 + 进「新的世界」通过；视觉/饰品实际效果待实机）
+- 用户要求重新加入，「汇流来世法力桥与其他冲突就把它删掉，饰品部分必须保留，其他可斟酌改或删」。
+- 选用 **1.2.15**（2026-12-21 最新，sha1 `12c884cd…`；1.2.15 已彻底移除 Sodium 集成 mixin——1.2.11 版那个 `integration.sodium.BlockRendererMixin` 正是 21:46 崩溃的根源，本机 Sodium 0.8.15 没有 `ModelQuadView.getLightFace()`；静态核过 1.2.15 jar 无任何 `getLightFace` 引用），配 `geckolib-neoforge-1.21.1-4.9.6.jar`（sha1 `56a92ca5…`），Curios 保持 9.6.1（1.2.15 要求 ≥9.6.0）。mods 59 → 61。
+- **法力桥处理（按用户指令删掉）**：Unified Mana 0.18.2 的 `ConfluenceManaStorageMixin` 对 1.2.13+ 的 `float getMaxMana()` 失效（它 @Shadow 的是 `int`）。做法：解压重打包实例里的 `unifiedmana-1.21.1-neoforge-0.18.2.jar`，从 `unifiedmana.mixins.json` 移除 `confluence.ConfluenceManaStorageMixin` 这一条（30 → 29 条），md5 变 `63047c2808e88c3aaf3cb5c0a7b07c7a`（原版 `912365fd…` 备份在 `mcpack-dev/confluence-staging/unifiedmana-0.18.2-orig.jar`）；config `unifiedmana-common.toml` 的 `confluence_enabled = false`（`IntegrationManager.isActive` 读它，provider 变成不可用，`ConfluenceBridge$1.getCapacityUmp` 里那句 `ManaStorage.getMaxMana()I` 就不会被调用），`unifiedmana-client.toml` 的 `hide_native_mana_bars = false`（让汇流自己的蓝条显示出来）。其余集成（glyphcastmana 100 UMP 源）不受影响，日志 `Active source providers: 1`。
+- **饰品保留**：汇流自带 TerraCurio 1.3.4（jar-in-jar），Curios 9.6.1 不动；饰品/Cuio 槽位相关 mixin 只剩 `integration.curios.CuriosServerPayloadHandlerMixin`（1.2.15 不再引用 Curios 的 `getFortuneLevel`，所以 9.6.1 兼容）。
+- **改了一个数据**：`confluence-common.toml` 的 `Spawning.doMeteoriteSpawning = false`（防陨石砸空岛基地）；其余全省默认（含 NPC 生成、血月等事件，事件只在 `Level.OVERWORLD` 触发，源码核过）。
+- 新发现：1.2.15 自带 **`confluence:xen` 维度**（`data/confluence/dimension/xen.json` + dimension_type），进存档时会新建这个维度（日志 `Saving chunks for level …/confluence:xen`）。怎么进、要不要让它出现在我们的世界里待定，见 open-questions。
+- 实测：主菜单 80.3s、`Game took` 正常、0 ERROR/FATAL；`--quickPlaySingleplayer 新的世界` 直接进存档，日志 `Saving and pausing game...`（进世界成功、暂停菜单），无新 crash-report；此前 21:46 的 Sodium 崩溃不再复现。世界群系注入仍注册（`Registered 3 overworld biome regions and 2 nether biome regions`），只影响主世界新生成的区块。
+- 待办：实机看饰品栏/汇流 UI/新群系生成/`confluence:xen` 怎么进；汇流物品仍未进 `prices.json` / `shop.json`；Unified Mana 更新时要重做一次 jar 补丁。
