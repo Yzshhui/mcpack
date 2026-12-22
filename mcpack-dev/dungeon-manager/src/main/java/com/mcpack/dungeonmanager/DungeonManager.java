@@ -146,7 +146,7 @@ public final class DungeonManager {
     /** 引魂灯（D-089 / D-091）：商店售卖。队友阵亡时灯里的星亮起（客户端染色）；手持时身前星屑飘向墓碑（D-120）；
      *  墓碑 10 格内右键，星飞向墓碑、落地满血救起队友；耐久 1，用后星消失（切 spent 模型）、道具作废（不消失）。 */
     public static final DeferredItem<Item> SOUL_LANTERN = ITEMS.registerItem("soul_lantern", SoulLanternItem::new,
-            new Item.Properties().durability(1));
+            new Item.Properties().durability(1).stacksTo(1));
 
     /** 走调八音盒（D-093）：Curios「护符」槽社交小玩具，走动时放滑稽小调，附近的人也听得见，站住就停。 */
     public static final DeferredItem<Item> MUSIC_BOX = ITEMS.registerItem("music_box", MusicBoxItem::new,

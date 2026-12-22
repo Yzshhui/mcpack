@@ -274,6 +274,9 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
         } else if (spec.kind() == RaidSpec.DimensionKind.END) {
             lines.add(Component.translatable("gui.dungeonmanager.intro_dimension",
                     Component.translatable("gui.dungeonmanager.dimension.end")));
+        } else if (spec.kind() == RaidSpec.DimensionKind.AETHER) {
+            lines.add(Component.translatable("gui.dungeonmanager.intro_dimension",
+                    Component.translatable("gui.dungeonmanager.dimension.aether")));
         }
         lines.add(spec.hasTimeLimit()
                 ? Component.translatable("gui.dungeonmanager.intro_time_limit", this.durationLine(spec))

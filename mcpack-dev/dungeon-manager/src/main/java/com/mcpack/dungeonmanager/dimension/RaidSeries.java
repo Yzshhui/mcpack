@@ -27,7 +27,8 @@ public enum RaidSeries {
     WDA("gui.dungeonmanager.series.wda"),
     MVS("gui.dungeonmanager.series.mvs"),
     CATACLYSM("gui.dungeonmanager.series.cataclysm"),
-    CYBER("gui.dungeonmanager.series.cyber");
+    CYBER("gui.dungeonmanager.series.cyber"),
+    AETHER("gui.dungeonmanager.series.aether");
 
     private final String translationKey;
 
@@ -51,6 +52,9 @@ public enum RaidSeries {
         ResourceLocation loc = spec.structure().location();
         if ("mvs".equals(loc.getNamespace())) {
             return MVS;
+        }
+        if ("aether".equals(loc.getNamespace())) {
+            return AETHER;
         }
         if ("createcybernetics".equals(loc.getNamespace()) || spec.id().startsWith("cyber_")) {
             return CYBER;

@@ -51,7 +51,12 @@ public final class RaidPlacement {
      * 玩家一进副本就被边界扣血扣死）。
      */
     public record Result(int podX, int podZ, int areaX, int areaZ, BlockPos structurePos,
-            int borderSize, boolean found, BoundingBox box) {
+            int borderSize, boolean found, BoundingBox box, int podY) {
+        /** 带 podY 的构造：旧调用方不用改，podY = -1 表示按高度图自动找舱底。 */
+        public Result(int podX, int podZ, int areaX, int areaZ, BlockPos structurePos,
+                int borderSize, boolean found, BoundingBox box) {
+            this(podX, podZ, areaX, areaZ, structurePos, borderSize, found, box, -1);
+        }
     }
 
     private RaidPlacement() {
@@ -79,6 +84,16 @@ public final class RaidPlacement {
      */
     public static Result placeAt(ServerLevel raid, ResourceKey<Structure> target, BlockPos structurePos,
             int borderMargin) {
+        return placeAt(raid, target, structurePos, borderMargin, false);
+    }
+
+    /**
+     * 浮空岛维度（天境界）的摆位：{@code floating == true} 时舱体先找结构外侧有没有真正的岛面，
+     * 没有（那一列下面是虚空）就退到结构中心柱的地表（岛顶），再没有就把舱底抬到结构顶部上方。
+     * 普通维度不受影响（高度图照旧）。
+     */
+    public static Result placeAt(ServerLevel raid, ResourceKey<Structure> target, BlockPos structurePos,
+            int borderMargin, boolean floating) {
         if (structurePos == null) {
             DungeonManager.LOGGER.warn(
                     "[dungeonmanager] structure {} not found within {} chunks of origin, pod falls back to (0,0)",
@@ -96,6 +111,7 @@ public final class RaidPlacement {
         int podZ;
         int areaX;
         int areaZ;
+        int podY = -1;
         if (box == null) {
             // 结构区块里没有 valid start（地形门槛没过），退一个固定偏移，别把舱埋进结构里
             DungeonManager.LOGGER.warn("[dungeonmanager] no valid structure start at {}, pod offset by {} blocks",
@@ -109,6 +125,12 @@ public final class RaidPlacement {
             podZ = (box.minZ() + box.maxZ()) / 2;
             areaX = (box.minX() + box.maxX()) / 2;
             areaZ = (box.minZ() + box.maxZ()) / 2;
+            if (floating) {
+                int[] col = floatingPodColumn(raid, box, podX, podZ, areaX, areaZ);
+                podX = col[0];
+                podZ = col[1];
+                podY = col[2];
+            }
         }
 
         // D-237：borderMargin < 0 = 这一局不设边界（第三章城市场景，2026-12-22 用户定「不设边界」）。
@@ -119,7 +141,7 @@ public final class RaidPlacement {
                     "[dungeonmanager] placement for {}: borderless, pod column ({}, {}) in structure bbox {}",
                     target.location(), podX, podZ,
                     box == null ? "none" : (box.getXSpan() + "x" + box.getYSpan() + "x" + box.getZSpan()));
-            return new Result(podX, podZ, areaX, areaZ, structurePos, 0, true, box);
+            return new Result(podX, podZ, areaX, areaZ, structurePos, 0, true, box, podY);
         }
 
         // 边界按结构大小自适应：最大的 WDA 结构也就 228 宽，512 那种一圈空地看着像没边界
@@ -140,7 +162,38 @@ public final class RaidPlacement {
                 target.location(), structurePos.toShortString(),
                 box == null ? "none" : (box.getXSpan() + "x" + box.getYSpan() + "x" + box.getZSpan()),
                 podX, podZ, areaX, areaZ, size);
-        return new Result(podX, podZ, areaX, areaZ, structurePos, size, true, box);
+        return new Result(podX, podZ, areaX, areaZ, structurePos, size, true, box, podY);
+    }
+
+    /**
+     * 浮空岛（天境界）的舱体柱：先试结构外侧那列（同原逻辑），下面是虚空就退到结构中心柱，
+     * 还是没有就认栽 —— 把舱底抬到结构顶部上方 2 格，至少不是掉在 y=0 的虚空里。
+     *
+     * @return {@code {x, z, baseY}}，baseY = -1 表示「交回高度图自己找」
+     */
+    private static int[] floatingPodColumn(ServerLevel raid, BoundingBox box, int preferX, int preferZ,
+            int centerX, int centerZ) {
+        int h = surfaceHeight(raid, preferX, preferZ);
+        if (h >= 16) {
+            DungeonManager.LOGGER.info("[dungeonmanager] floating pod column {} {} on island surface y={}",
+                    preferX, preferZ, h);
+            return new int[] {preferX, preferZ, -1};
+        }
+        h = surfaceHeight(raid, centerX, centerZ);
+        if (h >= 16) {
+            DungeonManager.LOGGER.info("[dungeonmanager] floating pod column {} {} over structure center, "
+                    + "island surface y={}", centerX, centerZ, h);
+            return new int[] {centerX, centerZ, -1};
+        }
+        int fallback = box.maxY() + 2;
+        DungeonManager.LOGGER.warn("[dungeonmanager] floating pod column {} {} has no island surface, "
+                + "pod floats at y={} above structure top", preferX, preferZ, fallback);
+        return new int[] {preferX, preferZ, fallback};
+    }
+
+    private static int surfaceHeight(ServerLevel raid, int x, int z) {
+        raid.getChunk(x >> 4, z >> 4);
+        return raid.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
     }
 
     /** 单次 locate，半径由调用方给（准备期分片用，D-035）；没找到返回 null。 */

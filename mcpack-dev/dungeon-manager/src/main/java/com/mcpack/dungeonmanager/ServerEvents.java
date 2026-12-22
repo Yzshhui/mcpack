@@ -108,6 +108,8 @@ public final class ServerEvents {
             com.mcpack.dungeonmanager.debug.WdaCurationProbe.run(event.getServer());
         } else if ("border".equals(mode)) {
             com.mcpack.dungeonmanager.debug.WdaBorderProbe.run(event.getServer());
+        } else if ("confluencegate".equals(mode)) {
+            com.mcpack.dungeonmanager.debug.ConfluenceGateProbe.run(event.getServer());
         } else {
             com.mcpack.dungeonmanager.debug.WdaProbe.run(event.getServer());
         }
@@ -657,19 +659,43 @@ public final class ServerEvents {
     }
 
     /**
-     * 禁用下界传送门（D-073）：已经摆好的门、别的 mod 生成的门也传不过去——
-     * 任何实体要去 minecraft:the_nether 一律取消。
+     * 禁用下界传送门（D-073）+ 天境之门（2026-12-23）：已经摆好的门、别的 mod 生成的门也传不过去——
+     * 任何实体要去 minecraft:the_nether 或 aether:the_aether 一律取消。
+     * 天境只能走副本终端缴费进（天境萤石门搭出来也过不去，提示走终端）。
      */
     @SubscribeEvent
     public static void onTravelToDimension(EntityTravelToDimensionEvent event) {
-        if (!Level.NETHER.equals(event.getDimension())) {
+        boolean nether = Level.NETHER.equals(event.getDimension());
+        boolean aether = AETHER_DIMENSION.equals(event.getDimension());
+        if (!nether && !aether) {
             return;
         }
         event.setCanceled(true);
         if (event.getEntity() instanceof ServerPlayer player) {
-            notifyPortalDisabled(player);
+            if (aether) {
+                notifyAetherPortalDisabled(player);
+            } else {
+                notifyPortalDisabled(player);
+            }
         }
     }
+
+    /** 天境维度 key（{@code aether:the_aether}）。 */
+    private static final ResourceKey<Level> AETHER_DIMENSION = ResourceKey.create(
+            net.minecraft.core.registries.Registries.DIMENSION,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("aether", "the_aether"));
+
+    private static void notifyAetherPortalDisabled(ServerPlayer player) {
+        long now = System.currentTimeMillis();
+        Long prev = LAST_AETHER_NOTICE.get(player.getUUID());
+        if (prev != null && now - prev < 3000L) {
+            return;
+        }
+        LAST_AETHER_NOTICE.put(player.getUUID(), now);
+        player.displayClientMessage(Component.translatable("gui.dungeonmanager.aether_portal_disabled"), true);
+    }
+
+    private static final Map<UUID, Long> LAST_AETHER_NOTICE = new ConcurrentHashMap<>();
 
     private static final Map<UUID, Long> LAST_PORTAL_NOTICE = new ConcurrentHashMap<>();
 

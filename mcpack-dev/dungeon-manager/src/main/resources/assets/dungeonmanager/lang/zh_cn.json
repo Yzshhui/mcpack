@@ -21,6 +21,7 @@
   "gui.dungeonmanager.series.wda": "WDA",
   "gui.dungeonmanager.series.cataclysm": "灾变",
   "gui.dungeonmanager.series.cyber": "霓虹界",
+  "gui.dungeonmanager.series.aether": "天境",
   "gui.dungeonmanager.series.mvs": "遗构",
   "gui.dungeonmanager.raid.mvs_red_tower": "赤红高塔",
   "gui.dungeonmanager.raid.mvs_mine_with_campsite": "矿坑营地",
@@ -37,6 +38,7 @@
   "gui.dungeonmanager.intro_dimension": "维度 %s",
   "gui.dungeonmanager.dimension.nether": "下界",
   "gui.dungeonmanager.dimension.end": "末地",
+  "gui.dungeonmanager.dimension.aether": "天境",
   "gui.dungeonmanager.minutes": "%s 分钟",
   "gui.dungeonmanager.extract": "撤离",
   "gui.dungeonmanager.extracting": "撤离中 %s 秒",
@@ -180,5 +182,9 @@
   "gui.dungeonmanager.raid.cyber_hideout": "潜客藏身处",
   "gui.dungeonmanager.guardian_protocol_dropped": "背包已满 · 已立约的协议掉在脚边",
   "gui.dungeonmanager.raid.cyber_data_center": "数据中心",
+  "gui.dungeonmanager.raid.aether_bronze": "青铜地牢",
+  "gui.dungeonmanager.raid.aether_silver": "白银神庙",
+  "gui.dungeonmanager.raid.aether_gold": "黄金要塞",
+  "gui.dungeonmanager.aether_portal_disabled": "天境之门不通，走副本终端",
   "gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware": "义体件（报废义体）"
 }

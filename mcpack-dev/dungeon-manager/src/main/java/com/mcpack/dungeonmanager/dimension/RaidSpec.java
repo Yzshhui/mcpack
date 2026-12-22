@@ -87,7 +87,12 @@ public record RaidSpec(
         /** 末地：the_end + TheEndBiomeSource。 */
         END,
         /** 超平坦：基岩+土+草、plains 群系、无草花无湖（D-109 村庄袭击副本用，视野开阔不掉坑）。 */
-        FLAT
+        FLAT,
+        /**
+         * 天境（The Aether）：直接拿 {@code aether:the_aether} 的 LevelStem 当生成器 + 维度类型
+         * （浮空岛地形 + 4 个天境群系）。天境没装 / 取不到 stem → 回退主世界噪声（见 RaidAetherBackground）。
+         */
+        AETHER
     }
 
     public static final int DEFAULT_DURATION_TICKS = 30 * 60 * 20;

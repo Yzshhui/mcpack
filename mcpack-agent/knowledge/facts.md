@@ -1671,3 +1671,24 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - pull 进来的 20 个文件**全部都在**：`knowledge/archives/D-223-汇流来世安装与回滚.md`、`open-questions.md`、`isolation/RaidContentGuard.java`、`debug/IsolationProbe.java`、`MixinPlacedFeature` / `MixinConfiguredWorldCarver` / `MixinNoiseBasedChunkGenerator`、`hydra-heart/` 整个工程 8 个文件（含贴图 `hydra_heart.png`）。
 - `git log --diff-filter=D --since 2026-12-22` 为空 → **今天没有任何一次提交删过文件**；工作区 `git status` 只有 M 和 ??，没有 D。
 - 唯一被删的是实例目录 `versions/1`（不在 git 里）：里面是部署用的 jar + 配置。汇流两个 jar 在 `mcpack-dev/confluence-patch/`（原版 `ac3f3685…` / 补丁 `c0641b4a…`），`hydra-heart` 可从源码重编，只有 `geckolib 4.9.6` 需要重新下载。
+
+## 汇流在「别的维度」还会漏什么：弹药格 / 装备格 / 法力条（2026-12-23 反编译核实）
+
+现状基线：主实例 `versions/1.21.1-NeoForge_21.1.268`（`versions/1` 已不存在）里装的是 D-233 阶段一的补丁 jar，**md5 `c0641b4ae1e79f9831dd1859ff3a05e4`**（= `mcpack-dev/confluence-patch/…-patched.jar`，摘掉 3 条纯行为 mixin）。反编译工具：`E:\HermesWorkspace\rea-toolchain\jdk-21.0.12.1+1` + vineflower 1.11.1（maven 可达，本机 `java -jar vineflower.jar`）。
+
+- **`ExtraInventory` 的分格**（`org.confluence.mod.common.attachment.ExtraInventory`）：4 时装护甲 + 4 时装染料 + **4 硬币** + **4 弹药** + **5 装备**（宠物 / 光源宠物 / 矿车 / 钩爪 / 坐骑，各带染料格）+ 1 垃圾桶 + 饰品染料（大小 = Curios accessory 槽数，D-230 压到 0 后为 0）。容器总格 27（不含饰品染料）。
+- **弹药格怎么供弹**：`LivingEntityEvents.getProjectile(LivingGetProjectileEvent)`（`common/event/game/entity`）先调 `ExtraInventory.getProjectile(...)`——**只在原版查找结果为空时**才遍历 4 个弹药格，命中就返回**槽里那份 ItemStack 的引用**（后续 `shrink(1)` 直接改槽位）。**全程没有维度判断、没有钥匙判断**；手里/背包有箭时优先用背包的，弹药格是后备不是优先。也要注意：`neoforge` 的 `LivingGetProjectileEvent` 服务端与客户端各触发一次。
+- **自动收箭进弹药格的那条已失效**：`InventoryMixin.add2Extra` 在 `Inventory#add` HEAD 把 `#confluence:ammo` 标签物品塞进弹药格并 `setReturnValue(true)`（黑名单键 `Gameplay.ammoSlotsBlacklist`，默认 `["confluence:falling_star","#c:seeds"]`）——这条随 D-233 阶段一**摘掉了**（`InventoryMixin` 整条不在 `confluence.mixins.json` 里），所以现在捡箭进背包，只有手动放进弹药格才会被当弹药。
+- **装备格跨维度生效**：装备格被 `MountManager`（坐骑）、`BaseHookItem` / `HookThrowingHandler`（钩爪）、各钓鱼竿（渔具）、`AbstractHookEntity` 读取，读的是玩家 attachment（持久 NBT），**入口没有维度闸** → 带出副本照常生效。
+- **饰品跨维度生效**：D-230 把 TerraCurio 的 6 个 `accessory` 槽压到 0、206 件饰品按部位并进我们 8 个标准 Curios 槽；Curios 饰品本身不判维度 → 全局生效。
+- **「泰拉瑞亚的世界规则之钥」目前不存在**：`dungeon-manager/src/main/resources/data/dungeonmanager/world_rule_keys.json` 只有 `glyphcast` / `cataclysm` 两项，没有 `confluence`；D-234 已定口径「世界规则 = 维度闸，不是钥匙开关」，汇流那些规则不该由钥匙拨动。
+- **法力条没有开关**：`client/gui/hud/TerraStyleManaHud`（`Layer#render`）只排除 `hideGui` / 创造 / 观战，**无条件画**，OVERLAY 版先把 `gui.rightHeight += 10` 再画（所以固定在饱食度上方）；`confluence-client.toml` 的 `[HUD.Mana]` 只有 `manaStyle`（LEGACY/OVERLAY）+ `manaOffsetX/Y`，**没有关闭项、没有按维度项**。同理 `TerraStyleHealthHud` / `TerraStyleFoodHud` / `TerraStyleArmorHud`。
+- **配方没有维度条件可用**：原版 `Recipe` / `RecipeManager` 不带维度维度判据，数据包层面做不到「仅某维度生效」；要做得在服务端合成结果处按玩家维度拦（`CraftingMenu` / `InventoryMenu` 有 player 字段，`ItemCraftedEvent` 兜底）＋客户端配方书/EMI 过滤，两块都要写。
+- 来源：2026-12-23 解实例 jar（vineflower 反编译上述类）+ 读 `config/confluence-client.toml` / `confluence-common.toml`。
+
+## 天境（aether）前置 owo（2026-12-23）
+
+- `aether-1.21.1-1.5.10-neoforge.jar` jar-in-jar 的 `accessories-neoforge-1.1.0-beta.48+1.21.1` 要求 `owo 0.12.15.0+1.21`；缺 owo → FML `Mod loading failures`、起不到主菜单（`crash-reports/crash-2026-12-23_04.55.06-fml.txt`）。
+- 已装 `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar`（Modrinth project `owo-lib` version `wbdHEItB`，sha1 `3a7f843ce3a4d24f8765a74bc5dde914b316b992`，1,223,197 B，1.21.1 neoforge 线最新）→ 启动恢复正常。
+  来源：Modrinth API（2026-12-23）。
+

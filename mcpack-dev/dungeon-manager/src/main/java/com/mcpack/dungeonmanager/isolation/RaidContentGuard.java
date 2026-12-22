@@ -61,6 +61,14 @@ public final class RaidContentGuard {
     private static final Set<ResourceLocation> TERRARIA_DIMENSIONS = Set.of();
 
     /**
+     * 调试用钩子：{@code -Ddungeonmanager.terrariaDimension=minecraft:overworld} 把某一维当成泰拉瑞亚维度，
+     * 用来验证闸门的「放行」那一半（正式玩法里泰拉瑞亚维度靠 {@link #TERRARIA_DIMENSIONS} 或结构命名空间认，
+     * 不设这个系统属性就等于没有影响）。
+     */
+    private static final String DEBUG_TERRARIA_DIMENSION =
+            System.getProperty("dungeonmanager.terrariaDimension", "").trim();
+
+    /**
      * 全局战利品修饰符（{@code global_loot_modifiers.json} 里那条）要不要剔掉。
      *
      * <p>它在数据包加载时决定、拿不到维度的上下文，所以只能整条按命名空间剔；
@@ -109,6 +117,10 @@ public final class RaidContentGuard {
         if (dimension == null) {
             return false;
         }
+        if (!DEBUG_TERRARIA_DIMENSION.isEmpty()
+                && DEBUG_TERRARIA_DIMENSION.equals(dimension.location().toString())) {
+            return true;
+        }
         if (TERRARIA_DIMENSIONS.contains(dimension.location())) {
             return true;
         }
@@ -122,7 +134,7 @@ public final class RaidContentGuard {
 
     /** 群系注入要不要拦（D-235：还没有泰拉瑞亚维度就整条不装）。 */
     public static boolean blocksBiomeInjection() {
-        return TERRARIA_DIMENSIONS.isEmpty();
+        return TERRARIA_DIMENSIONS.isEmpty() && DEBUG_TERRARIA_DIMENSION.isEmpty();
     }
 
     /** 这个实体类型在这个维度里是不是要被拦下来（D-231 改成白名单式：只有泰拉瑞亚维度放行）。 */

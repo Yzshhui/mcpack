@@ -46,14 +46,19 @@ public final class RaidPod {
 
     /**
      * 在 (centerX, centerZ) 这根柱子的地表上搭撤离舱，返回玩家出生点。
+     * {@code preferredBaseY >= 0} 时直接用它当地板高度（浮空岛维度摆位算好的），不再查高度图。
      */
     public static Vec3 build(ServerLevel level, int centerX, int centerZ) {
+        return build(level, centerX, centerZ, -1);
+    }
+
+    public static Vec3 build(ServerLevel level, int centerX, int centerZ, int preferredBaseY) {
         long tChunk = System.nanoTime();
         // 必须先强制生成这根柱子所在的区块：刚建好的维度里 heightmap 还是空的，
         // getHeight 会返回最小建造高度（实测踩过：舱体整个埋到 y=-53 地下）
         level.getChunk(centerX >> 4, centerZ >> 4);
         long chunkMs = (System.nanoTime() - tChunk) / 1_000_000L;
-        int base = findBaseY(level, centerX, centerZ);
+        int base = preferredBaseY >= 0 ? preferredBaseY : findBaseY(level, centerX, centerZ);
 
         BlockState hull = DungeonManager.POD_HULL.get().defaultBlockState();
         BlockState window = DungeonManager.POD_GLASS.get().defaultBlockState();

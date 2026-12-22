@@ -38,6 +38,14 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  */
 public final class RaidDimensionFactory {
 
+    /**
+     * 天境界的结构集间距（ChunkPos）：spacing 20 / separation 6（≈ 320 格一格、相邻至少 224 格）。
+     * 天境原始的 spacing 6（青铜，≈96 格）在 512 直径的一局里会刷出好几座、spacing 36 又太大；
+     * 20 保证一局只撞见一座，同时 locate 仍能立刻找到（见 {@link RaidCuration#setSpacing}）。
+     */
+    public static final int AETHER_SPACING = 20;
+    public static final int AETHER_SEPARATION = 6;
+
     private RaidDimensionFactory() {
     }
 
@@ -88,14 +96,30 @@ public final class RaidDimensionFactory {
     public static ServerLevel create(MinecraftServer server, long seed,
             java.util.Collection<ResourceKey<Structure>> curation, RaidSpec.DimensionKind kind,
             boolean noVanillaMobs, boolean cityBackground) {
+        boolean aether = kind == RaidSpec.DimensionKind.AETHER;
         if (curation == null || curation.isEmpty()) {
-            return createInternal(server, seed, kind, noVanillaMobs, cityBackground);
+            if (aether) {
+                RaidCuration.setSpacing(AETHER_SPACING, AETHER_SEPARATION);
+            }
+            try {
+                return createInternal(server, seed, kind, noVanillaMobs, cityBackground);
+            } finally {
+                if (aether) {
+                    RaidCuration.clearSpacing();
+                }
+            }
         }
         RaidCuration.setPending(curation);
+        if (aether) {
+            RaidCuration.setSpacing(AETHER_SPACING, AETHER_SEPARATION);
+        }
         try {
             return createInternal(server, seed, kind, noVanillaMobs, cityBackground);
         } finally {
             RaidCuration.clearPending();
+            if (aether) {
+                RaidCuration.clearSpacing();
+            }
         }
     }
 
@@ -139,6 +163,19 @@ public final class RaidDimensionFactory {
             } else {
                 DungeonManager.LOGGER.warn("[dungeonmanager] city background requested for {} but unavailable, "
                         + "falling back to {} generator", key.location(), kind);
+            }
+        }
+        if (generator == null && kind == RaidSpec.DimensionKind.AETHER) {
+            RaidAetherBackground.Stem aether = RaidAetherBackground.create(registries);
+            if (aether != null) {
+                dimType = aether.type();
+                generator = aether.generator();
+                DungeonManager.LOGGER.info("[dungeonmanager] raid dimension {} uses The Aether generator + "
+                        + "dimension type (floating islands, {} biomes)", key.location(),
+                        generator.getBiomeSource().possibleBiomes().size());
+            } else {
+                DungeonManager.LOGGER.warn("[dungeonmanager] aether kind requested for {} but unavailable, "
+                        + "falling back to overworld generator", key.location());
             }
         }
         if (generator == null) {

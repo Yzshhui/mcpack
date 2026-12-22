@@ -2142,3 +2142,29 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 生效范围没跟着变大：城市容器/书架替换仍是 `CITY_SCAN_RADIUS = 96`（以撤离舱为圆心，准备期扫 169 区块 ≈ 25–38s）；出 96 格后的 dumpster / garbage_can / 箱子保持 CityWorld 原生战利品表（原版垃圾）。要扩只能提高扫描半径，代价是准备期按面积增长。
 - 通缉（`CityHeat`）不受影响：追兵刷在玩家身边 8–16 格，本来与边界无关；撤离/拆维度照旧清状态。
 - 并发说明：本次重编（22:37）的源码树里带着另一会话正在推的汇流隔离改动（`MixinChunkGeneratorStructureState` 等），jar 149 个 class、无 0 字节 class；本站只验到编译 exit=0 与 jar 内容（`borderless` 常量池、pool 里 `-1`），进游戏实测未做——需进第三章看日志 `placement for ...: borderless`、出街区不再扣血也无淡墙。
+
+### D-238 汇流三条世界规则落维度闸：弹药格/装备格、合成配方、法力条（2026-12-23）
+状态：`active`（jar md5 `5f090580e2d89d9b835ed40512e0b69a` 已部署主实例 `versions/1.21.1-NeoForge_21.1.268`；探针实测双向通过）
+
+- 用户 2026-12-23 四条原话：弹药格里放了箭、离开汇流世界且不装钥匙，射箭还会优先射里面的东西吗；里面装备还影响游戏吗；能不能让汇流的合成配方仅在汇流世界生效；主世界饱食度上方依旧出现汇流添加的法力条。随后确认「这些就是我的构想，需要实现的目标」。
+- 口径照 D-234：全走维度闸（`RaidContentGuard.isTerrariaDimension`），不走钥匙。全部做在我们自己的 dungeon-manager，不碰汇流 jar，3 条新 mixin：
+  1. `MixinConfluenceExtraInventory`（`targets` 字符串 + `remap=false`）：`ExtraInventory.getAmmo(int)` 与 `getEquipment(int,boolean)` 在非泰拉瑞亚维度返回空。弹药格：汇流的 `ExtraInventory.getProjectile` 只在原版背包没箭时才遍历 4 个弹药格 → 读空即无后备（顺带纠正：那一档其实是后备，不是优先）；装备格（宠物 / 光源宠物 / 矿车 / 钩爪 / 坐骑）被 `MountManager`、`BaseHookItem`、渔具读 → 读空即不生效。存档安全：`serializeNBT` 直读内部字段不经 getter，东西不丢。
+  2. `MixinRecipeManagerConfluenceGate`：`RecipeManager.getRecipeFor(type,input,level,lastRecipe)` 与 `(…,ResourceLocation)` 两个重载 RETURN 处，非泰拉瑞亚维度且配方 id 命名空间属于 `BLOCKED_NAMESPACES` → `Optional.empty()`。工作台、玩家 2×2、配方书一键摆放（`ServerPlaceRecipe`）全过这里。
+  3. `MixinConfluenceManaHudGate`（client，`targets` `TerraStyleManaHud`）：`render` HEAD cancel 当玩家不在泰拉瑞亚维度（连同 OVERLAY 的 `gui.rightHeight += 10` 一起跳过）；首次拦到打一条 `[confluence-gate] hid confluence mana hud in <dim>`。
+- 调试钩子：`RaidContentGuard.DEBUG_TERRARIA_DIMENSION`（`-Ddungeonmanager.terrariaDimension=<dim>`）把一维当泰拉瑞亚维度，用来验放行侧；不设则无影响。`blocksBiomeInjection()` 也把它算进「已配置」。
+- 探针 `debug/ConfluenceGateProbe`（`-Ddungeonmanager.probe=confluencegate`，100 tick 后跑，结果写存档根 `confluence-gate-probe.txt` + 日志）：查 handler 是否存在（`contains` 匹配，Mixin 会加前缀）、反射塞箭/塞鞍再读回、原版配方是否误伤、汇流无序配方构造匹配输入后 `getRecipeFor` 是否为空。
+- 实测（2026-12-23 04:16–04:41，存档「新的世界」，两次启动，0 条 `Mixin apply failed` / `InvalidInjectionException`）：
+  - 默认启动：4 条 handler present；`getAmmo(0)` / `getEquipment(0,false)` / `getItem(12)` 全 empty（BLOCKED ok）；原版 `oak_log → minecraft:oak_planks` 照常；`confluence:floating_wheat_heads_from_decompacting` 的 `matches(input)=true` 但 `getRecipeFor=<empty>`（GATED ok）；客户端日志 `hid confluence mana hud in minecraft:overworld`。
+  - 带 `-Ddungeonmanager.terrariaDimension=minecraft:overworld`：ammo / equipment / 配方全部放行（读回 5×箭、saddle、查到该配方）；同一维的汇流群系注入也照常装（日志 `Biome region confluence:glowing_mushroom took over`），不带属性重进即恢复拦回。闸门双向都对。
+- 没做的：EMI / JEI 静态索引拦不到，面板里仍列着汇流配方（只是合不出），要隐藏得另做 EMI 客户端过滤；汇流硬币格、时装护甲格没进闸（用户没提）；护甲造型 HUD（`terraStyleArmor=true`）与血条/饥饿（配置已关）未加闸。
+- 卸汇流时要删的 mixin 条目（`required:true` 找不到目标会失败）：`MixinConfluenceExtraInventory`、`MixinRecipeManagerConfluenceGate`、`MixinConfluenceManaHudGate` + 之前那几条。
+
+### D-239 钱币换 2D 金币贴图 + 引魂灯 stacksTo(1)（2026-12-23）
+状态：`active`（economy md5 `9ba3e9289d7b22f6ed628029891e12c9`、dungeon-manager md5 `fed5e2dde7151e15fb57c3f975f8c0bb` 已部署主实例；实测通过）
+
+- 用户两句：「钱币太丑了」「灯笼挂腰上时候也可以堆叠这不对」。
+- **钱币**：原 D-049 的 3D 硬币堆（4 个扁平方块，全部借 `minecraft:block/gold_block` 贴图）在物品栏里像一摞金块饼 → 换成 2D 图标。新自绘 16×16 金币 `economy/src/main/resources/assets/mcpack_economy/textures/item/coin.png`（阶梯圆 + 深棕外轮廓 + 内圈 + 5 级金色 + 左上高光），`models/item/coin.json` 改 `minecraft:item/generated` 指向 `mcpack_economy:item/coin`。要回退 3D 版看 git 历史（旧 4 元素模型 + display 参数被整份替换）。
+- **引魂灯**：`DungeonManager.SOUL_LANTERN` 只给了 `durability(1)` 没设 stacks → 默认堆叠 64，挂 Curios `waist` 槽时能叠成一摞 → 加 `.stacksTo(1)`。探针实测 `soul_lantern maxStackSize=1 -> stacksTo(1) ok`。
+- **附带（解阻塞）**：启动时被并行会话 04:48 装进来的 `aether-1.21.1-1.5.10-neoforge.jar` 拦下 —— 它 jar-in-jar 的 accessories 要 `owo 0.12.15.0+1.21`，没装 → FML `Mod loading failures` 起不到主菜单（见 `crash-reports/crash-2026-12-23_04.55.06-fml.txt`）。补装 `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar`（Modrinth version `wbdHEItB`，sha1 `3a7f843ce3a4d24f8765a74bc5dde914b316b992`，1,223,197 B）→ 启动恢复正常。
+- 实测（2026-12-23 05:00–05:03，quickplay 进「新的世界」，日志 0 mixin 失败）：`soul_lantern maxStackSize=1`；coin 模型/贴图 0 warning（日志无 mcpack_economy 相关 warn/error）；D-238 的三条闸照旧（ammo/equipment 空、汇流配方 GATED、主世界 hid mana hud 日志）；owo + aether 正常加载进世界。
+- 没做：金币新图标在物品栏/商店/手持尺寸的目测（要用户进游戏看）；D-049 那条「多元素方块模型」记录被本条取代，状态不回改（D-049 原本就写着未实测视觉）。

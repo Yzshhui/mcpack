@@ -316,7 +316,8 @@ public final class RaidPreparation {
         prep.bar.setName(Component.translatable("gui.dungeonmanager.preparing_assembly"));
         prep.bar.setProgress(0.65F);
         int margin = prep.spec != null ? prep.spec.borderMargin() : RaidSpec.DEFAULT_BORDER_MARGIN;
-        prep.placement = RaidPlacement.placeAt(prep.raid, prep.target, prep.structurePos, margin);
+        boolean floating = prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.AETHER;
+        prep.placement = RaidPlacement.placeAt(prep.raid, prep.target, prep.structurePos, margin, floating);
         // 边界数据下发：客户端靠近时才画那层淡墙（D-033）
         RaidWallPayload wall = new RaidWallPayload(
                 prep.placement.areaX(), prep.placement.areaZ(), prep.placement.borderSize() / 2);
@@ -335,7 +336,7 @@ public final class RaidPreparation {
             return;
         }
         long t0 = System.nanoTime();
-        prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ());
+        prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ(), prep.placement.podY());
         // 入口辅助（2026-12-20）：结构和舱体都已生成后，给埋地结构修可见入口、给水淹入口排干密封
         RaidEntranceAid.apply(prep.raid, prep.placement, prep.target, prep.spec);
         // 入口 / 医生周围清树（2026-12-22）：CityWorld 野地按原版群系长树，糊住竖井入口和义体医生；
@@ -459,7 +460,7 @@ public final class RaidPreparation {
         if (!RaidPod.isPodMaterial(foot)) {
             DungeonManager.LOGGER.warn("[dungeonmanager] pod missing before teleport ({} at {}), rebuilding",
                     foot, footPos);
-            prep.spawn = RaidPod.build(raid, prep.placement.podX(), prep.placement.podZ());
+            prep.spawn = RaidPod.build(raid, prep.placement.podX(), prep.placement.podZ(), prep.placement.podY());
         } else {
             DungeonManager.LOGGER.info("[dungeonmanager] pod intact before teleport ({} at {})", foot, footPos);
         }

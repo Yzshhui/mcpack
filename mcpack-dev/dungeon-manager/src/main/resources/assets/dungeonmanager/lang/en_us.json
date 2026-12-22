@@ -21,6 +21,7 @@
   "gui.dungeonmanager.series.wda": "WDA",
   "gui.dungeonmanager.series.cataclysm": "Cataclysm",
   "gui.dungeonmanager.series.cyber": "Cyber",
+  "gui.dungeonmanager.series.aether": "Aether",
   "gui.dungeonmanager.series.mvs": "Voyager",
   "gui.dungeonmanager.raid.mvs_red_tower": "Red Tower",
   "gui.dungeonmanager.raid.mvs_mine_with_campsite": "Mine Camp",
@@ -37,6 +38,7 @@
   "gui.dungeonmanager.intro_dimension": "Dimension: %s",
   "gui.dungeonmanager.dimension.nether": "Nether",
   "gui.dungeonmanager.dimension.end": "The End",
+  "gui.dungeonmanager.dimension.aether": "The Aether",
   "gui.dungeonmanager.minutes": "%s min",
   "gui.dungeonmanager.extract": "Extract",
   "gui.dungeonmanager.extracting": "Extracting %ss",
@@ -180,5 +182,9 @@
   "gui.dungeonmanager.raid.cyber_hideout": "Netrunner Hideout",
   "gui.dungeonmanager.guardian_protocol_dropped": "Inventory full · the bound protocol was dropped at your feet",
   "gui.dungeonmanager.raid.cyber_data_center": "Data Center",
+  "gui.dungeonmanager.raid.aether_bronze": "Bronze Dungeon",
+  "gui.dungeonmanager.raid.aether_silver": "Silver Temple",
+  "gui.dungeonmanager.raid.aether_gold": "Gold Fortress",
+  "gui.dungeonmanager.aether_portal_disabled": "The Aether portal is sealed - use the raid terminal",
   "gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware": "Scavenged Cyberware"
 }

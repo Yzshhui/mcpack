@@ -21,11 +21,14 @@
     "MixinLootModifierManager",
     "MixinPlayerAdvancements",
     "MixinConfluenceBiomeInjector",
-    "MixinConfluenceEnemyDropMoney"
+    "MixinConfluenceEnemyDropMoney",
+    "MixinConfluenceExtraInventory",
+    "MixinRecipeManagerConfluenceGate"
   ],
   "client": [
     "MixinMinecraftExtraInventoryGate",
-    "MixinInventoryScreenHideExtraButton"
+    "MixinInventoryScreenHideExtraButton",
+    "MixinConfluenceManaHudGate"
   ],
   "injectors": {
     "defaultRequire": 1

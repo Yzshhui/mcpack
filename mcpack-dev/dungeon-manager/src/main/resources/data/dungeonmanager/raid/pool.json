@@ -1247,5 +1247,62 @@
     "cityBackground": true,
     "noVanillaMobs": true,
     "hidden": false
+  },
+  {
+    "id": "aether_bronze",
+    "structure": "aether:bronze_dungeon",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "kind": "aether",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "aether:slider",
+        "count": 1
+      }
+    ],
+    "story": "门后也是空岛，只是飘在别人家的云上。滑行魔石窝在岛腹的石牢最深处，别的武器在它身上留不下痕——带把镐子。打完去它暗阁里开宝箱，再回撤离舱。",
+    "hidden": false,
+    "noVanillaMobs": false,
+    "cityBackground": false
+  },
+  {
+    "id": "aether_silver",
+    "structure": "aether:silver_dungeon",
+    "durationTicks": 30000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "kind": "aether",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "aether:valkyrie_queen",
+        "count": 1
+      }
+    ],
+    "story": "最高的那座岛上立着武神族的神庙，阶前站满了女武神。女王认勋章——凑够十枚胜利勋章到她面前，她才肯应战。打赢了，宝藏压在她的王座底下。",
+    "hidden": false,
+    "noVanillaMobs": false,
+    "cityBackground": false
+  },
+  {
+    "id": "aether_gold",
+    "structure": "aether:gold_dungeon",
+    "durationTicks": 30000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "kind": "aether",
+    "requirements": [
+      {
+        "kind": "KILL",
+        "target": "aether:sun_spirit",
+        "count": 1
+      }
+    ],
+    "story": "黄金要塞整座岛是个球壳，推门进去只有一条直道，尽头悬着烈阳巨灵。它浑身是火，只有被冻住的那几秒才挨得住打。杀了它，天境就不再是永远的白昼。",
+    "hidden": false,
+    "noVanillaMobs": false,
+    "cityBackground": false
   }
 ]
