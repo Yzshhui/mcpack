@@ -2008,7 +2008,7 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 用户要求：搜冰火传说（Ice and Fire: Dragons）里的九头蛇心脏，「把它单独加入 MC」。
 - 事实：冰火传说 1.21.1 没有版本（Modrinth/CF 最新是 1.20.1：`iceandfire-2.1.13-1.20.1-beta-5.jar`，2024-08），整包装不进本包；所以只搬这一件。
 - 来源（LGPL-3.0-only，GitHub `AlexModGuy/Ice_and_Fire` 分支 `1.20`）：`ItemHydraHeart.java`、`assets/iceandfire/textures/item/hydra_heart.png`（699 B）、`models/item/hydra_heart.json`、`lang/zh_cn|en_us.json` 里 `item.iceandfire.hydra_heart*` 三条。原版行为：`stacksTo(1)`；在快捷栏 0-8 槽时看已损失血量给药，amplifier 0/1/2/3 对应受伤即 生命恢复 I、<75% II、<50% III、<25% IV（我之前把显示等级说低了一级），满血不给；时长 900 tick、`ambient=true`（无粒子），已有同效且等级不低于目标档就不覆盖。
-- 2026-12-21 晚按用户要求再加两档：<10% → amplifier 4（生命恢复 V）、<5% → amplifier 5（生命恢复 VI）。重新打包 `hydraheart-1.0.0.jar`（md5 `2fbbf110329907cbdd403a0ee7e4c4e1`）覆盖实例里旧 jar；启动 81.5s、0 ERROR、`Hydra Heart 1.0.0` 正常加载。
+- 2026-12-21 晚按用户要求加低血档：<10% → amplifier 4（生命恢复 V）。最初还加了 <5% → VI，用户随后要求删掉，最终档位是 **受伤 I / <75% II / <50% III / <25% IV / <10% V**。最终 jar `hydraheart-1.0.0.jar` md5 `d9568e51d5bbed25c7b691ca9674a59a`（中间版 `2fbbf110…` 含 VI 档，已作废），启动 82.5s、0 ERROR、`Hydra Heart 1.0.0` 正常加载。
 - 落地：新建 `mcpack-dev/hydra-heart`（无 Gradle，复用 killpop 的 build.sh 模板与 `libs/`），modid `hydraheart`，物品 id `hydraheart:hydra_heart`；自己注册创造页签「九头蛇心脏」（1.21.1 的 `CreativeModeTabs.INGREDIENTS` 是 private，加不进原版页签）；tooltip 两条灰字照原文，lang zh_cn/en_us 都有。jar `hydraheart-1.0.0.jar` 7,299 B md5 `db8ed0e2e0282d071b248d85d05dd1b4`，已拷进实例 `mods/`（61 → 62 个文件）。
 - 实测：`--quickPlaySingleplayer 新的世界` 启动 90.0s、日志 `Hydra Heart 1.0.0 (hydraheart)` 已加载、0 条 hydraheart 相关 ERROR、无缺失模型/贴图警告、进存档正常（`Saving and pausing game...`）。已杀进程。
 - 待定：怎么获得（现在只有 `/give @s hydraheart:hydra_heart` 和创造页签）、要不要进 `prices.json` / `shop.json`、要不要挂到某个 boss 掉落或做合成；数值是否要按本包战力线调（现在是原版冰火的数值，等价「随身小再生」）。

@@ -33,9 +33,7 @@ public class ItemHydraHeart extends Item {
         float percentage = player.getHealth() / Math.max(1.0F, player.getMaxHealth());
         if (percentage >= 1.0F) return;
         int amplifier = 0;
-        if (percentage < 0.05F) {
-            amplifier = 5;
-        } else if (percentage < 0.10F) {
+        if (percentage < 0.10F) {
             amplifier = 4;
         } else if (percentage < 0.25F) {
             amplifier = 3;
