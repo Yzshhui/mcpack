@@ -1982,3 +1982,11 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 **已知未解决**：玩家站在撤离舱不动时，离笼子超过 16 格的那些仍然不刷（原版 `RequiredPlayerRange` 行为）。这不违背「可推进」，但意味着「进门先安静一段」是常态。要做「一进门就热闹」得另加一条「入口附近必刷点」的规则，不在这一条里。
 
 **测试方法坑（继承 D-221 并补充）**：`raidtest` datapack 的 `raidtick` 记分板会在结束时被设成 `-1000000`，下次启动得先 `execute as @a[scores={raidtick=-1000000..-1}] run scoreboard players set @s raidtick 0` 复位，否则 tick 函数要跑 100 万 tick 才触发。
+
+### D-223 汇流来世（Confluence: Otherworld）试装后全部回滚（2026-12-21）
+状态：`superseded`（当晚即回滚；记录移入 `archives/D-223-汇流来世安装与回滚.md`）
+- 用户 21:46 群里让装「汇流来世」，装上后进世界崩，报错分析后用户要求「把你加的东西都删掉」。
+- 两版都不行：1.2.15 与 Unified Mana 0.18.2 的汇流法力桥 mixin 冲突（`@Shadow int getMaxMana()` vs 1.2.13+ 的 `float getMaxMana()`），注册阶段崩、起不到主菜单；降到 1.2.11（`ManaStorage.getMaxMana()` 还是 int，但要求 Curios 9.5.1）后能起主菜单，进世界渲染区块时 `NoSuchMethodError: ModelQuadView.getLightFace()`（`confluence.mixins.json:integration.sodium.BlockRendererMixin` 按别的 Sodium 版本编的，本机 Sodium 0.8.15 没这方法）。Unified Mana 0.18.2 / 0.19.0-beta / 0.20.0-beta 都不支持 1.2.13+，所以 1.2.15 那条路也堵着。
+- 回滚：删 `ConfluenceOtherworld-…1.2.11….jar` + `geckolib-neoforge-1.21.1-4.9.6.jar`，Curios 9.5.1 → 恢复 9.6.1；mods 61 → 59 文件。汇流生成的 11 个配置（confluence-*、confluence_magic_lib-*、datatrap/opallight/particlestorm/terra_curio/trackers）挪到 `mcpack-dev/confluence-staging/generated-configs/`；jar 与 Curios 备份留在 `mcpack-dev/confluence-staging/`。回滚后起主菜单 55.9s、0 ERROR、日志无汇流。
+- 存档提醒：21:46 崩之前进过一次「新的世界」，存档被写过（level.dat / region / entities / data/neoforge_data_attachments.dat），12-17 之后无备份，没法回滚；下次进世界需确认正常。
+- 教训：装大 mod 之前先查它自带哪些 mixin 集成（Sodium/Curios 这类），版本对不上不是「能启动」就算完，要进世界。
