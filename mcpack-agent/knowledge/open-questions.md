@@ -93,7 +93,6 @@
 
 ## 汇流来世 1.2.15（D-224，2026-12-21 重装）
 
-- [ ] **`confluence:xen` 维度怎么处理**：1.2.15 自带这个独立维度，进存档就会新建（`saves/新的世界/dimensions/confluence/xen`？待核实际路径）。要在世界里给它开门/挂任务线，还是干脆不放入口（当素材库）？先查它怎么进（物品/传送门/NPC）。测法：`/execute in confluence:xen run tp @s 0 100 0` 看地形与内容。
 - [ ] **汇流物品进不进经济**：3599 个物品模型，全都没进 `prices.json`（回收口没价、不能卖）也没进 `shop.json`；它的 `enemyDropsMoney=true` 会掉自己的铜/银币，跟本包 `mcpack_economy` 的币是不是两套，待定。
 - [ ] **群系注入对主世界的观感**：`Registered 3 overworld biome regions` → 主世界新生成区块会出腐化/猩红/发光蘑菇等群系（空岛本身不受影响，但周边新地形会变）。要不要关（`confluence-common.toml` 有没有开关待查）或者接受。
 - [ ] **Unified Mana 更新要重打补丁**：我们改过 `unifiedmana.mixins.json`（去掉汇流那一条），CF 出新版后要重新删一次，否则旧 bug 复现。

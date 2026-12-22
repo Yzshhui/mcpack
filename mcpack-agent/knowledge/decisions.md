@@ -1999,5 +1999,6 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - **饰品保留**：汇流自带 TerraCurio 1.3.4（jar-in-jar），Curios 9.6.1 不动；饰品/Cuio 槽位相关 mixin 只剩 `integration.curios.CuriosServerPayloadHandlerMixin`（1.2.15 不再引用 Curios 的 `getFortuneLevel`，所以 9.6.1 兼容）。
 - **改了一个数据**：`confluence-common.toml` 的 `Spawning.doMeteoriteSpawning = false`（防陨石砸空岛基地）；其余全省默认（含 NPC 生成、血月等事件，事件只在 `Level.OVERWORLD` 触发，源码核过）。
 - 新发现：1.2.15 自带 **`confluence:xen` 维度**（`data/confluence/dimension/xen.json` + dimension_type），进存档时会新建这个维度（日志 `Saving chunks for level …/confluence:xen`）。怎么进、要不要让它出现在我们的世界里待定，见 open-questions。
+- `confluence:xen` 定性（2026-12-21 晚）：`XenChunkGenerator` 是固定 `the_void` 群系的纯虚空、无地形、384 高、原版天光；jar 里没有任何代码/物品/传送门引用它（连 `confluence:xen` 字符串都没有），lang 也没名字 → 是留坑维度。用户说「不管了」→ 不接入、不处理，存档里多出的 `dimensions/confluence/xen` 空目录放着。
 - 实测：主菜单 80.3s、`Game took` 正常、0 ERROR/FATAL；`--quickPlaySingleplayer 新的世界` 直接进存档，日志 `Saving and pausing game...`（进世界成功、暂停菜单），无新 crash-report；此前 21:46 的 Sodium 崩溃不再复现。世界群系注入仍注册（`Registered 3 overworld biome regions and 2 nether biome regions`），只影响主世界新生成的区块。
 - 待办：实机看饰品栏/汇流 UI/新群系生成/`confluence:xen` 怎么进；汇流物品仍未进 `prices.json` / `shop.json`；Unified Mana 更新时要重做一次 jar 补丁。
