@@ -1,6 +1,27 @@
 {
   "replace": false,
   "values": [
-    "dungeonmanager:music_box"
+    "dungeonmanager:music_box",
+    "terra_curio:angler_earring",
+    "terra_curio:base_point",
+    "terra_curio:bezoar",
+    "terra_curio:celestial_shell",
+    "terra_curio:deodorizer",
+    "terra_curio:detoxification_capsule",
+    "terra_curio:energy_bar",
+    "terra_curio:everlasting",
+    "terra_curio:explorers_equipment",
+    "terra_curio:goblin_tech",
+    "terra_curio:holy_water",
+    "terra_curio:magic_quiver",
+    "terra_curio:molten_quiver",
+    "terra_curio:moon_shell",
+    "terra_curio:neptunes_shell",
+    "terra_curio:nutrient_solution",
+    "terra_curio:stalkers_quiver",
+    "terra_curio:stardust",
+    "terra_curio:step_stool",
+    "terra_curio:tiger_climbing_gear",
+    "terra_curio:vitamins"
   ]
 }

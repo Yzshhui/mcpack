@@ -275,6 +275,7 @@ public final class RaidDimensionFactory {
         RaidPod.forget(key);
         RaidEntranceAid.forget(key);
         RaidCyberDecor.forget(key);
+        RaidOvergrowth.forget(key);
         RaidSpawnerFill.forget(key);
         HideoutNetrunner.forget(key);
         CityInformant.forget(key);

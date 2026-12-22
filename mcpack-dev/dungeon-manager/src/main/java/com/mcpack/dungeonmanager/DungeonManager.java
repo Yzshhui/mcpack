@@ -209,6 +209,8 @@ public final class DungeonManager {
         // /reload 热更入口：NeoForge 的 AddReloadListenerEvent（游戏总线）在每次服务端资源重载时发，
         // 挂一个 ResourceManagerReloadListener 就能从资源栈里重读数据包覆盖，不用 mixin 进 reloadResources。
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(DungeonManager::onAddReloadListener);
+        // D-231：汇流的词条池闸门（反射注册，没装汇流就跳过）
+        com.mcpack.dungeonmanager.isolation.ForeignPrefixGuard.register();
         LOGGER.info("[dungeonmanager] init (skeleton: portal block + UI + raid remote)");
     }
 

@@ -52,6 +52,59 @@ public final class IsolationProbe {
     public static void run(MinecraftServer server) {
         List<String> out = new ArrayList<>();
         try {
+            // 0a) direct_drops 到底谁赢：逐条问资源栈「这个路径由哪个数据包提供」
+            //     汇流用 data/minecraft/direct_drops/{blocks,chests,entities}/*.json 直接替换原版掉落表；
+            //     我们在自己的 jar 里放了一份原版内容想盖住它 —— 这里验优先级。
+            for (String rel : new String[] {
+                    "entities/zombie.json", "entities/skeleton.json", "blocks/oak_leaves.json",
+                    "blocks/short_grass.json", "chests/simple_dungeon.json", "chests/buried_treasure.json" }) {
+                var rl = net.minecraft.resources.ResourceLocation.parse("minecraft:direct_drops/" + rel);
+                var res = server.getResourceManager().getResource(rl);
+                if (res.isEmpty()) {
+                    log(out, "direct_drops " + rel + " = <无>");
+                    continue;
+                }
+                String head;
+                try (var in = res.get().openAsReader()) {
+                    char[] buf = new char[120];
+                    int n = in.read(buf);
+                    head = n > 0 ? new String(buf, 0, n).replaceAll("\\s+", " ") : "";
+                }
+                boolean confluence = head.contains("confluence");
+                log(out, "direct_drops " + rel + " pack=" + res.get().sourcePackId()
+                        + " confluenceItems=" + confluence);
+            }
+
+            // 0) 常驻维度（主世界/下界/末地/其它 mod 维度）：群系命名空间 + 结构集命名空间
+            //    D-234 自查的遗漏项：汇流的群系注入挂 MultiNoiseBiomeSource、结构集是白名单之外，
+            //    副本维度 D-226 验过是干净的，常驻维度没验过。
+            for (ServerLevel lvl : server.getAllLevels()) {
+                Map<String, Integer> ns = new LinkedHashMap<>();
+                int cf = 0;
+                for (Holder<Biome> h : lvl.getChunkSource().getGenerator().getBiomeSource().possibleBiomes()) {
+                    String n = h.unwrapKey().map(k -> k.location().getNamespace()).orElse("?");
+                    ns.merge(n, 1, Integer::sum);
+                    if ("confluence".equals(n)) {
+                        cf++;
+                    }
+                }
+                log(out, "level " + lvl.dimension().location() + " biomes by namespace = " + ns
+                        + " (confluence biomes = " + cf + ")");
+                try {
+                    Map<String, Integer> structNs = new LinkedHashMap<>();
+                    for (var set : lvl.getChunkSource().getGeneratorState().possibleStructureSets()) {
+                        for (var entry : set.value().structures()) {
+                            String n = entry.structure().unwrapKey()
+                                    .map(k -> k.location().getNamespace()).orElse("?");
+                            structNs.merge(n, 1, Integer::sum);
+                        }
+                    }
+                    log(out, "level " + lvl.dimension().location() + " structure sets by namespace = " + structNs);
+                } catch (Throwable t) {
+                    log(out, "level " + lvl.dimension().location() + " structure set probe failed: " + t);
+                }
+            }
+
             ResourceKey<Structure> target = ResourceKey.create(Registries.STRUCTURE,
                     ResourceLocation.parse("dungeons_arise:monastery"));
             ServerLevel raid = RaidDimensionFactory.create(server, 20261221L, Set.of(target));

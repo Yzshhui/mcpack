@@ -17,7 +17,15 @@
     "MixinCyberskeletonBow",
     "MixinPlacedFeature",
     "MixinConfiguredWorldCarver",
-    "MixinNoiseBasedChunkGenerator"
+    "MixinNoiseBasedChunkGenerator",
+    "MixinLootModifierManager",
+    "MixinPlayerAdvancements",
+    "MixinConfluenceBiomeInjector",
+    "MixinConfluenceEnemyDropMoney"
+  ],
+  "client": [
+    "MixinMinecraftExtraInventoryGate",
+    "MixinInventoryScreenHideExtraButton"
   ],
   "injectors": {
     "defaultRequire": 1

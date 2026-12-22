@@ -383,9 +383,15 @@ public final class RaidCyberDecor {
         CityInformant.spawn(level, placement);
     }
 
+    /** 撤离舱周围找引导 NPC 落点的偏移（舱体半径 3、门朝南 z+3，避开门口和舱体本身）。 */
+    private static final int[][] POD_OFFSETS = {
+            {4, 4}, {4, -4}, {-4, 4}, {-4, -4}, {6, 0}, {-6, 0},
+            {6, -3}, {-6, -3}, {0, -6}, {6, 3}, {-6, 3}, {5, 6}, {-5, 6}
+    };
+
     /**
-     * 地表入口附近的驻场义体医生（mod 原生 Ripper）：不待手术房、不待撤离舱旁，
-     * 在结构起点（lab_entrance 竖井地表开口）周围找一块露天能站人的地面刷出来。
+     * 驻场义体医生（mod 原生 Ripper）：不进手术房、也不站结构起点，先站到撤离舱外的地面
+     * （玩家落地第一眼就能碰上，第一章入本任务就是「和他说话」），舱边没位置才退回结构起点周围。
      */
     private static void spawnRipperDoctor(ServerLevel level, RaidPlacement.Result placement) {
         var ripperId = ResourceLocation.fromNamespaceAndPath(CYBERNETICS, "ripper");
@@ -399,25 +405,32 @@ public final class RaidCyberDecor {
             DungeonManager.LOGGER.warn("[dungeonmanager] lab ripper doctor: no structure origin, skipped");
             return;
         }
-        // 先把起点附近区块生成出来，heightmap 才准
-        for (int cx = (origin.getX() - 12) >> 4; cx <= (origin.getX() + 12) >> 4; cx++) {
-            for (int cz = (origin.getZ() - 12) >> 4; cz <= (origin.getZ() + 12) >> 4; cz++) {
-                level.getChunk(cx, cz);
+        // 2026-12-22：第一章入本任务就是「先找义体医生说话」。玩家落地在撤离舱里，
+        // 向导先站到舱外那块地面（和第二章潜客 / 第三章线人同一套落点），找不到再退回结构起点。
+        BlockPos spot = placement == null ? null : findSpotNearPod(level, placement.podX(), placement.podZ());
+        if (spot != null) {
+            DungeonManager.LOGGER.info("[dungeonmanager] lab ripper doctor: picked surface spot {} next to pod ({}, {})",
+                    spot.toShortString(), placement.podX(), placement.podZ());
+        } else {
+            // 先把起点附近区块生成出来，heightmap 才准
+            for (int cx = (origin.getX() - 12) >> 4; cx <= (origin.getX() + 12) >> 4; cx++) {
+                for (int cz = (origin.getZ() - 12) >> 4; cz <= (origin.getZ() + 12) >> 4; cz++) {
+                    level.getChunk(cx, cz);
+                }
             }
-        }
-        BlockPos spot = null;
-        for (int r = 2; r <= 10 && spot == null; r++) {
-            for (int dx = -r; dx <= r && spot == null; dx++) {
-                for (int dz = -r; dz <= r && spot == null; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-                        continue;
-                    }
-                    int x = origin.getX() + dx;
-                    int z = origin.getZ() + dz;
-                    int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                    BlockPos feet = new BlockPos(x, y, z);
-                    if (standableSurface(level, feet)) {
-                        spot = feet;
+            for (int r = 2; r <= 10 && spot == null; r++) {
+                for (int dx = -r; dx <= r && spot == null; dx++) {
+                    for (int dz = -r; dz <= r && spot == null; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                            continue;
+                        }
+                        int x = origin.getX() + dx;
+                        int z = origin.getZ() + dz;
+                        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                        BlockPos feet = new BlockPos(x, y, z);
+                        if (standableSurface(level, feet)) {
+                            spot = feet;
+                        }
                     }
                 }
             }
@@ -440,14 +453,39 @@ public final class RaidCyberDecor {
         entity.setCustomNameVisible(true);
         if (entity instanceof net.minecraft.world.entity.Mob mob) {
             mob.setPersistenceRequired();
+            // 2026-12-22：站桩向导——不巡逻、不追人、对话期间也不会自己走开
+            mob.setNoAi(true);
         }
+        // 向导不是来打架的：别被副本里的实验品顺手打掉（打掉了这条任务就完不成）
+        entity.setInvulnerable(true);
         if (level.addFreshEntity(entity)) {
-            DungeonManager.LOGGER.info("[dungeonmanager] lab ripper doctor placed at {} (surface entrance near {})",
+            DungeonManager.LOGGER.info("[dungeonmanager] lab ripper doctor placed at {} (surface entrance near {}, noAi=true)",
                     spot.toShortString(), origin.toShortString());
         } else {
             DungeonManager.LOGGER.warn("[dungeonmanager] lab ripper doctor: addFreshEntity failed at {}",
                     spot.toShortString());
         }
+    }
+
+    /**
+     * 撤离舱周围找一块露天能站人的地面（和第二章潜客 / 第三章线人用的同一套落点偏移）：
+     * 脚/头两格空气、脚下实心、不泡水、不在舱体保护范围里。找不到返回 null。
+     */
+    private static BlockPos findSpotNearPod(ServerLevel level, int podX, int podZ) {
+        for (int[] off : POD_OFFSETS) {
+            int x = podX + off[0];
+            int z = podZ + off[1];
+            level.getChunk(x >> 4, z >> 4);
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            if (feet.getY() <= level.getMinBuildHeight() + 1) {
+                continue;
+            }
+            if (standableSurface(level, feet) && !RaidPod.isProtected(level.dimension(), feet)) {
+                return feet;
+            }
+        }
+        return null;
     }
 
     /** 地表能站人的格子：脚/头两格空气、脚下实心、不泡水。 */

@@ -1171,13 +1171,8 @@
     "kind": "overworld",
     "requirements": [
       {
-        "kind": "KILL",
-        "target": "createcybernetics:cyberzombie",
-        "count": 4
-      },
-      {
-        "kind": "KILL",
-        "target": "createcybernetics:cyberskeleton",
+        "kind": "TALK",
+        "target": "createcybernetics:ripper",
         "count": 1
       },
       {
@@ -1186,7 +1181,7 @@
         "count": 1
       }
     ],
-    "story": "这是废弃义体实验室。实验品貌似成为了看守；手术舱房里存放着说明碎片，或许可以为想装义体的黑户提供一些指导",
+    "story": "废弃的义体实验室，想装义体的黑户只能来这种地方捡货。门口的义体医生进不去，先跟他问清楚：手术舱房里的说明碎片，再带一件能用的可回收义体出来，捞到就从撤离舱走。",
     "hidden": false,
     "noVanillaMobs": true,
     "cityBackground": true
@@ -1226,7 +1221,7 @@
     "id": "cyber_data_center",
     "structure": "dungeonmanager:cyber_data_center",
     "durationTicks": 48000,
-    "borderMargin": 220,
+    "borderMargin": -1,
     "difficulty": 0,
     "entryTime": 18000,
     "holdTime": 18000,

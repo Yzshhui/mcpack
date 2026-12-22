@@ -2029,3 +2029,116 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 实测（`saves/新的世界/isolation-probe.txt` + 日志）：raid_1 群系 `{minecraft=53}`（汇流群系 0 个）；3×3 FULL 区块 5.3s 扫完，非原版方块命名空间 `{}`（汇流方块 0 个）；地物拦截命中 1400 次；副本群系上挂的 carver `{minecraft=159, confluence=57}`，57 个汇流 carver 全部判定拦住；`confluence:harpy` 塞进副本 `addFreshEntity=false / presentInLevel=false`（BLOCKED），原版僵尸 `true/true`（ALLOWED）。
 - 代价/注意：每次地物/carver 判定多一次小 map 命中（只在副本维度才算）；雕刻走 ThreadLocal，`applyCarvers` 抛异常时该线程的 scope 会留到下次（下次 HEAD 会覆盖，无实际影响）；`confluence` 这一条写死在 `BLOCKED_NAMESPACES`，以后要拦别家 mod 往里加就行。jar `dungeon-manager-1.0.0.jar` md5 `ee88ffd5b33357a80c1f32fb6220e0c6`，已进实例。
 - 没动的地方：汇流物品（矿/宝石/花掉了才有）不进副本是因为矿都不长了；它的钱币/战利品只有怪死才掉，怪拦了就没有；主世界和它自己的 `confluence:xen` 维度照旧。
+
+<!-- 以下为本工作区并行会话的赛博方案记录，pull 时与远端 D-223~D-226 撞号，已重编为 D-227 -->
+
+### D-227 霓虹界系列方案 v2.0（草案，待拍板）（2026-12-22）
+状态：`proposed`
+（编号说明：本条原记 D-223，2026-12-22 pull 时发现远端已用掉 D-223~D-226 给汇流/九头蛇/内容隔离，故重编为 D-227；内容是同一份赛博方案记录）
+用户要「赛博系列副本方案」。出 `knowledge/cyberpunk-series-plan-v2.md`（取代 v1.0，v1.0 早已按 D-181/D-197 作废）。核心判断：
+- **4 章收官，不加中间章**：1 `cyber_lab` 只教义体 → 2 `cyber_hideout` 只教网潜 → 3 `cyber_data_center` 练搜刮+通缉 → 终章 `cyber_tower` 潜入偷数据。不做解锁门，顺序靠料卡（终章 jack in 要同轴端口义体，端口只在后面章节出）。
+- **终章不造 boss 实体**：「炮台」没有现成骸子（57 个 jar 扫过，0 个 turret 类实体），接 smasher（150 血 / 18 攻 / 灾厄系，mod 自带、原本当林地府邸 boss）+ cyberspace（per-player 程序化维度 + ICE + BreachProtocol）→ 物理层看门、数据层偷东西，撤离条件走现成 `CARRY`，不写新条件类型。
+- 场景 = 自制一栋竖向大厦 NBT（60×90×60 四段）+ CityWorld 当背景（不借整城）；热值复用 `city_heat`（`CityHeat`）只加 jack in 源，Lv5 锁舱放最后做。
+- 明确不做：撤离舱旁搭东西、自制 boss 实体、自制「中枢核心」物品、再扫 169 区块做城市替换（第三章准备期 38–44s 的账）。
+待拍板：4 章收官 / 中枢改「smasher 看门 + 赛博空间偷数据」/ 45 分 + 杀 6 + 带 1 盘。用户点头才动代码。
+
+**修订（同日，用户「可以再拉长一点，剧情是受战力分层影响的」）→ v2.1**：章节由 4 拉到 6 —— 1 `cyber_lab`（T0→T1）→ 2 `cyber_hideout`（T1）→ 3 `cyber_data_center`（T1→T2）→ 4 `cyber_ripper` 义体诊所·黑市（T2，用 mod 自带 `createcybernetics:ripper_clinic` 9×7×14 + 街区背景，25 分，本章关热值当补给喘息）→ 5 `cyber_fbc_lab` 义体装配厂（T2→T3/T4，自制约 60×30×60，出 FBC 套件，敌人最强）→ 6 `cyber_tower`（同前）。战力刻度 = Humanity 改造率（基础 100，FBC 型号 64/96/104）；剧情分层 = 中枢通过义体固件读改造率 → 敌人档位按玩家改造率调、三个 NPC 台词按档切分支、终章低改造潜行/高改造硬闯双路。不写硬门槛，改造率只当叙事 + 敌人分档。
+修订后待拍板：六章长度与顺序 / 改造率驱动难度这套做不做 / 第 4 章用现成小诊所还是自制黑市。
+
+**进度道具（同日，用户「进度道具可以设置为入场和撤退条件，避免蛮力打到后面不知道怎么办」）**：采纳，写进 §3.3。现状核准：撤离条件已有 `KILL`/`SUBMIT`/`CARRY`/`RAID_ENDED`，**入场条件完全没有**（`RaidPortalMenu.startRaid()` 直接 `RaidPreparation.begin()`，不查背包）。链条用 mod 自带的 `data_shard_infolog_*` 情报碎片一章一份（前章撤出带出、后章入场带入），**不用植入体件当钥匙**——cyberdeck/端口/ICE/FBC 一装上背包就没了，装完反而进不去。链条：入门指南 → Cyberdeck 手册 → 安全简报 → FBC 指南 → CPU 安装文档 → 中枢数据盘；终章入场要 CPU 安装文档（等于把「放弃人性」那条路摆在进门前）。实现：`RaidSpec` 加 `entryRequirements` + `RaidPoolLoader` 解析 + `startRaid` 校验（缺件只说缺什么，不解释去哪拿）+ 详情页显示。待实测：碎片插进芯片槽后还算不算在背包里，决定这条链成不成立。
+
+**补丁（同日，用户「中枢可不可以关闭你的握手」）**：承认这条是漏洞 —— 能读就能写。补丁全部用现成机制：中枢 = 有 cyberdeck 的持有者，能发的就是 `microprogram_*`（toggle_off / reboot / corrupt / drain），玩家用 `brainupgrades_iceprotocol`（75% 拦截）挡，终章中期变成一阶段；中枢不动全城是因为居民装的是有签名的授权固件（政策分级：登记→征费→断件→派 smasher）；玩家临时拆件无效，因为中枢记**历史峰值**（一条 SavedData）；超过 100 Humanity 的型号（DRAGOON 140 / GENOS 141 / KILDARE 128 等）现成路径只有 CPU 换 Data Integrity（成就文本就是「放弃你的人性」），且只能在床上恢复 → 战力分层从两条路变三条路（低改造潜行 / 高改造硬闯 / 放弃人性最强最脆）。详见 `cyberpunk-series-plan-v2.md` §3.1。
+
+**引导（同日，用户「攻防这种玩法太新颖，需要引导教程」）**〔已被下面「向导」一条取代，保留记录〕：四层引导写进 `cyberpunk-series-plan-v2.md` §3.2 —— 层0 只改数据（`cyber_netrunner_kit` 必出 `scavenged_iceprotocol`、`city_shop_cyberdecks` / `cyber_data_cache` 低频出、补 3 条 lang）；层1 用 mod 自带 `data_shard_infolog_cyberdeck_security_brief` 当教程文本；层2 第二章一次无害 `behind_you` 演示 + 一句 actionbar；层3 第三章 Lv2 起追兵真发 `toggle_off`（玩家已有 ICE 能挡）；层4 终章常态；兜底 = 第四章医生收费装 ICE。不造新物品、不在 chat 刷术语（D-204）。核出的断链：ICE 全 mod 只在 `hogboy_bartering` 帮派兑换表里出。
+**向导（同日，用户「要不义体医生扮演向导，让它教学」）**：采纳。攻防引导从 actionbar/说明卡片改成「义体医生当向导」（`cyberpunk-series-plan-v2.md` §3.2）：第二章只被摸一次不解释，第四章黑市医生才解释（「你身上有东西响过」）并 giveItems 送 ICE，选项按 `humanity_band` 三分支讲处境；第五、六章医生不在场（脱离向导）。已核 adm 0.10.0 的 choice 支持 `requiresItems`/`giveItems`/`setFlags`/`condition`，所以这套基本纯 JSON，只需注册一个自定义条件类型 `dungeonmanager:humanity_band`。
+
+### D-228 霓虹界隔离放行「玩家造的铁傀儡」，修守护协议在赛博副本放不出（2026-12-22）
+状态：`active`（jar 已部署，未进游戏实测）
+
+- 用户 2026-12-22 报「赛博世界放铁傀儡提示空间不足，哪怕在大空地」，澄清后是「守护协议里的铁傀儡放不出来」。
+- 根因（代码级，见 `facts.md` 同节）：协议放出走 `EntityType.create` → `Mob.spawnType = null`；赛博三本 `noVanillaMobs=true`，`WorldIsolationEvents.onEntityJoinNoVanillaMobs` 只放行 cyber / dungeonmanager / adm 命名空间、`SUPPLEMENT_TAG` 补刷标记、或 spawnType ∈ {COMMAND, SPAWN_EGG, BUCKET, CONVERSION, DISPENSER} → `minecraft:iron_golem` 被 `setCanceled(true)`，`addFreshEntity` 返回 false，`releaseProtocol` 走 discard 并提示「这里放不下铁傀儡」。跟地形/落点无关，所以空地也失败。
+- 改动（一个判断，`isolation/WorldIsolationEvents.java`，namespace 判定之后、SUPPLEMENT_TAG 之前）：`if (mob instanceof IronGolem golem && golem.isPlayerCreated()) return;` —— 玩家造的铁傀儡是玩家召唤物，不是这个世界刷出来的怪。顺带修好「绑定傀儡跨维度跟到赛博副本被吞」（`teleportTo` 跨维度重建实体、`isPlayerCreated` 保留 → 同样放行）。
+- 没动的：结构 NBT 里原版铁傀儡（`isPlayerCreated=false`）照旧拦；`hostileGolems` 拉敌对逻辑不变；玩家用刷怪蛋放本来就放行（SPAWN_EGG 在名单）。
+- 验证：`bash build.sh` exit=0（78 个既存 removal 警告）；jar `dungeon-manager-1.0.0.jar` 889,523 B md5 `14035c8f2e29e2f3b0337921824cd337`，145 个 class 无 0 字节，`WorldIsolationEvents.class` 常量池含 `net/minecraft/world/entity/animal/IronGolem` + `isPlayerCreated`，pool 50 条、mixins/lang/mods.toml 齐；已拷进 `versions\1`（旧 `ee88ffd5…`）和 `1.21.1-NeoForge_21.1.268`（旧 `f84ad7f8…`）两个实例 `mods/`。
+- 待实测：重启游戏 → 进任一赛博副本（cyber_lab / cyber_hideout / cyber_data_center）→ 手持已立约协议右键放出，日志应出现 `guardian release: golem … released by … (hp)`；再验证绑定的傀儡跨维度跟进来不被吞。
+
+### D-229 用汇流来世做「泰拉瑞亚风格副本」：内容按泰拉瑞亚规律摆（2026-12-22）
+状态：`proposed`（规律清单待用户拍板章节/钥匙环/数值缩放）
+- 用户提「制作泰拉瑞亚风格副本，里面的东西遵循哪些规律」。前提是汇流的世界生成/怪/事件全关（`facts.md` 隔离清单），物品与合成保留 → 副本内容全由我们按次序摆。
+- 出 `knowledge/terraria-style-raid-rules.md` v0.1：泰拉瑞亚七条规律（矿档→装备→boss→下一档材料 / boss 靠合成召唤物自选时机 / 地牢神庙靠前置 boss 拿通行 / 群系绑定产出与 16 把钥匙 / 场地准备即玩法 / 事件波施压 / 死亡有代价可回收）、落到搜打撤的六条硬规则（一群系一 boss、锁在箱子不锁在门、掉落即材料、准备期做场地、事件波只在副本里响、数值按战力线缩）、结构↔boss 对应表。
+- 顺带回答上一条悬着的问题：汇流物品的来源走「boss 掉落 + 钥匙箱战利品表」，不另造商店或自建合成。
+- 现成件（本机 jar 清点）：48 个 boss 级实体（king_slime / eye_of_cthulhu / eater_of_worlds / brain_of_cthulhu / queen_bee / skeletron / the_twins / the_destroyer / skeletron_prime / plantera / golem / duke_fishron / lunatic_cultist / queen_slime / deerclops / wall_of_flesh…）、5 个召唤物（suspicious_looking_eye / slime_crown / worm_food / bloody_spine / abeemination）、16 把钥匙、20 个群系、105 个结构。
+- 待拍板：章节数与配哪几个 boss（先定前 3 章）、钥匙环与召唤物环做不做（建议都做）、数值缩放系数（先拿一只 boss 实测）。
+
+### D-230 汇流的饰品改用我们的标准槽位装，不另开 accessory 槽（2026-12-22）
+状态：`active`（jar md5 `dd1353834261ace0cdbc7b488b381c57` 已部署 `versions/1`；实机装戴未验）
+- 用户：「它的饰品可以标准槽位融合到我们的里面」。做法两条，都是数据层，代码没改逻辑。
+- 一、`config/curios-common.toml` 的 `slots = ["id=accessory;size=0;operation=SET"]` 把 TerraCurio 自带的 6 个 `accessory` 槽压到 0（曲文档明说配置覆盖数据包；数据包那条路走不通，Curios 对 size 取最大值）。备份 `curios-common.toml.bak-before-accessory0`。
+- 二、把 TerraCurio 的 `#curios:accessory` 标签里 206 件饰品按部位分进我们 8 个标准槽的 tag（`data/curios/tags/item/{feet 83, talisman 34, head 32, charm 22, hands 18, necklace 16, waist 5}`，`rings` 没有对应件）；映射表存 `knowledge/terraria-accessory-slot-map.json`。
+- 理由：我们没有 6 个额外槽的余量（9 类 11 位已定，D-124），新增一套槽等于绕开我们的槽位设计；而 Curios 的「槽位校验 = tag」本身就让同一件饰品可以落在我们已有槽里，不用写代码。
+- 平衡：一个玩家现在最多戴 10 件（head1 necklace1 rings2 hands2 waist1 feet1 talisman1 charm1），泰拉瑞亚那套几千血/无限飞的强度会溢出一截；`terraspark_boots` / `ankh_shield` / `celestial_starboard` / 各类翅膀是过强候选，等实测再裁。
+
+### D-230 汇流再收三刀：战利品表剔掉、成就门控、泰拉瑞亚维度白名单预埋（2026-12-22）
+状态：`active`（jar md5 `e2dfe92eeefa49210eca3362f9d43776` 已部署 `versions/1`；战利品表已在游戏里验过）
+- 用户口径：「战利品表堵上。或者仅允许在泰拉瑞亚维度生效」「1164 条成就尽量让仅在泰拉瑞亚维度可以完成」「道具发出的音效玩家在任何地方用都没意见」。
+- **战利品表（已验）**：新增 `mixin/MixinLootModifierManager`，在 `LootModifierManager#apply` 返回前把被隔离命名空间的条目从 `registeredLootModifiers` 摘掉（字段是 ImmutableMap，只能整体换新 map）。为什么不能数据包单条关：NeoForge 21.1 只有 `neoforge:add_table` 一种修饰符类型、没有 no-op，整表替换 `global_loot_modifiers.json` 又会连带清掉 arts_and_crafts / createcybernetics / FarmersDelight 的 585 条。
+- **成就**：新增 `mixin/MixinPlayerAdvancements`，掐 `PlayerAdvancements#award` 的 HEAD（`AdvancementEvent` 是授予后事件，拦不住）；`revoke` 不拦。
+- **泰拉瑞亚维度白名单**：`RaidContentGuard.TERRARIA_DIMENSIONS`（现在空集合 = 这些内容哪儿都不生效）。以后泰拉瑞亚副本维度建出来，把它的 `ResourceLocation` 加进去，成就立刻变成「只在该维度可完成」，战利品修饰符则需要在运行期按维度判（GLM 决定得太早，现在只能按命名空间整条剔，这条限制写在代码注释里）。
+- 音效不动：849 个音效是道具/事件触发的，按用户口径允许。
+- 实测（`versions/1` 载入旧存档副本，已删）：`[dungeonmanager] dropped 44 isolated global loot modifiers (585 kept)`；无 mixin apply 失败；世界正常加载（16113ms）、玩家进得去。
+- 血条蓝条待定：见 facts 里 HUD 配置项，先记录不动手。
+
+### D-231 汇流的最终口径：只保留物品和生物，其余一律只许出现在泰拉瑞亚维度（2026-12-22）
+状态：`active`（jar md5 `a3d99d608d14e3056374b8b74a8f2828` 已部署 `versions/1`）
+- 用户原话「太可恶了，一定要全部隔离到他自己的副本里面」，随后自己给出可执行口径：「仅保留物品和生物？获取途径暂且不担心，到时候一点一点加进去」。
+- **闸门方向反转（关键改动）**：`RaidContentGuard` 从「是副本维度就拦」改成「**不是泰拉瑞亚维度就拦**」——生物（`ServerEvents.blockForeignMob` 改成先问 `blocksEntity`，主世界也拦）、地物（`MixinPlacedFeature`）、洞穴（`MixinConfiguredWorldCarver`）、成就（`MixinPlayerAdvancements`）全走同一套判据。
+- **泰拉瑞亚维度的认法**：`isTerrariaDimension()` = 显式白名单 `TERRARIA_DIMENSIONS` ∪ 「该副本维度的结构属于被隔离命名空间」（泰拉瑞亚章节的 spec 用 `confluence:` 结构）。现在两条都不成立 → 这些内容哪儿都不出场，等章节做出来自动放行。
+- **物品保留**：2122 物品 / 1302 方块不动，获取途径以后逐条加（boss 掉落、箱子表、商店）。
+- **生物保留注册但无生成渠道**：群系刷怪的 add_spawns 随 biome_modifier 一起被闸门挡住，自然 boss 生成/NPC 生成/落星在 config 里关掉；以后副本里要用就 `spawn` 或刷怪笼，靠 `isTerrariaDimension` 放行。
+- **词条**：新增 `isolation/ForeignPrefixGuard`，反射挂它的 `PrefixPoolEvent`，把非 `confluence` 命名空间物品的候选前缀池清空（编译期不依赖它的 jar，没装汇流自动跳过）。
+- **配置全关（21 个键，`confluence-common/client.toml`，备份 `*.bak-before-d231`）**：`doNPCSpawning`、`eyeOfCthulhuNatureSpawning`、`deerclopsNatureSpawning`、`doWind`、`sandstormPushesEntities`、`blizzardPushesEntities`、`terraStyleLightningBolt`、`spawnWithoutLight`、`doFallingStarSpawning`、`dragonChargePlayer`、`terraStyleExplosion`、`terraStyleFireDamage`、`enemyDropsMoney`、`broadcastNpcMsg`、`npcAutoRespawn`、`playerDropsMoney`、`dropsTombstone`、`environmentalMachineMixedExplosion`、`showWindParticles=0`、`windSlantsRainClouds`、`blizzardAmbience`。
+- **还没隔离的（要逐条补 mixin，见 facts）**：`GlobalCloakData` 伪装系统、秘密种子/建世界界面、矿车掉落、墓地判定、铁砧强制合并、额外背包捡物+硬币排序、经验掉落、死亡界面复活等待。这些是它 mixin 写死进原版类的，配置管不到。
+
+### D-232 汇流补丁链按「一次性封版」排期，不再考虑它的版本更新（2026-12-22）
+状态：`active`
+- 用户：「这个整合包不考虑版本更新问题。每条都写预计写多少」。→ 跟上游重核的成本不计入，隔离补丁一次写完封版。
+- 出 `knowledge/confluence-isolation-worklist.md`：剩余 9 条（伪装系统 / 秘密种子界面 / 矿车掉落 / 墓地判定 / 铁砧强制合并 / 额外背包收物+硬币排序 / 经验掉落 / 死亡界面复活等待 / HUD 造型）逐条写了做法、预计行数（合计约 200–320 行 mixin，7–9 小时）、风险与验证方式。
+- 同时记录另一条路：不考虑版本更新时可以**直接改它 jar**（我们 0 行代码，2–3 小时），代价是 LGPL-3.0 分发义务（改过再分发要公开改动部分）。
+
+### D-233 汇流改成改 jar（用户接受 LGPL 开源），阶段一摘掉 3 条纯行为 mixin（2026-12-22）
+状态：`active`（已部署并实测）
+- 用户：「可以接受开源」→ 走「直接改它 jar」这条路，我们这边少写 200–320 行 mixin。
+- **阶段一（已完成，0 行 Java）**：从 jar 内 `confluence.mixins.json` 的 `mixins` 列表摘掉 3 条纯行为混入 —— `world.entity.MobMixin`（墓地判定）、`world.inventory.AnvilMenuMixin`（铁砧强制合并）、`world.entity.player.InventoryMixin`（捡物进 ExtraInventory + 硬币排序）。89 → 86 条，client 72 条未动。
+- 只摘这 3 条的依据：核过它们的常量池，**没有 `@Implements`**（别家代码不会强转它们），摘掉不会 CCE；另外 5 条（`AbstractMinecartMixin`/`LivingEntityMixin`/`DeathScreenMixin`/`CreateWorldScreenMixin`/`WorldCreationUiStateMixin`）带 `@Implements IAbstractMinecart / ILivingEntity / IDeathScreen / IWorldOptions`，整条摘掉会留下失败的强转，得改用「保留类、剥掉注入注解」的字节码处理。
+- 产物：`mcpack-dev/confluence-patch/ConfluenceOtherworld-…-patched.jar`（md5 `c0641b4a…` 已进实例 `mods/`，原名覆盖），原始 jar 备份同目录 `…-original.jar`（md5 `ac3f3685…`）。
+- 实测（2026-12-22 21:01–21:03）：`Mixin apply failed / InvalidInjectionException / MixinTransformerError / CrashReport` 计数 **0**；`词条池闸门已挂上`、`dropped 44 isolated global loot modifiers (585 kept)` 照常；overworld 生成 5963ms。
+- 阶段二（做的时候照这张单）：用 ASM 9.10.1（`libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar`）把目标类里 `org/spongepowered/asm/mixin/injection/*` 这批注解剥掉 —— 类还在、接口还在、注入不再生效。目标：上面 5 条 + 伪装系统（`LevelMixin` / `StateHolderMixin` / `ItemMixin` 只剥与 `GlobalCloakData` 相关的注入）。
+- LGPL-3.0 义务：改动部分是「mixin 配置删 3 条」与（阶段二）「剥注解的字节码」，要随整合包公开；原始 jar 与 patch 脚本都在 `mcpack-dev/confluence-patch/`，可以直接一起发。
+
+### D-234 世界规则 = 维度闸，不是一个「钥匙」开关（2026-12-22，用户纠正 D-233/前一轮口径）
+状态：`active`（口径已定，代码未改）
+- 用户：「铁砧强制合并、矿车掉落、经验改写、墓地判怪、死亡界面复活等待、HUD 造型、建世界界面秘密种子这些属于泰拉瑞亚的规则吧。不然玩家带着泰拉瑞亚钥匙去了赛博朋克世界，矿车要变化吗？经验变化吗？」
+- 结论：**这些全走维度闸，只在泰拉瑞亚维度生效**；钥匙（`world_rule_keys.json` 的 `confluence` 项）不该是它们的开关——带钥匙进别的世界不该改那边的物理/规则。
+- 分类定稿：
+  - **维度闸（泰拉瑞亚维度内才生效）**：额外背包与硬币排序、铁砧强制合并、矿车掉落、经验改写、墓地判怪、死亡界面复活等待、HUD 血量/饥饿/魔力造型、伪装系统（`GlobalCloakData`）。另有已落的：生物、地物、洞穴、战利品修饰符、成就（这批现在是「非泰拉瑞亚维度就拦」，等价于维度闸）。
+  - **直接关（跟维度无关）**：建世界界面的秘密种子入口 —— 建世界时没有维度，而且我们的泰拉瑞亚维度是程序化建的、不走原版建世界流程，留着只会污染主世界创建。
+  - **不拦**：物品/道具自带效果（带出副本照常生效）；墓碑导致的刷怪，用户认为「摆他家墓碑招怪」可以接受。
+- 后果：D-233 阶段一「摘掉 3 条 mixin」要改成「保留这 3 条、在注入前加维度判据」；原始 jar 已备份在 `mcpack-dev/confluence-patch/`。
+- 待查（未完成，别拍）：墓地判定走 lib 的 mini-biome 计数器（`ModBlockCounters` → `BlockCounters.Counter`），是否只认它自己的墓碑方块还没反编译确认 —— 决定「我们的墓碑会不会也招怪」。
+
+### D-235 按准则补三处：误伤修正 + 群系注入拦截 + 探针加常驻维度（2026-12-22）
+状态：`active`（jar md5 `a135067293b8ec3cfbd83b288db0f6b1` 已部署）
+- **误伤修正（数据）**：`confluence-common.toml` 恢复 4 个开关 —— `terraStyleExplosion`、`terraStyleFireDamage`、`enemyDropsMoney`、`dropsTombstone` 回 `true`。理由：这四条只影响汇流自家物品/怪/墓碑（物品自带、可带出），不该被我们关。
+- **群系注入拦截（代码，我们的 mod）**：新增 `mixin/MixinConfluenceBiomeInjector`（`@Mixin(targets="org.confluence...ConfluenceBiomeInjector")`，`install(MinecraftServer)` HEAD cancel）+ `RaidContentGuard.blocksBiomeInjection()`（泰拉瑞亚白名单空时返回 true）。
+- **探针扩展**：`debug/IsolationProbe` 开头新增「常驻维度」段，打每个维度的群系命名空间统计 + 结构集命名空间统计。
+- **实测（22:11）**：下界 `{minecraft=5, confluence=2}` → `{minecraft=5}` ✅；**主世界仍 `{minecraft=44, confluence=10}`** ❌（不是 handler 那条路：根因已缩到 SkyblockBuilder 的 `filtered_overworld` 预设 + 汇流往 `data/minecraft/tags/worldgen/biome/is_overworld.json` 里加自家群系，jar 内确认这个 tag 文件存在）。
+- **未修**：常驻维度的汇流结构集（overworld 26 / nether 2）；主世界 10 群系；`confluence:xen` 维度自动新建。
+- **注意**：`MixinConfluenceBiomeInjector` 用 `targets` 字符串指汇流类，将来卸掉汇流要把这条从 `dungeonmanager.mixins.json` 删掉，否则 `required:true` 会因找不到目标失败。
+
+### D-237 第三章「数据中心」不设边界（2026-12-22）
+状态：`active`（jar md5 `9ba6ab8130add91076d63c0628e17399` 已部署；未进游戏实测）
+- 用户：「赛博第三个副本不设边界」。原 D-218 是 `borderMargin` 220（边界半 132，出街区每秒扣血 + 靠近才可见的淡青墙）。
+- 实现（一个开关，不动其它副本）：`pool.json` 的 `cyber_data_center` `borderMargin` 220 → **-1**；`RaidPlacement.placeAt` 判断 `borderMargin < 0` → `RaidBoundary.forget` 后直接返回、不记矩形（结构没 locate 到的兜底分支同样跳过）；`RaidSpec.NO_BORDER = -1`；客户端 `RaidWallRenderer` 见 `halfSize <= 0` 不画墙。结果：这一局没有出界扣血、没有墙，城市跑多远都行；`borderMargin >= 0` 的副本行为一字未变。
+- 生效范围没跟着变大：城市容器/书架替换仍是 `CITY_SCAN_RADIUS = 96`（以撤离舱为圆心，准备期扫 169 区块 ≈ 25–38s）；出 96 格后的 dumpster / garbage_can / 箱子保持 CityWorld 原生战利品表（原版垃圾）。要扩只能提高扫描半径，代价是准备期按面积增长。
+- 通缉（`CityHeat`）不受影响：追兵刷在玩家身边 8–16 格，本来与边界无关；撤离/拆维度照旧清状态。
+- 并发说明：本次重编（22:37）的源码树里带着另一会话正在推的汇流隔离改动（`MixinChunkGeneratorStructureState` 等），jar 149 个 class、无 0 字节 class；本站只验到编译 exit=0 与 jar 内容（`borderless` 常量池、pool 里 `-1`），进游戏实测未做——需进第三章看日志 `placement for ...: borderless`、出街区不再扣血也无淡墙。

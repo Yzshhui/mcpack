@@ -214,6 +214,9 @@ public final class RaidStats {
             int have;
             if (req.kind() == RaidRequirement.Kind.KILL) {
                 have = kills.getOrDefault(req.fullTarget(), 0);
+            } else if (req.kind() == RaidRequirement.Kind.TALK) {
+                // 对话类没有背包物品可数，按这一局记没记成「搭过话」算
+                have = RaidObjectives.isCompleted(key, req) ? req.count() : 0;
             } else if (req.isTag()) {
                 // D-163：tag 条件（#minecraft:fishes）按 outItems 里属于这个 tag 的物品件数合计
                 int n = 0;

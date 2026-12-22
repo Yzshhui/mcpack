@@ -338,6 +338,9 @@ public final class RaidPreparation {
         prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ());
         // 入口辅助（2026-12-20）：结构和舱体都已生成后，给埋地结构修可见入口、给水淹入口排干密封
         RaidEntranceAid.apply(prep.raid, prep.placement, prep.target, prep.spec);
+        // 入口 / 医生周围清树（2026-12-22）：CityWorld 野地按原版群系长树，糊住竖井入口和义体医生；
+        // 只清这两处半径 14 格内的原木/树叶，其它地貌不动。必须在 cyber decor 之前（医生找落点前）
+        RaidOvergrowth.apply(prep.raid, prep.placement, prep.target, prep.spec);
         // 霓虹界装饰替换（2026-12-20）：书架→机柜、箱子→赛博储物箱（保留战利品）、酿造台→赛博机壳
         RaidCyberDecor.apply(prep.raid, prep.placement, prep.target, prep.spec);
         // 第三章城市搜刮（2026-12-21）：撤离舱周边城市区域的 CityWorld 容器/箱子/书架换外观（保留战利品）+ 线人 NPC
@@ -469,6 +472,8 @@ public final class RaidPreparation {
         BlockPos podCenter = BlockPos.containing(prep.spawn);
         raid.setChunkForced(podCenter.getX() >> 4, podCenter.getZ() >> 4, false);
         RaidEntranceAid.release(raid);
+        // 清过树的区块也放开
+        RaidOvergrowth.release(raid);
         // 装饰改动过的区块也放开（玩家自己的 ticket 已接上）
         RaidCyberDecor.release(raid);
         // 刷怪笼填过 / 补放过的区块也放开

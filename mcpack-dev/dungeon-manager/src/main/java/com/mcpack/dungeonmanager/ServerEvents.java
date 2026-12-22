@@ -243,6 +243,7 @@ public final class ServerEvents {
         RaidPreparation.reset();
         RaidObjectives.reset();
         com.mcpack.dungeonmanager.dimension.RaidCyberDecor.reset();
+        com.mcpack.dungeonmanager.dimension.RaidOvergrowth.reset();
         com.mcpack.dungeonmanager.dimension.CityHeat.reset();
         RaidDown.reset();
         RaidPair.reset();
@@ -356,6 +357,8 @@ public final class ServerEvents {
      * 动作栏给一句「村民拒绝交易」。两个事件都挂：不同点击路径各走一个。
      */
     // 2026-12-21：手术房义体医生（Ripper）走 adm 对话窗（同骑士/军械商），台词用方块正式名称；选项里的「买/翻新」下一 tick 打开 mod 自带交易界面。
+    // 2026-12-22：第一章入本任务改成「先找义体医生说话」——开场第一句就把这地方是什么、要拿什么、
+    // 从哪儿走说清楚，不再让玩家自己猜；测试里医生会乱走，所以对话时钉住 AI（setNoAi）+ 永久站桩在落点旁。
     private static final String RIPPER_DIALOGUE_ID = "dungeonmanager:ripper_guide";
     private static final String RIPPER_ACTION_TYPE = "dungeonmanager:ripper_trade";
     private static final String RIPPER_DIALOGUE_JSON = """
@@ -366,34 +369,25 @@ public final class ServerEvents {
               "nodes": {
                 "intro": {
                   "speaker": "义体医生",
-                  "text": ["这地方连手术台都没有，我动不了刀。机械手术仪和手术舱还能用，想问什么？"],
+                  "text": ["这底下是废弃义体实验室。黑户想装义体，货只能从这种地方捡。", "我要的是手术舱房里那份说明碎片，再捡一件能用的报废义体（可回收义体）给我瞧瞧。捞到就从撤离舱走，我在这儿等。"],
                   "choices": [
-                    {"text": "怎么装义体？", "next": "install"},
-                    {"text": "为什么不下刀？", "next": "why"},
-                    {"text": "说明书在哪？怎么看？", "next": "manual"},
+                    {"text": "手术舱房在哪？", "next": "where"},
+                    {"text": "义体怎么装？碎片怎么看？", "next": "install"},
                     {"text": "买义体 / 翻新", "close": true, "actions": [{"type": "dungeonmanager:ripper_trade"}]},
-                    {"text": "先走了", "close": true}
+                    {"text": "明白了，进去看看", "close": true}
+                  ]
+                },
+                "where": {
+                  "speaker": "义体医生",
+                  "text": ["入口就在这道井口，顺着梯子下去。竖着手术舱的那间屋就是手术舱房，碎片就在那屋里。", "里头的实验品早就不认人了，撞上就绕，别跟它们硬拼。"],
+                  "choices": [
+                    {"text": "再问别的", "next": "intro"},
+                    {"text": "明白了", "close": true}
                   ]
                 },
                 "install": {
                   "speaker": "义体医生",
-                  "text": ["把义体放进机械手术仪槽位，变蓝就是排上了。再进手术舱关上门，等它响一声。"],
-                  "choices": [
-                    {"text": "再问别的", "next": "intro"},
-                    {"text": "明白了", "close": true}
-                  ]
-                },
-                "why": {
-                  "speaker": "义体医生",
-                  "text": ["这儿没手术台，我下不了刀。只能买卖、翻新报废义体。"],
-                  "choices": [
-                    {"text": "再问别的", "next": "intro"},
-                    {"text": "明白了", "close": true}
-                  ]
-                },
-                "manual": {
-                  "speaker": "义体医生",
-                  "text": ["工作间角落的柜子里有说明碎片。芯片槽装上后，把碎片插进插槽，按 J 看。"],
+                  "text": ["义体放进机械手术仪槽位，变蓝就是排上了；再进手术舱关上门，等它响一声就行。", "碎片塞进芯片槽的插槽，按 J 打开看。"],
                   "choices": [
                     {"text": "再问别的", "next": "intro"},
                     {"text": "明白了", "close": true}
@@ -484,6 +478,13 @@ public final class ServerEvents {
         if (tid == null || !"createcybernetics".equals(tid.getNamespace()) || !"ripper".equals(tid.getPath())) return false;
         ResourceLocation dim = player.level().dimension().location();
         if (!"dungeonmanager".equals(dim.getNamespace()) || !dim.getPath().startsWith("raid_")) return false;
+        // 2026-12-22：对话期间医生不许乱跑（实测它会走开，对话窗还挂着人已经走了）——钉住 AI
+        if (target instanceof Mob mob) {
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+        }
+        // 第一章「找到并且和义体医生说话」这条入本任务：对话窗弹出来（或兜底提示）就算搭上话
+        RaidObjectives.onTalk(player, target.getType());
         if (ripperAdmOpen(player, target)) {
             return true;
         }
@@ -492,7 +493,7 @@ public final class ServerEvents {
         if (last != null && now - last < 200L) return false;
         RIPPER_HINT_AT.put(player.getUUID(), now);
         player.displayClientMessage(Component.literal(
-                "§b[义体医生] §f这地方连手术台都没有，我动不了刀。机械手术仪和手术舱还能用。\n§7装义体：义体放进机械手术仪槽位变蓝，再进手术舱关上门等响。\n§7说明书：工作间角落柜子里的说明碎片，芯片槽装上后插进插槽按 J 看。"), false);
+                "§b[义体医生] §f这底下是废弃义体实验室。手术舱房里有说明碎片，再捡一件能用的可回收义体给我瞧瞧。\n§7入口：顺着井口的梯子下去，竖着手术舱的那间屋就是手术舱房。\n§7捞到就从撤离舱走，我在这儿等。"), false);
         return false;
     }
 
@@ -743,15 +744,16 @@ public final class ServerEvents {
             return false;
         }
         ResourceKey<Level> key = mob.level().dimension();
-        if (!RaidDimensions.isRaidDimension(key)) {
-            return false;
-        }
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         if (id == null) {
             return false;
         }
-        if (com.mcpack.dungeonmanager.isolation.RaidContentGuard.blocksNamespace(id.getNamespace())) {
+        // D-231：被隔离命名空间（confluence）的生物只许在泰拉瑞亚维度出现，主世界和其它副本一律拦。
+        if (com.mcpack.dungeonmanager.isolation.RaidContentGuard.blocksEntity(id, key)) {
             return true;
+        }
+        if (!RaidDimensions.isRaidDimension(key)) {
+            return false;
         }
         if (!"cataclysm".equals(id.getNamespace())) {
             return false;

@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
@@ -93,6 +94,7 @@ public final class WorldIsolationEvents {
      *   <li>跳过客户端与 {@code loadedFromDisk}（已存在的实体 / 读档不碰）；</li>
      *   <li>命名空间是 {@code createcybernetics}（结构 NBT 的 cyberskeleton / cyberzombie、补刷的怪）或
      *       {@code dungeonmanager}（我们自己的生物）→ 放行；</li>
+     *   <li>玩家造的铁傀儡（{@code IronGolem#isPlayerCreated}：守护协议绑定 / 放出 / 跨维度跟随）→ 放行；</li>
      *   <li>持久化数据带 {@link RaidSupplement#SUPPLEMENT_TAG} → 放行（补刷怪无论以后换什么命名空间都不误杀）；</li>
      *   <li>spawnType 是 COMMAND / SPAWN_EGG / BUCKET / CONVERSION / DISPENSER → 放行（玩家手动生成）；</li>
      *   <li>其余（原版及任何其它 mod、CityWorld 的居民 / 坏蛋 / 动物 / 地铁生物）→ 取消。</li>
@@ -127,6 +129,11 @@ public final class WorldIsolationEvents {
         }
         // 对话 mod 的 NPC（骑士 / 军械商 / 潜客）不是怪物，noVanillaMobs 副本里也要放行
         if ("adm".equals(ns)) {
+            return;
+        }
+        // 玩家自己造的铁傀儡：守护协议绑定 / 收起后再放出 / 跨维度跟过来，都是玩家的召唤物，
+        // 不是这个世界刷出来的怪。不放行的话协议在霓虹界永远提示「这里放不下铁傀儡」（2026-12-22 修）
+        if (mob instanceof IronGolem golem && golem.isPlayerCreated()) {
             return;
         }
         if (mob.getPersistentData().getBoolean(RaidSupplement.SUPPLEMENT_TAG)) {

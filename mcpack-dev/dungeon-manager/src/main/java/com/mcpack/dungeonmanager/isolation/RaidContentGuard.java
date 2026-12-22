@@ -2,6 +2,8 @@ package com.mcpack.dungeonmanager.isolation;
 
 import com.mcpack.dungeonmanager.DungeonManager;
 import com.mcpack.dungeonmanager.dimension.RaidDimensions;
+import com.mcpack.dungeonmanager.dimension.RaidObjectives;
+import com.mcpack.dungeonmanager.dimension.RaidSpec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -43,8 +45,38 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class RaidContentGuard {
 
-    /** 副本维度里一律不许出现的命名空间。 */
-    private static final Set<String> BLOCKED_NAMESPACES = Set.of("confluence");
+    /**
+     * 被隔离的命名空间：这些命名空间的**世界层注入**（生物生成、地物、洞穴雕刻、成就、全局战利品修饰符）
+     * 只许出现在泰拉瑞亚维度里，别家维度一律不生效。
+     *
+     * <p>**物品不受这条限制**：它的物品/饰品/装备可以带出副本，在哪儿用都正常生效（用户口径：
+     * 道具物品自带效果跟物品走，只有「世界规则」才按维度闸）。</p>
+     */
+    private static final Set<String> BLOCKED_NAMESPACES = Set.of("confluence", "terra_curio");
+
+    /**
+     * 「泰拉瑞亚维度」白名单（D-230）。现在还没有这样的维度，所以集合为空 —— 意味着被隔离命名空间的
+     * 战利品修饰符与成就哪儿都不生效。等泰拉瑞亚副本维度建出来，把它的 {@code ResourceLocation} 加进来即可。
+     */
+    private static final Set<ResourceLocation> TERRARIA_DIMENSIONS = Set.of();
+
+    /**
+     * 全局战利品修饰符（{@code global_loot_modifiers.json} 里那条）要不要剔掉。
+     *
+     * <p>它在数据包加载时决定、拿不到维度的上下文，所以只能整条按命名空间剔；
+     * 汇流 44 条 {@code neoforge:add_table} 挂的全是原版表（原版怪 / 原版方块 / 原版结构箱子），
+     * 不剔就等于往每个副本箱子里塞它的东西。</p>
+     */
+    public static boolean blocksLootModifier(ResourceLocation id) {
+        // 数据包加载期没有维度上下文，只能按命名空间整条剔（见类注释）。等以后需要在泰拉瑞亚维度恢复，
+        // 得改成在战利品结算时按 LootContext 的维度判，那是另一个挂点。
+        return id != null && blocksNamespace(id.getNamespace());
+    }
+
+    /** 成就要不要在这一维里禁止授予（D-230/D-231）。 */
+    public static boolean blocksAdvancement(ResourceLocation id, ResourceKey<Level> dimension) {
+        return id != null && blocksNamespace(id.getNamespace()) && !isTerrariaDimension(dimension);
+    }
 
     private static final Map<PlacedFeature, Boolean> FEATURE_CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -66,17 +98,43 @@ public final class RaidContentGuard {
         return namespace != null && BLOCKED_NAMESPACES.contains(namespace);
     }
 
-    /** 这个实体类型在这个维度里是不是要被拦下来（生物自然刷 / 结构刷 / 指令刷都走这里判）。 */
-    public static boolean blocksEntity(ResourceLocation entityId, ResourceKey<Level> dimension) {
-        return entityId != null && dimension != null
-                && RaidDimensions.isRaidDimension(dimension)
-                && blocksNamespace(entityId.getNamespace());
+    /**
+     * 是不是「泰拉瑞亚维度」——被隔离内容的唯一合法去处（D-231：除非在这一维，否则不许出场）。
+     *
+     * <p>两种认法：① 显式白名单 {@link #TERRARIA_DIMENSIONS}；② 这个副本维度的结构属于被隔离命名空间
+     * （泰拉瑞亚章节的 spec 用 {@code confluence:} 的结构，等于「这一维就是泰拉瑞亚」）。
+     * 现在两条都不成立，所以这些内容哪儿都不出场。</p>
+     */
+    public static boolean isTerrariaDimension(ResourceKey<Level> dimension) {
+        if (dimension == null) {
+            return false;
+        }
+        if (TERRARIA_DIMENSIONS.contains(dimension.location())) {
+            return true;
+        }
+        if (!RaidDimensions.isRaidDimension(dimension)) {
+            return false;
+        }
+        RaidSpec spec = RaidObjectives.specOf(dimension);
+        return spec != null && spec.structure() != null && spec.structure().location() != null
+                && blocksNamespace(spec.structure().location().getNamespace());
     }
 
-    /** 地物：副本维度里跳过被隔离命名空间的 PlacedFeature。返回 true = 已拦下。 */
+    /** 群系注入要不要拦（D-235：还没有泰拉瑞亚维度就整条不装）。 */
+    public static boolean blocksBiomeInjection() {
+        return TERRARIA_DIMENSIONS.isEmpty();
+    }
+
+    /** 这个实体类型在这个维度里是不是要被拦下来（D-231 改成白名单式：只有泰拉瑞亚维度放行）。 */
+    public static boolean blocksEntity(ResourceLocation entityId, ResourceKey<Level> dimension) {
+        return entityId != null && blocksNamespace(entityId.getNamespace())
+                && !isTerrariaDimension(dimension);
+    }
+
+    /** 地物：非泰拉瑞亚维度里跳过被隔离命名空间的 PlacedFeature。返回 true = 已拦下。 */
     public static boolean blockFeature(WorldGenLevel level, PlacedFeature feature) {
         ResourceKey<Level> dimension = dimensionOf(level);
-        if (dimension == null || !RaidDimensions.isRaidDimension(dimension) || feature == null) {
+        if (dimension == null || isTerrariaDimension(dimension) || feature == null) {
             return false;
         }
         Boolean blocked = FEATURE_CACHE.get(feature);
@@ -100,10 +158,10 @@ public final class RaidContentGuard {
         CARVING.remove();
     }
 
-    /** 洞穴：副本维度里跳过被隔离命名空间的 ConfiguredWorldCarver。返回 true = 已拦下。 */
+    /** 洞穴：非泰拉瑞亚维度里跳过被隔离命名空间的 ConfiguredWorldCarver。返回 true = 已拦下。 */
     public static boolean blockCarver(ConfiguredWorldCarver<?> carver) {
         CarvingScope scope = CARVING.get();
-        if (scope == null || !RaidDimensions.isRaidDimension(scope.dimension()) || carver == null) {
+        if (scope == null || isTerrariaDimension(scope.dimension()) || carver == null) {
             return false;
         }
         Boolean blocked = CARVER_CACHE.get(carver);
@@ -138,7 +196,7 @@ public final class RaidContentGuard {
 
     private static void logOnce(ResourceKey<Level> dimension, String kind) {
         if (LOGGED.add(dimension.location() + "|" + kind)) {
-            DungeonManager.LOGGER.info("[dungeonmanager] isolated {} content blocked in raid {} ({})",
+            DungeonManager.LOGGER.info("[dungeonmanager] isolated {} content blocked outside Terraria dimension {} ({})",
                     kind, dimension.location(), BLOCKED_NAMESPACES);
         }
     }

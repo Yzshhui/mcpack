@@ -38,17 +38,26 @@ public abstract class MixinChunkGeneratorStructureState {
     private static void dungeonmanager$curateStructureSets(RandomState randomState, long seed, BiomeSource biomeSource,
             HolderLookup<StructureSet> lookup, CallbackInfoReturnable<ChunkGeneratorStructureState> cir) {
         Set<ResourceKey<Structure>> allow = RaidCuration.pending();
-        if (allow == null) {
-            return;
-        }
         Set<Holder<Biome>> possibleBiomes = biomeSource.possibleBiomes();
         List<Holder<StructureSet>> snapshot = lookup.listElements()
                 .filter(h -> hasBiomes(h.value(), possibleBiomes))
                 .map(h -> (Holder<StructureSet>) h)
                 .toList();
-        List<Holder<StructureSet>> curated = RaidCuration.apply(snapshot, allow);
+        List<Holder<StructureSet>> curated;
+        if (allow == null) {
+            // D-236：非泰拉瑞亚维度（主世界 / 下界 / 其它 mod 维度）里不许挂被隔离命名空间的结构集。
+            // 之前只有副本维度走白名单（D-030），常驻维度没人挡 —— 探针实测主世界挂着 26 个汇流结构集。
+            curated = snapshot.stream()
+                    .filter(h -> !allStructuresBlocked(h.value()))
+                    .toList();
+            if (curated.size() == snapshot.size()) {
+                return; // 没有要剔的，交回原版
+            }
+        } else {
+            curated = RaidCuration.apply(snapshot, allow);
+        }
         DungeonManager.LOGGER.info("[dungeonmanager] curated structure sets for raid: keep {} of {} sets (allow {})",
-                curated.size(), snapshot.size(), allow.size());
+                curated.size(), snapshot.size(), allow == null ? "isolation" : allow.size());
         try {
             if (dungeonmanager$ctor == null) {
                 Constructor<ChunkGeneratorStructureState> c = ChunkGeneratorStructureState.class.getDeclaredConstructor(
@@ -60,6 +69,23 @@ public abstract class MixinChunkGeneratorStructureState {
         } catch (ReflectiveOperationException e) {
             DungeonManager.LOGGER.error("[dungeonmanager] failed to build curated structure state, falling back", e);
         }
+    }
+
+    /**
+     * 这个结构集里的结构是否**全部**属于被隔离命名空间 —— 是就整集剔掉（只剔整集，混合的不动，避免误伤别家）。
+     */
+    private static boolean allStructuresBlocked(StructureSet set) {
+        if (set.structures().isEmpty()) {
+            return false;
+        }
+        for (StructureSet.StructureSelectionEntry entry : set.structures()) {
+            net.minecraft.resources.ResourceLocation id = entry.structure().unwrapKey()
+                    .map(k -> k.location()).orElse(null);
+            if (id == null || !com.mcpack.dungeonmanager.isolation.RaidContentGuard.blocksNamespace(id.getNamespace())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 复刻原版 private static hasBiomesForStructureSet（编译期看不到它，只能自己写一遍）。 */

@@ -1400,3 +1400,274 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - **群系注入是实例级的**：1.2.15 的 `ConfluenceBiomeInjector.install(server)` 只遍历 `Registries.LEVEL_STEM`（overworld / the_nether / the_end），给 `BiomeSource` 实例挂 `BiomeSourceHandler`；`MultiNoiseBiomeSourceMixin` 里 handler == null 就 `original.call` 透传 → 运行时新建的副本维度不受影响（实测副本维度 `possibleBiomes` = 53 个全 `minecraft`）。
 - **隔离实现**：`RaidContentGuard`（`BLOCKED_NAMESPACES = {confluence}`）+ 3 个 mixin（`MixinPlacedFeature` / `MixinNoiseBasedChunkGenerator` / `MixinConfiguredWorldCarver`）+ `ServerEvents.blockForeignMob`；雕刻维度用 ThreadLocal 传（`NoiseBasedChunkGenerator.applyCarvers` HEAD/RETURN）。
 - **探测命令**：`MC_JVM_EXTRA='-Ddungeonmanager.probe=isolation'` 启动 → 进任意世界后 100 tick 跑 `IsolationProbe`，结果写在存档根目录 `isolation-probe.txt`。2026-12-21 实测：汇流群系 0、汇流方块 0、地物拦 1400 次、57 个汇流 carver 全拦、`confluence:harpy` 拦下 / 原版僵尸放行。
+
+<!-- 以下为本工作区并行会话的拆包事实（2026-12-22），pull 时从本地保留 -->
+
+## 霓虹界终章素材：smasher 与 cyberspace（2026-12-22 拆 `createcybernetics-0.5.3`）
+
+- **`createcybernetics:smasher` 是 mod 唯一的 boss 级实体**：`SmasherEntity extends AbstractIllager`，属性 `MAX_HEALTH 150` / `ATTACK_DAMAGE 18` / `ATTACK_KNOCKBACK 2.0` / `MOVEMENT_SPEED 0.3` / `ATTACK_SPEED 4.0`，五套动画（smash / knockback / kick / grab&slam），覆盖 `applyRaidBuffs`。mod 自己的生成器 `MansionSmasherChunkLoadHandler` 只在**林地府邸（mansion）**结构内刷（chunk 加载时找 interior 落点，96 格内已有同族就跳过）。没有 turret / cannon / drone 类实体（57 个已装 jar 的 `entity.*` lang 全扫 0 命中）。
+  来源：`javap -p -c` `entity/custom/SmasherEntity.class`、`event/MansionSmasherChunkLoadHandler.class`；lang 扫描（本机 2026-12-22）。
+- **`createcybernetics:cyberspace` 维度是每人一条的程序化副本**：`CyberspaceDungeonManager.getOrGenerateProvisionedDungeon(server, uuid)` 按玩家 UUID 生成，片段来自 `data/createcybernetics/structure/cyberspace_architecture/`（entrance1-3 / hall1-3 / loot1-4 / xhall1-3 共 13 个 nbt）；`CyberspaceTravelManager` 记录 `ServerTowerId/Dimension/X/Y/Z` 作为返回点，退出回 jack in 的那座 `server_tower`；拒绝消息键 = `requires_coaxial_port` / `requires_link_cable` / `missing_power` / `unprovisioned_server`，另有 `synapse_burnout`（不安全 jack out 有惩罚）。`ModDimensions` 注册 `createcybernetics:cyberspace` 维度 + dimension_type。
+  来源：`javap -p -c` `cyberspace/CyberspaceDungeonManager.class`、`cyberspace/CyberspaceTravelManager.class`、`world/dimension/ModDimensions.class`；jar 内 `data/createcybernetics/dimension/cyberspace.json`（本机 2026-12-22）。
+- **对终章的影响**：「炮台 boss」没有现成实体可接，能接的是 smasher（物理层）+ cyberspace 的 ICE/破解小游戏（数据层）；jack in 有硬前置（同轴端口义体 + 连接线缆 + 供电 + 塔已 provisioned）。前置件的来源已核：`createcybernetics:chests/data_center/netrunning_gear` 一张表里同时给 `scavenged_coaxialport` 10% / `brainupgrades_coaxialport` 6% / `link_cable` 65%×1–3 / `scavenged_cyberdeck` 10% / `data_shard_microprograms` 35%（我方第三章数据中心的 netrunning 箱就挂这张表）。
+
+## 霓虹界战力分层素材：Humanity 与 FBC 型号（2026-12-22 拆包）
+
+- **Humanity 基础值 100**：实例 `config/createcybernetics-common.toml` 的 `humanity = 100`（同文件还有 `useForgeEnergy = false`、`batteryEnergyReceivedPerDamage = 5000`、`batteryEnergyExtractedPerDamage = 2500`、`entitySlotRolls` / `entityCyberwareRolls` 两组怪穿义体配置）。
+  来源：读实例 config（本机 2026-12-22）。
+- **12 个义体槽**：`CyberwareSlot` 枚举 = BRAIN / EYES / HEART / LUNGS / ORGANS / RARM / LARM / RLEG / LLEG / MUSCLE / BONE / SKIN（各带 `size`）。Humanity 上限可被 `HumanityAttributeModifiers.setBonus/setPenalty`（键 `humanity_bonus_*` / `humanity_penalty_*`）抬高或压低。
+  来源：`javap -p -c` `api/CyberwareSlot.class`、`common/humanity/HumanityAttributeModifiers.class`（本机 2026-12-22）。
+- **9 个 FBC 房（全身体改造）**：`data/createcybernetics/structure/lab/` 下 `lab_fbc_gemini / samson / eclipse / spyder / aquarius / dragoon / dymond / genos / kildare`。lang 文案给出 4 个型号的 `HUMANITY COST`：GEMINI 64（+100% 攻击强度/攻速/挖掘）、SAMSON 96（+200% 攻击强度/挖掘、+8 护甲、-75% 水下机动）、ECLIPSE 104（+20% 疾跑、+50% 潜行、含 Sandevistan）、SPYDER 104（+50% 潜行、+10% 跳跃、合成色素）；KILDARE 给手术成功率 +50%。ECLIPSE / SPYDER 的 104 超过基础 100，需先抬上限。
+  来源：拆 jar 内 `lab/*.nbt` 清单 + `assets/createcybernetics/lang/en_us.json` 的 FBC Guide 文案（本机 2026-12-22）。
+- **义体诊所结构 `createcybernetics:ripper_clinic` 尺寸 9×7×14**（mod 自带 jigsaw 结构；同批另有 `lab` / `data_center` / `netrunner_hideout_surface` / `netrunner_hideout_underground` / `tattooist_hut` 5×5×5）。
+  来源：知识库既有实测记录（2026-12-20 量 NBT）+ 本机 jar 结构清单。
+- **怪的基础数值（已核实体）**：`cyberzombie` 与 `cyberskeleton` 都是 35 血 / 6 攻（速度 0.23 / 0.25），`ripper` 28 血 / 4 攻 / 0.3 速，`smasher` 150 血 / 18 攻（见上一节）；帮派三只（`hogboy` / `punklin` / `pigstrom`）继承 `AbstractCyberPiglinGangEntity`，带 `cc_hogboy_barter_*` 以物易物行为。
+  来源：`javap -p -c` `entity/custom/*.class`（本机 2026-12-22）。
+
+## 中枢能不能「关掉握手」：mod 侧现成手段（2026-12-22 拆包核对）
+
+- **能，走的就是 quickhack**：`microprogram_*` 里有 `toggle_off` / `toggle_on` / `reboot` / `corrupt` / `drain` / `spike` / `overclock` / `burnout` / `malfunction` / `ping` / `trace` 等 40 种功能件，另有 15 种 `macroprogram_*`（data_miner / bit_crusher / icebreaker / ping / ddos / banhammer / firewall / 四档 armor / packet_sniffer / vpn_shroud）。`microprogram_function_corrupt` 的文案 = 「把目标每件义体的 Humanity 惩罚提高 25%，持续到效果结束」。
+  来源：`assets/createcybernetics/lang/en_us.json`（本机 2026-12-22）。
+- **玩家的对抗手段**：`brainupgrades_iceprotocol`「ICE Defense Protocol」= **75% 概率抵消 quickhack**，-5 RAM、+2 RAM/5s、每次尝试拦截耗 15 能量；`message.createcybernetics.quickhack.target.ice_blocked` = `[ICE DEFENSE PROTOCOL]: %s NEUTRALIZED`。quickhack 有成功率（如 overheat 75% / reboot 65% / behind_you 95% / cyberpsychosis 15%），发射后 cyberdeck 冷却 10 秒。
+  来源：同上 lang 文案（本机 2026-12-22）。
+- **Cerebral Processing Unit（`brainupgrades_cyberbrain`）把 Humanity 换成 Data Integrity**：+20 RAM、+5 RAM/5s、3 倍经验、免疫失眠 6 天、耗 15 能量；Data Integrity 会随使用下降（75% / 50% / 25% / 0% 逐级提示，掉成负数 = `Cyberpsychosis Imminent`），**只能在床上 boot down 恢复**；成就是 `cogito_ergo_sum`「Installed A Cerebral Processing Unit And Abandoned Your Humanity」。
+  来源：同上 lang 文案 + `common/humanity/DataIntegrityHandler.class`（本机 2026-12-22）。
+- **全部 12 个 FBC 型号与 Humanity 成本（lang `data_shard_infolog_fbc_guide.*`）**：GEMINI 64（巅峰人类）、WINGMAN 92（飞行）、AQUARIUS 91（水下）、DYMOND 100（挖矿）、SAMSON 96（力耐）、ECLIPSE 104（速潜）、SPYDER 104（机动潜行）、COPERNICUS 101（氧气）、KILDARE 128（手术）、DRAGOON 140（战斗耐久，+700% 攻击伤害）、GENOS 141（战斗机动，+400% 攻击伤害）、HEXBORG 96（能量转魔力）。基础 Humanity 只有 100 → **101 及以上的型号必须先把 Humanity 换掉（CPU）或抬上限**；抬上限的物品来源未核实（API 有 `setBonus`，但没找到用它加 Humanity 的物品）。
+  来源：同上 lang 文案（本机 2026-12-22）。
+- **降排斥的两件现成物**：`skinupgrades_immuno`（免疫抑制剂植入：降排斥、但对负面状态更弱）、`neuropozyne_autoinjector`（临时压排斥症状 20 分钟，注射后可延到一整天）。两者都**不是** Humanity 上限 bonus。
+  来源：同上（本机 2026-12-22）。
+
+## 攻防引导素材：ICE 防御协议的可获得性与汉化缺口（2026-12-22 核对）
+
+- **ICE 防御协议（`brainupgrades_iceprotocol` / `scavenged_iceprotocol`）在 mod 的全部 loot 表里只出现在一处**：`data/createcybernetics/loot_table/gameplay/hogboy_bartering.json`（`minecraft:barter` 类型，帮派以物易物随机出货，权重低）。我们的 `cyber_*` / `city_*` 表里都没有它 —— 对核心防御玩法来说是断链。
+  来源：扫 jar 内全部 `data/createcybernetics/loot_table/**/*.json`（本机 2026-12-22）。
+- **说明碎片 `data_shard_infolog_cyberdeck_security_brief`** 是 mod 自带的「CYBERINTRUSION AWARENESS」安全简报，正文讲清楚「会被快速破解、症状清单、尽量常开 ICE、ICE 不是绝对护盾」—— 现成教程文本。
+  来源：`assets/createcybernetics/lang/en_us.json`（本机 2026-12-22）。
+- **汉化包 `resourcepacks/cybernetics-zh_cn.zip`（527 键）缺口**：`tooltip.createcybernetics.brainupgrades_iceprotocol.tooltip1`（75% 概率抵消快速破解）、`message.createcybernetics.quickhack.target.ice_blocked`、`message.createcybernetics.quickhack.caster.ice_blocked` 三条没有中文；已有的三条是 `...iceprotocol.ram` / `...ramregen` / `...energy`。
+  来源：解 zip 读 `assets/createcybernetics/lang/zh_cn.json`（本机 2026-12-22）。
+
+## 汇流来世（Confluence: Otherworld）的授权（2026-12-22 查证）
+
+- **协议 = LGPL-3.0-only**（不是 MIT，也不是 All Rights Reserved）。Modrinth / CurseForge 项目页、GitHub `Magic-team-jvav/confluence`（默认分支 `neoforge/1.21.1`）三处一致。
+  来源：modrinth.com/mod/confluence、curseforge.com/minecraft/mc-mods/confluence（Project ID 1209464）、github.com/Magic-team-jvav/confluence（2026-12-22 查）。
+- **对我们的实际含义**：原样打包进整合包并分发 OK（附协议原文 + 署名）；**改了它 jar 里的代码/资源再分发，改动部分必须以 LGPL 公开源码**。整合包本体（任务书、配置、我们自己的 mod）不受传染，可以闭源。所以「魔改它内部」和「只改它外面的数据表/战利品表」代价完全不同 —— 后者不碰 jar，不触发开源义务。
+
+## 汇流来世的隔离开关清单（2026-12-22 查实例与 jar）
+
+- **在用的实例是 `E:\Program Files\PCL2\.minecraft\versions\1`（62 个 mod，含汇流 1.2.15 + geckolib 4.9.6 + hydraheart，dungeon-manager md5 `ee88ffd5…`；日志 2026-12-22 16:41 还在写）**；`versions\1.21.1-NeoForge_21.1.268`（65 个 mod、无汇流、有存档「新的世界」、日志停在 05:05）是另一套，别改错。
+  来源：`ls mods` / `md5sum` / `logs/latest.log` mtime（本机 2026-12-22）。
+- **`config/confluence-common.toml` 里现成的布尔开关（335 行，逐条读出）**：`[NPC] doNPCSpawning`、`[Boss.Spawning] eyeOfCthulhuNatureSpawning` / `deerclopsNatureSpawning`、`[Weather] doWind` / `sandstormPushesEntities` / `blizzardPushesEntities`、`[Weather.LightningBolt] terraStyleLightningBolt`、`[Spawning] spawnWithoutLight` / `doMeteoriteSpawning`（已关）/ `[Spawning."Falling Star"] doFallingStarSpawning`、`[Gameplay] enemyDropsMoney`。
+  来源：读 `versions\1\config\confluence-common.toml`（本机 2026-12-22）。
+- **没有开关的**：血月 / 史莱姆雨 / 哥布林大军三个事件只有频率与触发门槛（`bloodMoonEventRequiredPlayerMaxHealth` 这类数值），没有 `do*` 布尔（386 行扫完）；群系注入是代码级（`ConfluenceBiomeInjector.install` 遍历 `Registries.LEVEL_STEM`），配置管不到。
+  来源：同 config + jar 内 `worldgen/biome/injector/ConfluenceBiomeInjector.class`（本机 2026-12-22）。
+- **数据层可覆盖的路径**：jar 内 `data/confluence/neoforge/biome_modifier/` 共 52 个文件（23 个 `add_spawns`、24 个 `add_features`、3 个 `add_carvers`），另有 `data/confluence/worldgen/structure_set/*.json`。同名同路径被更高优先级数据包覆盖即可整类失效（不碰 jar，不触发 LGPL 分发义务）。
+  来源：`unzip -l` 该 jar（本机 2026-12-22）。
+- **现有代码隔离只管副本维度**：`isolation/RaidContentGuard` 三个入口都先判 `RaidDimensions.isRaidDimension(dimension)`，主世界不拦。
+  来源：`mcpack-dev/dungeon-manager/.../isolation/RaidContentGuard.java` 第 47/70/77/104 行（本机 2026-12-22）。
+- **群系注入的落闸点**：`ConfluenceBiomeInjector.install` 被 `org/confluence/mod/common/event/game/ServerEvents` 调用（`ModBiomes` 也引用它）；要拦就是 mixin 这个静态方法本身，不用碰它的 ServerEvents。事件系统服务端那侧不在 `GameEventSystem` 这个名下（grep 命中的都是 client/gameevent），要拦得先定位 common 里的触发类。
+  来源：解 jar 后 `grep -rl` class 常量池（本机 2026-12-22）。
+
+## 守护协议在赛博副本里「放不下铁傀儡」的根因（2026-12-22 代码级定位，未进游戏对照）
+
+- 提示文案 `gui.dungeonmanager.guardian_release_blocked`「这里放不下铁傀儡」只有两个来源：`GuardianProtocol.releaseProtocol` 的落点搜索 `findSpotNear` 返回 null，或 `level.addFreshEntity(golem)` 返回 false。
+- 大空地也复现的那条是后者：`EntityType.create()` 造出来的铁傀儡 `Mob.spawnType` 没设置 = **null**（NeoForge 的 `Mob#getSpawnType()` 直接返回该字段，不兜底成 COMMAND；见 `neoforged/NeoForge` 1.21.1 `patches/net/minecraft/world/entity/Mob.java.patch`）。赛博三本 `noVanillaMobs=true`（`pool.json`：cyber_lab / cyber_hideout / cyber_data_center），`WorldIsolationEvents.onEntityJoinNoVanillaMobs` 只放行 `createcybernetics` / `dungeonmanager` / `adm` 命名空间、带 `RaidSupplement.SUPPLEMENT_TAG`、或 spawnType ∈ {COMMAND, SPAWN_EGG, BUCKET, CONVERSION, DISPENSER} 的实体 → `minecraft:iron_golem` + null spawnType 被 `setCanceled(true)`，`addFreshEntity` 返回 false → 协议 discard、保留存储态、提示放不下。
+- 同一条隔离也会拦「绑定铁傀儡跨维度跟到赛博副本」（`teleportTo` 跨维度 = 移除后重建实体，spawnType 仍是 null），表现为傀儡不见了。
+- 待游戏内对照（未做）：在同一个赛博副本用**铁傀儡刷怪蛋**放 —— 能放出来就坐实是这条隔离而不是落点搜索（SPAWN_EGG 在放行名单里）。
+- 实例 jar 核对：`versions\1\mods\dungeon-manager-1.0.0.jar` md5 `ee88ffd5b33357a80c1f32fb6220e0c6`，`GuardianProtocol.class` / `WorldIsolationEvents.class` 都在，常量池含 `addFreshEntity` / `noCollision` / `isFaceSturdy` / `blocking automatic mob join` / `COMMAND` / `SPAWN_EGG`，与 `mcpack-dev` 源码同版本。
+  来源：`mcpack-dev/dungeon-manager/src/main/java/com/mcpack/dungeonmanager/guardian/GuardianProtocol.java` 250-303、`isolation/WorldIsolationEvents.java` 104-146、`pool.json`、实例 jar 常量池 + NeoForge patch（本机 2026-12-22）。
+
+## 汇流到底是什么形态：mixin 面清点（2026-12-22 解 jar）
+
+- **它不是零件库，是一套改装原版的整体包**：`confluence.mixins.json` 里 **common mixin 89 条 + client mixin 72 条**，全挂在原版类上（`ItemStackMixin` / `ItemMixin` / `LootTableMixin` / `AnvilMenuMixin` / `InventoryMixin` / `PlayerMixin` / `MobMixin` / `BlockBehaviourMixin` / `TreeFeatureMixin` / `SectionCompilerMixin` …）。
+  来源：读 jar 内 `confluence.mixins.json`（本机 2026-12-22）。
+- **物品词条（Terraria 式前缀）是全局的**：`common/component/prefix/ModPrefix` + `core/component/DataComponentsMixin`（往 DataComponents 塞它的组件）+ `world/item/ItemStackMixin` + `world/loot/LootTableMixin`，lang 里 `prefix.*` 115 条；另有铁砧改词条（`AnvilMenuMixin`）与 NPC 重铸界面（`NPCReforgeScreen`）。所以**我们自己的物品进副本箱子也会被打上词条**。
+- **它留了 API 钩子，词条这条能低成本关**：`api/event/item/PrefixPoolEvent`（`Event`，带 `getStack()` / `getPrefixType()` / 可取可改的 `getPrefixes()` 列表）+ `api/event/loot/ContainerLootPrefixEvent`（`LootParams` + `getStack()` + `Mode`）。在我们自己的 mod 里监听、把非它命名空间的物品的候选前缀池清空即可，不用 mixin。
+  来源：解 jar 读 class 常量池（本机 2026-12-22，无反编译器，方法名与描述符核过）。
+- **额外饰品栏没有配置开关**：它把 Terraria 的饰品栏做成自己的 `common/attachment/ExtraInventory`（`ExtraInventory$CurioStackWithDye`）+ 菜单 `common/menu/ToggleCurioSlot`，走 TerraCurio 集成（`mixin/integration/terracurio/AccessoriesAttachmentMixin` 等 8 条）；`confluence-client.toml` 只有 `extraInventoryButtonOffsetX/Y` 两个 UI 偏移，没有开关。
+- **树叶/树生成被它全局包过**：`world/level/levelgen/feature/TreeFeatureMixin` 用 MixinExtras `@WrapOperation` 包了 `TreeFeature` 里的 `WorldGenLevel.setBlock(BlockPos, BlockState, int)`；客户端 `client/renderer/chunk/SectionCompilerMixin` 也包了取方块状态的调用。**具体是哪一处把粒子挂到别家树叶上还没定位**（要进游戏按 mixin 二分），别猜。
+  来源：同上（常量池里 `WrapOperation` / `setBlock` / `defaultBlockState` 描述符）。
+
+## 汇流的「额外饰品槽」到底是谁的，怎么掐（2026-12-22 查到数据层）
+
+- **槽来自 jar-in-jar 的 TerraCurio 1.3.4，是标准 Curios 数据包槽**：`data/terra_curio/curios/slots/accessory.json` = `{"size": 6, "add_cosmetic": true, "icon": "terra_curio:slot/accessory"}`，`data/terra_curio/curios/entities/common.json` = `{"entities":["player"],"slots":["accessory"]}` → 玩家拿到 6 个饰品槽 + 6 个装饰槽。
+  来源：解汇流 jar 内 `META-INF/jarjar/org.confluence.mod.TerraCurio-neoforge-1.3.4+1.21.1.jar`（本机 2026-12-22）。
+- **Curios 官方有配置级覆盖，比数据包优先级高**：`config/curios-common.toml` 的 `slots = [...]`，条目语法 `id=…;size=…;operation=SET|ADD|REMOVE;order=…`，文档明说「These settings will override any settings from the datapack configurations」。注意数据包那条路走不通：Curios 对 `size` 的合并规则是 **取最大值**，写 `{"size":0}` 压不掉 6。
+  来源：docs.illusivesoulworks.com/curios/configuration 与 /curios/slots/slot-register（2026-12-22 取）。
+- **已落地（2026-12-22）**：实例 `versions/1/config/curios-common.toml` 改成 `slots = ["id=accessory;size=0;operation=SET"]`，备份 `curios-common.toml.bak-before-accessory0`。**未进游戏验**（该实例没有存档，槽是在玩家进世界时才分配）。
+- 我们的 9 类 11 位槽在 `data/dungeonmanager/curios/slots/*.json` + `entities/slots.json`，id 与 `accessory` 不冲突，这条配置不动它们。
+- **已知无害报错**：启动日志里 2 条 `ICurioStacksHandler.getSlots() … iCurioStacksHandler is null`，来自 TerraCurio `DemonHeart.appendHoverText`（EMI 给物品烤 tooltip 时没有玩家上下文）。
+
+## TerraCurio 饰品的槽位归属（2026-12-22 分类，已落进 tag）
+
+- `#curios:accessory` 标签共 **206 件**（全部 `terra_curio:` 命名空间）：翅膀 30+ 种、靴子 15+ 种、气球/马掌 20+ 种、信息类（表/指南针/雷达/PDA）20 种、各种 ankh/盾/宝石、徽章 5 种。
+- 按部位分：feet 83 / talisman 34 / head 32 / charm 22 / hands 18 / necklace 16 / waist 5，rings 0；完整表在 `knowledge/terraria-accessory-slot-map.json`。
+- 落地形态：`mcpack-dev/dungeon-manager/src/main/resources/data/curios/tags/item/<slot>.json` 追加值（`replace:false`），不写代码；我们的槽 `validators` 是 `curios:tag`，所以进 tag 即可装。
+## adm 0.10.0 对话系统能做什么（2026-12-22 拆包，做 NPC 教学前必读）
+
+- **API**：`net.aviel.dialogue.api.AdmDialogueApi` 提供 `registerDialogue(id, json/String)`、`registerConditionType(name, DialogueConditionHandler)`、`registerActionType(name, DialogueActionHandler)`、`openDialogue(player, entity, id)`、`openTrade(...)`、`registerDialogueTranslation(...)`。已装 jar：`adm-0.10.0.jar`。
+  来源：`javap -p` `api/AdmDialogueApi.class`（本机 2026-12-22）。
+- **对话 JSON 里 choice 支持的字段（`NpcDialogueDefinition$Choice`）**：`text` / `next` / `close` / `action` / `trade` / `commands` / `addTags`·`removeTags` / `setFlags`·`addFlags`·`clearFlags`·`removeFlags` / `requiresFlags`·`missingFlags`·`requiresMissingFlags` / `requiresTags`·`missingTags` / `requiresChoices` / `requiresAdvancements`·`missingAdvancements` / `requiresKills` / `condition` / `requiresItems`·`takeItems`·`giveItems`（后两者为 `ItemRule`）。
+  含义：**判断玩家有没有某物品、直接给物品、记/查玩家级 flag、按条件显示选项，都不用写代码**，写在对话 JSON 即可。
+  来源：`javap -p` `npc/dialogue/NpcDialogueDefinition$Choice.class`（本机 2026-12-22）。
+- **条件对象结构（`DialogueCondition$Predicate`）**：`type` / `id` / `value` / `objective` / `count` / `min` / `max` / `expected` / `arguments`；另有 `All` / `Any` / `Not` 组合节点。内置类型含 opinion（好感）/ advancement / kills / gamemode / score / time / weather / permission 等（`DialogueConditionEvaluator` 的 SUPPORTED_TYPES）。
+  来源：`javap -p` `npc/dialogue/DialogueCondition*.class`、`DialogueConditionEvaluator.class`（本机 2026-12-22）。
+- **本项目已在用的部分**：`dungeonmanager:ripper_guide`（第一章义体医生，`createcybernetics:ripper` 右键开对话）+ 自定义动作 `dungeonmanager:ripper_trade`（下一 tick 打开 mod 自带交易界面）；`dungeonmanager:city_informant`（第三章线人，`adm:dialogue_npc`）；第二章潜客 `HideoutNetrunner`。
+  来源：`mcpack-dev/dungeon-manager` 源码 `ServerEvents.java` / `dimension/CityInformant.java`（本机 2026-12-22）。
+
+
+## 汇流对其它维度的入侵面清单（2026-12-22 逐类查 jar；不是数值问题）
+
+**A. 会真的改到别的维度内容的（世界观入侵）**
+
+1. **44 条全局战利品修饰符挂原版表——最大的漏点**：`data/neoforge/loot_modifiers/global_loot_modifiers.json` 里 44 条 `neoforge:add_table`，条件全是 `neoforge:loot_table_id`，指向**原版**表：13 个实体（zombie/skeleton/slime/bat/parrot/piglin/guardian/elder_guardian/warden/wither_skeleton/zombified_piglin/evoker/frog）、9 个方块（oak/birch/spruce/dark_oak/jungle/cherry leaves、short/tall grass、fern）、22 个原版结构箱子（simple_dungeon / abandoned_mineshaft / desert_pyramid / jungle_temple / ruined_portal / shipwreck_supply|treasure / spawn_bonus_chest / stronghold_corridor|crossing / underwater_ruin_big|small / trial_chambers×8 / buried_treasure）。
+   → WDA / CTOV / MVS 那些副本结构自带的就是这些原版表，所以**副本箱子会被追加泰拉瑞亚物品**；D-226 拦的是实体与地物，拦不到战利品表这一层。
+   来源：`unzip -p` 该 jar 的 `global_loot_modifiers.json` 与 `data/confluence/loot_modifiers/{entities,blocks,chests}/*.json`（本机 2026-12-22）。
+2. **群系注入是代码级、跨维度**：`MultiNoiseBiomeSourceMixin` 把 `BiomeSource` 包成 `BiomeSourceHandler`/`BiomeSourceInjector`，改的是噪声采样；但 D-226 探针实测副本维度 `raid_1` 群系 `{minecraft=53}`、汇流群系 0 个 → **副本实测没被注入**。注进来的群系自带 `sky_color`/`fog_color`（`the_corruption` = `-10726554`），一旦出现就是天空和雾改色；无 music 字段。
+3. **105 个结构 + 结构集**：不进副本（D-030 只留本 spec 命名空间），但任何非副本维度都会出它那套建筑（`obsidian_castle`/`sky_village`/`pyramid`…）。
+
+**B. 全局改原版行为的（不限维度，跟玩家/物品走）**
+
+- 词条：`DataComponentsMixin` + `ItemStackMixin` + `LootTableMixin` + `AnvilMenuMixin`（原版铁砧被接管）。
+- 食物：`world/food/FoodDataMixin`。死亡：`PlayerDeath.dropsTombstone`（与我们 D-073 墓碑系统重复）。
+- 天气：`doWind` / `sandstormPushesEntities` / `blizzardPushesEntities` 只在 `Level.OVERWORLD`。
+- UI/知识层：1164 条 advancement、593 条 bestiary、471 条 NPC 对话、272 个创造模式物品组、115 个词条名、849 个音效文件及字幕 —— 没有配置开关，属于「IP 存在感」，EMI/成就界面里全看得见。
+
+**C. 关压根没关掉的方式现状**
+
+- NeoForge 21.1.268 只有 `neoforge:add_table` 一种战利品修饰符类型（jar 内只有 `AddTableLootModifier`），**没有 no-op 类型**，所以 A.1 只能整表覆盖 `global_loot_modifiers.json`（`replace:true` + 白名单别家的）或把那 44 张 `confluence:with/**` 补充表清空。都还没做、未验。
+## 入场条件：现在没有，实现点在哪（2026-12-22 核源码）
+
+- **撤离条件**（`RaidRequirement.Kind`）只有四类：`KILL`（本维度击杀累计）、`SUBMIT`（撤离时扣）、`CARRY`（带够放行不扣）、`RAID_ENDED`；同一副本多条默认「且」。解析 `RaidPoolLoader`（`requirements` 数组），详情页在 `RaidPortalScreen` 逐条显示进度。
+- **入场条件完全不存在**：`RaidPortalMenu.startRaid()` 校验完 `selected` 就直接 `RaidPreparation.begin(server, player, spec)`，**不查玩家背包**。要加「进度道具当入场条件」必须动三处：`RaidSpec` 新字段、`RaidPoolLoader` 解析、`RaidPortalMenu` 校验 + `RaidPortalScreen` 显示。
+  来源：读 `mcpack-dev/dungeon-manager` 源码 `dimension/RaidRequirement.java` / `dimension/RaidSpec.java` / `raid/RaidPoolLoader.java` / `menu/RaidPortalMenu.java` / `client/RaidPortalScreen.java`（本机 2026-12-22）。
+- **植入体不能当入场钥匙**：cyberdeck / 同轴端口 / ICE / FBC 装上就进义体槽、离开背包，装完反而进不去；`data_shard_infolog_*` 这类说明碎片才是稳定可携带的进度物（但「插进芯片槽后是否还留在背包」未实测）。
+
+
+## 汇流的血条/蓝条/成就/战利品：具体粒度（2026-12-22）
+
+- **HUD 有开关（客户端配置，纯数据）**：`confluence-client.toml` 的 `[HUD.Health] terraStyleHealth = true` + `healthStyle = "OVERLAY"`、`[HUD.Food] terraStyleFood = true`、`[HUD.Mana] manaStyle = "OVERLAY"`、`[HUD.Boss] bossBarStyle = "STATIC"`。关掉这些只影响显示。
+  来源：读 `versions/1/config/confluence-client.toml`（本机 2026-12-22）。
+- **魔力是它自己的一套值，不是显示**：`common/attachment/ManaStorage` + `api/event/mana/{ManaChangeEvent,ManaMendingEvent,ManaStarCountChangedEvent}`；我们的 `mcpackmanabar` 和它是两套，互不相通。
+- **血量上限靠物品抬**：`item.confluence.life_crystal` 的 tooltip 是 `Permanently increases maximum life by 4`，另有 `mana_crystal`；不给获取渠道就没人拿得到。
+- **成就 1164 条挂在原版行为上**（杀原版怪 / 拿原版方块 / 开原版箱子），所以不门控就等于送一整套成就墙。门控已落（D-230，`MixinPlayerAdvancements`）。
+- **战利品修饰符实测剔除数**：进游戏日志 `[dungeonmanager] dropped 44 isolated global loot modifiers (585 kept)` —— 585 = arts_and_crafts 11 + createcybernetics 539 + FarmersDelight 37 里实际解码成功的部分（createcybernetics 有 2 条因 `scavenged_elytra` 物品不存在本就解码失败）。
+
+## 汇流还改了哪些原版行为（2026-12-22 逐个 mixin 读注入点，未处理的剩余清单）
+
+判定方式：解 jar、读 89 条 common mixin 的常量池，看它 @Inject/@WrapOperation 的目标方法与被引用的自家字段。**结论都是「从注入点看」，行为要进游戏验。**
+
+- **全局伪装系统 `GlobalCloakData`（最需要定性的一条）**：`common/data/saved/GlobalCloakData` 里有 `blockMap` / `itemMap` / `backups` / `version`，配套 `block/natural/StepRevealingBlock`、`api/event/player/RegisterCloakDataEvent`、`network/s2c/GlobalCloakSyncPacketS2C`；注入点是 `world/level/LevelMixin#getBlockState`（@WrapOperation）、`world/level/block/state/StateHolderMixin`（属性判定）、`world/item/ItemMixin#getName`（物品名）。也就是说**任何方块的状态读取、任何物品的显示名都能被它按数据改写**，触发条件还没查清。
+- **按「秘密种子」改生成**：`world/level/chunk/ChunkMapMixin` 引用 `secret_seed/DrunkWorld`，注入 `modifyDepth` / `modifySettings`（对应 config `drunkWorldRaiseSurface`）；`server/DifficultyMixin` 改难度显示名（`SecretSeed`、`ftw`）；客户端 `CreateWorldScreenMixin` / `WorldCreationUiStateMixin` 在建世界界面加秘密种子开关（`confluence$resetSecretFlag`、`WorldOptionsExt`）。
+- **原版实体被改**：`ZombieMixin#wantsToPickUp`（僵尸能捡它的 `MaterialItems`）；`VillagerMixin`（`setVillagerType` / `hasSpecialOffer` / 按 `AccessoryItems` 改交易）；`EnderDragonMixin#aiStep`（冲锋可配置 `dragonChargePlayer`）；`MobMixin#checkGraveyard`（按墓碑计数判「墓地」）；`AbstractMinecartMixin#getDropItem` / `createMinecart`（矿车掉落换成它的矿车）；`EntityMixin`（`isInShimmer` 微光状态）；`EntityTypeMixin`（`Immunity$Type` 免疫表）。
+- **原版方块/物品被改**：`CropBlockMixin`（爆炸时的作物处理）、`FarmBlockMixin#hasRainBlock`（耕地雨天判定）、`BlockBehaviourMixin#getDestroyProgress`（按它的方块 tag 改挖掘速度）、`ItemUtilsMixin`（空物品判定）、`AbstractContainerMenuMixin#onSwap`（`checkLucyTheAxe` 防换某饰品）、`AnvilMenuMixin#createResult`（`couldAnvilForceMerge` 强制合并）、`InventoryMixin`（捡物进 `ExtraInventory` + `sortCoins` 硬币排序）、`FoodDataMixin#addExhaustion`（秘密种子下饥饿翻倍）、`LivingEntityMixin`（`VoidSeaConstants`、`takeXpDelay`、`getExperienceValue`）。
+- **只影响自家物品、基本无害**：`BowItemMixin` / `CrossbowItemMixin`（按 `ModTags.Items` 判自家短弓/连弩）。
+- **界面被改**：`DeathScreenMixin`（`confluence$respawnWaitTime` 复活等待）、`InventoryScreenMixin`（额外背包按钮）、`GuiMixin` / `LevelRendererMixin` / `LightTextureMixin` / `SpriteLoaderMixin` 等渲染面。
+- **还没动的开关**：词条（`PrefixPoolEvent` 钩子可用）、额外背包（`ExtraInventory` 弹药/钱币/染料/垃圾桶格，代码常量）、`HUD.Health/Food/Mana` 显示、伪装系统、秘密种子界面。
+- **本机 push/pull 慢的真实瓶颈是 api.github.com 单连接，不是网络抖动**：github.com 的 https（git push/fetch）被 reset，同步只能全走 REST API。实测单连接 12–45 KB/s（均值 ~28 KB/s）；抽测 6 个 100–400KB blob 有 1 次 `IncompleteRead`（278KB 的 facts.md 读到 374KB 后多读 18KB 失败）；2.3MB 的 blob 下到 22.6s 只读到 369KB 就断。仓库 main 树 467 个 blob / 43.5MB，`GET trees?recursive=1` 单次 15.5s。故一次 push/pull = 15s 树比对 + 逐文件串行 GET/POST blob，>1MB 文件基本必断要从头重试；树里最大三个都是 `mcpack-dev/dungeon-manager/evidence/*.png`（2.30/2.25/2.24MB）。
+  来源：实测（2026-12-22），`gh auth token` + urllib 直连 api.github.com，脚本 scratch/speedtest_gh.py、speedtest_gh2.py
+
+## D-231 闸门反转 + 词条清空：实测日志（2026-12-22 20:44–20:46，`versions/1` 载入旧存档副本）
+
+- `346: [dungeonmanager] 词条池闸门已挂上（org.confluence.mod.api.event.item.PrefixPoolEvent）` —— 反射注册成功，说明它的 `PrefixPoolEvent` 拿得到、`getPrefixes()` 取得到。
+- `1165: [dungeonmanager] dropped 44 isolated global loot modifiers (585 kept)` —— 战利品剔除仍然生效（沿用 D-230）。
+- `1400: Time elapsed: 9419 ms`（overworld 世界生成完成）+ 我们的 raid pool / coin tiers / epic gear / world rule keys 全部照常加载。
+- `grep -c "MixinTransformerError|Mixin apply failed|ERROR.*dungeonmanager"` = **0**。
+- 之后客户端自己 `Stopping!`（无 crash-report、无我们这边的异常），jar md5 `a3d99d608d14e3056374b8b74a8f2828` 已部署；测试存档已删。
+- 附带噪音：Distant Horizons 对 `confluence:xen` 维度报了一串 NPE（`ServerPlayerStateManager` / `ClientLevelModule` 为 null），是 DH 自己的问题，发生在存档里的 xen 维度上。
+
+## 汇流 jar 实改记录（2026-12-22，D-233）
+
+- 原始 jar md5 `ac3f3685d7bf04c0704e3a7b457b9293`，改后 md5 `c0641b4ae1e79f9831dd1859ff3a05e4`；`confluence.mixins.json` 的 `mixins` 89 → 86（摘 `MobMixin` / `AnvilMenuMixin` / `InventoryMixin`），`client` 72 条未动。
+- 三条被摘的类都不带 `@Implements`（常量池核过）；另外五个行为混入带 `@Implements`，不能整条摘。
+- 实测日志：mixin 报错计数 0，`词条池闸门已挂上`、`dropped 44 isolated global loot modifiers (585 kept)`、overworld 生成 5963ms。
+- ASM 在实例库里：`libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar`（阶段二剥注解要用）。
+
+## 汇流 HUD 造型按「维度无关」关掉（2026-12-22，D-234 落地第一批）
+
+- `confluence-client.toml` 改三处（备份 `confluence-client.toml.bak-before-d234`）：`[HUD.Health] terraStyleHealth = false`、`[HUD.Food] terraStyleFood = false`、`[HUD.Boss] bossBarStyle = "VANILLA"`。
+- `[HUD.Mana] manaStyle` 只有 `LEGACY` / `OVERLAY` 两档，**没有 off**，所以汇流的魔力 HUD 还在；我们自己的 `mcpackmanabar` 是另一套。
+- 依据：HUD 造型是外观彩蛋，按用户「世界规则只在本维度生效」的口径，关掉后泰拉瑞亚维度内也回原版外观（可接受，等以后要再做维度闸）。
+- **可行性与代价（做字节码闸前必须知道）**：只有返回 `void` 的注入能在方法头插「不在泰拉瑞亚维度就 return」——已核：`MobMixin#checkGraveyard`、`InventoryMixin#add2Extra` / `initPrefix` 是 void；而 `AnvilMenuMixin#wrap`（返回 boolean）、`AbstractMinecartMixin`（getDropItem 返回 Item）、`LivingEntityMixin` 的经验那两个都返回值，插早退得写「返回值版守卫」（每条 30–40 分钟）。
+
+## D-231~233 隔离的误伤面与遗漏面自查（2026-12-22）
+
+**可能是误伤（我们拦得比需要的多）**
+
+1. **战利品修饰符是无条件剔的**：`blocksLootModifier` 按命名空间整条剔，拿不到维度 → 以后泰拉瑞亚维度建出来，它自己的箱子也不会掉它的东西。要恢复得改成在 `LootParams` 里判维度（`ContainerLootPrefixEvent` 那条路能拿到）。
+2. **成就同理**：`blocksAdvancement` 靠 `isTerrariaDimension`，现在白名单为空 → 哪儿都不能完成，包括以后的泰拉瑞亚维度（除非该维度的结构用 `confluence:` 命名空间，见 `isTerrariaDimension` 的第二条认法）。
+3. **config 21 个开关里有几条改了它自己的手感**：`terraStyleExplosion` / `terraStyleFireDamage`（它自己的爆炸物、火伤回到原版表现）、`enemyDropsMoney`（它的怪不掉钱币）、`dropsTombstone`（它自己的墓碑不掉了）。这些是「关在全世界」，泰拉瑞亚维度里也一样没有。
+4. **jar 里摘掉的 `InventoryMixin` 不只管「捡物进额外背包」**：同一个类里还有 `initPrefix`（给物品初始化词条组件）、`collectOverflow`（溢出回收）、`withExtra` / `hasRemainingSpaceForItem`（背包满时的判断）。全摘之后：主背包满了不再往额外背包塞（符合预期），但 `ExtraInventory` 附件本身还在注册、界面按钮也在 —— 旧存档里已装进去的物品能不能取出**未验**。
+5. `MobMixin` 摘掉后，「墓地」mini-biome 判定整个没了 —— 如果它的其它内容（比如某些怪只在墓地刷）依赖这个判定，那部分内容也跟着失效（未验）。
+
+**还没拦的（遗漏）**
+
+1. **主世界的群系注入没验过**：D-226 探针只测了副本维度（`raid_1` 里 confluence 群系 0 个）。`ConfluenceBiomeInjector` 挂的是 `MultiNoiseBiomeSource`，主世界是空岛但群系仍来自 noise source → 主世界有没有被注入汇流群系（ash_forest / moonblight / the_hallow 那些，带 sky/fog 改色）**没验**。这是目前最大的未知。
+2. **结构**：105 个结构 + 结构集只在我们自己的副本维度里被 `RaidCuration` 白名单挡住；任何别的常驻维度（其它 mod 自带维度、我们以后加的常驻界）都可能长出 `obsidian_castle` / `sky_village` / `pyramid` 那套建筑，**未拦、未验**。
+3. `confluence:xen` 维度仍然每个存档自动新建（DH 日志里能看到它在被处理），是个留坑维度，**没禁**。
+4. **伪装系统**（`Level#getBlockState` / 属性判定 / `Item#getName`）未定性 —— 子代理在查。
+5. **树叶/方块外观替换**（`TreeFeatureMixin` 包 `setBlock`、客户端 `SectionCompilerMixin`）未定性、未拦。
+6. **死亡界面复活等待**、**建世界界面秘密种子**未处理（按 D-234 前者应挂维度闸、后者直接关）。
+7. 铁砧 / 矿车 / 经验三条按引用看是它自家物品与召唤物的路径（`ModUtils` 引 `CoinItem`/`PotionItems`/`ModItems`；矿车走 `BaseMinecartItem`；经验是 `confluence$summonExperienceRecipient`），**方法体未反编译确认**，暂按「自带、不拦」处理。
+
+## 常驻维度探针结果：群系注入 + 结构集（2026-12-22 21:49 实测，填 D-234 自查的两条遗漏）
+
+`-Ddungeonmanager.probe=isolation` 起 `versions/1` 旧存档副本，`IsolationProbe` 新加的「常驻维度」段输出：
+
+- 群系命名空间（confluence 计数）：
+  - `minecraft:overworld` = `{minecraft=44, confluence=10}` → **主世界被注入 10 个汇流群系**
+  - `minecraft:the_nether` = `{minecraft=5, confluence=2}` → **下界被注入 2 个**
+  - `minecraft:the_end` = `{minecraft=5}`（0）、`createcybernetics:cyberspace` = `{minecraft=1}`（0）、`cityworld:city` = `{minecraft=53}`（0）、`confluence:xen` = `{minecraft=1}`（0）
+- 结构集命名空间（汇流条数）：
+  - overworld = `{cataclysm=10, confluence=26, minecraft=27, dungeonmanager=2, createcybernetics=5, dungeons_arise=38, ctov=74}` → **主世界挂着 26 个汇流结构集**
+  - the_nether = `{cataclysm=2, betterfortresses=1, minecraft=10, confluence=2}` → 下界 2 个
+  - the_end = `{minecraft=1, dungeons_arise=32, cataclysm=1}`（无汇流）
+- 所以：D-226 只在副本维度做的隔离**漏了常驻维度**；群系注入靠 `ConfluenceBiomeInjector.install` 挂 `BiomeSourceHandler`，结构走结构集（我们只在副本用 `RaidCuration` 白名单，常驻维度没人挡）。
+- 已修（D-235）：新增 `MixinConfluenceBiomeInjector`（`@Mixin(targets="org.confluence...ConfluenceBiomeInjector")`，`install` HEAD cancel）——现在没有泰拉瑞亚维度，直接不装 handler。注意：这条 mixin 用 `targets` 字符串，**将来卸掉汇流时要把这一条从 `dungeonmanager.mixins.json` 删掉**，否则 config 里 `required:true` 会因找不到目标而失败。
+- 还没修：常驻维度的 confluence 结构集（overworld 26 + nether 2）——需要在拿得到维度的挂点过滤（`ChunkGenerator#createStructures` 之类），下一轮做。
+
+## 难度选择弹窗（Ask for Softcore）的来源与关闭（2026-12-22）
+
+- 截图那个「难度选择 / 你现在处于中核模式（死亡掉落物品）！是否更改为软核模式」是汇流的：`client/gui/AskForSoftcoreScreen` + `network/AskForSoftcorePacket`，文本键 `confluence.difficulty_notice.ask`。
+- 触发条件（反编译 `util/PlayerUtils#askForSoftcore`）：config `STOP_ASK_FOR_SOFTCORE` 为 false **且** 主世界 `keepInventory` 为 false **且** 存档 SavedData `ConfluenceData.isStopAskForSoftcore()` 为 false → 发 S2C 包弹窗。
+- 关闭办法（纯数据）：`confluence-common.toml` 的 `stopAskForSoftcore = true`（tooltip：When enabled, the server will not ask for the Softcore）。它**只抑制询问，不改难度**——按钮才改；我们的死亡规则是掉物品（中核），正好不需要它切软核。已改。
+- 附：`ConfluenceData` 里还有 `revealStep`（伪装揭示进度，初值 -1）与 `evilBrokenCount`，都是它的世界状态。
+
+## 子代理反编译结论：墓地判定与伪装系统都不用拦（2026-12-22，填 D-234 自查的遗漏 4/5）
+
+**墓地（`MobMixin#checkGraveyard`）**
+- 判定 = 按方块计数 + 通用 block tag **`c:tombstone`**：窗口 16×12、净计数 ≥ 7（向日葵每个 -1）；`data/c/tags/block/tombstone.json` 里默认只有汇流自家 11 个墓碑方块，扫过整个 mods 目录只有它定义这个标签。
+- 判定链路**没有维度判断**（`ModBlockCounters.isGraveyard(level,pos)`）。
+- 结论：我们的墓碑只要不往 `c:tombstone` 里加就完全不受影响；一旦加进去，任何维度（含空岛主世界）都会触发墓地行为。**所以「墓地判怪」不用拦，只要别把我们的墓碑塞进那个 tag。**
+
+**伪装（`GlobalCloakData` + `StepRevealingBlock`）**
+- 固定白名单：9 个 `StepRevealingBlock`（深层钴/钯/秘银/山铜/精金/钛金矿 × reveal_step 0-2，共 18 个 state）+ 叶绿矿 = 19 个 BlockState；`blockMap`/`itemMap` 在 `FMLLoadCompleteEvent` 一次性填满（`GlobalCloakData#initialize`）。
+- 揭示只在「硬模式下玩家挖掉它的祭坛」推进（`AltarBlock#playerDestroy` → `ConfluenceData#increaseRevealStep`），`revealStep` 初值 -1，没有定时器/群系/命令驱动。
+- 结论：世界里没有它的矿和祭坛 → 表为空或永不命中，`getTarget` 原样返回，**伪装系统不用拦**。
+
+**顺手记下的全局开销（不改行为，只花性能）**：`Level#getBlockState` 被 `@WrapMethod` 全量包一层查表；`BlockCounterMixin` 每个 chunk section 维护 22 个计数器；`StateHolder#getValue` 被注入；`Item#getName` 全量过一遍 cloak 查询；`StructureTemplate#place` 系列注入。
+
+## 实例现状盘点（2026-12-22 22:40 实测）
+
+- **`versions/1`（62 mod，带汇流 1.2.15 + geckolib 4.9.6 + hydraheart）已不存在** —— 目录被删，我这个会话的部署目标随之消失。删除不是用户做的（用户说「我没有动，今天好几个会话工作了」），是并行会话干的。
+- **主实例 `versions/1.21.1-NeoForge_21.1.268` 才是真在用的那套**：65 个 jar，**没有汇流、没有 geckolib**，`config/` 里也没有 confluence-* 配置（只有 curios-*）。所以创造模式物品栏看不到汇流物品是正常的。
+- 主实例的 `dungeon-manager-1.0.0.jar` 是 **22:36 的新构建**（md5 `9ba6ab8130add91076d63c0628e17399`，900,357 B），内容已含本会话 D-231~D-236 的隔离改动 —— 说明有并行会话在同一个源码树上 build 并往主实例部署。
+- 汇流的两个 jar 安全落在 `mcpack-dev/confluence-patch/`：原始 `ac3f3685…`、改过（摘 3 条 mixin）`c0641b4a…`。
+- 结论/纪律：**多个会话并行改同一个实例已经造成一次「部署目标消失」**。以后动实例前先确认目标存在，并且不要在没约定的时候两个会话同时往同一个 `mods/` 写。
+
+## 2026-12-22 多会话工作足迹审计（谁在哪干了什么）
+
+证据来源：`git log --since`、未提交 `git status`、实例 `mods/`、`config/`、`logs/latest.log` 的 mtime 与内容。
+
+- **本会话（作者 `hermes`，16:44–22:37，共 22 个提交）**：改动全在 `mcpack-agent/knowledge/`（20 条）+ `mcpack-dev/dungeon-manager/src`（隔离 4 个新类 + 探针 + `mixins.json` + `is_overworld` tag）+ `mcpack-dev/confluence-patch/`（汇流原版/补丁 jar）。**部署与实测目标一直是 `versions/1`**（该实例已不存在）。
+- **并行会话 B（现在还活着）**：做 D-237「第三章数据中心不设边界」（`borderMargin -1`），22:26 启动主实例进 `mvs_red_tower` 实测（日志有 `yzshhui entered …raid_1`、22:29 建本 9892ms、22:30 拆除），22:36 用同一份源码 build 并部署 `dungeon-manager-1.0.0.jar`（md5 `9ba6ab81…`）到主实例，之后还在写 `decisions.md`/`index.md`（D-237 未提交）。22:27 那批 config 默认值也是它那次启动写出来的。
+- **更早的**：05:07 本地提交 `1206f5e`（作者 Yzshhui，MVS 三本补怪）；远端那串 D-223~D-226（汇流装/回滚/重装 + 九头蛇心脏 + 副本内容隔离）是别的会话 06:12Z 推到远端的，我 16:44 pull 下来。
+- **`versions/1` 是被某个并行会话删的**，具体哪个没有直接证据（用户没动）。
+- **本会话的过失**：22:35 提交 `ea9f0dc` 时 `git add -A src` 把并行会话未提交的 4 个文件（`RaidWallRenderer` / `RaidPlacement` / `RaidSpec` / `pool.json`）一起带进了我的提交。内容没丢，但归属混了。
+- **好消息**：主实例现装的 jar 里，我的代码级隔离全在（`MixinConfluenceBiomeInjector`、`MixinLootModifierManager`、`MixinPlayerAdvancements`、`ForeignPrefixGuard`、`RaidContentGuard`、`is_overworld` 53 条、7 个 Curios 槽位 tag 全有）——因为 B 会话 22:36 就是用这份源码 build 的。
+- **没有的**：汇流本体（主实例从未装过）+ 全部 confluence 配置（`stopAskForSoftcore`、HUD 三项、21 个开关）——那些落在被删的 `versions/1` 里。
+
+## 误删核对（2026-12-22 22:50，用户问「pull 下来的有没有被误删」）
+
+- pull 进来的 20 个文件**全部都在**：`knowledge/archives/D-223-汇流来世安装与回滚.md`、`open-questions.md`、`isolation/RaidContentGuard.java`、`debug/IsolationProbe.java`、`MixinPlacedFeature` / `MixinConfiguredWorldCarver` / `MixinNoiseBasedChunkGenerator`、`hydra-heart/` 整个工程 8 个文件（含贴图 `hydra_heart.png`）。
+- `git log --diff-filter=D --since 2026-12-22` 为空 → **今天没有任何一次提交删过文件**；工作区 `git status` 只有 M 和 ??，没有 D。
+- 唯一被删的是实例目录 `versions/1`（不在 git 里）：里面是部署用的 jar + 配置。汇流两个 jar 在 `mcpack-dev/confluence-patch/`（原版 `ac3f3685…` / 补丁 `c0641b4a…`），`hydra-heart` 可从源码重编，只有 `geckolib 4.9.6` 需要重新下载。

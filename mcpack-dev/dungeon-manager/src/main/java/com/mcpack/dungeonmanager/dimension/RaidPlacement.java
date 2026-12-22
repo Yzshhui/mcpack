@@ -83,6 +83,10 @@ public final class RaidPlacement {
             DungeonManager.LOGGER.warn(
                     "[dungeonmanager] structure {} not found within {} chunks of origin, pod falls back to (0,0)",
                     target.location(), SEARCH_RADIUS_CHUNKS);
+            if (borderMargin < 0) {
+                RaidBoundary.forget(raid.dimension());
+                return new Result(0, 0, 0, 0, BlockPos.ZERO, 0, false, null);
+            }
             RaidBoundary.set(raid.dimension(), 0, 0, FALLBACK_BORDER_SIZE);
             return new Result(0, 0, 0, 0, BlockPos.ZERO, FALLBACK_BORDER_SIZE, false, null);
         }
@@ -105,6 +109,17 @@ public final class RaidPlacement {
             podZ = (box.minZ() + box.maxZ()) / 2;
             areaX = (box.minX() + box.maxX()) / 2;
             areaZ = (box.minZ() + box.maxZ()) / 2;
+        }
+
+        // D-237：borderMargin < 0 = 这一局不设边界（第三章城市场景，2026-12-22 用户定「不设边界」）。
+        // 不记 RaidBoundary → 没有出界扣血、没有淡墙，城市跑多远都行。
+        if (borderMargin < 0) {
+            RaidBoundary.forget(raid.dimension());
+            DungeonManager.LOGGER.info(
+                    "[dungeonmanager] placement for {}: borderless, pod column ({}, {}) in structure bbox {}",
+                    target.location(), podX, podZ,
+                    box == null ? "none" : (box.getXSpan() + "x" + box.getYSpan() + "x" + box.getZSpan()));
+            return new Result(podX, podZ, areaX, areaZ, structurePos, 0, true, box);
         }
 
         // 边界按结构大小自适应：最大的 WDA 结构也就 228 宽，512 那种一圈空地看着像没边界

@@ -47,7 +47,8 @@ public final class RaidWallRenderer {
             return;
         }
         RaidWallPayload rect = ClientRaidWall.current();
-        if (rect == null) {
+        if (rect == null || rect.halfSize() <= 0) {
+            // halfSize <= 0 = 这一局不设边界（D-237，第三章城市），不画墙
             return;
         }
 

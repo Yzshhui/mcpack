@@ -36,6 +36,12 @@ public final class RaidObjectives {
     /** 维度 → 这一局的击杀计数（全队共享）。 */
     private static final Map<ResourceKey<Level>, Map<String, Integer>> KILLS_BY_DIM = new ConcurrentHashMap<>();
 
+    /**
+     * 维度 → 已经搭过话的 NPC 实体 id（{@link RaidRequirement.Kind#TALK}）。
+     * 对话窗弹出就算，按维度记（全队一份），不落盘。
+     */
+    private static final Map<ResourceKey<Level>, java.util.Set<String>> TALKED_BY_DIM = new ConcurrentHashMap<>();
+
     /** 维度 → 是否已经有人满足条件撤走过（通行费交过了）。 */
     private static final Map<ResourceKey<Level>, Boolean> CLEARED = new ConcurrentHashMap<>();
 
@@ -56,6 +62,16 @@ public final class RaidObjectives {
     public static void bind(ServerPlayer player, ResourceKey<Level> dimension, RaidSpec spec) {
         if (spec != null) {
             SPEC_BY_DIM.put(dimension, spec);
+            // 实测用：把这一局绑定的撤离条件原样打进日志（含 TALK / CARRY 的条目与数量）
+            StringBuilder line = new StringBuilder();
+            for (RaidRequirement req : spec.requirements()) {
+                if (line.length() > 0) {
+                    line.append(" · ");
+                }
+                line.append(req.describe());
+            }
+            DungeonManager.LOGGER.info("[dungeonmanager] objectives bound for {} ({}): {}",
+                    dimension.location(), spec.id(), line);
         }
         KILLS_BY_DIM.computeIfAbsent(dimension, k -> new ConcurrentHashMap<>());
     }
@@ -86,6 +102,24 @@ public final class RaidObjectives {
         }
         KILLS_BY_DIM.computeIfAbsent(key, k -> new ConcurrentHashMap<>())
                 .merge(id.toString(), 1, Integer::sum);
+    }
+
+    /** 对话事件里调（ServerEvents 的义体医生交互）：记下这一维度里跟哪种 NPC 搭过话。 */
+    public static void onTalk(ServerPlayer player, EntityType<?> npc) {
+        if (player == null || npc == null) {
+            return;
+        }
+        ResourceKey<Level> key = player.level().dimension();
+        if (!RaidDimensions.isRaidDimension(key)) {
+            return;
+        }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(npc);
+        if (id == null) {
+            return;
+        }
+        TALKED_BY_DIM.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet()).add(id.toString());
+        DungeonManager.LOGGER.info("[dungeonmanager] objective TALK {} satisfied in {}",
+                id, key.location());
     }
 
     /** 这个维度这一局的击杀计数快照（生物 id → 只数），给 RaidStats / 调试用。 */
@@ -132,6 +166,10 @@ public final class RaidObjectives {
         if (req.kind() == RaidRequirement.Kind.KILL) {
             Map<String, Integer> kills = KILLS_BY_DIM.get(player.level().dimension());
             return kills == null ? 0 : kills.getOrDefault(req.fullTarget(), 0);
+        }
+        if (req.kind() == RaidRequirement.Kind.TALK) {
+            java.util.Set<String> talked = TALKED_BY_DIM.get(player.level().dimension());
+            return talked != null && talked.contains(req.fullTarget()) ? req.count() : 0;
         }
         // D-163：target 可以是物品 tag（#minecraft:fishes）——匹配这一类里的任意物品
         if (!req.isTag()) {
@@ -262,6 +300,7 @@ public final class RaidObjectives {
     public static void forget(ResourceKey<Level> dimension) {
         SPEC_BY_DIM.remove(dimension);
         KILLS_BY_DIM.remove(dimension);
+        TALKED_BY_DIM.remove(dimension);
         CLEARED.remove(dimension);
         COMPLETED_BY_DIM.remove(dimension);
     }
@@ -269,6 +308,7 @@ public final class RaidObjectives {
     public static void reset() {
         SPEC_BY_DIM.clear();
         KILLS_BY_DIM.clear();
+        TALKED_BY_DIM.clear();
         CLEARED.clear();
         COMPLETED_BY_DIM.clear();
         DungeonManager.LOGGER.info("[dungeonmanager] raid objectives reset");

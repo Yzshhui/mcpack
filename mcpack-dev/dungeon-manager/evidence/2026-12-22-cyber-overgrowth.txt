@@ -1,0 +1,8 @@
+[2312月2026 01:33:21.176] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] entrance aid: createcybernetics:lab buried=true bboxTop=65 surfaceY=78 shaft=(-537, -370) y=[65, 77] ladder=yes lights=3 marker=(-536, 78, -369x4) cavity=-536, 65, -371 corridorCells=2 water=false drained=0 sealed=3
+[2312月2026 01:33:23.548] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] overgrowth: cleared 3757 tree block(s) (logs 611, leaves 3146) within r=14 of entrance -537, 78, -370 and pod (-518, -370) in createcybernetics:lab (10 chunk(s) pinned) in 2366 ms
+[2312月2026 01:33:23.644] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] lab ripper doctor: picked surface spot -512, 65, -370 next to pod (-518, -370)
+[2312月2026 01:33:23.655] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] lab ripper doctor placed at -512, 65, -370 (surface entrance near -544, 0, -368, noAi=true)
+[2312月2026 01:33:23.659] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] preparation built dungeonmanager:raid_1 in 6079 ms (pod -544, 0, -368, spawn (-517.5, 67.0, -368.5))
+[2312月2026 01:33:28.747] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] overgrowth self-check: 0 tree block left within r=14 of (-537, -370) in dungeonmanager:raid_1 (55 wood block(s) inside the structure bbox left untouched)
+[2312月2026 01:33:28.752] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] overgrowth self-check: 0 tree block left within r=14 of (-518, -370) in dungeonmanager:raid_1 (20 wood block(s) inside the structure bbox left untouched)
+[2312月2026 01:33:28.753] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] overgrowth: released 8 pinned chunk(s) in dungeonmanager:raid_1

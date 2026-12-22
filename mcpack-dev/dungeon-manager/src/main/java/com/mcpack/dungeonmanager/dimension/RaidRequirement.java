@@ -31,7 +31,12 @@ public record RaidRequirement(Kind kind, String target, int count) {
         SUBMIT,
         CARRY,
         /** 袭击结束：这一局的袭击（原版 Raid）结束就算满足（D-109）。target 无用，count 填 1。 */
-        RAID_ENDED
+        RAID_ENDED,
+        /**
+         * 找到并和指定的 NPC 搭上话（对话窗弹出即算）：target = 实体 id，count 填 1。
+         * 用来把剧情向导做成必须做的一步——没对话完，撤离时拦住（2026-12-22，第一章义体医生）。
+         */
+        TALK
     }
 
     public static RaidRequirement raidEnded() {
@@ -113,6 +118,7 @@ public record RaidRequirement(Kind kind, String target, int count) {
             case KILL -> "击杀 " + name + " × " + count;
             case SUBMIT -> "提交 " + name + " × " + count;
             case CARRY -> "携带 " + name + " × " + count;
+            case TALK -> "对话 " + name + " × " + count;
             case RAID_ENDED -> "袭击结束";
         };
     }
@@ -129,7 +135,7 @@ public record RaidRequirement(Kind kind, String target, int count) {
                     "#" + tagId);
         }
         ResourceLocation id = ResourceLocation.parse(fullTarget());
-        if (kind == Kind.KILL) {
+        if (kind == Kind.KILL || kind == Kind.TALK) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
             return type == null ? Component.literal(target) : type.getDescription();
         }
@@ -150,6 +156,7 @@ public record RaidRequirement(Kind kind, String target, int count) {
             case KILL -> "击杀 ";
             case SUBMIT -> "提交 ";
             case CARRY -> "携带 ";
+            case TALK -> "对话 ";
             case RAID_ENDED -> "";
         };
         return Component.literal(verb).append(targetName())
@@ -165,6 +172,7 @@ public record RaidRequirement(Kind kind, String target, int count) {
             case KILL -> "击杀 ";
             case SUBMIT -> "提交 ";
             case CARRY -> "携带 ";
+            case TALK -> "对话 ";
             case RAID_ENDED -> "";
         };
         return Component.literal(verb).append(targetName())

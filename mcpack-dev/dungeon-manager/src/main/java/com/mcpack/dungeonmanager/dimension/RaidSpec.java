@@ -94,6 +94,8 @@ public record RaidSpec(
     /** 不限时（D-051）：durationTicks <= 0 都算，到点不再处死，靠撤离条件放行。 */
     public static final int NO_TIME_LIMIT = -1;
     public static final int DEFAULT_BORDER_MARGIN = 40;
+    /** 不设边界（D-237）：borderMargin < 0 的副本不记 RaidBoundary —— 没有出界扣血、没有淡墙。 */
+    public static final int NO_BORDER = -1;
     /** 不锁世界时间（照常走日夜循环）。 */
     public static final int NO_LOCK_TIME = -1;
     /** 黄昏入夜（tick）：12000 日落开始、13000 天黑能刷怪、14000 最暗。 */

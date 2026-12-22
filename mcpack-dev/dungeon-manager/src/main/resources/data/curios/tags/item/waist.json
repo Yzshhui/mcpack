@@ -3,6 +3,8 @@
   "values": [
     "dungeonmanager:soul_lantern",
     "minecraft:lantern",
-    "minecraft:soul_lantern"
+    "minecraft:soul_lantern",
+    "terra_curio:black_belt",
+    "terra_curio:master_ninja_gear"
   ]
 }

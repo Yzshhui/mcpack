@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "terra_curio:ancient_chisel",
+    "terra_curio:architect_gizmo_pack",
+    "terra_curio:berserkers_glove",
+    "terra_curio:bone_glove",
+    "terra_curio:brick_layer",
+    "terra_curio:extendo_grip",
+    "terra_curio:feral_claws",
+    "terra_curio:fire_gauntlet",
+    "terra_curio:flesh_knuckles",
+    "terra_curio:hand_of_creation",
+    "terra_curio:hand_warmer",
+    "terra_curio:mechanical_glove",
+    "terra_curio:portable_cement_mixer",
+    "terra_curio:power_glove",
+    "terra_curio:putrid_scent",
+    "terra_curio:titan_glove",
+    "terra_curio:toolbelt",
+    "terra_curio:toolbox"
+  ]
+}
