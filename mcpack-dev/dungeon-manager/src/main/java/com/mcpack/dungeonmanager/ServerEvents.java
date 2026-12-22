@@ -102,7 +102,9 @@ public final class ServerEvents {
         }
         probeDelayTicks = -1;
         String mode = System.getProperty("dungeonmanager.probe", "");
-        if ("curation".equals(mode)) {
+        if ("isolation".equals(mode)) {
+            com.mcpack.dungeonmanager.debug.IsolationProbe.run(event.getServer());
+        } else if ("curation".equals(mode)) {
             com.mcpack.dungeonmanager.debug.WdaCurationProbe.run(event.getServer());
         } else if ("border".equals(mode)) {
             com.mcpack.dungeonmanager.debug.WdaBorderProbe.run(event.getServer());
@@ -706,7 +708,7 @@ public final class ServerEvents {
      */
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
-        if (blockCataclysmMob(event.getEntity())) {
+        if (blockForeignMob(event.getEntity())) {
             event.setSpawnCancelled(true);
         }
     }
@@ -715,7 +717,7 @@ public final class ServerEvents {
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
             // D-106：非灾变副本里不刷灾变怪
-            if (event.getEntity() instanceof Mob mob && blockCataclysmMob(mob)) {
+            if (!event.loadedFromDisk() && event.getEntity() instanceof Mob mob && blockForeignMob(mob)) {
                 event.setCanceled(true);
                 return;
             }
@@ -730,8 +732,13 @@ public final class ServerEvents {
         }
     }
 
-    /** 这个怪是不是「非灾变副本里的灾变怪」——是就返回 true（要拦）。 */
-    private static boolean blockCataclysmMob(Mob mob) {
+    /**
+     * 这个怪是不是要被副本拦下来的「别家内容」——是就返回 true。
+     *
+     * <p>两类：① D-106 的非灾变副本里的灾变怪；② D-226 副本里一律不许出场的隔离命名空间
+     * （{@code confluence}：它的 add_spawns 挂在原版群系 tag 上，副本维度用的就是原版群系）。</p>
+     */
+    private static boolean blockForeignMob(Mob mob) {
         if (mob == null || mob.level().isClientSide) {
             return false;
         }
@@ -739,15 +746,21 @@ public final class ServerEvents {
         if (!RaidDimensions.isRaidDimension(key)) {
             return false;
         }
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        if (id == null) {
+            return false;
+        }
+        if (com.mcpack.dungeonmanager.isolation.RaidContentGuard.blocksNamespace(id.getNamespace())) {
+            return true;
+        }
+        if (!"cataclysm".equals(id.getNamespace())) {
+            return false;
+        }
         RaidSpec spec = RaidObjectives.specOf(key);
         if (spec == null) {
             return false;
         }
-        if ("cataclysm".equals(spec.structure().location().getNamespace())) {
-            return false; // 灾变副本本身放行
-        }
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
-        return id != null && "cataclysm".equals(id.getNamespace());
+        return !"cataclysm".equals(spec.structure().location().getNamespace()); // 灾变副本本身放行
     }
 
     /**

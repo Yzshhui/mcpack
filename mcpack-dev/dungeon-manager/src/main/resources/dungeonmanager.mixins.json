@@ -14,7 +14,10 @@
     "MixinRandomizableContainer",
     "MobSpawnTypeAccessor",
     "MixinCataclysmArmorKey",
-    "MixinCyberskeletonBow"
+    "MixinCyberskeletonBow",
+    "MixinPlacedFeature",
+    "MixinConfiguredWorldCarver",
+    "MixinNoiseBasedChunkGenerator"
   ],
   "injectors": {
     "defaultRequire": 1

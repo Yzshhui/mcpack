@@ -2012,3 +2012,20 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 落地：新建 `mcpack-dev/hydra-heart`（无 Gradle，复用 killpop 的 build.sh 模板与 `libs/`），modid `hydraheart`，物品 id `hydraheart:hydra_heart`；自己注册创造页签「九头蛇心脏」（1.21.1 的 `CreativeModeTabs.INGREDIENTS` 是 private，加不进原版页签）；tooltip 两条灰字照原文，lang zh_cn/en_us 都有。jar `hydraheart-1.0.0.jar` 7,299 B md5 `db8ed0e2e0282d071b248d85d05dd1b4`，已拷进实例 `mods/`（61 → 62 个文件）。
 - 实测：`--quickPlaySingleplayer 新的世界` 启动 90.0s、日志 `Hydra Heart 1.0.0 (hydraheart)` 已加载、0 条 hydraheart 相关 ERROR、无缺失模型/贴图警告、进存档正常（`Saving and pausing game...`）。已杀进程。
 - 待定：怎么获得（现在只有 `/give @s hydraheart:hydra_heart` 和创造页签）、要不要进 `prices.json` / `shop.json`、要不要挂到某个 boss 掉落或做合成；数值是否要按本包战力线调（现在是原版冰火的数值，等价「随身小再生」）。
+
+### D-226 副本内容隔离：拦掉汇流来世的怪 / 矿植 / 洞穴，副本维度只留自己那套（2026-12-21）
+状态：`active`（实测通过，见下）
+- 用户要求「保证汇流来世的内容（群系、生物等）不参与到其他副本，各个副本隔离」。
+- **查出来的漏点**：汇流 1.2.15 的内容挂法分四类——
+  ① 群系：`ConfluenceBiomeInjector.install` 只遍历 `Registries.LEVEL_STEM`（overworld/nether/end），按 `BiomeSource` 实例挂 handler，`MultiNoiseBiomeSourceMixin` 没 handler 就透传原版 → **副本维度（运行时新建、不在 LEVEL_STEM）本来就是原版群系，不受影响**（javap 1.2.15 的 install 核过）；
+  ② 结构：走结构集白名单（D-030 那套 `RaidCuration`），副本只留本 spec 命名空间的结构，`confluence:` 的结构进不来；
+  ③ **生物**：23 个 `neoforge:add_spawns` 挂在 `#c:is_overworld` / `#c:is_forest` / `#c:is_desert` / `#c:is_beach` / `#c:is_ocean` / `#c:is_jungle` / `#c:is_snowy` / `#c:is_swamp` / `minecraft:mushroom_fields` / 下界各群系等**原版群系 tag** 上 → 副本维度用的就是原版群系 → 会刷；
+  ④ **地物/洞穴**：24 个 `add_features`（金刚石/叶绿/琥珀/寒晶矿、宝石树、花、苔…）和 3 个 `add_carvers` 同样挂原版 tag → 副本里会挖出汇流的矿、长它的树和花、多出它加的洞穴。③④ 是真正的漏点。
+- 处理（新代码，全在 dungeon-manager）：
+  - 新增 `isolation/RaidContentGuard`：隔离命名空间集合（现在只有 `confluence`）+ 判定三入口（生物 / PlacedFeature / ConfiguredWorldCarver），按注册表对象身份 WeakHashMap 缓存「这个对象是不是被隔离的」，稳态每次只做一次 map 命中；
+  - `ServerEvents.blockCataclysmMob` 泛化成 `blockForeignMob`：副本维度里 `confluence` 命名空间的怪一律拦（D-106 的灾变规则保留），`FinalizeSpawnEvent` + `EntityJoinLevelEvent` 两条路都拦（`loadedFromDisk` 的旧实体不碰）；
+  - 三个 mixin：`MixinPlacedFeature`（`placeWithBiomeCheck` HEAD 拦地物）、`MixinNoiseBasedChunkGenerator`（`applyCarvers` HEAD/RETURN 把当前维度+registryAccess 塞进 ThreadLocal）、`MixinConfiguredWorldCarver`（`carve` HEAD 拦洞穴）——雕刻线程没有 level 参数，只能这样传维度；
+  - 新增调试探针 `debug/IsolationProbe`，`-Ddungeonmanager.probe=isolation` 触发：建一个真副本维度（白名单只 monastery）→ 查群系 → 生成 3×3 完整区块全量扫方块 → 判定群系上的 carver → 塞一只汇流怪和一只原版僵尸对比。
+- 实测（`saves/新的世界/isolation-probe.txt` + 日志）：raid_1 群系 `{minecraft=53}`（汇流群系 0 个）；3×3 FULL 区块 5.3s 扫完，非原版方块命名空间 `{}`（汇流方块 0 个）；地物拦截命中 1400 次；副本群系上挂的 carver `{minecraft=159, confluence=57}`，57 个汇流 carver 全部判定拦住；`confluence:harpy` 塞进副本 `addFreshEntity=false / presentInLevel=false`（BLOCKED），原版僵尸 `true/true`（ALLOWED）。
+- 代价/注意：每次地物/carver 判定多一次小 map 命中（只在副本维度才算）；雕刻走 ThreadLocal，`applyCarvers` 抛异常时该线程的 scope 会留到下次（下次 HEAD 会覆盖，无实际影响）；`confluence` 这一条写死在 `BLOCKED_NAMESPACES`，以后要拦别家 mod 往里加就行。jar `dungeon-manager-1.0.0.jar` md5 `ee88ffd5b33357a80c1f32fb6220e0c6`，已进实例。
+- 没动的地方：汇流物品（矿/宝石/花掉了才有）不进副本是因为矿都不长了；它的钱币/战利品只有怪死才掉，怪拦了就没有；主世界和它自己的 `confluence:xen` 维度照旧。
