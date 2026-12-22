@@ -1385,3 +1385,9 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - **隐藏原生蓝条会连带藏掉汇流蓝**：Unified Mana 的 `unifiedmana-client.toml` `hide_native_mana_bars=true` 会隐藏其它 mod 自带蓝条；桥删掉后要把这项改回 `false`，汇流自己的蓝条才显示。
 - **配置项位置**：`confluence-common.toml` 里 `[Gameplay] enemyDropsMoney`、`[NPC] doNPCSpawning`、`[Enemies]`、`[Weather]`、`[Spawning] doMeteoriteSpawning` / `[Spawning."Falling Star"]`、`[PlayerDeath]`、`[WorldRules]`、`[WorldGeneration]`；`[Compatibility.ArsNouveau/IronsSpell]` 各有 `convert*Mana`（都默认 false，跟 Unified Mana 桥互斥）。
 - **实测**：主菜单 80.3s、0 ERROR；`MC_GAME_EXTRA='--quickPlaySingleplayer 新的世界'` 进存档成功（暂停菜单、`Saving and pausing game...`），无新 crash-report；`Registered 3 overworld biome regions and 2 nether biome regions`。
+
+## 冰火传说 / 九头蛇心脏（2026-12-21 查）
+
+- **Ice and Fire: Dragons（冰火传说）版本**：Modrinth `ice-and-fire-dragons`（7.0M 下载）、CurseForge 项目 `264231`；支持版本 1.10.2 / 1.11.2 / 1.12.2 / 1.15.2 / 1.16.5 / 1.17.1 / 1.18.2 / 1.19.2 / **1.20.1（最后一版，`iceandfire-2.1.13-1.20.1-beta-5.jar`，2024-08-15）**——**没有 1.21.1**，本包装不了整包。许可 **LGPL-3.0-only**；源码 GitHub `AlexModGuy/Ice_and_Fire`（默认分支 `1.18.2`，有 `1.20` 分支）。
+- **九头蛇心脏**：item id `iceandfire:hydra_heart`，`stacksTo(1)`；`ItemHydraHeart.inventoryTick` 里只在快捷栏 slot 0-8 生效、只看 `Player`：血量比例 <0.75 → 生命恢复 I、<0.5 → II、<0.25 → III（满血不给），`addEffect(new MobEffectInstance(REGENERATION, 900, amp, true, false))`（ambient=true、无粒子），已有更高/同级再生就不覆盖。tooltip 三条：`§6传奇武器` + `在快捷栏中时，会持续为持有者附加生命恢复的效果` + `效果等级则取决于持有者受伤的严重程度`。贴图 `textures/item/hydra_heart.png` 699 B。
+- **1.21.1 移植注意**：`Item.appendHoverText` 签名是 `(ItemStack, Item.TooltipContext, List<Component>, TooltipFlag)`；`CreativeModeTabs.INGREDIENTS` 等页签 key 在 1.21.1 是 **private**，要加进创造列表得自己注册一个 `CreativeModeTab`（`DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ...)`）；`javax.annotation.Nullable` 不在编译 classpath 上，别 import。

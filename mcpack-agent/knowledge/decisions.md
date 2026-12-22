@@ -2002,3 +2002,12 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - `confluence:xen` 定性（2026-12-21 晚）：`XenChunkGenerator` 是固定 `the_void` 群系的纯虚空、无地形、384 高、原版天光；jar 里没有任何代码/物品/传送门引用它（连 `confluence:xen` 字符串都没有），lang 也没名字 → 是留坑维度。用户说「不管了」→ 不接入、不处理，存档里多出的 `dimensions/confluence/xen` 空目录放着。
 - 实测：主菜单 80.3s、`Game took` 正常、0 ERROR/FATAL；`--quickPlaySingleplayer 新的世界` 直接进存档，日志 `Saving and pausing game...`（进世界成功、暂停菜单），无新 crash-report；此前 21:46 的 Sodium 崩溃不再复现。世界群系注入仍注册（`Registered 3 overworld biome regions and 2 nether biome regions`），只影响主世界新生成的区块。
 - 待办：实机看饰品栏/汇流 UI/新群系生成/`confluence:xen` 怎么进；汇流物品仍未进 `prices.json` / `shop.json`；Unified Mana 更新时要重做一次 jar 补丁。
+
+### D-225 单独搬入「九头蛇心脏」：新建 hydra-heart 小 mod（2026-12-21）
+状态：`active`（已装实例、启动 + 进存档通过；物品本身没在游戏里摸过）
+- 用户要求：搜冰火传说（Ice and Fire: Dragons）里的九头蛇心脏，「把它单独加入 MC」。
+- 事实：冰火传说 1.21.1 没有版本（Modrinth/CF 最新是 1.20.1：`iceandfire-2.1.13-1.20.1-beta-5.jar`，2024-08），整包装不进本包；所以只搬这一件。
+- 来源（LGPL-3.0-only，GitHub `AlexModGuy/Ice_and_Fire` 分支 `1.20`）：`ItemHydraHeart.java`、`assets/iceandfire/textures/item/hydra_heart.png`（699 B）、`models/item/hydra_heart.json`、`lang/zh_cn|en_us.json` 里 `item.iceandfire.hydra_heart*` 三条。原版行为：`stacksTo(1)`；在快捷栏 0-8 槽时看已损失血量给药（<75% → 生命恢复 I，<50% → II，<25% → III，满血不给），时长 900 tick、`ambient=true`（无粒子），已有同效且等级不低于目标档就不覆盖。
+- 落地：新建 `mcpack-dev/hydra-heart`（无 Gradle，复用 killpop 的 build.sh 模板与 `libs/`），modid `hydraheart`，物品 id `hydraheart:hydra_heart`；自己注册创造页签「九头蛇心脏」（1.21.1 的 `CreativeModeTabs.INGREDIENTS` 是 private，加不进原版页签）；tooltip 两条灰字照原文，lang zh_cn/en_us 都有。jar `hydraheart-1.0.0.jar` 7,299 B md5 `db8ed0e2e0282d071b248d85d05dd1b4`，已拷进实例 `mods/`（61 → 62 个文件）。
+- 实测：`--quickPlaySingleplayer 新的世界` 启动 90.0s、日志 `Hydra Heart 1.0.0 (hydraheart)` 已加载、0 条 hydraheart 相关 ERROR、无缺失模型/贴图警告、进存档正常（`Saving and pausing game...`）。已杀进程。
+- 待定：怎么获得（现在只有 `/give @s hydraheart:hydra_heart` 和创造页签）、要不要进 `prices.json` / `shop.json`、要不要挂到某个 boss 掉落或做合成；数值是否要按本包战力线调（现在是原版冰火的数值，等价「随身小再生」）。

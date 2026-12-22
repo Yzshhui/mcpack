@@ -1,0 +1,6 @@
+{
+  "item.hydraheart.hydra_heart": "Hydra Heart",
+  "item.hydraheart.hydra_heart.desc_0": "When in hotbar, gives increasing regeneration",
+  "item.hydraheart.hydra_heart.desc_1": "based on how injured the holder is",
+  "itemGroup.hydraheart": "Hydra Heart"
+}

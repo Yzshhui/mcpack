@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/Yzshhui/mcpack/issues"
+
+[[mods]]
+modId = "hydraheart"
+version = "1.0.0"
+displayName = "Hydra Heart"
+authors = "mcpack"
+credits = "Item concept, texture and behaviour ported from Ice and Fire: Dragons (AlexModGuy/Ice_and_Fire, LGPL-3.0)"
+description = '''单独搬进来的一件物品：九头蛇心脏。放在快捷栏（0-8 槽）里，按已损失血量给自己挂生命恢复（最高 IV，900 tick）。'''
+
+[[dependencies.hydraheart]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.118,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hydraheart]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
