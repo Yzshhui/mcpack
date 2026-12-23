@@ -28,7 +28,8 @@ public enum RaidSeries {
     MVS("gui.dungeonmanager.series.mvs"),
     CATACLYSM("gui.dungeonmanager.series.cataclysm"),
     CYBER("gui.dungeonmanager.series.cyber"),
-    AETHER("gui.dungeonmanager.series.aether");
+    AETHER("gui.dungeonmanager.series.aether"),
+    TERRARIA("gui.dungeonmanager.series.terraria");
 
     private final String translationKey;
 
@@ -55,6 +56,10 @@ public enum RaidSeries {
         }
         if ("aether".equals(loc.getNamespace())) {
             return AETHER;
+        }
+        // D-242：泰拉瑞亚长线副本（结构在 confluence 命名空间）
+        if ("confluence".equals(loc.getNamespace()) || spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            return TERRARIA;
         }
         if ("createcybernetics".equals(loc.getNamespace()) || spec.id().startsWith("cyber_")) {
             return CYBER;

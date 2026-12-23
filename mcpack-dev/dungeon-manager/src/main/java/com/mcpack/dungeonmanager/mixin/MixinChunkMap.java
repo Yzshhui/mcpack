@@ -32,7 +32,8 @@ public abstract class MixinChunkMap {
 
     @Inject(method = "save", at = @At("HEAD"), cancellable = true)
     private void dungeonmanager$blockChunkSave(ChunkAccess chunk, CallbackInfoReturnable<Boolean> cir) {
-        if (RaidDimensions.isRaidDimension(this.level.dimension())) {
+        if (RaidDimensions.isRaidDimension(this.level.dimension())
+                && !RaidDimensions.keepsDisk(this.level.dimension())) {
             if (!dungeonmanager$loggedBlock) {
                 dungeonmanager$loggedBlock = true;
                 DungeonManager.LOGGER.info("[dungeonmanager] chunk save interception active for {}", this.level.dimension().location());
@@ -43,7 +44,8 @@ public abstract class MixinChunkMap {
 
     @Inject(method = "saveAllChunks", at = @At("HEAD"), cancellable = true)
     private void dungeonmanager$blockChunkSaveAll(boolean flush, CallbackInfo ci) {
-        if (RaidDimensions.isRaidDimension(this.level.dimension())) {
+        if (RaidDimensions.isRaidDimension(this.level.dimension())
+                && !RaidDimensions.keepsDisk(this.level.dimension())) {
             ci.cancel();
         }
     }

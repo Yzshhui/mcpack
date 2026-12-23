@@ -1,0 +1,308 @@
+{
+  "goods": [
+    {
+      "item": "minecraft:coal",
+      "price": 21
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "price": 157
+    },
+    {
+      "item": "refinedstorage:cable",
+      "price": 20
+    },
+    {
+      "item": "refinedstorage:controller",
+      "price": 1742
+    },
+    {
+      "item": "refinedstorage:disk_drive",
+      "price": 1784
+    },
+    {
+      "item": "refinedstorage:grid",
+      "price": 1641
+    },
+    {
+      "item": "refinedstorage:crafting_grid",
+      "price": 2477
+    },
+    {
+      "item": "refinedstorage:1k_storage_disk",
+      "price": 558
+    },
+    {
+      "item": "refinedstorage:4k_storage_disk",
+      "price": 1865
+    },
+    {
+      "item": "refinedstorage:16k_storage_disk",
+      "price": 6254
+    },
+    {
+      "item": "refinedstorage:64k_storage_disk",
+      "price": 21789
+    },
+    {
+      "item": "generatorgalore:gold_generator",
+      "price": 2725
+    },
+    {
+      "item": "generatorgalore:diamond_generator",
+      "price": 7620
+    },
+    {
+      "item": "generatorgalore:emerald_generator",
+      "price": 11294
+    },
+    {
+      "item": "generatorgalore:netherite_generator",
+      "price": 13999
+    },
+    {
+      "item": "dungeonmanager:pair_link",
+      "price": 50
+    },
+    {
+      "item": "dungeonmanager:soul_lantern",
+      "price": 2861
+    },
+    {
+      "item": "dungeonmanager:insurance_case",
+      "price": 2200
+    },
+    {
+      "item": "dungeonmanager:villager_guardian_protocol",
+      "price": 10000
+    },
+    {
+      "item": "dungeonmanager:capital_scythe",
+      "price": 2750
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "price": 77
+    },
+    {
+      "item": "minecraft:iron_pickaxe",
+      "price": 236
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "price": 236
+    },
+    {
+      "item": "minecraft:iron_shovel",
+      "price": 82
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "price": 386
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "price": 616
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "price": 539
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "price": 308
+    },
+    {
+      "item": "minecraft:bow",
+      "price": 47
+    },
+    {
+      "item": "minecraft:crossbow",
+      "price": 157
+    },
+    {
+      "item": "minecraft:arrow",
+      "price": 7
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 354,
+      "potion": "minecraft:strong_healing"
+    },
+    {
+      "item": "minecraft:splash_potion",
+      "price": 395,
+      "potion": "minecraft:strong_healing"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 150,
+      "potion": "minecraft:strong_strength"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 41,
+      "potion": "minecraft:strong_swiftness"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 475,
+      "potion": "minecraft:long_fire_resistance"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 475,
+      "potion": "minecraft:long_night_vision"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 211,
+      "potion": "minecraft:long_water_breathing"
+    },
+    {
+      "item": "minecraft:potion",
+      "price": 431,
+      "potion": "minecraft:long_slow_falling"
+    },
+    {
+      "item": "minecraft:lantern",
+      "price": 76
+    },
+    {
+      "item": "minecraft:diamond",
+      "price": 647
+    },
+    {
+      "item": "minecraft:diamond_pickaxe",
+      "price": 1945
+    },
+    {
+      "item": "minecraft:diamond_axe",
+      "price": 1945
+    },
+    {
+      "item": "minecraft:diamond_shovel",
+      "price": 652
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "price": 3235
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "price": 5175
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "price": 4528
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "price": 2588
+    },
+    {
+      "item": "minecraft:ancient_debris",
+      "price": 837,
+      "unlock": {
+        "difficulty": 3,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "price": 878,
+      "unlock": {
+        "difficulty": 3,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_upgrade_smithing_template",
+      "price": 936,
+      "unlock": {
+        "difficulty": 3,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "price": 4172,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_pickaxe",
+      "price": 7758,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_axe",
+      "price": 7758,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_shovel",
+      "price": 6334,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_hoe",
+      "price": 7046,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "price": 7044,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "price": 9176,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "price": 11310,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "price": 10598,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "price": 8464,
+      "unlock": {
+        "difficulty": 4,
+        "clears": 3
+      }
+    }
+  ]
+}

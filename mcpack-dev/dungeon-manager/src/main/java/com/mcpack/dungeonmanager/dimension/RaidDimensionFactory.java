@@ -138,9 +138,32 @@ public final class RaidDimensionFactory {
         }
 
         ResourceKey<Level> key;
-        do {
-            key = RaidDimensions.nextKey();
-        } while (server.getLevel(key) != null);
+        long useSeed = seed;
+        if (kind == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-242 / D-243：泰拉瑞亚长线副本走固定 key；还活着就直接复用（重进），否则按存档里的种子重建（跨重启）
+            key = RaidDimensions.terrariaKey();
+            ServerLevel alive = server.getLevel(key);
+            if (alive != null) {
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} alive, reusing it", key.location());
+                return alive;
+            }
+            TerrariaRun.Data run = TerrariaRun.of(server);
+            if (run.isActive()) {
+                useSeed = run.seed();
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} reloaded from disk (seed {})",
+                        key.location(), useSeed);
+            } else {
+                run.start(useSeed);
+                // D-248：新开一局 = 汇流进度也从头（boss 表 + 阶段清回 BEFORE_SKELETRON）
+                TerrariaProgress.resetConfluenceProgress();
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} started (seed {})",
+                        key.location(), useSeed);
+            }
+        } else {
+            do {
+                key = RaidDimensions.nextKey();
+            } while (server.getLevel(key) != null);
+        }
         RegistryAccess.Frozen registries = server.registryAccess();
         Registry<DimensionType> dimTypes = registries.registryOrThrow(Registries.DIMENSION_TYPE);
         Registry<NoiseGeneratorSettings> noiseSettings = registries.registryOrThrow(Registries.NOISE_SETTINGS);
@@ -250,13 +273,13 @@ public final class RaidDimensionFactory {
         }
         LevelStem stem = new LevelStem(dimType, generator);
 
-        RaidSeedManager.registerSeed(key, seed);
+        RaidSeedManager.registerSeed(key, useSeed);
         RaidSeedManager.setCurrent(key);
-        RaidSeedInjector.setPendingSeed(seed);
+        RaidSeedInjector.setPendingSeed(useSeed);
         ServerLevel raid;
         long t0 = System.nanoTime();
         try {
-            raid = ((IRaidServerAccessor) server).dungeonmanager$createRuntimeDimension(key, stem, seed);
+            raid = ((IRaidServerAccessor) server).dungeonmanager$createRuntimeDimension(key, stem, useSeed);
         } finally {
             RaidSeedInjector.clearPendingSeed();
             RaidSeedManager.clearCurrent();
@@ -268,7 +291,7 @@ public final class RaidDimensionFactory {
             return null;
         }
 
-        DungeonManager.LOGGER.info("[dungeonmanager] created raid dimension {} (seed {}) in {} ms", key.location(), seed,
+        DungeonManager.LOGGER.info("[dungeonmanager] created raid dimension {} (seed {}) in {} ms", key.location(), useSeed,
                 (System.nanoTime() - t0) / 1_000_000L);
         // D-035：钟不再从建维度起跑——准备期维度里还没人，烧的是玩家的时间。
         // 改由 RaidPreparation.enter 在真正传送那一刻调 RaidClock.begin。
@@ -321,6 +344,30 @@ public final class RaidDimensionFactory {
         RaidObjectives.forget(key);
         RaidAssault.forget(key);
         com.mcpack.dungeonmanager.ServerEvents.forgetSpawnGuard(key);
+        // D-243：泰拉瑞亚维度被拆（死在维度里）→ 删它的存档目录 = 进度重置
+        if (RaidDimensions.isTerrariaKey(key)) {
+            deleteTerrariaFolder(server);
+            TerrariaRun.of(server).reset();
+            // D-248：死在维度里 = 进度重置，汇流的 boss 表 / 阶段一并清回开头
+            TerrariaProgress.resetConfluenceProgress();
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension destroyed and progress reset");
+        }
+    }
+
+    /** 删泰拉瑞亚维度的存档目录（dimensions/dungeonmanager/terraria）。 */
+    private static void deleteTerrariaFolder(MinecraftServer server) {
+        java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                .resolve("dimensions").resolve(DungeonManager.MODID).resolve(RaidDimensions.TERRARIA_PATH);
+        if (!java.nio.file.Files.exists(dir)) {
+            return;
+        }
+        try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(dir)) {
+            for (java.nio.file.Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                java.nio.file.Files.deleteIfExists(p);
+            }
+        } catch (java.io.IOException e) {
+            DungeonManager.LOGGER.warn("[dungeonmanager] failed to delete terraria folder {}", dir, e);
+        }
     }
 
     /** 清扫所有没玩家的副本维度，返回清掉的个数。 */
@@ -328,7 +375,9 @@ public final class RaidDimensionFactory {
         java.util.List<ServerLevel> empty = new java.util.ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             // 正在准备期里的维度也算「有人要用」，别被当空维度扫掉（D-035）
+            // D-243：泰拉瑞亚长线维度不扫（撤离后空着也要留着，下次进接着玩）
             if (RaidDimensions.isRaidDimension(level.dimension())
+                    && !RaidDimensions.isTerrariaKey(level.dimension())
                     && level.players().isEmpty()
                     && !RaidPreparation.isPending(level.dimension())) {
                 empty.add(level);

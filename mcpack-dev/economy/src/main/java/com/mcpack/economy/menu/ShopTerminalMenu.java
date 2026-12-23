@@ -140,18 +140,20 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
     }
 
     private void sellAll(ServerPlayer player) {
-        long total = 0;
+        // D-243：先把所有格子的「未取整回收价」加起来，最后整体向上取整一次——
+        // 单件 ceil 会把 0.5 的台阶/木棍抬成 1，木板→台阶/木棍就能凭空翻倍。
+        double sum = 0.0;
         int sold = 0;
         for (int i = 0; i < INPUT_SLOTS; i++) {
             ItemStack stack = this.input.getItem(i);
             if (stack.isEmpty() || !PriceTable.isSellable(stack)) {
                 continue;
             }
-            int unit = PriceTable.unitSell(stack);
-            total += (long) unit * stack.getCount();
+            sum += PriceTable.sellValue(stack) * stack.getCount();
             sold += stack.getCount();
             this.input.setItem(i, ItemStack.EMPTY);
         }
+        long total = sum > 0 ? (long) Math.ceil(sum - 1e-9) : 0L;
         if (total > 0) {
             long after = Balance.add(player, total);
             player.displayClientMessage(Component.translatable("message.mcpack_economy.sold", sold, total, after), true);

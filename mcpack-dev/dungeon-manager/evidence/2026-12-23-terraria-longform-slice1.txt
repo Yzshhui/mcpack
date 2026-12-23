@@ -1,0 +1,8 @@
+泰拉瑞亚长线副本 第一刀（D-242 / D-243 骨架）
+日期 2026-12-23
+- 构建：bash build.sh exit=0（84 个既存 warning，无错误）→ build/dungeon-manager-1.0.0.jar
+- jar：973107 B, md5 155414b7339417a6fb6ba408147d9a71, 164 class, 0 个 0 字节 class
+- 部署：versions/1.21.1-NeoForge_21.1.268/mods/dungeon-manager-1.0.0.jar（覆盖前 md5 50687e09…，含并行会话 07:37 的 aether 档位改动，源码树同批重编进本 jar）
+- 改动文件：RaidSpec（DimensionKind.CONFLUENCE）、RaidDimensions（terraria 固定 key / keepsDisk / track 跳过）、新 TerrariaRun（SavedData：seed/spawn/ticksInside）、RaidDimensionFactory（复用活维度/跨重启按存档种子重建/remove 删目录+重置/cleanup 跳过）、RaidPreparation（curation=confluence 全结构 / 无 locate / 首次 placeWild+搭舱、之后复用 spawn / 不设边界）、RaidTimeoutHandler（每秒累计在维度时长 / deathResetPending 拆维度）、RaidExtraction（三天门槛）、MixinServerLevel+MixinChunkMap（terraria 维度放行落盘）、ServerEvents（purge 跳过 / 启动清残留时保留 terraria 目录 / 玩家在 terraria 维度真死 → requestDeathReset）、RaidSeries（TERRARIA 系列）、pool.json（id terraria, kind confluence, durationTicks -1, borderMargin -1, structure confluence:dungeon, worldRule confluence）、lang zh/en
+- 未做（下一刀）：撤离手续费 10%（带出−带入；无价物品按数量 10% 上取整）、GamePhase 按维度（KillBoard 读写 / HardmodeConvertor 改到本维度）、汇流 21 个 config 关逐个改成按维度放行、别家 mod 地物/方块反向白名单、汇流群系注入放行（现在仍被 MixinConfluenceBiomeInjector 拦）
+- 未实测：进游戏进这一维（/dungeon test terraria）与三天门槛/死亡销毁/重进沿用/落盘 region 文件

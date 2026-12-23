@@ -1,0 +1,877 @@
+[
+ [
+  "",
+  "",
+  ""
+ ],
+ [
+  "air_conditioner",
+  "Air Conditioner",
+  "空调外机"
+ ],
+ [
+  "amber_glass",
+  "Amber Glass",
+  "琥珀玻璃"
+ ],
+ [
+  "amber_neon",
+  "Amber Neon",
+  "琥珀霓虹灯"
+ ],
+ [
+  "amber_neon_sign",
+  "Amber Neon Sign",
+  "琥珀霓虹招牌"
+ ],
+ [
+  "asphalt",
+  "Asphalt",
+  "沥青"
+ ],
+ [
+  "asphalt_crosswalk",
+  "Asphalt Crossing",
+  "沥青斑马线"
+ ],
+ [
+  "asphalt_half_broken_line",
+  "Asphalt Half Dashed Line",
+  "沥青半虚线"
+ ],
+ [
+  "asphalt_half_line",
+  "Asphalt Half Line",
+  "沥青半实线"
+ ],
+ [
+  "asphalt_manhole",
+  "Asphalt Manhole",
+  "沥青井盖"
+ ],
+ [
+  "asphalt_slab",
+  "Asphalt Slab",
+  "沥青台阶"
+ ],
+ [
+  "asphalt_slab_half_broken_line",
+  "Asphalt Slab Half Dashed Line",
+  "沥青台阶半虚线"
+ ],
+ [
+  "asphalt_slab_kerb",
+  "Asphalt Slab Kerb",
+  "沥青台阶路缘"
+ ],
+ [
+  "banner_bracket",
+  "Banner Line Bracket",
+  "旗杆挂架"
+ ],
+ [
+  "billboard",
+  "Billboard Panel",
+  "广告牌面板"
+ ],
+ [
+  "black_leather_sofa",
+  "Black Leather Sofa",
+  "黑色皮沙发"
+ ],
+ [
+  "black_marble",
+  "Black Marble",
+  "黑色大理石"
+ ],
+ [
+  "black_office_chair",
+  "Black Office Chair",
+  "黑色办公椅"
+ ],
+ [
+  "blue_neon",
+  "Blue Neon",
+  "蓝色霓虹灯"
+ ],
+ [
+  "blue_neon_sign",
+  "Blue Neon Sign",
+  "蓝色霓虹招牌"
+ ],
+ [
+  "cable_bracket",
+  "Cable Bracket",
+  "线缆挂架"
+ ],
+ [
+  "cable_spool",
+  "Cable Spool",
+  "线缆卷"
+ ],
+ [
+  "carbon_panel",
+  "Carbon Panel",
+  "碳纤维板"
+ ],
+ [
+  "cardboard_boxes",
+  "Cardboard Boxes",
+  "纸箱堆"
+ ],
+ [
+  "chainlink_fence",
+  "Chainlink Fence",
+  "铁丝网围栏"
+ ],
+ [
+  "chainlink_fence_gate",
+  "Chainlink Fence Gate",
+  "铁丝网围栏门"
+ ],
+ [
+  "chrome_plating",
+  "Chrome Plating",
+  "镀铬板"
+ ],
+ [
+  "corporate_glass",
+  "Corporate Glass",
+  "企业幕墙玻璃"
+ ],
+ [
+  "corrugated_fence",
+  "Corrugated Fence",
+  "波纹铁皮围栏"
+ ],
+ [
+  "corrugated_fence_gate",
+  "Corrugated Fence Gate",
+  "波纹铁皮围栏门"
+ ],
+ [
+  "crane_cable",
+  "Crane Cable",
+  "吊机钢缆"
+ ],
+ [
+  "crane_grab",
+  "Crane Grab",
+  "吊机抓斗"
+ ],
+ [
+  "crane_hook",
+  "Crane Hook",
+  "吊机吊钩"
+ ],
+ [
+  "crane_magnet",
+  "Lifting Magnet",
+  "起重磁铁"
+ ],
+ [
+  "crate_stack",
+  "Crate Stack",
+  "木箱堆"
+ ],
+ [
+  "crt_terminal",
+  "Terminal",
+  "老式终端"
+ ],
+ [
+  "cyan_neon",
+  "Cyan Neon",
+  "青色霓虹灯"
+ ],
+ [
+  "cyan_neon_sign",
+  "Cyan Neon Sign",
+  "青色霓虹招牌"
+ ],
+ [
+  "dark_cabinet",
+  "Dark Composite Cabinet",
+  "深色复合柜"
+ ],
+ [
+  "dark_concrete",
+  "Dark Concrete",
+  "深色混凝土"
+ ],
+ [
+  "dark_metal_panel",
+  "Dark Metal Panel",
+  "深色金属板"
+ ],
+ [
+  "desktop_computer",
+  "Old Computer",
+  "旧电脑"
+ ],
+ [
+  "dumpster",
+  "Dumpster",
+  "垃圾箱"
+ ],
+ [
+  "executive_desk",
+  "Executive Desk",
+  "高管办公桌"
+ ],
+ [
+  "exhaust_fan",
+  "Exhaust Fan",
+  "排风扇"
+ ],
+ [
+  "failing_amber_neon",
+  "Failing Amber Neon",
+  "坏掉的琥珀霓虹灯"
+ ],
+ [
+  "failing_blue_neon",
+  "Failing Blue Neon",
+  "坏掉的蓝色霓虹灯"
+ ],
+ [
+  "failing_cyan_neon",
+  "Failing Cyan Neon",
+  "坏掉的青色霓虹灯"
+ ],
+ [
+  "failing_green_neon",
+  "Failing Green Neon",
+  "坏掉的绿色霓虹灯"
+ ],
+ [
+  "failing_pink_neon",
+  "Failing Pink Neon",
+  "坏掉的粉色霓虹灯"
+ ],
+ [
+  "failing_purple_neon",
+  "Failing Purple Neon",
+  "坏掉的紫色霓虹灯"
+ ],
+ [
+  "failing_white_neon",
+  "Failing White Neon",
+  "坏掉的白色霓虹灯"
+ ],
+ [
+  "festoon_bracket",
+  "Festoon Light Bracket",
+  "灯串挂架"
+ ],
+ [
+  "fire_escape_grate",
+  "Fire Escape Grate",
+  "消防梯格栅"
+ ],
+ [
+  "fire_escape_railing",
+  "Fire Escape Railing",
+  "消防梯栏杆"
+ ],
+ [
+  "fire_escape_stairs",
+  "Fire Escape Stairs",
+  "消防梯"
+ ],
+ [
+  "flattened_cardboard",
+  "Flattened Cardboard",
+  "压扁的纸板"
+ ],
+ [
+  "folding_table",
+  "Folding Table",
+  "折叠桌"
+ ],
+ [
+  "food_truck",
+  "Food Truck",
+  "餐车"
+ ],
+ [
+  "food_truck_red",
+  "Red Food Truck",
+  "红色餐车"
+ ],
+ [
+  "food_truck_white",
+  "White Food Truck",
+  "白色餐车"
+ ],
+ [
+  "garbage_can",
+  "Garbage Can",
+  "垃圾桶"
+ ],
+ [
+  "glass_door",
+  "Glass Door",
+  "玻璃门"
+ ],
+ [
+  "glass_table",
+  "Glass Table",
+  "玻璃桌"
+ ],
+ [
+  "graffiti",
+  "Graffiti",
+  "涂鸦"
+ ],
+ [
+  "green_marble",
+  "Green Marble",
+  "绿色大理石"
+ ],
+ [
+  "green_neon",
+  "Green Neon",
+  "绿色霓虹灯"
+ ],
+ [
+  "green_neon_sign",
+  "Green Neon Sign",
+  "绿色霓虹招牌"
+ ],
+ [
+  "grey_cabinet",
+  "Grey Composite Cabinet",
+  "灰色复合柜"
+ ],
+ [
+  "grimy_concrete",
+  "Grimy Concrete",
+  "污渍混凝土"
+ ],
+ [
+  "grimy_tiles",
+  "Grimy Tiles",
+  "污渍瓷砖"
+ ],
+ [
+  "gunmetal_plating",
+  "Gunmetal Plating",
+  "炮铜镀板"
+ ],
+ [
+  "hologram",
+  "Hologram",
+  "全息块"
+ ],
+ [
+  "holographic_plate",
+  "Holographic Plate",
+  "全息板"
+ ],
+ [
+  "hover_car",
+  "Commuter Hover Car",
+  "悬浮车"
+ ],
+ [
+  "hover_car_executive",
+  "Executive Hover Car",
+  "高管悬浮车"
+ ],
+ [
+  "hover_car_outrider",
+  "Outrider Hover Car",
+  "游骑悬浮车"
+ ],
+ [
+  "junction_box",
+  "Junction Box",
+  "配电箱"
+ ],
+ [
+  "kiosk",
+  "Noodle Kiosk",
+  "面摊亭"
+ ],
+ [
+  "kiosk_news",
+  "News Kiosk",
+  "报刊亭"
+ ],
+ [
+  "kiosk_parts",
+  "Parts Kiosk",
+  "零件亭"
+ ],
+ [
+  "kiosk_stool",
+  "Stool",
+  "圆凳"
+ ],
+ [
+  "kiosk_tea",
+  "Tea Kiosk",
+  "茶摊亭"
+ ],
+ [
+  "laptop",
+  "Laptop",
+  "笔记本电脑"
+ ],
+ [
+  "leather_sofa",
+  "Leather Sofa",
+  "皮沙发"
+ ],
+ [
+  "light_truss",
+  "Light Truss",
+  "灯架桁架"
+ ],
+ [
+  "market_paving",
+  "Market Paving",
+  "集市铺地"
+ ],
+ [
+  "market_paving_slab",
+  "Market Paving Slab",
+  "集市铺地台阶"
+ ],
+ [
+  "market_stall",
+  "Market Stall",
+  "集市摊位"
+ ],
+ [
+  "market_stall_blue",
+  "Blue Market Stall",
+  "蓝色集市摊位"
+ ],
+ [
+  "market_stall_green",
+  "Green Market Stall",
+  "绿色集市摊位"
+ ],
+ [
+  "market_stall_yellow",
+  "Yellow Market Stall",
+  "黄色集市摊位"
+ ],
+ [
+  "metal_bench",
+  "Metal Bench",
+  "金属长椅"
+ ],
+ [
+  "metal_desk",
+  "Steel Desk",
+  "钢制办公桌"
+ ],
+ [
+  "metal_ladder",
+  "Metal Ladder",
+  "金属梯"
+ ],
+ [
+  "metal_locker",
+  "Dented Locker",
+  "凹陷储物柜"
+ ],
+ [
+  "mirror_glass",
+  "Mirror Glass",
+  "镜面玻璃"
+ ],
+ [
+  "neon_hanging_sign",
+  "Neon Hanging Sign",
+  "霓虹悬挂招牌"
+ ],
+ [
+  "neon_sign",
+  "Neon Sign",
+  "霓虹招牌"
+ ],
+ [
+  "obsidian_panel",
+  "Obsidian Panel",
+  "黑曜石板"
+ ],
+ [
+  "office_chair",
+  "Office Chair",
+  "办公椅"
+ ],
+ [
+  "old_tv",
+  "Old Television",
+  "老式电视"
+ ],
+ [
+  "patched_sheet_metal",
+  "Patched Sheet Metal",
+  "补丁铁皮"
+ ],
+ [
+  "paving_slab",
+  "Paving Slab",
+  "铺地台阶"
+ ],
+ [
+  "paving_slabs",
+  "Paving Slabs",
+  "铺地石板"
+ ],
+ [
+  "pink_neon",
+  "Pink Neon",
+  "粉色霓虹灯"
+ ],
+ [
+  "pink_neon_sign",
+  "Pink Neon Sign",
+  "粉色霓虹招牌"
+ ],
+ [
+  "plastic_chair",
+  "Plastic Chair",
+  "塑料椅"
+ ],
+ [
+  "polished_black_marble",
+  "Polished Black Marble",
+  "抛光黑色大理石"
+ ],
+ [
+  "polished_white_marble",
+  "Polished White Marble",
+  "抛光白色大理石"
+ ],
+ [
+  "power_cable",
+  "Power Cable",
+  "电力线缆"
+ ],
+ [
+  "purple_neon",
+  "Purple Neon",
+  "紫色霓虹灯"
+ ],
+ [
+  "purple_neon_sign",
+  "Purple Neon Sign",
+  "紫色霓虹招牌"
+ ],
+ [
+  "raked_sand",
+  "Raked Sand",
+  "耙纹沙地"
+ ],
+ [
+  "rat_bed",
+  "Rat Bed",
+  "鼠窝"
+ ],
+ [
+  "rat_cage",
+  "Rat Cage",
+  "鼠笼"
+ ],
+ [
+  "rat_spawn_egg",
+  "Rat Spawn Egg",
+  "鼠刷怪蛋"
+ ],
+ [
+  "rat_tube",
+  "Rat Tube",
+  "鼠道管"
+ ],
+ [
+  "red_neon",
+  "Red Neon",
+  "红色霓虹灯"
+ ],
+ [
+  "red_neon_sign",
+  "Red Neon Sign",
+  "红色霓虹招牌"
+ ],
+ [
+  "red_plastic_chair",
+  "Red Plastic Chair",
+  "红色塑料椅"
+ ],
+ [
+  "ribbed_steel",
+  "Ribbed Steel",
+  "肋纹钢"
+ ],
+ [
+  "rubbish_bags",
+  "Rubbish Bags",
+  "垃圾袋堆"
+ ],
+ [
+  "rusted_panel",
+  "Rusted Panel",
+  "锈蚀板"
+ ],
+ [
+  "rusted_ribbed_steel",
+  "Rusted Ribbed Steel",
+  "锈蚀肋纹钢"
+ ],
+ [
+  "rusty_chainlink_fence",
+  "Rusty Chainlink Fence",
+  "锈铁丝网围栏"
+ ],
+ [
+  "rusty_chainlink_fence_gate",
+  "Rusty Chainlink Fence Gate",
+  "锈铁丝网围栏门"
+ ],
+ [
+  "rusty_corrugated_fence",
+  "Rusty Corrugated Fence",
+  "锈波纹铁皮围栏"
+ ],
+ [
+  "rusty_corrugated_fence_gate",
+  "Rusty Corrugated Fence Gate",
+  "锈波纹铁皮围栏门"
+ ],
+ [
+  "rusty_metal_ladder",
+  "Rusty Metal Ladder",
+  "锈金属梯"
+ ],
+ [
+  "rusty_post",
+  "Rusty Post",
+  "锈立柱"
+ ],
+ [
+  "rusty_sheet_fence",
+  "Rusty Sheet Fence",
+  "锈铁皮围栏"
+ ],
+ [
+  "rusty_sheet_fence_gate",
+  "Rusty Sheet Fence Gate",
+  "锈铁皮围栏门"
+ ],
+ [
+  "rusty_truss",
+  "Rusty Truss",
+  "锈桁架"
+ ],
+ [
+  "satellite_dish",
+  "Satellite Dish",
+  "卫星天线"
+ ],
+ [
+  "seamless_glass",
+  "Seamless Glass",
+  "无缝玻璃"
+ ],
+ [
+  "seamless_glass_pane",
+  "Seamless Glass Pane",
+  "无缝玻璃板"
+ ],
+ [
+  "searchlight",
+  "Searchlight",
+  "探照灯"
+ ],
+ [
+  "server_rack",
+  "Server Rack",
+  "服务器机架"
+ ],
+ [
+  "sheet_fence",
+  "Sheet Fence",
+  "铁皮围栏"
+ ],
+ [
+  "sheet_fence_gate",
+  "Sheet Fence Gate",
+  "铁皮围栏门"
+ ],
+ [
+  "sidewalk_step",
+  "Kerb",
+  "路缘石"
+ ],
+ [
+  "sleek_cabinet",
+  "Composite Cabinet",
+  "复合柜"
+ ],
+ [
+  "smoked_glass",
+  "Smoked Glass",
+  "烟熏玻璃"
+ ],
+ [
+  "stained_concrete",
+  "Stained Concrete",
+  "染色混凝土"
+ ],
+ [
+  "statue_plinth",
+  "Statue Plinth",
+  "雕像基座"
+ ],
+ [
+  "steel_post",
+  "Steel Post",
+  "钢立柱"
+ ],
+ [
+  "steel_truss",
+  "Steel Truss",
+  "钢桁架"
+ ],
+ [
+  "stepping_stone",
+  "Stepping Stone",
+  "踏脚石"
+ ],
+ [
+  "street_light",
+  "Street Light",
+  "路灯"
+ ],
+ [
+  "tv_stack",
+  "Stack of Televisions",
+  "电视堆"
+ ],
+ [
+  "vending_machine",
+  "Vending Machine",
+  "自动售货机"
+ ],
+ [
+  "vent_box",
+  "Vent Box",
+  "通风箱"
+ ],
+ [
+  "vent_grille",
+  "Vent Grille",
+  "通风格栅"
+ ],
+ [
+  "vent_plate",
+  "Vent Plate",
+  "通风板"
+ ],
+ [
+  "wall_duct",
+  "Wall Duct",
+  "墙面风管"
+ ],
+ [
+  "wall_pipe",
+  "Wall Pipe",
+  "墙面管道"
+ ],
+ [
+  "wall_screen",
+  "Wall Screen",
+  "墙面屏幕"
+ ],
+ [
+  "wall_vending_machine",
+  "Wall Vending Machine",
+  "壁挂售货机"
+ ],
+ [
+  "warning_light",
+  "Warning Light",
+  "警示灯"
+ ],
+ [
+  "wet_roots",
+  "Wet Roots",
+  "湿树根"
+ ],
+ [
+  "whip_aerial",
+  "Whip Aerial",
+  "鞭状天线"
+ ],
+ [
+  "white_composite_panel",
+  "White Composite Panel",
+  "白色复合板"
+ ],
+ [
+  "white_marble",
+  "White Marble",
+  "白色大理石"
+ ],
+ [
+  "white_neon",
+  "White Neon",
+  "白色霓虹灯"
+ ],
+ [
+  "white_neon_sign",
+  "White Neon Sign",
+  "白色霓虹招牌"
+ ],
+ [
+  "workstation",
+  "Workstation",
+  "工作台"
+ ],
+ [
+  "worn_chainlink_fence",
+  "Worn Chainlink Fence",
+  "磨损铁丝网围栏"
+ ],
+ [
+  "worn_chainlink_fence_gate",
+  "Worn Chainlink Fence Gate",
+  "磨损铁丝网围栏门"
+ ],
+ [
+  "worn_corrugated_fence",
+  "Worn Corrugated Fence",
+  "磨损波纹铁皮围栏"
+ ],
+ [
+  "worn_corrugated_fence_gate",
+  "Worn Corrugated Fence Gate",
+  "磨损波纹铁皮围栏门"
+ ],
+ [
+  "worn_sheet_fence",
+  "Worn Sheet Fence",
+  "磨损铁皮围栏"
+ ],
+ [
+  "worn_sheet_fence_gate",
+  "Worn Sheet Fence Gate",
+  "磨损铁皮围栏门"
+ ],
+ [
+  "worn_sofa",
+  "Worn Sofa",
+  "旧沙发"
+ ],
+ [
+  "yagi_aerial",
+  "Yagi Aerial",
+  "八木天线"
+ ]
+]

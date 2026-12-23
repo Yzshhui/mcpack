@@ -29,13 +29,18 @@ public abstract class MixinServerLevel {
     @Unique
     private boolean dungeonmanager$isRaid;
 
+    /** D-243：泰拉瑞亚长线副本正常落盘（只有它写盘，其它副本维度照旧不落盘）。 */
+    @Unique
+    private boolean dungeonmanager$keepDisk;
+
     @Inject(method = "<init>", at = @At("RETURN"))
     private void dungeonmanager$markRaid(MinecraftServer server, Executor executor, LevelStorageAccess storage,
                                          ServerLevelData levelData, ResourceKey<Level> dimension, LevelStem stem,
                                          ChunkProgressListener listener, boolean isDebug, long seed,
                                          List<CustomSpawner> spawners, boolean tickTime,
-                                          RandomSequences randomSequences, CallbackInfo ci) {
+                                         RandomSequences randomSequences, CallbackInfo ci) {
         this.dungeonmanager$isRaid = com.mcpack.dungeonmanager.dimension.RaidDimensions.isRaidDimension(dimension);
+        this.dungeonmanager$keepDisk = com.mcpack.dungeonmanager.dimension.RaidDimensions.keepsDisk(dimension);
         if (this.dungeonmanager$isRaid) {
             DungeonManager.LOGGER.info("[dungeonmanager] runtime raid level created: {} (seed {})", dimension.location(), seed);
         }
@@ -44,7 +49,7 @@ public abstract class MixinServerLevel {
     @Inject(method = "save", at = @At("HEAD"), cancellable = true)
     private void dungeonmanager$blockSave(ProgressListener listener, boolean flush, boolean skip,
                                           CallbackInfo ci) {
-        if (this.dungeonmanager$isRaid) {
+        if (this.dungeonmanager$isRaid && !this.dungeonmanager$keepDisk) {
             ci.cancel();
         }
     }

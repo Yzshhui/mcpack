@@ -75,6 +75,19 @@ public final class RaidTimeoutHandler {
         }
         // 保险匣（D-096）：已经回到主世界的玩家，把寄存账上的东西还给他
         RaidInsurance.deliverAll(server);
+        // D-243：死在泰拉瑞亚维度里 → 拆维度 + 删存档目录 + 进度重置（事件里不直接拆）
+        if (TerrariaRun.deathResetPending()) {
+            TerrariaRun.clearDeathReset();
+            ResourceKey<Level> terrariaKey = RaidDimensions.terrariaKey();
+            ServerLevel terraria = server.getLevel(terrariaKey);
+            if (terraria != null) {
+                RaidDimensionFactory.remove(server, terrariaKey);
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria run wiped: died inside the dimension");
+            } else {
+                TerrariaRun.of(server).reset();
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria run state reset (dimension already gone)");
+            }
+        }
         List<ServerLevel> raids = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             if (RaidDimensions.isRaidDimension(level.dimension())) {
@@ -99,6 +112,10 @@ public final class RaidTimeoutHandler {
         // 铁傀儡默认敌对（D-085 / D-128）：副本里没有村庄声望这套逻辑，原版铁傀儡是中立——
         // 只有 pool.json 里开了 hostileGolems 的副本（修道院 / 旅商营地）才每秒拉仇恨，别的副本不碰
         RaidSpec spec = RaidObjectives.specOf(key);
+        // D-243：泰拉瑞亚长线副本在维度里待的时长累计（呆满三天 = 3×24000 tick 才允许撤离）
+        if (spec != null && spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            TerrariaRun.of(server).addTicks(CHECK_INTERVAL);
+        }
         if (spec != null && spec.hostileGolems()) {
             angerIronGolems(level, players);
         }

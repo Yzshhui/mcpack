@@ -1711,3 +1711,14 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
   - tag 默认空：`data/aether/tags/item/treated_as_aether_item.json`、`data/aether/tags/entity_type/treated_as_aether_entity.json` 都是 `{"values":[]}`；`treated_as_vanilla_block` 有内容（原版方块按普通方块算）。
 - 来源：解 `aether-1.21.1-1.5.10-neoforge.jar`（json + `javap` `DimensionHooks`/`DimensionListener`/`AetherPortalBlock`/`EntityMixin`/`AetherDimensions`/`AbilityHooks`）+ 读实例 `config/aether-server.toml`（2026-12-23）。
 
+
+
+## 价目表审计数据（2026-12-23，D-249 / D-250，脚本实跑）
+
+- 审计脚本 `mcpack-dev/price-baseline/audit_prices.py`（读 `prices.json` + 实例 jar 的配方/tag）：原版配方 9405 条、tag 849 条、mod jar 64 个；**配方印钱 100 项（按产物去重）**、血亏 41 项；整数价扎堆：1 元 36 项、2 元 121 项、3 元 50 项、4 元 62 项。
+- 原版配方/tag 来源：`E:\Program Files\PCL2\.minecraft\libraries\net\minecraft\client\1.21.1-20240808.144430\client-1.21.1-20240808.144430-extra.jar`（12.4MB，含 `data/minecraft/recipe/*`）；`economy/libs/mc-1.21.1-official-client.jar` 只有 class、没有 data。
+- tag 必须**跨 jar 合并**（`pricelib.py`）：按 key 覆盖会让 `#minecraft:planks` 只剩 `cataclysm:chorus_planks` 一个成员，整个木族算错。
+- 复算（`revalue.py`，只往下修）出 318 条改价；`apply_revalue.py` 写回后 `prices.json` 1925 → 2098 条（含 cityworld 173 条）、`shop.json` 19 条买价重算。
+- 天翼 `xing4.1-preview`（`https://api-maas.teleai.com.cn/v1/chat/completions`，key 在 `profiles/mcpack/.env` 的 `HERMES_PROVIDER_TELEAI_9B8AD92A_API_KEY`）：**这类清单任务必须 `enable_thinking: false`**，否则 reasoning 吃满 max_tokens、正文为空（24k/16k/8k/4k 都试过）；关掉后 40 条/批 3–6 秒。318 条回 158 条异议，多数是拿旧价当锚，未采纳。
+- cityworld 两个 jar 的 lang：`cityworld_cyberpunk` 357 键（block 161 / painting 136 / item 36 / config 11 / entity 8 / subtitles 3 / generator 1 / itemGroup 1）、`cityworld` 30 键；`cityworld_cyberpunk` 有 194 个配方文件、175 个 item model（174 个有名字，1 个空名）。
+- 实例 `options.txt` 的 resourcePacks 现为 `["vanilla","mod_resources","file/cybernetics-zh_cn.zip","file/cityworld_zh_cn.zip"]`。

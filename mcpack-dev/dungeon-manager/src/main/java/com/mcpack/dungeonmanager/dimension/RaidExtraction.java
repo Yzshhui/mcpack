@@ -64,6 +64,17 @@ public final class RaidExtraction {
             // D-241 无结构副本：撤离舱失效，只能跳下空岛回基地
             return false;
         }
+        if (spec != null && spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-243：泰拉瑞亚长线副本要在这个维度里累计待满三天才允许撤离
+            TerrariaRun.Data run = TerrariaRun.of(player.server);
+            if (!run.canExtract()) {
+                player.displayClientMessage(Component.translatable(
+                        "gui.dungeonmanager.terraria_not_ready", run.daysRemaining()), false);
+                DungeonManager.LOGGER.info("[dungeonmanager] {} terraria extraction blocked, days left {}",
+                        player.getName().getString(), run.daysRemaining());
+                return false;
+            }
+        }
         if (spec != null && !spec.requirements().isEmpty() && !RaidObjectives.isCleared(key)) {
             List<Component> missing = RaidObjectives.missing(player, spec);
             if (!missing.isEmpty()) {
@@ -174,6 +185,11 @@ public final class RaidExtraction {
     private static void complete(MinecraftServer server, ServerPlayer player, ResourceKey<Level> key,
             boolean fromSky) {
         // 实测记录：成功撤离 = extracted（在传送回主世界前快照背包）
+        // D-242 / D-245：泰拉瑞亚长线副本撤离先收手续费（带出−带入 ×10%，无价物品按数量 10% 上取整）
+        RaidSpec feeSpec = RaidObjectives.specOf(key);
+        if (feeSpec != null && feeSpec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            TerrariaFee.settleExtraction(player);
+        }
         RaidStats.onEnd(player, key, "extracted", null);
         notifyShopUnlock(player, key);
         ServerLevel overworld = server.overworld();

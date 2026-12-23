@@ -1322,5 +1322,19 @@
     "noVanillaMobs": false,
     "cityBackground": false,
     "wild": true
+  },
+  {
+    "id": "terraria",
+    "structure": "confluence:dungeon",
+    "durationTicks": -1,
+    "borderMargin": -1,
+    "difficulty": 0,
+    "kind": "confluence",
+    "worldRule": "confluence",
+    "requirements": [],
+    "story": "门后是一整张泰拉瑞亚。挖矿、打 boss、攒装备、把街坊请进屋子，都在这同一张图上继续。待满三天你才回得去，从这儿出去要抽一成。死在这儿，这一整个世界就没了。",
+    "hidden": false,
+    "noVanillaMobs": false,
+    "cityBackground": false
   }
 ]

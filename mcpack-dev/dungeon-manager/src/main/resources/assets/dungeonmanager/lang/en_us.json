@@ -22,6 +22,7 @@
   "gui.dungeonmanager.series.cataclysm": "Cataclysm",
   "gui.dungeonmanager.series.cyber": "Cyber",
   "gui.dungeonmanager.series.aether": "Aether",
+  "gui.dungeonmanager.series.terraria": "Terraria",
   "gui.dungeonmanager.series.mvs": "Voyager",
   "gui.dungeonmanager.raid.mvs_red_tower": "Red Tower",
   "gui.dungeonmanager.raid.mvs_mine_with_campsite": "Mine Camp",
@@ -190,5 +191,7 @@
   "gui.dungeonmanager.pod_deploy_failed": "Pod deployment failed",
   "gui.dungeonmanager.pod_deploy_failed_go": "Pod deployment failed · teleporting in %ss",
   "gui.dungeonmanager.aether_portal_disabled": "The Aether portal is sealed - use the raid terminal",
-  "gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware": "Scavenged Cyberware"
+  "gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware": "Scavenged Cyberware",
+  "gui.dungeonmanager.raid.terraria": "Terraria",
+  "gui.dungeonmanager.terraria_not_ready": "Extraction opens in %s day(s)"
 }

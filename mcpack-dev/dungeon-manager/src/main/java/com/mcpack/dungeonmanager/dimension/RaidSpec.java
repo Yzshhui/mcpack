@@ -95,9 +95,15 @@ public record RaidSpec(
         FLAT,
         /**
          * 天境（The Aether）：直接拿 {@code aether:the_aether} 的 LevelStem 当生成器 + 维度类型
-         * （浮空岛地形 + 4 个天境群系）。天境没装 / 取不到 stem → 回退主世界噪声（见 RaidAetherBackground）。
+         * （浮空岛地形 + 20 个天境群系）。天境没装 / 取不到 stem → 回退主世界噪声（见 RaidAetherBackground）。
          */
-        AETHER
+        AETHER,
+        /**
+         * 泰拉瑞亚长线副本（D-242 / D-243）：汇流来世的整套世界当一张图，维度走固定 key
+         * {@code dungeonmanager:terraria}、正常落盘；撤离不删、下一个进接着玩，死在维度里才销毁重置。
+         * 地形走主世界噪声生成器 + 汇流的结构（结构白名单 = confluence 命名空间）。
+         */
+        CONFLUENCE
     }
 
     public static final int DEFAULT_DURATION_TICKS = 30 * 60 * 20;

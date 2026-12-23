@@ -21,6 +21,8 @@
     "MixinLootModifierManager",
     "MixinPlayerAdvancements",
     "MixinConfluenceBiomeInjector",
+    "MixinConfluenceHardmodePrepare",
+    "MixinConfluenceLevelTickGate",
     "MixinConfluenceEnemyDropMoney",
     "MixinConfluenceExtraInventory",
     "MixinRecipeManagerConfluenceGate"

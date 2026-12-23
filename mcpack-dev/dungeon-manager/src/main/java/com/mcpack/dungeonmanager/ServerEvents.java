@@ -263,6 +263,7 @@ public final class ServerEvents {
         RaidTimeoutHandler.reset();
         RaidPod.reset();
         RaidExtraction.reset();
+        com.mcpack.dungeonmanager.dimension.TerrariaFee.reset();
         RaidPreparation.reset();
         RaidObjectives.reset();
         com.mcpack.dungeonmanager.dimension.RaidCyberDecor.reset();
@@ -289,8 +290,24 @@ public final class ServerEvents {
             return;
         }
         try {
-            deleteRecursively(raidDir);
-            DungeonManager.LOGGER.info("[dungeonmanager] cleaned leftover raid dimension folder {}", raidDir);
+            java.nio.file.Path terrariaDir = raidDir.resolve(com.mcpack.dungeonmanager.dimension.RaidDimensions.TERRARIA_PATH);
+            boolean keepTerraria = java.nio.file.Files.isDirectory(terrariaDir)
+                    && com.mcpack.dungeonmanager.dimension.TerrariaRun.of(server).isActive();
+            if (keepTerraria) {
+                // D-243：泰拉瑞亚长线副本的存档目录留给这个存档（跨重启接着玩），只清其它副本残留
+                try (Stream<Path> kids = Files.list(raidDir)) {
+                    for (Path kid : kids.toList()) {
+                        if (!kid.equals(terrariaDir)) {
+                            deleteRecursively(kid);
+                        }
+                    }
+                }
+                DungeonManager.LOGGER.info("[dungeonmanager] kept terraria dimension folder {}, cleaned other raid folders",
+                        terrariaDir);
+            } else {
+                deleteRecursively(raidDir);
+                DungeonManager.LOGGER.info("[dungeonmanager] cleaned leftover raid dimension folder {}", raidDir);
+            }
         } catch (IOException e) {
             DungeonManager.LOGGER.warn("[dungeonmanager] failed to clean leftover raid dimensions at {}", raidDir, e);
         }
@@ -372,6 +389,12 @@ public final class ServerEvents {
             // 实测记录：副本里真死（单人局 / 没人能救 / 到点）→ died，带上伤害来源。
             // 到点处死在 hurt 之前已记成 timeout，RaidStats 是 first-wins，不会被这里覆盖
             RaidStats.onEnd(player, level.dimension(), "died", event.getSource().getMsgId());
+            // D-243：死在泰拉瑞亚长线维度里 → 下一拍拆维度、删目录、进度重置
+            if (RaidDimensions.isTerrariaKey(level.dimension())) {
+                com.mcpack.dungeonmanager.dimension.TerrariaRun.requestDeathReset();
+                DungeonManager.LOGGER.info("[dungeonmanager] {} died inside the terraria dimension, wiping the run",
+                        player.getName().getString());
+            }
         }
     }
 
@@ -940,7 +963,8 @@ public final class ServerEvents {
     private static void purgePersistedRaidLevels(MinecraftServer server) {
         List<ServerLevel> raidLevels = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
-            if (RaidDimensions.isRaidDimension(level.dimension())) {
+            if (RaidDimensions.isRaidDimension(level.dimension())
+                    && !RaidDimensions.keepsDisk(level.dimension())) {
                 raidLevels.add(level);
             }
         }

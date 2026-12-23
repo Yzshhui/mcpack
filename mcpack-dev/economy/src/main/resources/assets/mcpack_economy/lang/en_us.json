@@ -133,5 +133,6 @@
   "gui.mcpack_economy.desc.farmersdelight.hot_cocoa": "Food from farmersdelight: cyber raid loot and base shop",
   "gui.mcpack_economy.desc.farmersdelight.apple_cider": "Food from farmersdelight: cyber raid loot and base shop",
   "gui.mcpack_economy.desc.farmersdelight.melon_juice": "Food from farmersdelight: cyber raid loot and base shop",
-  "gui.mcpack_economy.desc.farmersdelight.milk_bottle": "Food from farmersdelight: cyber raid loot and base shop"
+  "gui.mcpack_economy.desc.farmersdelight.milk_bottle": "Food from farmersdelight: cyber raid loot and base shop",
+  "tooltip.mcpack_economy.recycle_price_stack": "Recycle %s (stack of %s)"
 }

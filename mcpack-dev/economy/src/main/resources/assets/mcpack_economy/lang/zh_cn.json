@@ -133,5 +133,6 @@
   "gui.mcpack_economy.desc.farmersdelight.hot_cocoa": "家常菜/热食，副本补给箱和商店也能买到",
   "gui.mcpack_economy.desc.farmersdelight.apple_cider": "家常菜/热食，副本补给箱和商店也能买到",
   "gui.mcpack_economy.desc.farmersdelight.melon_juice": "家常菜/热食，副本补给箱和商店也能买到",
-  "gui.mcpack_economy.desc.farmersdelight.milk_bottle": "家常菜/热食，副本补给箱和商店也能买到"
+  "gui.mcpack_economy.desc.farmersdelight.milk_bottle": "家常菜/热食，副本补给箱和商店也能买到",
+  "tooltip.mcpack_economy.recycle_price_stack": "回收 %s（整组 %s 个）"
 }

@@ -58,7 +58,8 @@ public final class RaidContentGuard {
      * 「泰拉瑞亚维度」白名单（D-230）。现在还没有这样的维度，所以集合为空 —— 意味着被隔离命名空间的
      * 战利品修饰符与成就哪儿都不生效。等泰拉瑞亚副本维度建出来，把它的 {@code ResourceLocation} 加进来即可。
      */
-    private static final Set<ResourceLocation> TERRARIA_DIMENSIONS = Set.of();
+    private static final Set<ResourceLocation> TERRARIA_DIMENSIONS = Set.of(
+            ResourceLocation.fromNamespaceAndPath("dungeonmanager", "terraria"));
 
     /**
      * 调试用钩子：{@code -Ddungeonmanager.terrariaDimension=minecraft:overworld} 把某一维当成泰拉瑞亚维度，
@@ -90,6 +91,21 @@ public final class RaidContentGuard {
             Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<ConfiguredWorldCarver<?>, Boolean> CARVER_CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
+    /** D-247：泰拉瑞亚维度里「别家 mod 地物 / 洞穴」判定用的缓存（与外面的方向相反）。 */
+    private static final Map<PlacedFeature, Boolean> TERRARIA_FEATURE_CACHE =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<ConfiguredWorldCarver<?>, Boolean> TERRARIA_CARVER_CACHE =
+            Collections.synchronizedMap(new WeakHashMap<>());
+
+    /**
+     * D-247：泰拉瑞亚维度里只许原版、confluence 和我们自己的命名空间；别家 mod 的地物、洞穴、实体一律不进
+     * （用户：泰拉瑞亚维度禁用其他 mod 的结构生成和地形方块之类的侵入）。
+     */
+    private static final Set<String> TERRARIA_ALLOWED_NAMESPACES = Set.of("minecraft", "confluence", "dungeonmanager");
+
+    private static boolean isForeignInTerraria(ResourceLocation id) {
+        return id != null && !TERRARIA_ALLOWED_NAMESPACES.contains(id.getNamespace());
+    }
     /** 当前线程正在雕哪一维（维度 + 注册表访问），{@code applyCarvers} 进/出时写读。 */
     private record CarvingScope(ResourceKey<Level> dimension, RegistryAccess registries) {
     }
@@ -132,31 +148,47 @@ public final class RaidContentGuard {
                 && blocksNamespace(spec.structure().location().getNamespace());
     }
 
-    /** 群系注入要不要拦（D-235：还没有泰拉瑞亚维度就整条不装）。 */
+    /** 群系注入要不要拦（D-235：整条不装，避免主世界被注入 10 个汇流群系；D-250 清单：运行时维度拿不到它的 handler，暂不放行）。 */
     public static boolean blocksBiomeInjection() {
-        return TERRARIA_DIMENSIONS.isEmpty() && DEBUG_TERRARIA_DIMENSION.isEmpty();
+        return true;
     }
 
-    /** 这个实体类型在这个维度里是不是要被拦下来（D-231 改成白名单式：只有泰拉瑞亚维度放行）。 */
+    /**
+     * D-249：汇流的困难模式世界转换（{@code ModUtils.prepareHardmode()} → {@code HardmodeConvertor}）改的是主世界
+     * 出生点附近方块（约 90 秒），长线副本里不该打到主世界 → 一律不跑。
+     */
+    public static boolean blocksHardmodeConversion() {
+        return true;
+    }
+
+    /** 这个实体类型在这个维度里是不是要被拦下来（D-231 白名单式；D-247 泰拉瑞亚维度里只放原版+confluence）。 */
     public static boolean blocksEntity(ResourceLocation entityId, ResourceKey<Level> dimension) {
-        return entityId != null && blocksNamespace(entityId.getNamespace())
-                && !isTerrariaDimension(dimension);
-    }
-
-    /** 地物：非泰拉瑞亚维度里跳过被隔离命名空间的 PlacedFeature。返回 true = 已拦下。 */
-    public static boolean blockFeature(WorldGenLevel level, PlacedFeature feature) {
-        ResourceKey<Level> dimension = dimensionOf(level);
-        if (dimension == null || isTerrariaDimension(dimension) || feature == null) {
+        if (entityId == null) {
             return false;
         }
-        Boolean blocked = FEATURE_CACHE.get(feature);
+        if (isTerrariaDimension(dimension)) {
+            return isForeignInTerraria(entityId);
+        }
+        return blocksNamespace(entityId.getNamespace());
+    }
+
+    /** 地物：外部维度拦被隔离命名空间、泰拉瑞亚维度拦别家 mod 命名空间。返回 true = 已拦下。 */
+    public static boolean blockFeature(WorldGenLevel level, PlacedFeature feature) {
+        ResourceKey<Level> dimension = dimensionOf(level);
+        if (dimension == null || feature == null) {
+            return false;
+        }
+        boolean terraria = isTerrariaDimension(dimension);
+        Map<PlacedFeature, Boolean> cache = terraria ? TERRARIA_FEATURE_CACHE : FEATURE_CACHE;
+        Boolean blocked = cache.get(feature);
         if (blocked == null) {
-            blocked = isBlocked(level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE), feature);
-            FEATURE_CACHE.put(feature, blocked);
+            ResourceLocation id = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).getKey(feature);
+            blocked = id != null && (terraria ? isForeignInTerraria(id) : blocksNamespace(id.getNamespace()));
+            cache.put(feature, blocked);
         }
         if (blocked) {
             FEATURE_HITS.incrementAndGet();
-            logOnce(dimension, "feature");
+            logOnce(dimension, terraria ? "foreign-feature" : "feature");
         }
         return blocked;
     }
@@ -170,20 +202,23 @@ public final class RaidContentGuard {
         CARVING.remove();
     }
 
-    /** 洞穴：非泰拉瑞亚维度里跳过被隔离命名空间的 ConfiguredWorldCarver。返回 true = 已拦下。 */
+    /** 洞穴：外部维度拦被隔离命名空间、泰拉瑞亚维度拦别家 mod 命名空间。返回 true = 已拦下。 */
     public static boolean blockCarver(ConfiguredWorldCarver<?> carver) {
         CarvingScope scope = CARVING.get();
-        if (scope == null || isTerrariaDimension(scope.dimension()) || carver == null) {
+        if (scope == null || carver == null) {
             return false;
         }
-        Boolean blocked = CARVER_CACHE.get(carver);
+        boolean terraria = isTerrariaDimension(scope.dimension());
+        Map<ConfiguredWorldCarver<?>, Boolean> cache = terraria ? TERRARIA_CARVER_CACHE : CARVER_CACHE;
+        Boolean blocked = cache.get(carver);
         if (blocked == null) {
-            blocked = isBlocked(scope.registries().registryOrThrow(Registries.CONFIGURED_CARVER), carver);
-            CARVER_CACHE.put(carver, blocked);
+            ResourceLocation id = scope.registries().registryOrThrow(Registries.CONFIGURED_CARVER).getKey(carver);
+            blocked = id != null && (terraria ? isForeignInTerraria(id) : blocksNamespace(id.getNamespace()));
+            cache.put(carver, blocked);
         }
         if (blocked) {
             CARVER_HITS.incrementAndGet();
-            logOnce(scope.dimension(), "carver");
+            logOnce(scope.dimension(), terraria ? "foreign-carver" : "carver");
         }
         return blocked;
     }

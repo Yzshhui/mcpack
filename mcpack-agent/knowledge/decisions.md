@@ -2238,6 +2238,56 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
   - 死亡销毁 = 删 `dimensions/dungeonmanager/<该维度>` 目录 + 清该维度的阶段/计时/撤离计数
 - 代价：维度常驻会一直占内存/磁盘、世界一直长；跨重启的维度恢复要实测；玩家得待满三天才能带东西走，一局时间更长
 
+### D-245 泰拉瑞亚长线副本第一刀：维度骨架落地（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `155414b7339417a6fb6ba408147d9a71`、973,107 B、164 class、0 个 0 字节 class，已部署主实例 `1.21.1-NeoForge_21.1.268`；**未进游戏实测**）
+
+- 做了（D-242/D-243 的骨架）：`DimensionKind.CONFLUENCE`；`RaidDimensions` 加固定 key `dungeonmanager:terraria`（`terrariaKey/isTerrariaKey/keepsDisk`，`track` 不把它算进「上限 5 删最旧」）；新 `TerrariaRun`（overworld SavedData：active/seed/spawn/ticksInside，`REQUIRED_TICKS = 3×24000`）；`RaidDimensionFactory`：同 kind 活着就复用、跨重启按存档种子重建、`remove` 时删 `dimensions/dungeonmanager/terraria` 并 reset、`cleanupEmptyRaids` 跳过它；`RaidPreparation`：curation = confluence 命名空间全部结构（30 个）、不 locate、首次 `placeWild` 找落点搭舱并记进 `TerrariaRun`、之后沿用、不设边界（`RaidBoundary.forget` + 清墙包）、跳过落盘前的舱体自检；`RaidTimeoutHandler`：每秒累计在维度时长（有玩家才走）、`deathResetPending` 下一拍拆维度；`RaidExtraction.start` 三天门槛（不够弹 `gui.dungeonmanager.terraria_not_ready`「还差 %s 天才能撤离」）；`MixinServerLevel`/`MixinChunkMap` 对 `keepsDisk` 放行写盘；`ServerEvents`：purge 跳过它、启动清残留维度目录时保留 terraria 目录、玩家在该维度真死 → `TerrariaRun.requestDeathReset()`；`RaidSeries.TERRARIA` 系列；`pool.json` 加 `terraria` 条目（structure `confluence:dungeon`、kind confluence、durationTicks -1、borderMargin -1、difficulty 0、worldRule confluence、story）；lang zh/en 三条新 key
+- 没做（下一刀）：撤离手续费 10%（带出−带入；无价物品按数量 10% 上取整；保险匣不入账）、GamePhase 按维度（`KillBoard` 读写 + `HardmodeConvertor` 改到本维度）、D-231/235 那 21 个 config 关逐个改成按维度放行、别家 mod 地物/方块反向白名单、汇流群系注入放行（现在仍被 `MixinConfluenceBiomeInjector` 拦，所以这一维只有原版群系 + 汇流结构/方块）
+- 并发：覆盖前实例里那份 jar md5 `50687e09…`（并行会话 07:37 的 aether 档位改动）；本 jar 是共享源码树同批重编，含那批改动（`AetherGearRule/AetherGearEvents` 等 class 在 jar 里），不是旧件
+- 实测记录：`evidence/2026-12-23-terraria-longform-slice1.txt`；待进游戏验：终端左栏「泰拉瑞亚」→ 进本建 `raid` 固定维度/搭舱、三天门槛提示、死在维度里 → 维度目录被删+进度重置、撤离后重进同一张图、日志里 chunk save 拦截不再作用到 terraria 维度
+
+### D-246 泰拉瑞亚撤离手续费落地：带出−带入 ×10%、无价物品按数量 10%、保险匣不入账（2026-12-23）
+状态：`active`（economy jar md5 `21d6e7b20b44ac0b6913c1194f4ce6ac` 新增 `PriceTable.unitValue(ItemStack)`、dungeon-manager jar md5 `8fbf9e8a04abaf5c1238181ae199bdcd` 新增 `TerrariaFee`；两件已部署主实例，**未进游戏实测结算**）
+
+- `economy/PriceTable` 加 `unitValue(ItemStack)`：表值 + 附魔加价 + 药水效果 = 物品「价值」（不乘回收 0.9 折扣、不折耐久）；0 = 无价。回收口都还走旧的 `unitSell`
+- `dungeon-manager` 新 `TerrariaFee`：进泰拉瑞亚维度时按背包（物品栏 + 副手）快照「带入价值」；撤离结算时算 带出 − 带入 → 净值 ×10%（向下取整）当手续费，从玩家余额 `mcpack_economy:balance` 扣（不够就扣到 0）；无价物品（价值 0）每堆扣 `ceil(count × 10%)` 个直接从背包拿走；日志一行 `terraria extraction fee: in … out … net … → fee … (balance paid …), unpriced items removed …`；保险匣送出的那组不过这条结算 = 免税（D-243）
+- 挂钩：`RaidPreparation.enter` 进本时快照、`RaidExtraction.complete` 传送前结算（`spec.kind == CONFLUENCE` 才走）、`ServerEvents.onServerStarted` 清空快照表；snapshot 存在内存里（跨重启的带出结算不管：进来就重新快照）
+- 已知口径待用户复核：数量 1 的无价物品按 ceil 会扣掉那 1 个；余额不足时只扣到 0（没从物品折抵）
+
+### D-247 泰拉瑞亚维度反向白名单：只放原版+confluence+我们自己的地物/洞穴/实体（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `2ca15714771f58e49089918273d79a64` 已部署主实例，**未实测**）
+
+- 用户口径「泰拉瑞亚维度记得禁用其他 mod 的结构生成和地形方块之类的侵入」→ `RaidContentGuard` 三处判定在泰拉瑞亚维度里方向反过来：`TERRARIA_ALLOWED_NAMESPACES = {minecraft, confluence, dungeonmanager}`，别的命名空间一律拦
+  - `blocksEntity`：泰拉瑞亚维度里拦别家 mod 实体（原版 + confluence + 我们自己的照常）；外面维度照旧拦 confluence 实体
+  - `blockFeature`（地物）/`blockCarver`（洞穴）：泰拉瑞亚维度里拦别家 mod 命名空间，用独立的 `TERRARIA_FEATURE_CACHE/TERRARIA_CARVER_CACHE` 缓存；外部维度行为不变
+- 结构层面早已是白名单：`RaidPreparation` 对 CONFLUENCE 维度 curation = confluence 命名空间全部 30 个结构，别家结构集被 `MixinChunkGeneratorStructureState` 剪掉
+- 没做（下一刀）：GamePhase 按维度（KillBoard 的读/写 + HardmodeConvertor 的目标维度要 decompile 后写 mixin 或改 jar）、汇流那 21 个 config 关改成按维度放行（现在是全局关，泰拉瑞亚维度里 NPC/事件/落星等仍不跑）、汇流群系注入放行
+
+### D-248 汇流进度重置接进长线副本：新开/死在维度里都把 KillBoard 清回开头（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `b0956b4447dd9814d4b27333a994bb4f` 已部署主实例，**未实测**）
+
+- 反编译核清：`KillBoard`（枚举单例 `INSTANCE`）字段 `defeatedBosses` / `defeatedEvents` / `gamePhase` 都是非 final 可写；`KillBoard.updateProgressFromKills()` / `ModUtils.isHardmode()` / `ModUtils.prepareHardmode()` 都是**无参**、读的就是这份全局（没有维度入参，没法按维度分）
+- 结论：汇流玩法内容已全隔离到泰拉瑞亚维度（D-231/247），这份全局进度事实上就是「泰拉瑞亚这一局」的进度 → 「死了进度重置 / 新开一局从头」= 在重置点把 `gamePhase` 写回 `BEFORE_SKELETRON`、`defeatedBosses`/`defeatedEvents` 清空
+- 新 `TerrariaProgress.resetConfluenceProgress()`（纯反射，不走混入；没装汇流就跳过）；挂两处：`RaidDimensionFactory.createInternal` 首次开泰拉瑞亚维度（`TerrariaRun.start` 后）、`RaidDimensionFactory.remove` 的泰拉瑞亚分支（死亡销毁）；log `terraria run progress reset (confluence KillBoard -> BEFORE_SKELETRON)`
+- 仍未做：`HardmodeConvertor` 的转换目标仍是主世界出生点附近（没改到泰拉瑞亚维度内跑）；21 个 config 关的按维度放行；群系注入
+
+### D-249 拦掉汇流困难模式世界转换（打的是主世界出生点，长线副本不要）（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `2c7f9cff406894c4fdc5a1224f326c1e` 已部署主实例，**未实测**）
+
+- 反编译核清：`ModUtils.prepareHardmode()`（static void）→ `HardmodeConvertor.start(MinecraftServer)` 按 `OverworldUtils.getLevel`（主世界）出生点附近生成转换柱、整片换主世界方块（约 90 秒后台）；`HardmodeConvertorItem.useOn` 调它
+- 新混入 `MixinConfluenceHardmodePrepare`（targets `org.confluence.mod.util.ModUtils`、`prepareHardmode()V` HEAD cancel），`RaidContentGuard.blocksHardmodeConversion()` 恒 true；已加进 `dungeonmanager.mixins.json`；首拦打一行 `blocked confluence hardmode world conversion (would rewrite overworld spawn area)`
+- 影响：空岛主世界不会再被那个 90 秒转换改方块；阶段推进仍由 `KillBoard` 的 boss 击杀表走（D-248）；代价是「困难模式世界转换」这一步不跑，神圣群系/原地块转化的内容缺位（未实测影响面）
+- 仍没做：21 个 config 关按维度放行（NPC 城镇 / 血月 / 落星等在泰拉维度内仍不跑）、汇流群系注入放行（`blocksBiomeInjection()` 仍 true）
+
+### D-250 汇流按维度放行的工作清单（子代理产出，2026-12-23）
+状态：`active`（工作清单文件 `mcpack-out/dungeon-manager-worklist.md` 已产出；**未写代码**）
+
+- 核心发现：21 条服务端行为全被 `TickEvents.levelTick$Post` 一处「`dimension != Level.OVERWORLD` 就 return」的闸门拦住，过闸后才调 `BossDelaySpawner.spawnEyeOfCthulhu` / 事件系统 / 落星 / 陨石 / 风 / `NPCSpawner` / `HardmodeConvertor.scheduleRefill`
+- 思路：先 mixin 改这道主闸门（允许泰拉维度过），再逐个处理 17 个仍 false 的 config 读取点（多数是 void 方法里的 early-return，不能 `@ModifyReturnValue`，要 `@Redirect` config `.get()` 或运行时翻值）；风险：事件系统 `open` 调 `OverworldUtils.getLevel(server)` 拿的是主世界 level，放行后会在主世界刷怪，要改事件 level 或 ThreadLocal 传维度
+- 群系注入：`ConfluenceBiomeInjector.install` 只给 LEVEL_STEM 挂 handler、我们的运行时维度不走它，因此这个维度拿不到汇流群系（除非换汇流自家 generator，方案 A 待做）
+- 待办（工作清单里的）：逐条 mixin、运行时翻 config 方案安全性、群系注入方案、`HardmodeConvertor.scheduleRefill` 是否也在泰拉维度放行
+- 第一小步（2026-12-23）：`RaidContentGuard.TERRARIA_DIMENSIONS` 显式放进 `dungeonmanager:terraria`（认维不再只靠结构命名空间绑定）；`blocksBiomeInjection()` 仍恒 true（不放行 install，免得主世界被注入 10 个汇流群系）；jar md5 `5f0c46b7ea2fc520a6aab0aaff8fb1d0` 已部署，未实测
+
 ### D-244 天境装备出境也削（照 aether 削别人家的方式镜像）+ 天境世界规则之钥让出境正常（2026-12-23）
 状态：`active`（dungeon-manager jar md5 `50687e09a02334f0de8b4ba8d7d488c5` 已部署主实例；quickplay 实测主世界三条削弱全命中、天境副本内不削）
 
@@ -2258,3 +2308,27 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
   - 进 `aether_wild`（`dungeonmanager:raid_1`）：`gearchk dim=dungeonmanager:raid_1 aetherDim=true rule=true gear=true destroySpeed(stone)=3.0` → 不削（3.0 原速）；
   - 脚本坑：测试 datapack 里 `/damage ... by zombie` 那步会把玩家推下 5×5 空岛摔出世界（`掉出了这个世界`）→ 后面排的 `/dungeon test` 被 `died during preparation` 卡掉；要么别在同一局里打玩家，要么打完立刻 `tp` 回原登录点。
 - 没实测（进 open-questions）：把天境地牢钥匙装进 Curios `ability_core` 槽拿 `rule=true` 的放行侧（Curios 槽没有命令注入手段，靠 AbilityCore 既有链路；主世界 `rule=false` 已验证）。
+
+
+### D-249 审价第二轮：价值表改小数 + 食物按配方 + 全表配方倒挂清理（2026-12-23）
+状态：`active`（2026-12-23 已写回 `prices.json`（1925 → 2098 条，含 D-250 的 173 条）、`shop.json` 19 条买价重算；economy jar md5 `7d95b0f9bc084177e6017b3256c4c697` 已部署实例，启动到主菜单日志 `prices loaded bundled: 2098 entries` / `shop catalog loaded bundled: 48 entries` / 0 ERROR；**未进游戏看提示框/回收口/商店页数字**）
+理由：用户 2026-12-23「木板1元钱，木台阶一元钱，木棍一元钱，我认为这不对」「生土豆个位数，烤土豆三十多，这对吗，你的定价依旧有误。我说过允许小数点。依旧审价，依旧使用天翼云的xing4.1preview」。
+根因（`price-baseline/audit_prices.py` 实跑）：① 价值表全整数 + 单件 `ceil` → 0.5 的台阶/木棍被压成 1，和木板同价；更糟的是 2 木板（回收 2）→ 4 木棍（回收 4）凭空翻倍；② 食物按 N=2×饥饿+4×饱和 定价，烤土豆 34 而原料生土豆 5，烧一下 7 倍；③ 配方链倒挂 100 项（玻璃板 16 片、染色玻璃、苔石砖族、紫颂/紫珀、床/蜡烛/地毯、脚手架、梯子、弓/弩/箭、下界合金升级、鞍、盾牌…）。
+新口径（写进 `revalue.py`）：
+- 价值 = 原料成本链（配方/烧制/切石），烧制一次燃料 **2.375**（煤 19÷8），多材料 ×1.02，**小数两位**；
+- **只往下修**：配方比现价便宜才改（杀掉合成印钱），不抬价；锚点（矿石/锭/宝石/种子/天然产物）不动；
+- 食物：生食材按 **1×饥饿 + 2×饱和**（生土豆 2.2、生牛肉 6.6、生鸡肉 4.4、胡萝卜 10.2、生鱼 2.8、苹果 8.8、甜浆果 2.8），熟食/合成食物按配方（生 + 燃料），不再用 N 分；曲奇 2.5（8 块 = 20 > 面包 18，满足旧口径「曲奇不比面包便宜」）；
+- 木族：原木 4 锚 → 木板 1、台阶 0.5、木棍 0.5、楼梯 1.5、栅栏 1.67、栅栏门 4、告示牌 2.17、梯子 1.17、碗 0.75、木剑 2.5、木镐/斧 4、木锹 2、木锄 3。
+落地：
+- economy `PriceTable` 改 double（exact/wildcard/tag 全 double，`getAsDouble`）；新增 `rawValue` / `sellValue` / `stackSell`；回收终端 `sellAll` 把所有格子未取整回收价加总后**整体 ceil 一次**；提示框显示整组回收价（新 lang key `tooltip.mcpack_economy.recycle_price_stack`）；`unitValue` 仍返回 int（dungeonmanager `TerrariaFee` 反射按 Integer 接，别改签名）。
+- 脚本：`price-baseline/audit_prices.py`（审计）、`revalue.py`（小数复算提案）、`apply_revalue.py`（写回 + shop 买价 `ceil(价值×1.1)` 同步）、`pricelib.py`（**tag 跨 jar 合并**，按 key 覆盖会把 `#minecraft:planks` 只剩 1 个 mod 成员）。
+- 数据：319 条改价（318 条提案 + 曲奇人工覆盖）；`shop.json` 19 条买价跟着重算（弓 47→25、弩 157→137、箭 7→6、铁剑 157→155、下界合金装备约 -7%）。
+- 天翼 `xing4.1-preview` 复核：318 条分 8 批（40 条/批）发过去，回 158 条异议，逐条核过——绝大多数是它拿旧价当锚（以为小麦 20、玻璃 2、羊毛 12），不成立，未采纳。**坑：这个模型对这类清单会一直推理不输出正文，必须 `enable_thinking: false`（3–6 秒/批），否则 24k token 全烧在 reasoning 上、正文为空**。
+代价/待验：① 提示框/回收口/商店页数字没进游戏目测；② 整体物价往下走（熟食、玻璃板、床/蜡烛/地毯、弓弩、下界合金装备），副本 loot 估值跟着降，raid-log 有样本后重对；③ 0.5 的单件回收仍向上取整成 1（整组结算才准），单卖一根木棍还是 1 币；④ 附魔台/信标/末影水晶等大件只做了配方一致性微调，没逐条审。
+
+### D-250 cityworld / cityworld_cyberpunk 家具方块汉化 + 定价（2026-12-23）
+状态：`active`（资源包 `cityworld_zh_cn.zip` 已进实例 `resourcepacks/` 并写进 `options.txt` 的 resourcePacks；173 条价格已进 `prices.json`；**未进游戏看中文名**）
+理由：用户 2026-12-23「赛博世界的地图里面家具方块什么的都是英文需要翻译，需要定价，你也一并做了」。
+- 汉化：两个 jar 只有 `en_us`（`cityworld_cyberpunk` 357 键、`cityworld` 30 键）→ 自写 zh_cn 资源包（`pack_format 34`，`assets/cityworld_cyberpunk/lang/zh_cn.json` + `assets/cityworld/lang/zh_cn.json`）：161 方块 + 36 物品 + 8 实体/职业 + 68 张画标题 + 11 配置 + 3 字幕 + 生成器/物品组全译；源 `mcpack-dev/cityworld-l10n/make_zh_cn.py`（可重跑）。
+- 定价：174 个物品里 140 个有配方 → 按 D-249 同一套小数口径推（燃料 2.375、多材料 ×1.02）；34 个无配方底材人工锚（沥青 2.4、黑白大理石 8、深色混凝土 3、白色复合板 8、复合柜 40、餐车 700、全息块 62、耙纹沙地/踏脚石 1、磨损围栏=对应原版、鼠刷怪蛋 0 不进表）；共 173 条写进 `prices.json`（`cityworld_cyberpunk:*`）。
+- 例子：皮沙发 97.5、霓虹灯 15.81、霓虹招牌 17.14、空调外机 277.95、服务器机架 504、悬浮车 2322.54、高管悬浮车 3791.34、沥青 2.4、沥青台阶 1.2。

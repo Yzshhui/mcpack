@@ -133,11 +133,11 @@ public final class PriceTable {
     /** 物品上的附魔挂这两个组件之一：装备/附魔书各一个。 */
     private static final List<DataComponentType<ItemEnchantments>> ENCHANT_COMPONENTS =
             List.of(DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS);
-    private record Wildcard(Pattern pattern, int literalLength, int value) {}
-    private record TagPrice(TagKey<Item> tag, int value) {}
+    private record Wildcard(Pattern pattern, int literalLength, double value) {}
+    private record TagPrice(TagKey<Item> tag, double value) {}
 
     /** 一份不可变的价目表快照；换表 = 整个引用换掉（volatile），读线程不会看到半张表。 */
-    private record Snapshot(Map<String, Integer> exact, List<Wildcard> wildcards, List<TagPrice> tags) {
+    private record Snapshot(Map<String, Double> exact, List<Wildcard> wildcards, List<TagPrice> tags) {
         int size() {
             return exact.size() + wildcards.size() + tags.size();
         }
@@ -178,14 +178,14 @@ public final class PriceTable {
     public static boolean loadFromJson(String json) {
         try {
             JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
-            Map<String, Integer> exact = new HashMap<>();
+            Map<String, Double> exact = new HashMap<>();
             List<Wildcard> wildcards = new ArrayList<>();
             List<TagPrice> tags = new ArrayList<>();
             for (Map.Entry<String, JsonElement> e : obj.entrySet()) {
                 String k = e.getKey();
-                int v;
+                double v;
                 try {
-                    v = e.getValue().getAsInt();
+                    v = e.getValue().getAsDouble();
                 } catch (Exception ex) {
                     continue;
                 }
@@ -223,14 +223,14 @@ public final class PriceTable {
         return Pattern.compile(sb.toString());
     }
 
-    private static int lookup(ItemStack stack) {
+    private static double lookup(ItemStack stack) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (id == null) {
             return 0;
         }
         String key = id.toString();
         Snapshot snap = SNAPSHOT;
-        Integer exact = snap.exact().get(key);
+        Double exact = snap.exact().get(key);
         if (exact != null) {
             return exact;
         }
@@ -321,25 +321,38 @@ public final class PriceTable {
         return (int) Math.round(value);
     }
 
-    /** 这件东西的回收单价；0 = 不收。硬币本身也走回收，按面值算。 */
-    public static int unitSell(ItemStack stack) {
+    /** 这件东西的价值（表值 + 附魔 + 药水效果，不乘回收折扣、不折耐久）；0 = 无价、没法计价（D-242 手续费口径）。
+     *  返回 int（向上取整）：dungeonmanager 的 TerrariaFee 用反射按 Integer 接，别改签名。 */
+    public static int unitValue(ItemStack stack) {
+        double v = rawValue(stack);
+        return v > 0 ? (int) Math.ceil(v - 1e-9) : 0;
+    }
+
+    /**
+     * 这件东西的「价值」（未打回收折、未算耐久）：表里的价值 + 附魔加价 + 药水效果加价。
+     * 0 = 表里没价（不收）。硬币按面值。
+     */
+    public static double rawValue(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
-            return 0;
+            return 0.0;
         }
-        int base;
         if (stack.is(EconomyMod.COIN.get())) {
-            base = (int) Balance.COIN_VALUE;
-        } else {
-            int lookup = lookup(stack);
-            int enchanted = enchantValue(stack); // 附魔加价（D-088），与表里价值同口径
-            int effects = potionValue(stack); // 药水效果加价（D-178），同一套价值口径
-            int value = lookup + enchanted + effects;
-            // 回收二手折扣：只对物品打，硬币按面值
-            base = value > 0 ? (int) Math.ceil(value * RECYCLE_RATE) : 0;
+            return Balance.COIN_VALUE;
         }
-        if (base <= 0) {
-            return 0;
+        return lookup(stack) + enchantValue(stack) + potionValue(stack);
+    }
+
+    /**
+     * 单件回收价（未取整）：价值 × RECYCLE_RATE × 耐久折价。0 = 不收。
+     * D-243：价值表允许小数（木板 1 / 台阶 0.5 / 木棍 0.5），取整只在「整组结算」时做一次
+     * （{@link #stackSell}），否则 0.5 的单件 ceil 成 1 会让「木板 → 台阶/木棍」凭空翻倍。
+     */
+    public static double sellValue(ItemStack stack) {
+        double value = rawValue(stack);
+        if (value <= 0) {
+            return 0.0;
         }
+        double base = value * RECYCLE_RATE;
         if (stack.isDamageableItem()) {
             int max = stack.getMaxDamage();
             if (max > 0) {
@@ -351,10 +364,25 @@ public final class PriceTable {
                     remaining = 1.0 - (double) stack.getDamageValue() / (double) max;
                     remaining = Math.max(MIN_DURABILITY_RATE, Math.min(1.0, remaining));
                 }
-                base = (int) Math.floor(base * remaining);
+                base *= remaining;
             }
         }
-        return Math.max(0, base);
+        return Math.max(0.0, base);
+    }
+
+    /** 这一组（stack.getCount() 件）在回收终端能拿到的整数硬币：整组向上取整（D-243）。 */
+    public static long stackSell(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return 0L;
+        }
+        double v = sellValue(stack) * stack.getCount();
+        return v > 0 ? (long) Math.ceil(v - 1e-9) : 0L;
+    }
+
+    /** 单件回收价（向上取整到整数硬币）：提示框 / 旧调用点用。 */
+    public static int unitSell(ItemStack stack) {
+        double v = sellValue(stack);
+        return v > 0 ? (int) Math.ceil(v - 1e-9) : 0;
     }
 
     /** 能不能收：0 价不收、带内容物的容器不收（D-043 + LootRun 防套娃规则）。 */
@@ -362,7 +390,7 @@ public final class PriceTable {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        if (unitSell(stack) <= 0) {
+        if (rawValue(stack) <= 0) {
             return false;
         }
         ItemContainerContents container = stack.get(DataComponents.CONTAINER);

@@ -177,7 +177,12 @@ public final class RaidPreparation {
 
         long t0 = System.nanoTime();
         // D-045：按副本的维度地形族建（下界/末地建筑要用对应维度类型）
-        ServerLevel raid = RaidDimensionFactory.create(server, seed, Set.of(target),
+        // D-242：泰拉瑞亚长线副本的结构白名单 = confluence 命名空间全部结构（别家结构不进这一维）
+        Set<ResourceKey<Structure>> curation = spec != null && spec.kind() == RaidSpec.DimensionKind.CONFLUENCE
+                ? RaidCuration.allFromNamespace(server.registryAccess().registryOrThrow(
+                        net.minecraft.core.registries.Registries.STRUCTURE), "confluence")
+                : Set.of(target);
+        ServerLevel raid = RaidDimensionFactory.create(server, seed, curation,
                 spec != null ? spec.kind() : RaidSpec.DimensionKind.OVERWORLD,
                 spec != null && spec.noVanillaMobs(),
                 spec != null && spec.cityBackground());
@@ -287,7 +292,7 @@ public final class RaidPreparation {
             switch (prep.phase) {
                 case SEARCHING -> searchStep(prep, now);
                 case ASSEMBLING -> assemble(prep, players, now);
-                case BUILDING -> build(prep, now);
+                case BUILDING -> build(server, prep, now);
                 case COUNTDOWN -> countdownStep(server, prep, players, now);
                 case ANNOUNCING -> announce(prep, players, now);
                 default -> {
@@ -313,6 +318,13 @@ public final class RaidPreparation {
             return;
         }
         prep.bar.setProgress(0.35F);
+        if (prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // 泰拉瑞亚长线副本（D-242）：不找结构，舱体落点见 build（第一次现找，之后沿用存档里的）
+            prep.structurePos = null;
+            prep.phase = Phase.ASSEMBLING;
+            prep.nextTick = now;
+            return;
+        }
         if (prep.spec != null && prep.spec.wild()) {
             // 无结构副本（D-241 天境采集）：没有要找的结构，直接进摆位
             prep.structurePos = null;
@@ -335,6 +347,18 @@ public final class RaidPreparation {
         }
         prep.bar.setName(prepStatus(prep.spec, "gui.dungeonmanager.preparing_assembly"));
         prep.bar.setProgress(0.65F);
+        if (prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // 长线副本不设边界（D-242：不是每局一拆的图，跑多远都行）
+            RaidBoundary.forget(prep.raid.dimension());
+            RaidWallPayload clear = RaidWallPayload.clear();
+            for (ServerPlayer p : players) {
+                PacketDistributor.sendToPlayer(p, clear);
+            }
+            prep.placement = new RaidPlacement.Result(0, 0, 0, 0, BlockPos.ZERO, 0, false, null);
+            prep.phase = Phase.BUILDING;
+            prep.nextTick = now + 2;
+            return;
+        }
         int margin = prep.spec != null ? prep.spec.borderMargin() : RaidSpec.DEFAULT_BORDER_MARGIN;
         boolean floating = prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.AETHER;
         if (prep.spec != null && prep.spec.wild()) {
@@ -356,8 +380,32 @@ public final class RaidPreparation {
 
     // ---- 阶段 3：搭撤离舱（区块生成 + 一千多个方块，几秒卡顿躲不掉） ----
 
-    private static void build(Prep prep, int now) {
+    private static void build(MinecraftServer server, Prep prep, int now) {
         if (now < prep.nextTick) {
+            return;
+        }
+        if (prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-242 / D-243：长线副本的舱体第一次现找地表落点、之后沿用存档里的那一个
+            TerrariaRun.Data run = TerrariaRun.of(server);
+            boolean reused = run.hasSpawn();
+            if (reused) {
+                prep.spawn = run.spawn();
+            } else {
+                prep.placement = RaidPlacement.placeWild(prep.raid, RaidPlacement.WILD_BORDER_SIZE);
+                RaidBoundary.forget(prep.raid.dimension());
+                prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ(),
+                        prep.placement.podY());
+                BlockPos podPos = BlockPos.containing(prep.spawn);
+                prep.raid.setChunkForced(podPos.getX() >> 4, podPos.getZ() >> 4, true);
+                run.setSpawn(prep.spawn);
+            }
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria pod spawn {} (reused {})", prep.spawn, reused);
+            prep.bar.setProgress(1.0F);
+            prep.bar.setName(prepStatus(prep.spec, "gui.dungeonmanager.pod_ready"));
+            prep.phase = Phase.COUNTDOWN;
+            prep.countdownStartMs = System.currentTimeMillis();
+            prep.lastSecond = -1;
+            prep.nextTick = now;
             return;
         }
         long t0 = System.nanoTime();
@@ -482,7 +530,10 @@ public final class RaidPreparation {
         BlockState foot = raid.getBlockState(footPos);
         // 判定不能只查 air：实测（2026-12-14）舱体被地形盖回去时，脚下是 oak_leaves 不是空气，
         // 旧判定放过 → 玩家落进树叶里，一个舱体都看不到。改成「不是我自己的方块就重搭」。
-        if (!RaidPod.isPodMaterial(foot)) {
+        // D-243：泰拉瑞亚长线副本落盘，舱体不丢也不重搭（落点坐标就存在舱里）
+        if (prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria pod check skipped ({} at {})", foot, footPos);
+        } else if (!RaidPod.isPodMaterial(foot)) {
             DungeonManager.LOGGER.warn("[dungeonmanager] pod missing before teleport ({} at {}), rebuilding",
                     foot, footPos);
             prep.spawn = RaidPod.build(raid, prep.placement.podX(), prep.placement.podZ(), prep.placement.podY());
@@ -519,6 +570,10 @@ public final class RaidPreparation {
             RaidObjectives.bind(p, raid.dimension(), activeSpec);
             // 每局实测记录（用户 2026-12-16 定）：入场背包快照 + 开一局统计
             RaidStats.onEnter(p, raid.dimension(), activeSpec);
+            // D-242：泰拉瑞亚长线副本记下这次带入的价值，撤离时算（带出 − 带入）× 10% 手续费
+            if (activeSpec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+                TerrariaFee.snapshotEntry(p);
+            }
         }
         // D-087：进本补刷敌对铁傀儡（旅商营地这种没怪的富营地靠它加压力），仇恨靠 RaidTimeoutHandler.angerIronGolems
         if (activeSpec.extraGolems() > 0) {

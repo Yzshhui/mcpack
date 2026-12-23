@@ -1,0 +1,1046 @@
+{
+ "cityworld_cyberpunk:air_conditioner": {
+  "value": 277.95,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_bars+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x2",
+  "en": "Air Conditioner",
+  "zh": "空调外机"
+ },
+ "cityworld_cyberpunk:amber_glass": {
+  "value": 7.38,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:honeycomb+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass -> x8",
+  "en": "Amber Glass",
+  "zh": "琥珀玻璃"
+ },
+ "cityworld_cyberpunk:amber_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:orange_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Amber Neon",
+  "zh": "琥珀霓虹灯"
+ },
+ "cityworld_cyberpunk:amber_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:amber_neon+cityworld_cyberpunk:amber_neon+cityworld_cyberpunk:amber_neon+cityworld_cyberpunk:amber_neon+cityworld_cyberpunk:amber_neon+cityworld_cyberpunk:amber_neon+minecraft:iron_nugget -> x6",
+  "en": "Amber Neon Sign",
+  "zh": "琥珀霓虹招牌"
+ },
+ "cityworld_cyberpunk:asphalt": {
+  "value": 2.4,
+  "recipe": "人工锚（无配方）",
+  "en": "Asphalt",
+  "zh": "沥青"
+ },
+ "cityworld_cyberpunk:asphalt_crosswalk": {
+  "value": 3.4,
+  "recipe": "crafting_shaped cityworld_cyberpunk:asphalt+minecraft:white_dye+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+minecraft:white_dye+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+minecraft:white_dye+cityworld_cyberpunk:asphalt -> x6",
+  "en": "Asphalt Crossing",
+  "zh": "沥青斑马线"
+ },
+ "cityworld_cyberpunk:asphalt_half_broken_line": {
+  "value": 3.02,
+  "recipe": "crafting_shaped cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+minecraft:bone_meal+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt -> x8",
+  "en": "Asphalt Half Dashed Line",
+  "zh": "沥青半虚线"
+ },
+ "cityworld_cyberpunk:asphalt_half_line": {
+  "value": 2.65,
+  "recipe": "crafting_shaped cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+minecraft:white_dye+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt -> x8",
+  "en": "Asphalt Half Line",
+  "zh": "沥青半实线"
+ },
+ "cityworld_cyberpunk:asphalt_manhole": {
+  "value": 282.4,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:asphalt+minecraft:iron_trapdoor -> x1",
+  "en": "Asphalt Manhole",
+  "zh": "沥青井盖"
+ },
+ "cityworld_cyberpunk:asphalt_slab": {
+  "value": 1.2,
+  "recipe": "crafting_shaped cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt+cityworld_cyberpunk:asphalt -> x6",
+  "en": "Asphalt Slab",
+  "zh": "沥青台阶"
+ },
+ "cityworld_cyberpunk:asphalt_slab_half_broken_line": {
+  "value": 1.82,
+  "recipe": "crafting_shaped cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab+minecraft:bone_meal+cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:asphalt_slab -> x8",
+  "en": "Asphalt Slab Half Dashed Line",
+  "zh": "沥青台阶半虚线"
+ },
+ "cityworld_cyberpunk:asphalt_slab_kerb": {
+  "value": 2.7,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:asphalt_slab+cityworld_cyberpunk:sidewalk_step -> x1",
+  "en": "Asphalt Slab Kerb",
+  "zh": "沥青台阶路缘"
+ },
+ "cityworld_cyberpunk:banner_bracket": {
+  "value": 36.5,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:cable_bracket+#minecraft:wool -> x1",
+  "en": "Banner Line Bracket",
+  "zh": "旗杆挂架"
+ },
+ "cityworld_cyberpunk:billboard": {
+  "value": 42.16,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:redstone+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x6",
+  "en": "Billboard Panel",
+  "zh": "广告牌面板"
+ },
+ "cityworld_cyberpunk:black_leather_sofa": {
+  "value": 99.5,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:leather_sofa+minecraft:black_dye -> x1",
+  "en": "Black Leather Sofa",
+  "zh": "黑色皮沙发"
+ },
+ "cityworld_cyberpunk:black_marble": {
+  "value": 8.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Black Marble",
+  "zh": "黑色大理石"
+ },
+ "cityworld_cyberpunk:black_office_chair": {
+  "value": 200.0,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:office_chair+minecraft:black_dye -> x1",
+  "en": "Black Office Chair",
+  "zh": "黑色办公椅"
+ },
+ "cityworld_cyberpunk:blue_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:blue_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Blue Neon",
+  "zh": "蓝色霓虹灯"
+ },
+ "cityworld_cyberpunk:blue_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:blue_neon+cityworld_cyberpunk:blue_neon+cityworld_cyberpunk:blue_neon+cityworld_cyberpunk:blue_neon+cityworld_cyberpunk:blue_neon+cityworld_cyberpunk:blue_neon+minecraft:iron_nugget -> x6",
+  "en": "Blue Neon Sign",
+  "zh": "蓝色霓虹招牌"
+ },
+ "cityworld_cyberpunk:cable_bracket": {
+  "value": 24.5,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:copper_ingot -> x4",
+  "en": "Cable Bracket",
+  "zh": "线缆挂架"
+ },
+ "cityworld_cyberpunk:cable_spool": {
+  "value": 28.12,
+  "recipe": "crafting_shaped minecraft:copper_ingot+minecraft:copper_ingot+minecraft:copper_ingot+minecraft:copper_ingot+minecraft:stick+minecraft:copper_ingot+minecraft:copper_ingot+minecraft:copper_ingot+minecraft:copper_ingot -> x8",
+  "en": "Cable Spool",
+  "zh": "线缆卷"
+ },
+ "cityworld_cyberpunk:carbon_panel": {
+  "value": 27.75,
+  "recipe": "crafting_shaped minecraft:coal+minecraft:coal+minecraft:coal+minecraft:coal+minecraft:iron_ingot+minecraft:coal+minecraft:coal+minecraft:coal+minecraft:coal -> x8",
+  "en": "Carbon Panel",
+  "zh": "碳纤维板"
+ },
+ "cityworld_cyberpunk:cardboard_boxes": {
+  "value": 8.0,
+  "recipe": "crafting_shaped minecraft:paper+minecraft:paper+minecraft:paper+minecraft:paper -> x2",
+  "en": "Cardboard Boxes",
+  "zh": "纸箱堆"
+ },
+ "cityworld_cyberpunk:chainlink_fence": {
+  "value": 22.0,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:string+minecraft:iron_bars+minecraft:iron_bars+minecraft:string+minecraft:iron_bars -> x6",
+  "en": "Chainlink Fence",
+  "zh": "铁丝网围栏"
+ },
+ "cityworld_cyberpunk:chainlink_fence_gate": {
+  "value": 102.0,
+  "recipe": "crafting_shaped minecraft:string+minecraft:iron_bars+minecraft:string+minecraft:string+minecraft:iron_bars+minecraft:string -> x1",
+  "en": "Chainlink Fence Gate",
+  "zh": "铁丝网围栏门"
+ },
+ "cityworld_cyberpunk:chrome_plating": {
+  "value": 37.12,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:quartz+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x16",
+  "en": "Chrome Plating",
+  "zh": "镀铬板"
+ },
+ "cityworld_cyberpunk:corporate_glass": {
+  "value": 7.5,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:lapis_lazuli+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass -> x8",
+  "en": "Corporate Glass",
+  "zh": "企业幕墙玻璃"
+ },
+ "cityworld_cyberpunk:corrugated_fence": {
+  "value": 36.69,
+  "recipe": "crafting_shaped cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel -> x6",
+  "en": "Corrugated Fence",
+  "zh": "波纹铁皮围栏"
+ },
+ "cityworld_cyberpunk:corrugated_fence_gate": {
+  "value": 77.38,
+  "recipe": "crafting_shaped minecraft:stick+cityworld_cyberpunk:ribbed_steel+minecraft:stick+minecraft:stick+cityworld_cyberpunk:ribbed_steel+minecraft:stick -> x1",
+  "en": "Corrugated Fence Gate",
+  "zh": "波纹铁皮围栏门"
+ },
+ "cityworld_cyberpunk:crane_cable": {
+  "value": 86.0,
+  "recipe": "crafting_shaped minecraft:chain+minecraft:chain+minecraft:chain -> x3",
+  "en": "Crane Cable",
+  "zh": "吊机钢缆"
+ },
+ "cityworld_cyberpunk:crane_grab": {
+  "value": 194.0,
+  "recipe": "crafting_shaped minecraft:chain+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x1",
+  "en": "Crane Grab",
+  "zh": "吊机抓斗"
+ },
+ "cityworld_cyberpunk:crane_hook": {
+  "value": 123.0,
+  "recipe": "crafting_shapeless minecraft:chain+minecraft:tripwire_hook -> x1",
+  "en": "Crane Hook",
+  "zh": "吊机吊钩"
+ },
+ "cityworld_cyberpunk:crane_magnet": {
+  "value": 716.0,
+  "recipe": "crafting_shaped minecraft:chain+minecraft:iron_block -> x1",
+  "en": "Lifting Magnet",
+  "zh": "起重磁铁"
+ },
+ "cityworld_cyberpunk:crate_stack": {
+  "value": 4.0,
+  "recipe": "crafting_shaped #minecraft:planks+minecraft:stick+#minecraft:planks+minecraft:stick+minecraft:stick+#minecraft:planks+minecraft:stick+#minecraft:planks -> x2",
+  "en": "Crate Stack",
+  "zh": "木箱堆"
+ },
+ "cityworld_cyberpunk:crt_terminal": {
+  "value": 530.4,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot -> x1",
+  "en": "Terminal",
+  "zh": "老式终端"
+ },
+ "cityworld_cyberpunk:cyan_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:cyan_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Cyan Neon",
+  "zh": "青色霓虹灯"
+ },
+ "cityworld_cyberpunk:cyan_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:cyan_neon+cityworld_cyberpunk:cyan_neon+cityworld_cyberpunk:cyan_neon+cityworld_cyberpunk:cyan_neon+cityworld_cyberpunk:cyan_neon+cityworld_cyberpunk:cyan_neon+minecraft:iron_nugget -> x6",
+  "en": "Cyan Neon Sign",
+  "zh": "青色霓虹招牌"
+ },
+ "cityworld_cyberpunk:dark_cabinet": {
+  "value": 40.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Dark Composite Cabinet",
+  "zh": "深色复合柜"
+ },
+ "cityworld_cyberpunk:dark_concrete": {
+  "value": 3.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Dark Concrete",
+  "zh": "深色混凝土"
+ },
+ "cityworld_cyberpunk:dark_metal_panel": {
+  "value": 35.12,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:black_dye+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x16",
+  "en": "Dark Metal Panel",
+  "zh": "深色金属板"
+ },
+ "cityworld_cyberpunk:desktop_computer": {
+  "value": 670.4,
+  "recipe": "crafting_shaped cityworld_cyberpunk:crt_terminal+minecraft:heavy_weighted_pressure_plate -> x1",
+  "en": "Old Computer",
+  "zh": "旧电脑"
+ },
+ "cityworld_cyberpunk:dumpster": {
+  "value": 352.0,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:green_dye+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Dumpster",
+  "zh": "垃圾箱"
+ },
+ "cityworld_cyberpunk:executive_desk": {
+  "value": 5.0,
+  "recipe": "crafting_shaped minecraft:dark_oak_planks+minecraft:dark_oak_planks+minecraft:dark_oak_planks+minecraft:dark_oak_planks+minecraft:dark_oak_planks -> x1",
+  "en": "Executive Desk",
+  "zh": "高管办公桌"
+ },
+ "cityworld_cyberpunk:exhaust_fan": {
+  "value": 68.0,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:redstone+minecraft:iron_bars+minecraft:iron_bars -> x2",
+  "en": "Exhaust Fan",
+  "zh": "排风扇"
+ },
+ "cityworld_cyberpunk:failing_amber_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:amber_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Amber Neon",
+  "zh": "坏掉的琥珀霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_blue_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:blue_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Blue Neon",
+  "zh": "坏掉的蓝色霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_cyan_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:cyan_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Cyan Neon",
+  "zh": "坏掉的青色霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_green_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:green_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Green Neon",
+  "zh": "坏掉的绿色霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_pink_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:pink_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Pink Neon",
+  "zh": "坏掉的粉色霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_purple_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:purple_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing Purple Neon",
+  "zh": "坏掉的紫色霓虹灯"
+ },
+ "cityworld_cyberpunk:failing_white_neon": {
+  "value": 45.81,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:white_neon+minecraft:redstone_torch -> x1",
+  "en": "Failing White Neon",
+  "zh": "坏掉的白色霓虹灯"
+ },
+ "cityworld_cyberpunk:festoon_bracket": {
+  "value": 79.5,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:cable_bracket+minecraft:glowstone_dust -> x1",
+  "en": "Festoon Light Bracket",
+  "zh": "灯串挂架"
+ },
+ "cityworld_cyberpunk:fire_escape_grate": {
+  "value": 13.5,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x6",
+  "en": "Fire Escape Grate",
+  "zh": "消防梯格栅"
+ },
+ "cityworld_cyberpunk:fire_escape_railing": {
+  "value": 22.5,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x6",
+  "en": "Fire Escape Railing",
+  "zh": "消防梯栏杆"
+ },
+ "cityworld_cyberpunk:fire_escape_stairs": {
+  "value": 40.5,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x4",
+  "en": "Fire Escape Stairs",
+  "zh": "消防梯"
+ },
+ "cityworld_cyberpunk:flattened_cardboard": {
+  "value": 4.0,
+  "recipe": "crafting_shaped minecraft:paper+minecraft:paper+minecraft:paper -> x3",
+  "en": "Flattened Cardboard",
+  "zh": "压扁的纸板"
+ },
+ "cityworld_cyberpunk:folding_table": {
+  "value": 26.0,
+  "recipe": "crafting_shaped minecraft:white_carpet+minecraft:white_carpet+minecraft:white_carpet+minecraft:stick+minecraft:stick -> x1",
+  "en": "Folding Table",
+  "zh": "折叠桌"
+ },
+ "cityworld_cyberpunk:food_truck": {
+  "value": 700.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Food Truck",
+  "zh": "餐车"
+ },
+ "cityworld_cyberpunk:food_truck_red": {
+  "value": 702.0,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:food_truck+minecraft:red_dye -> x1",
+  "en": "Red Food Truck",
+  "zh": "红色餐车"
+ },
+ "cityworld_cyberpunk:food_truck_white": {
+  "value": 702.0,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:food_truck+minecraft:white_dye -> x1",
+  "en": "White Food Truck",
+  "zh": "白色餐车"
+ },
+ "cityworld_cyberpunk:garbage_can": {
+  "value": 40.0,
+  "recipe": "crafting_shaped minecraft:iron_nugget+minecraft:iron_nugget+minecraft:iron_nugget+minecraft:iron_nugget+minecraft:iron_nugget -> x1",
+  "en": "Garbage Can",
+  "zh": "垃圾桶"
+ },
+ "cityworld_cyberpunk:glass_door": {
+  "value": 50.67,
+  "recipe": "crafting_shaped cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+minecraft:iron_ingot+minecraft:iron_ingot -> x3",
+  "en": "Glass Door",
+  "zh": "玻璃门"
+ },
+ "cityworld_cyberpunk:glass_table": {
+  "value": 146.0,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Glass Table",
+  "zh": "玻璃桌"
+ },
+ "cityworld_cyberpunk:graffiti": {
+  "value": 2.55,
+  "recipe": "crafting_shapeless minecraft:paper+minecraft:magenta_dye+minecraft:lime_dye+minecraft:light_blue_dye -> x4",
+  "en": "Graffiti",
+  "zh": "涂鸦"
+ },
+ "cityworld_cyberpunk:green_marble": {
+  "value": 8.25,
+  "recipe": "crafting_shaped cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+minecraft:green_dye+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble -> x8",
+  "en": "Green Marble",
+  "zh": "绿色大理石"
+ },
+ "cityworld_cyberpunk:green_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:lime_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Green Neon",
+  "zh": "绿色霓虹灯"
+ },
+ "cityworld_cyberpunk:green_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:green_neon+cityworld_cyberpunk:green_neon+cityworld_cyberpunk:green_neon+cityworld_cyberpunk:green_neon+cityworld_cyberpunk:green_neon+cityworld_cyberpunk:green_neon+minecraft:iron_nugget -> x6",
+  "en": "Green Neon Sign",
+  "zh": "绿色霓虹招牌"
+ },
+ "cityworld_cyberpunk:grey_cabinet": {
+  "value": 40.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Grey Composite Cabinet",
+  "zh": "灰色复合柜"
+ },
+ "cityworld_cyberpunk:grimy_concrete": {
+  "value": 4.25,
+  "recipe": "crafting_shaped cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+minecraft:vine+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete -> x8",
+  "en": "Grimy Concrete",
+  "zh": "污渍混凝土"
+ },
+ "cityworld_cyberpunk:grimy_tiles": {
+  "value": 7.25,
+  "recipe": "crafting_shaped minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:vine+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone -> x8",
+  "en": "Grimy Tiles",
+  "zh": "污渍瓷砖"
+ },
+ "cityworld_cyberpunk:gunmetal_plating": {
+  "value": 35.12,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:gray_dye+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x16",
+  "en": "Gunmetal Plating",
+  "zh": "炮铜镀板"
+ },
+ "cityworld_cyberpunk:hologram": {
+  "value": 62.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Hologram",
+  "zh": "全息块"
+ },
+ "cityworld_cyberpunk:holographic_plate": {
+  "value": 62.0,
+  "recipe": "crafting_shapeless minecraft:quartz+minecraft:redstone -> x1",
+  "en": "Holographic Plate",
+  "zh": "全息板"
+ },
+ "cityworld_cyberpunk:hover_car": {
+  "value": 2322.54,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:iron_block+minecraft:redstone_block+minecraft:iron_block+minecraft:copper_block+minecraft:copper_block+minecraft:copper_block -> x1",
+  "en": "Commuter Hover Car",
+  "zh": "悬浮车"
+ },
+ "cityworld_cyberpunk:hover_car_executive": {
+  "value": 3791.34,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:gold_block+minecraft:redstone_block+minecraft:gold_block+minecraft:copper_block+minecraft:copper_block+minecraft:copper_block -> x1",
+  "en": "Executive Hover Car",
+  "zh": "高管悬浮车"
+ },
+ "cityworld_cyberpunk:hover_car_outrider": {
+  "value": 1936.98,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:redstone_block+minecraft:iron_block+minecraft:redstone_block+minecraft:copper_block+minecraft:copper_block+minecraft:copper_block -> x1",
+  "en": "Outrider Hover Car",
+  "zh": "游骑悬浮车"
+ },
+ "cityworld_cyberpunk:junction_box": {
+  "value": 168.0,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot -> x2",
+  "en": "Junction Box",
+  "zh": "配电箱"
+ },
+ "cityworld_cyberpunk:kiosk": {
+  "value": 433.5,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glass_pane+minecraft:bowl+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Noodle Kiosk",
+  "zh": "面摊亭"
+ },
+ "cityworld_cyberpunk:kiosk_news": {
+  "value": 436.56,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glass_pane+minecraft:paper+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "News Kiosk",
+  "zh": "报刊亭"
+ },
+ "cityworld_cyberpunk:kiosk_parts": {
+  "value": 461.04,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glass_pane+minecraft:redstone+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Parts Kiosk",
+  "zh": "零件亭"
+ },
+ "cityworld_cyberpunk:kiosk_stool": {
+  "value": 67.0,
+  "recipe": "crafting_shaped minecraft:leather+minecraft:iron_ingot -> x2",
+  "en": "Stool",
+  "zh": "圆凳"
+ },
+ "cityworld_cyberpunk:kiosk_tea": {
+  "value": 435.54,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glass_pane+minecraft:glass_bottle+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Tea Kiosk",
+  "zh": "茶摊亭"
+ },
+ "cityworld_cyberpunk:laptop": {
+  "value": 173.4,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:redstone+minecraft:heavy_weighted_pressure_plate -> x1",
+  "en": "Laptop",
+  "zh": "笔记本电脑"
+ },
+ "cityworld_cyberpunk:leather_sofa": {
+  "value": 97.5,
+  "recipe": "crafting_shaped minecraft:leather+minecraft:leather+minecraft:leather+#minecraft:planks+#minecraft:planks+#minecraft:planks -> x2",
+  "en": "Leather Sofa",
+  "zh": "皮沙发"
+ },
+ "cityworld_cyberpunk:light_truss": {
+  "value": 71.25,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+minecraft:glowstone_dust -> x2",
+  "en": "Light Truss",
+  "zh": "灯架桁架"
+ },
+ "cityworld_cyberpunk:market_paving": {
+  "value": 28.0,
+  "recipe": "crafting_shaped minecraft:bricks+minecraft:bricks+minecraft:bricks+minecraft:bricks -> x4",
+  "en": "Market Paving",
+  "zh": "集市铺地"
+ },
+ "cityworld_cyberpunk:market_paving_slab": {
+  "value": 14.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:market_paving+cityworld_cyberpunk:market_paving+cityworld_cyberpunk:market_paving -> x6",
+  "en": "Market Paving Slab",
+  "zh": "集市铺地台阶"
+ },
+ "cityworld_cyberpunk:market_stall": {
+  "value": 47.94,
+  "recipe": "crafting_shaped minecraft:red_wool+minecraft:red_wool+minecraft:red_wool+minecraft:stick+minecraft:stick+#minecraft:planks+#minecraft:planks+#minecraft:planks -> x1",
+  "en": "Market Stall",
+  "zh": "集市摊位"
+ },
+ "cityworld_cyberpunk:market_stall_blue": {
+  "value": 47.94,
+  "recipe": "crafting_shaped minecraft:blue_wool+minecraft:blue_wool+minecraft:blue_wool+minecraft:stick+minecraft:stick+#minecraft:planks+#minecraft:planks+#minecraft:planks -> x1",
+  "en": "Blue Market Stall",
+  "zh": "蓝色集市摊位"
+ },
+ "cityworld_cyberpunk:market_stall_green": {
+  "value": 47.94,
+  "recipe": "crafting_shaped minecraft:green_wool+minecraft:green_wool+minecraft:green_wool+minecraft:stick+minecraft:stick+#minecraft:planks+#minecraft:planks+#minecraft:planks -> x1",
+  "en": "Green Market Stall",
+  "zh": "绿色集市摊位"
+ },
+ "cityworld_cyberpunk:market_stall_yellow": {
+  "value": 47.94,
+  "recipe": "crafting_shaped minecraft:yellow_wool+minecraft:yellow_wool+minecraft:yellow_wool+minecraft:stick+minecraft:stick+#minecraft:planks+#minecraft:planks+#minecraft:planks -> x1",
+  "en": "Yellow Market Stall",
+  "zh": "黄色集市摊位"
+ },
+ "cityworld_cyberpunk:metal_bench": {
+  "value": 55.25,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_ingot+minecraft:iron_ingot -> x4",
+  "en": "Metal Bench",
+  "zh": "金属长椅"
+ },
+ "cityworld_cyberpunk:metal_desk": {
+  "value": 560.0,
+  "recipe": "crafting_shaped minecraft:heavy_weighted_pressure_plate+minecraft:heavy_weighted_pressure_plate+minecraft:heavy_weighted_pressure_plate+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Steel Desk",
+  "zh": "钢制办公桌"
+ },
+ "cityworld_cyberpunk:metal_ladder": {
+  "value": 23.62,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x8",
+  "en": "Metal Ladder",
+  "zh": "金属梯"
+ },
+ "cityworld_cyberpunk:metal_locker": {
+  "value": 358.0,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:chest+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Dented Locker",
+  "zh": "凹陷储物柜"
+ },
+ "cityworld_cyberpunk:mirror_glass": {
+  "value": 11.75,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:iron_ingot+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass -> x8",
+  "en": "Mirror Glass",
+  "zh": "镜面玻璃"
+ },
+ "cityworld_cyberpunk:neon_hanging_sign": {
+  "value": 248.67,
+  "recipe": "crafting_shaped minecraft:chain+minecraft:chain+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone -> x6",
+  "en": "Neon Hanging Sign",
+  "zh": "霓虹悬挂招牌"
+ },
+ "cityworld_cyberpunk:neon_sign": {
+  "value": 440.33,
+  "recipe": "crafting_shaped minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:glowstone+minecraft:stick -> x3",
+  "en": "Neon Sign",
+  "zh": "霓虹招牌"
+ },
+ "cityworld_cyberpunk:obsidian_panel": {
+  "value": 22.5,
+  "recipe": "crafting_shaped minecraft:obsidian+minecraft:obsidian+minecraft:obsidian+minecraft:obsidian -> x8",
+  "en": "Obsidian Panel",
+  "zh": "黑曜石板"
+ },
+ "cityworld_cyberpunk:office_chair": {
+  "value": 198.0,
+  "recipe": "crafting_shaped minecraft:leather+minecraft:leather+minecraft:iron_ingot -> x1",
+  "en": "Office Chair",
+  "zh": "办公椅"
+ },
+ "cityworld_cyberpunk:old_tv": {
+  "value": 37.74,
+  "recipe": "crafting_shaped #minecraft:planks+#minecraft:planks+#minecraft:planks+#minecraft:planks+minecraft:glass_pane+#minecraft:planks+#minecraft:planks+minecraft:redstone+#minecraft:planks -> x1",
+  "en": "Old Television",
+  "zh": "老式电视"
+ },
+ "cityworld_cyberpunk:patched_sheet_metal": {
+  "value": 35.5,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_nugget+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x16",
+  "en": "Patched Sheet Metal",
+  "zh": "补丁铁皮"
+ },
+ "cityworld_cyberpunk:paving_slab": {
+  "value": 3.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:paving_slabs+cityworld_cyberpunk:paving_slabs+cityworld_cyberpunk:paving_slabs -> x6",
+  "en": "Paving Slab",
+  "zh": "铺地台阶"
+ },
+ "cityworld_cyberpunk:paving_slabs": {
+  "value": 6.0,
+  "recipe": "crafting_shaped minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone -> x4",
+  "en": "Paving Slabs",
+  "zh": "铺地石板"
+ },
+ "cityworld_cyberpunk:pink_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:pink_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Pink Neon",
+  "zh": "粉色霓虹灯"
+ },
+ "cityworld_cyberpunk:pink_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:pink_neon+cityworld_cyberpunk:pink_neon+cityworld_cyberpunk:pink_neon+cityworld_cyberpunk:pink_neon+cityworld_cyberpunk:pink_neon+cityworld_cyberpunk:pink_neon+minecraft:iron_nugget -> x6",
+  "en": "Pink Neon Sign",
+  "zh": "粉色霓虹招牌"
+ },
+ "cityworld_cyberpunk:plastic_chair": {
+  "value": 68.5,
+  "recipe": "crafting_shaped minecraft:quartz_slab+minecraft:quartz_slab+minecraft:stick -> x2",
+  "en": "Plastic Chair",
+  "zh": "塑料椅"
+ },
+ "cityworld_cyberpunk:polished_black_marble": {
+  "value": 8.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:black_marble+cityworld_cyberpunk:black_marble+cityworld_cyberpunk:black_marble+cityworld_cyberpunk:black_marble -> x4",
+  "en": "Polished Black Marble",
+  "zh": "抛光黑色大理石"
+ },
+ "cityworld_cyberpunk:polished_white_marble": {
+  "value": 8.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble+cityworld_cyberpunk:white_marble -> x4",
+  "en": "Polished White Marble",
+  "zh": "抛光白色大理石"
+ },
+ "cityworld_cyberpunk:power_cable": {
+  "value": 28.12,
+  "recipe": "crafting_shaped cityworld_cyberpunk:cable_spool+cityworld_cyberpunk:cable_spool+cityworld_cyberpunk:cable_spool -> x3",
+  "en": "Power Cable",
+  "zh": "电力线缆"
+ },
+ "cityworld_cyberpunk:purple_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:purple_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Purple Neon",
+  "zh": "紫色霓虹灯"
+ },
+ "cityworld_cyberpunk:purple_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:purple_neon+cityworld_cyberpunk:purple_neon+cityworld_cyberpunk:purple_neon+cityworld_cyberpunk:purple_neon+cityworld_cyberpunk:purple_neon+cityworld_cyberpunk:purple_neon+minecraft:iron_nugget -> x6",
+  "en": "Purple Neon Sign",
+  "zh": "紫色霓虹招牌"
+ },
+ "cityworld_cyberpunk:raked_sand": {
+  "value": 1.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Raked Sand",
+  "zh": "耙纹沙地"
+ },
+ "cityworld_cyberpunk:rat_bed": {
+  "value": 36.0,
+  "recipe": "crafting_shaped #minecraft:wool+minecraft:string+#minecraft:wool -> x1",
+  "en": "Rat Bed",
+  "zh": "鼠窝"
+ },
+ "cityworld_cyberpunk:rat_cage": {
+  "value": 39.75,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_nugget+minecraft:iron_nugget+minecraft:iron_nugget -> x4",
+  "en": "Rat Cage",
+  "zh": "鼠笼"
+ },
+ "cityworld_cyberpunk:rat_spawn_egg": {
+  "value": null,
+  "recipe": "",
+  "en": "Rat Spawn Egg",
+  "zh": "鼠刷怪蛋"
+ },
+ "cityworld_cyberpunk:rat_tube": {
+  "value": 6.0,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x2",
+  "en": "Rat Tube",
+  "zh": "鼠道管"
+ },
+ "cityworld_cyberpunk:red_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:red_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "Red Neon",
+  "zh": "红色霓虹灯"
+ },
+ "cityworld_cyberpunk:red_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:red_neon+cityworld_cyberpunk:red_neon+cityworld_cyberpunk:red_neon+cityworld_cyberpunk:red_neon+cityworld_cyberpunk:red_neon+cityworld_cyberpunk:red_neon+minecraft:iron_nugget -> x6",
+  "en": "Red Neon Sign",
+  "zh": "红色霓虹招牌"
+ },
+ "cityworld_cyberpunk:red_plastic_chair": {
+  "value": 70.5,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:plastic_chair+minecraft:red_dye -> x1",
+  "en": "Red Plastic Chair",
+  "zh": "红色塑料椅"
+ },
+ "cityworld_cyberpunk:ribbed_steel": {
+  "value": 36.69,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_bars+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x16",
+  "en": "Ribbed Steel",
+  "zh": "肋纹钢"
+ },
+ "cityworld_cyberpunk:rubbish_bags": {
+  "value": 13.0,
+  "recipe": "crafting_shapeless minecraft:black_wool+minecraft:string -> x2",
+  "en": "Rubbish Bags",
+  "zh": "垃圾袋堆"
+ },
+ "cityworld_cyberpunk:rusted_panel": {
+  "value": 42.12,
+  "recipe": "crafting_shaped cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel+minecraft:raw_iron+cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel+cityworld_cyberpunk:dark_metal_panel -> x8",
+  "en": "Rusted Panel",
+  "zh": "锈蚀板"
+ },
+ "cityworld_cyberpunk:rusted_ribbed_steel": {
+  "value": 43.69,
+  "recipe": "crafting_shaped cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+minecraft:raw_iron+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel+cityworld_cyberpunk:ribbed_steel -> x8",
+  "en": "Rusted Ribbed Steel",
+  "zh": "锈蚀肋纹钢"
+ },
+ "cityworld_cyberpunk:rusty_chainlink_fence": {
+  "value": 29.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence+minecraft:raw_iron+cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence+cityworld_cyberpunk:chainlink_fence -> x8",
+  "en": "Rusty Chainlink Fence",
+  "zh": "锈铁丝网围栏"
+ },
+ "cityworld_cyberpunk:rusty_chainlink_fence_gate": {
+  "value": 109.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate+minecraft:raw_iron+cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate+cityworld_cyberpunk:chainlink_fence_gate -> x8",
+  "en": "Rusty Chainlink Fence Gate",
+  "zh": "锈铁丝网围栏门"
+ },
+ "cityworld_cyberpunk:rusty_corrugated_fence": {
+  "value": 43.69,
+  "recipe": "crafting_shaped cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence+minecraft:raw_iron+cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence+cityworld_cyberpunk:corrugated_fence -> x8",
+  "en": "Rusty Corrugated Fence",
+  "zh": "锈波纹铁皮围栏"
+ },
+ "cityworld_cyberpunk:rusty_corrugated_fence_gate": {
+  "value": 84.38,
+  "recipe": "crafting_shaped cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate+minecraft:raw_iron+cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate+cityworld_cyberpunk:corrugated_fence_gate -> x8",
+  "en": "Rusty Corrugated Fence Gate",
+  "zh": "锈波纹铁皮围栏门"
+ },
+ "cityworld_cyberpunk:rusty_metal_ladder": {
+  "value": 30.62,
+  "recipe": "crafting_shaped cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder+minecraft:raw_iron+cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder+cityworld_cyberpunk:metal_ladder -> x8",
+  "en": "Rusty Metal Ladder",
+  "zh": "锈金属梯"
+ },
+ "cityworld_cyberpunk:rusty_post": {
+  "value": 33.25,
+  "recipe": "crafting_shaped cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post+minecraft:raw_iron+cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post+cityworld_cyberpunk:steel_post -> x8",
+  "en": "Rusty Post",
+  "zh": "锈立柱"
+ },
+ "cityworld_cyberpunk:rusty_sheet_fence": {
+  "value": 42.5,
+  "recipe": "crafting_shaped cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence+minecraft:raw_iron+cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence+cityworld_cyberpunk:sheet_fence -> x8",
+  "en": "Rusty Sheet Fence",
+  "zh": "锈铁皮围栏"
+ },
+ "cityworld_cyberpunk:rusty_sheet_fence_gate": {
+  "value": 82.0,
+  "recipe": "crafting_shaped cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate+minecraft:raw_iron+cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate+cityworld_cyberpunk:sheet_fence_gate -> x8",
+  "en": "Rusty Sheet Fence Gate",
+  "zh": "锈铁皮围栏门"
+ },
+ "cityworld_cyberpunk:rusty_truss": {
+  "value": 50.75,
+  "recipe": "crafting_shaped cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+minecraft:raw_iron+cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss+cityworld_cyberpunk:steel_truss -> x8",
+  "en": "Rusty Truss",
+  "zh": "锈桁架"
+ },
+ "cityworld_cyberpunk:satellite_dish": {
+  "value": 211.0,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:stick -> x1",
+  "en": "Satellite Dish",
+  "zh": "卫星天线"
+ },
+ "cityworld_cyberpunk:seamless_glass": {
+  "value": 3.0,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass -> x4",
+  "en": "Seamless Glass",
+  "zh": "无缝玻璃"
+ },
+ "cityworld_cyberpunk:seamless_glass_pane": {
+  "value": 1.12,
+  "recipe": "crafting_shaped cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass+cityworld_cyberpunk:seamless_glass -> x16",
+  "en": "Seamless Glass Pane",
+  "zh": "无缝玻璃板"
+ },
+ "cityworld_cyberpunk:searchlight": {
+  "value": 584.46,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:glowstone+minecraft:iron_ingot+cityworld_cyberpunk:seamless_glass -> x1",
+  "en": "Searchlight",
+  "zh": "探照灯"
+ },
+ "cityworld_cyberpunk:server_rack": {
+  "value": 504.0,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot -> x1",
+  "en": "Server Rack",
+  "zh": "服务器机架"
+ },
+ "cityworld_cyberpunk:sheet_fence": {
+  "value": 35.5,
+  "recipe": "crafting_shaped cityworld_cyberpunk:patched_sheet_metal+cityworld_cyberpunk:patched_sheet_metal+cityworld_cyberpunk:patched_sheet_metal+cityworld_cyberpunk:patched_sheet_metal+cityworld_cyberpunk:patched_sheet_metal+cityworld_cyberpunk:patched_sheet_metal -> x6",
+  "en": "Sheet Fence",
+  "zh": "铁皮围栏"
+ },
+ "cityworld_cyberpunk:sheet_fence_gate": {
+  "value": 75.0,
+  "recipe": "crafting_shaped minecraft:stick+cityworld_cyberpunk:patched_sheet_metal+minecraft:stick+minecraft:stick+cityworld_cyberpunk:patched_sheet_metal+minecraft:stick -> x1",
+  "en": "Sheet Fence Gate",
+  "zh": "铁皮围栏门"
+ },
+ "cityworld_cyberpunk:sidewalk_step": {
+  "value": 1.5,
+  "recipe": "crafting_shaped minecraft:smooth_stone_slab+minecraft:smooth_stone_slab+minecraft:smooth_stone_slab -> x6",
+  "en": "Kerb",
+  "zh": "路缘石"
+ },
+ "cityworld_cyberpunk:sleek_cabinet": {
+  "value": 40.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Composite Cabinet",
+  "zh": "复合柜"
+ },
+ "cityworld_cyberpunk:smoked_glass": {
+  "value": 5.38,
+  "recipe": "crafting_shaped minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:coal+minecraft:glass+minecraft:glass+minecraft:glass+minecraft:glass -> x8",
+  "en": "Smoked Glass",
+  "zh": "烟熏玻璃"
+ },
+ "cityworld_cyberpunk:stained_concrete": {
+  "value": 3.25,
+  "recipe": "crafting_shaped cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+minecraft:brown_dye+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete+cityworld_cyberpunk:dark_concrete -> x8",
+  "en": "Stained Concrete",
+  "zh": "染色混凝土"
+ },
+ "cityworld_cyberpunk:statue_plinth": {
+  "value": 21.0,
+  "recipe": "crafting_shaped minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone+minecraft:smooth_stone -> x2",
+  "en": "Statue Plinth",
+  "zh": "雕像基座"
+ },
+ "cityworld_cyberpunk:steel_post": {
+  "value": 26.25,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x8",
+  "en": "Steel Post",
+  "zh": "钢立柱"
+ },
+ "cityworld_cyberpunk:steel_truss": {
+  "value": 43.75,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x8",
+  "en": "Steel Truss",
+  "zh": "钢桁架"
+ },
+ "cityworld_cyberpunk:stepping_stone": {
+  "value": 1.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Stepping Stone",
+  "zh": "踏脚石"
+ },
+ "cityworld_cyberpunk:street_light": {
+  "value": 274.0,
+  "recipe": "crafting_shaped minecraft:glowstone+minecraft:iron_bars+minecraft:iron_bars -> x1",
+  "en": "Street Light",
+  "zh": "路灯"
+ },
+ "cityworld_cyberpunk:tv_stack": {
+  "value": 113.22,
+  "recipe": "crafting_shapeless cityworld_cyberpunk:old_tv+cityworld_cyberpunk:old_tv+cityworld_cyberpunk:old_tv -> x1",
+  "en": "Stack of Televisions",
+  "zh": "电视堆"
+ },
+ "cityworld_cyberpunk:vending_machine": {
+  "value": 467.16,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:chest+minecraft:iron_ingot -> x1",
+  "en": "Vending Machine",
+  "zh": "自动售货机"
+ },
+ "cityworld_cyberpunk:vent_box": {
+  "value": 118.5,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x4",
+  "en": "Vent Box",
+  "zh": "通风箱"
+ },
+ "cityworld_cyberpunk:vent_grille": {
+  "value": 27.0,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x6",
+  "en": "Vent Grille",
+  "zh": "通风格栅"
+ },
+ "cityworld_cyberpunk:vent_plate": {
+  "value": 27.0,
+  "recipe": "crafting_shaped minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars+minecraft:iron_bars -> x4",
+  "en": "Vent Plate",
+  "zh": "通风板"
+ },
+ "cityworld_cyberpunk:wall_duct": {
+  "value": 52.5,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x8",
+  "en": "Wall Duct",
+  "zh": "墙面风管"
+ },
+ "cityworld_cyberpunk:wall_pipe": {
+  "value": 23.33,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:iron_ingot -> x6",
+  "en": "Wall Pipe",
+  "zh": "墙面管道"
+ },
+ "cityworld_cyberpunk:wall_screen": {
+  "value": 19.0,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:redstone+minecraft:glass_pane -> x2",
+  "en": "Wall Screen",
+  "zh": "墙面屏幕"
+ },
+ "cityworld_cyberpunk:wall_vending_machine": {
+  "value": 295.8,
+  "recipe": "crafting_shaped minecraft:iron_ingot+minecraft:glass_pane+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:chest+minecraft:iron_ingot -> x1",
+  "en": "Wall Vending Machine",
+  "zh": "壁挂售货机"
+ },
+ "cityworld_cyberpunk:warning_light": {
+  "value": 66.3,
+  "recipe": "crafting_shaped minecraft:red_stained_glass+minecraft:glowstone_dust+minecraft:iron_ingot -> x2",
+  "en": "Warning Light",
+  "zh": "警示灯"
+ },
+ "cityworld_cyberpunk:wet_roots": {
+  "value": 64.6,
+  "recipe": "crafting_shaped minecraft:hanging_roots+minecraft:hanging_roots+minecraft:hanging_roots+minecraft:iron_ingot+minecraft:bucket+minecraft:iron_ingot -> x6",
+  "en": "Wet Roots",
+  "zh": "湿树根"
+ },
+ "cityworld_cyberpunk:whip_aerial": {
+  "value": 8.5,
+  "recipe": "crafting_shaped minecraft:iron_nugget+minecraft:iron_nugget+minecraft:stick -> x2",
+  "en": "Whip Aerial",
+  "zh": "鞭状天线"
+ },
+ "cityworld_cyberpunk:white_composite_panel": {
+  "value": 8.0,
+  "recipe": "人工锚（无配方）",
+  "en": "White Composite Panel",
+  "zh": "白色复合板"
+ },
+ "cityworld_cyberpunk:white_marble": {
+  "value": 8.0,
+  "recipe": "人工锚（无配方）",
+  "en": "White Marble",
+  "zh": "白色大理石"
+ },
+ "cityworld_cyberpunk:white_neon": {
+  "value": 15.81,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:glowstone_dust+minecraft:white_dye+minecraft:glowstone_dust+minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane -> x8",
+  "en": "White Neon",
+  "zh": "白色霓虹灯"
+ },
+ "cityworld_cyberpunk:white_neon_sign": {
+  "value": 17.14,
+  "recipe": "crafting_shaped cityworld_cyberpunk:white_neon+cityworld_cyberpunk:white_neon+cityworld_cyberpunk:white_neon+cityworld_cyberpunk:white_neon+cityworld_cyberpunk:white_neon+cityworld_cyberpunk:white_neon+minecraft:iron_nugget -> x6",
+  "en": "White Neon Sign",
+  "zh": "白色霓虹招牌"
+ },
+ "cityworld_cyberpunk:workstation": {
+  "value": 391.68,
+  "recipe": "crafting_shaped minecraft:glass_pane+minecraft:glass_pane+minecraft:glass_pane+minecraft:iron_ingot+minecraft:redstone+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot+minecraft:iron_ingot -> x1",
+  "en": "Workstation",
+  "zh": "工作台"
+ },
+ "cityworld_cyberpunk:worn_chainlink_fence": {
+  "value": 22.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Chainlink Fence",
+  "zh": "磨损铁丝网围栏"
+ },
+ "cityworld_cyberpunk:worn_chainlink_fence_gate": {
+  "value": 102.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Chainlink Fence Gate",
+  "zh": "磨损铁丝网围栏门"
+ },
+ "cityworld_cyberpunk:worn_corrugated_fence": {
+  "value": 36.69,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Corrugated Fence",
+  "zh": "磨损波纹铁皮围栏"
+ },
+ "cityworld_cyberpunk:worn_corrugated_fence_gate": {
+  "value": 77.38,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Corrugated Fence Gate",
+  "zh": "磨损波纹铁皮围栏门"
+ },
+ "cityworld_cyberpunk:worn_sheet_fence": {
+  "value": 35.5,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Sheet Fence",
+  "zh": "磨损铁皮围栏"
+ },
+ "cityworld_cyberpunk:worn_sheet_fence_gate": {
+  "value": 75.0,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Sheet Fence Gate",
+  "zh": "磨损铁皮围栏门"
+ },
+ "cityworld_cyberpunk:worn_sofa": {
+  "value": 97.5,
+  "recipe": "人工锚（无配方）",
+  "en": "Worn Sofa",
+  "zh": "旧沙发"
+ },
+ "cityworld_cyberpunk:yagi_aerial": {
+  "value": 26.0,
+  "recipe": "crafting_shaped minecraft:iron_nugget+minecraft:iron_nugget+minecraft:iron_nugget+minecraft:stick+minecraft:stick -> x1",
+  "en": "Yagi Aerial",
+  "zh": "八木天线"
+ }
+}

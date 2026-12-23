@@ -26,12 +26,20 @@ public final class TooltipEvents {
         if (stack.isEmpty() || !PriceTable.isSellable(stack)) {
             return;
         }
-        int price = PriceTable.unitSell(stack);
+        long price = PriceTable.stackSell(stack);
         if (price <= 0) {
             return;
         }
-        event.getToolTip().add(Component.translatable("tooltip.mcpack_economy.recycle_price",
-                Component.literal(String.valueOf(price)).withStyle(ChatFormatting.GOLD))
-                .withStyle(ChatFormatting.DARK_GRAY));
+        // D-243：显示这一组能卖多少（整组结算向上取整），单件 0.5 的台阶/木棍不再显示成 1
+        String key = stack.getCount() > 1
+                ? "tooltip.mcpack_economy.recycle_price_stack"
+                : "tooltip.mcpack_economy.recycle_price";
+        Component amount = Component.literal(String.valueOf(price)).withStyle(ChatFormatting.GOLD);
+        if (stack.getCount() > 1) {
+            event.getToolTip().add(Component.translatable(key, amount,
+                    Component.literal(String.valueOf(stack.getCount()))).withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            event.getToolTip().add(Component.translatable(key, amount).withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }
