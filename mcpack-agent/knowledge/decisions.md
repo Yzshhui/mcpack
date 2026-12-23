@@ -2004,7 +2004,7 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 待办：实机看饰品栏/汇流 UI/新群系生成/`confluence:xen` 怎么进；汇流物品仍未进 `prices.json` / `shop.json`；Unified Mana 更新时要重做一次 jar 补丁。
 
 ### D-225 单独搬入「九头蛇心脏」：新建 hydra-heart 小 mod（2026-12-21）
-状态：`active`（已装实例、启动 + 进存档通过；物品本身没在游戏里摸过）
+状态：`superseded`（2026-12-23 用户「去掉九头蛇心脏，保证完全和 GitHub 一致」→ hydra-heart 从仓库与实例删除，记录移入 archives/D-225-九头蛇心脏.md）
 - 用户要求：搜冰火传说（Ice and Fire: Dragons）里的九头蛇心脏，「把它单独加入 MC」。
 - 事实：冰火传说 1.21.1 没有版本（Modrinth/CF 最新是 1.20.1：`iceandfire-2.1.13-1.20.1-beta-5.jar`，2024-08），整包装不进本包；所以只搬这一件。
 - 来源（LGPL-3.0-only，GitHub `AlexModGuy/Ice_and_Fire` 分支 `1.20`）：`ItemHydraHeart.java`、`assets/iceandfire/textures/item/hydra_heart.png`（699 B）、`models/item/hydra_heart.json`、`lang/zh_cn|en_us.json` 里 `item.iceandfire.hydra_heart*` 三条。原版行为：`stacksTo(1)`；在快捷栏 0-8 槽时看已损失血量给药，amplifier 0/1/2/3 对应受伤即 生命恢复 I、<75% II、<50% III、<25% IV（我之前把显示等级说低了一级），满血不给；时长 900 tick、`ambient=true`（无粒子），已有同效且等级不低于目标档就不覆盖。
