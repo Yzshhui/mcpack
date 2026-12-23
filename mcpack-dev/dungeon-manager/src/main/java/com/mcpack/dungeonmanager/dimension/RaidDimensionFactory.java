@@ -271,6 +271,10 @@ public final class RaidDimensionFactory {
                     key.location());
             return null;
         }
+        // D-254：泰拉瑞亚维度挂汇流群系注入（腐化 / 猩红 / 发光蘑菇 + 表面规则），主世界照旧不注入
+        if (kind == RaidSpec.DimensionKind.CONFLUENCE) {
+            TerrariaBiomes.install(server, generator, dimType, useSeed);
+        }
         LevelStem stem = new LevelStem(dimType, generator);
 
         RaidSeedManager.registerSeed(key, useSeed);
@@ -293,6 +297,11 @@ public final class RaidDimensionFactory {
 
         DungeonManager.LOGGER.info("[dungeonmanager] created raid dimension {} (seed {}) in {} ms", key.location(), useSeed,
                 (System.nanoTime() - t0) / 1_000_000L);
+        if (kind == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-254 / D-255 自检：群系注入挂上没有、汇流的「主世界」是否已指向这一维
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria biomes check: {}; confluence world level -> {}",
+                    TerrariaLevels.biomeSummary(raid), TerrariaLevels.confluenceWorldLevel(server));
+        }
         // D-035：钟不再从建维度起跑——准备期维度里还没人，烧的是玩家的时间。
         // 改由 RaidPreparation.enter 在真正传送那一刻调 RaidClock.begin。
         return raid;

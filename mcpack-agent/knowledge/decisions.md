@@ -2355,3 +2355,23 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 汉化：两个 jar 只有 `en_us`（`cityworld_cyberpunk` 357 键、`cityworld` 30 键）→ 自写 zh_cn 资源包（`pack_format 34`，`assets/cityworld_cyberpunk/lang/zh_cn.json` + `assets/cityworld/lang/zh_cn.json`）：161 方块 + 36 物品 + 8 实体/职业 + 68 张画标题 + 11 配置 + 3 字幕 + 生成器/物品组全译；源 `mcpack-dev/cityworld-l10n/make_zh_cn.py`（可重跑）。
 - 定价：174 个物品里 140 个有配方 → 按 D-249 同一套小数口径推（燃料 2.375、多材料 ×1.02）；34 个无配方底材人工锚（沥青 2.4、黑白大理石 8、深色混凝土 3、白色复合板 8、复合柜 40、餐车 700、全息块 62、耙纹沙地/踏脚石 1、磨损围栏=对应原版、鼠刷怪蛋 0 不进表）；共 173 条写进 `prices.json`（`cityworld_cyberpunk:*`）。
 - 例子：皮沙发 97.5、霓虹灯 15.81、霓虹招牌 17.14、空调外机 277.95、服务器机架 504、悬浮车 2322.54、高管悬浮车 3791.34、沥青 2.4、沥青台阶 1.2。
+
+### D-254 泰拉瑞亚维度挂上汇流群系注入（腐化/猩红/发光蘑菇 + 表面规则），主世界照旧不注入（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `95acb4f23541fa1e52e9e170e1007142` 已部署实例；quickplay `terraria-test` 实测进本、日志见 `evidence/2026-12-23-terraria-rest-biomes-events.txt`）
+理由：D-253 留下的三件之一 —— 泰拉瑞亚维度只有原版群系（`MixinConfluenceBiomeInjector` 把 `install` 整条拦死，我们的运行时维度又不在 LEVEL_STEM 里）。
+- 做法（新 `dimension/TerrariaBiomes`，纯反射、不依赖汇流编译期）：`BiomeRegionType.OVERWORLD` 的 3 个 region → `BiomeRegionTable.build(type, seed, biomeRegistry, regions, remap)` → `new RegionBiomeHandler(table, null)` → `biomeSource.confluence$setHandler(handler)`；再做 `generator.confluence$setSurfaceRulesTransform(rules -> SurfaceRuleRegistry.compose(categoryOf(dimType), rules))`（不给表面规则，腐化群系长出来还是普通草/石）。
+- 复用汇流现成挂点：它自己的 `MultiNoiseBiomeSourceMixin`（priority 1100）对**所有** MultiNoiseBiomeSource 生效、`NoiseBasedChunkGeneratorMixin` 对所有原版 NoiseBasedChunkGenerator 生效（运行时都已实现它两个接口），我们只要在建好这一维的生成器/群系源上把 handler 与 transform 挂上去。`RaidDimensionFactory.createInternal` 里 `kind == CONFLUENCE` 时调 `TerrariaBiomes.install(server, generator, dimType, useSeed)`。
+- remap 照汇流自己的秘密种子口径：`confluence$getBiomePair()` 给 from→to（一个世界只留一种邪恶群系）；拿不到就 identity。坑：`BiomeRegionTable.build` 的 remap 吃 `ResourceKey<Biome>`、`getBiomePair()` 给的是 `Holder<Biome>`，必须两头 `unwrapKey()`（第一版直接回 Holder → `ClassCastException` 注入失败）。
+- 跳过它的 `OverworldPostProcessor`（私有内部类，只做「邪恶群系别贴着主世界出生点 128 格」和 notTheBees 秘密种子），传 null。
+- 实测：日志 `terraria biome injection installed: 3 regions, 2 confluence biomes, possibleBiomes now 55`（原版 53 + 腐化类 2）、`terraria surface rules transform attached (OVERWORLD)`、`terraria biomes check: 55 possible (2 confluence)`；生成期汇流自己打 `Biome region confluence:the_crimson / the_corruption / glowing_mushroom took over at block (...)`（证明 handler 在真宽度上被调用）；无 mixin 失败、进本成功（`entered dungeonmanager:terraria at pod (0.5, 99.0, 1.5)`）。
+- 没实测：地表方块是否真换成黑檀石/猩红一系（表面规则 transform 只打了 attach 日志，没进游戏看方块）；腐化群系里的怪/植物（`blockFeature` 对 confluence 命名空间放行，照理正常）。
+
+### D-255 汇流的「主世界」改指向泰拉瑞亚维度：事件 level + 困难模式转换目标解除 D-249 的一律拦（2026-12-23）
+状态：`active`（jar md5 `95acb4f23541fa1e52e9e170e1007142` 已部署；getLevel 改向实测命中，困难模式转换**未实机触发**）
+理由：D-253 留的另外两件 —— 血月/哥布林军/史莱姆雨/日食等事件的 `open()` 都调 `OverworldUtils.getLevel(server)` 拿**主世界** `level` 来刷怪；`HardmodeConvertor.start` 也用它拿转换维度。放行 tick 后这些全会打到空岛主世界。
+- 新 `MixinConfluenceOverworldLevel`（targets `org.confluence.mod.util.OverworldUtils`，`getLevel(MinecraftServer)` HEAD `setReturnValue`）：泰拉瑞亚维度活着就返回它 → 汇流的「世界」= 泰拉瑞亚那一维。反编译核实全 jar 只 28 处引用它，直调 `OverworldUtils.getLevel(server)` 的是 12 个 GameEvent 子类 `open()` + `HardmodeConvertor.start` + `ConfluenceData.get` + `ServerEvents` 的 `GlobalCloakData.fix`（ConfluenceData 改成存泰拉维度的 DataStorage，跟着死亡重置一起清 → 与 D-248 一致）。辅助类 `dimension/TerrariaLevels`（`active(server)` / `spawnPos(server)`）。
+- 新 `MixinConfluenceHardmodeOrigin`（targets `HardmodeConvertor`，`@Redirect` `start` 里 `ServerLevelData.getSpawnPos()`）：圆心换成 `TerrariaRun.spawn()`（搭舱落点），不然改的是维度里 (0,0) 那一圈。
+- `RaidContentGuard.blocksHardmodeConversion()` 改口径（D-249 的一律拦解除）：**没有泰拉瑞亚维度才拦**；有它就放行 `ModUtils.prepareHardmode()`（副作用一起放：secret flag 4L、neodymium/叶绿矿 reveal）。日志文案改为 `blocked confluence hardmode world conversion (no terraria dimension yet)`。
+- 实测：`terraria biomes check ...; confluence world level -> dungeonmanager:terraria`（维度建好那一刻反射调 `OverworldUtils.getLevel` 返回的就是泰拉瑞亚维度）；进本后 tick、事件循环照常无报错。**未实测**：真打死血肉之墙触发 `prepareHardmode` → 看日志 `hardmode conversion centered on terraria spawn` + 约 90 秒后该维方块变成神圣一系（要游戏里打到那一步）。
+- `dragonChargePlayer`（D-250 清单里"疑死代码"）：全 jar 扫一遍，只有 `ModCommonConfigs` 自己定义了这个字段，无任何读取点 → **确认是死开关**，不管它。
+- 主世界的隔离不靠这条：主世界照旧被 D-251 那 12 条按维度 config 闸（线程上下文=主世界时返原值 false）挡住；`TickEvents.levelTick$Post` 本身仍对主世界+泰拉瑞亚放行（D-251 原样）。

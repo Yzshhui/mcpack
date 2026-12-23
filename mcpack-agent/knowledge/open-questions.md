@@ -120,4 +120,7 @@
 - [ ] **保险匣（D-098）送出的那组要不要进手续费账**：~~没定~~ → **已定（D-243）：保险匣不收税，送出的那组不计手续费、不算带出价值**。
 - [ ] **「呆满三天」的口径**：我按「在该维度累计 3 个游戏日（72,000 tick ≈ 60 分钟）」理解并记进 D-243；用户原话「每次重新进入后在里面呆满三天可以撤离」也可能是每次进入重新计三天，待确认。
 - [ ] **退出游戏 / 玩家掉线时泰拉瑞亚维度留不留**：D-243 说「失败之前不删维度」，关服 `purgePersistedRaidLevels` 与空维度回收要跳过它；但玩家退游戏再进、重连是否继续同一局，要实测（维度 key 也要跨重启稳定）。
-- [ ] **汇流 NPC 城镇在副本维度里能不能活几个小时**：NPC 是实体，落盘后存不存得住、住房判定、以及 D-226 查过的 BossDelaySpawner / GameEventSystem / 陨石在 `TickEvents` 里先判 `dimension != Level.OVERWORLD` 就 return —— 按 D-242 这批要逐个改成「泰拉瑞亚维度也触发」。
+- [ ] **汇流 NPC 城镇在副本维度里能不能活几个小时**：NPC 是实体，落盘后存不存得住、住房判定、以及 D-226 查过的 BossDelaySpawner / GameEventSystem / 陨石在 `TickEvents` 里先判 `dimension != Level.OVERWORLD` 就 return —— 按 D-242 这批要逐个改成「泰拉瑞亚维度也触发」。（D-251/253 主闸门 + config 按维度放行已落，D-255 把汇流的「主世界」指到泰拉瑞亚维度；**还差游戏里长时间实测**：进本挂机看 NPC 会不会来、血月/史莱姆雨刷的怪是否在泰拉瑞亚维度里、退游戏重进 NPC 还在不在）
+- [ ] **腐化/猩红地表方块目测（D-254）**：群系注入 + 表面规则 transform 已挂（日志 `took over at block (...)`），但没进游戏飞过去看地表是不是黑檀石/猩红一系、发光蘑菇群系长什么样。可用 `/confluence judgeBiome` 在落点附近、或 `/locate biome confluence:the_corruption` 飞过去看
+- [ ] **困难模式转换真触发没跑过（D-255）**：打死血肉之墙 → 看日志 `hardmode conversion centered on terraria spawn <pos>`，约 90 秒后泰拉瑞亚维度落点周围该变成神圣一系方块；主世界空岛不该被动到（D-249 的一律拦已改成「没泰拉瑞亚维度才拦」）
+- [ ] **事件刷怪实测没做（D-255）**：进本后 `/confluence gameEvent start confluence:blood_moon`（需 op 2），看刷出的怪是不是在泰拉瑞亚维度玩家周围而不是空岛主世界（`OverworldUtils.getLevel` 已实测返回 `dungeonmanager:terraria`，但整条刷怪链没跑过）

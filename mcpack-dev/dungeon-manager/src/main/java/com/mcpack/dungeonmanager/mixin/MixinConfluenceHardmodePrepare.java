@@ -29,7 +29,7 @@ public abstract class MixinConfluenceHardmodePrepare {
             if (!dungeonmanager$loggedSkip) {
                 dungeonmanager$loggedSkip = true;
                 DungeonManager.LOGGER.info(
-                        "[dungeonmanager] blocked confluence hardmode world conversion (would rewrite overworld spawn area)");
+                        "[dungeonmanager] blocked confluence hardmode world conversion (no terraria dimension yet)");
             }
         }
     }

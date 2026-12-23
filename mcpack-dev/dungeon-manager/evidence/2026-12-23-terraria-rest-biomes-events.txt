@@ -1,0 +1,14 @@
+=== terraria dimension remaining content (D-254/D-255) 2026-12-23 ===
+1277:[2312月2026 20:40:35.968] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] blocked confluence biome injection (no Terraria dimension yet)
+1489:[2312月2026 20:40:54.812] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] terraria biome injection installed: 3 regions, 2 confluence biomes, possibleBiomes now 55
+1490:[2312月2026 20:40:54.832] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] terraria surface rules transform attached (OVERWORLD)
+1507:[2312月2026 20:40:56.301] [pool-20-thread-3/INFO] [Confluence/]: Biome region confluence:glowing_mushroom took over at block (-7304, 0, -1400); climate T=-2853 H=-135 C=-1042 E=0 D=4990 W=5063
+1510:[2312月2026 20:40:56.302] [pool-20-thread-5/INFO] [Confluence/]: Biome region confluence:the_crimson took over at block (-3160, 0, 12104); climate T=-1942 H=-684 C=1457 E=3000 D=6059 W=4926
+1527:[2312月2026 20:40:58.161] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] created raid dimension dungeonmanager:terraria (seed 1647195575972659735) in 3318 ms
+1528:[2312月2026 20:40:58.476] [pool-20-thread-8/INFO] [Confluence/]: Biome region confluence:the_crimson owns column (-12808, -12316) but no parameter box covers T=-1135 H=-2704 C=-3215 E=-5500 D=3053 W=-9500; falling back to vanilla
+1529:[2312月2026 20:40:58.798] [pool-20-thread-7/INFO] [Confluence/]: Biome region confluence:the_corruption owns column (2288, -20776) but no parameter box covers T=3428 H=-630 C=-5907 E=866 D=462 W=-3464; falling back to vanilla
+1530:[2312月2026 20:40:59.227] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] terraria biomes check: 55 possible (2 confluence); confluence world level -> dungeonmanager:terraria
+1539:[2312月2026 20:41:00.792] [pool-20-thread-4/INFO] [Confluence/]: Biome region confluence:the_corruption took over at block (29728, 0, 4216); climate T=-3112 H=2 C=2973 E=0 D=9497 W=4947
+1540:[2312月2026 20:41:01.025] [pool-20-thread-3/INFO] [Confluence/]: Biome region confluence:glowing_mushroom owns column (25624, -7444) but no parameter box covers T=5021 H=-2014 C=-6454 E=-10365 D=462 W=3032; falling back to vanilla
+1549:[2312月2026 20:41:24.213] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] terraria pod spawn (0.5, 99.0, 1.5) (reused false)
+1560:[2312月2026 20:41:29.547] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] TestPlayer entered dungeonmanager:terraria (Terraria / confluence:dungeon) at pod (0.5, 99.0, 1.5), clock started (-1 ticks)

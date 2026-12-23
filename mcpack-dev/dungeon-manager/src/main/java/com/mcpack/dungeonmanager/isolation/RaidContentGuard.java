@@ -156,9 +156,14 @@ public final class RaidContentGuard {
     /**
      * D-249：汇流的困难模式世界转换（{@code ModUtils.prepareHardmode()} → {@code HardmodeConvertor}）改的是主世界
      * 出生点附近方块（约 90 秒），长线副本里不该打到主世界 → 一律不跑。
+     *
+     * <p>D-255 改口径：泰拉瑞亚长线维度存在时放行 —— 转换的维度被
+     * {@code MixinConfluenceOverworldLevel} 换到泰拉瑞亚那一维、圆心被 {@code MixinConfluenceHardmodeOrigin}
+     * 换成这一局的落点；没有泰拉瑞亚维度（或它还活着但没有落点）照旧拦掉。</p>
      */
     public static boolean blocksHardmodeConversion() {
-        return true;
+        return com.mcpack.dungeonmanager.dimension.TerrariaLevels.active(
+                net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer()) == null;
     }
 
     /** 这个实体类型在这个维度里是不是要被拦下来（D-231 白名单式；D-247 泰拉瑞亚维度里只放原版+confluence）。 */

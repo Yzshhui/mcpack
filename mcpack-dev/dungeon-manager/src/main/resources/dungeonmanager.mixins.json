@@ -35,7 +35,9 @@
     "MixinConfluenceExtraInventory",
     "MixinRecipeManagerConfluenceGate",
     "MixinConfluenceSpawnLight",
-    "MixinConfluenceMachineExplosion"
+    "MixinConfluenceMachineExplosion",
+    "MixinConfluenceOverworldLevel",
+    "MixinConfluenceHardmodeOrigin"
   ],
   "client": [
     "MixinMinecraftExtraInventoryGate",
