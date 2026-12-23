@@ -25,7 +25,7 @@ public abstract class MixinConfluenceLevelTickGate {
             ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
                     ResourceLocation.fromNamespaceAndPath("dungeonmanager", "tick_gate_blocked"));
 
-    @Redirect(method = "levelTick$Post(Lnet/neoforged/neoforge/event/tick/LevelTickEvent$Post;)V",
+    @Redirect(remap = false, method = "levelTick$Post(Lnet/neoforged/neoforge/event/tick/LevelTickEvent$Post;)V",
             at = @At(value = "INVOKE",
                     target = "Lorg/confluence/mod/util/OverworldUtils;dimension()Lnet/minecraft/resources/ResourceKey;"))
     private static ResourceKey<Level> dungeonmanager$gateDimension(LevelTickEvent.Post event) {

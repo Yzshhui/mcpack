@@ -22,7 +22,7 @@ public abstract class MixinConfluenceHardmodePrepare {
     @Unique
     private static boolean dungeonmanager$loggedSkip = false;
 
-    @Inject(method = "prepareHardmode()V", at = @At("HEAD"), cancellable = true)
+    @Inject(remap = false, method = "prepareHardmode()V", at = @At("HEAD"), cancellable = true)
     private static void dungeonmanager$skipHardmodeConversion(CallbackInfo ci) {
         if (RaidContentGuard.blocksHardmodeConversion()) {
             ci.cancel();

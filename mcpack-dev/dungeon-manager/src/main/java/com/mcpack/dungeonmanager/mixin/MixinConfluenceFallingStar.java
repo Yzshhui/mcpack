@@ -1,5 +1,7 @@
 package com.mcpack.dungeonmanager.mixin;
 
+import com.mcpack.dungeonmanager.dimension.TerrariaMixinContext;
+
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "org.confluence.mod.common.entity.FallingStarItemEntity")
 public abstract class MixinConfluenceFallingStar {
     @Redirect(method = "summon(Lnet/minecraft/server/level/ServerLevel;)V",
-            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;.get:()Ljava/lang/Object;", ordinal = 0),
+            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;get()Ljava/lang/Object;", ordinal = 0),
             remap = false)
     private static Object dungeonmanager$fallingStar(ModConfigSpec.BooleanValue receiver) {
-        return MixinConfluenceDimContext.TERRARIA_NOW.get() ? Boolean.TRUE : receiver.get();
+        return TerrariaMixinContext.isTerrariaNow() ? Boolean.TRUE : receiver.get();
     }
 }

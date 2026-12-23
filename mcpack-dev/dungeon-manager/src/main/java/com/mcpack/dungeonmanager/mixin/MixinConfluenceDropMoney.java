@@ -1,6 +1,7 @@
 package com.mcpack.dungeonmanager.mixin;
 
 import com.mcpack.dungeonmanager.isolation.RaidContentGuard;
+import com.mcpack.dungeonmanager.dimension.TerrariaMixinContext;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,20 +17,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "org.confluence.mod.util.PlayerUtils")
 public abstract class MixinConfluenceDropMoney {
     @Redirect(method = "dropMoney(Lnet/minecraft/world/entity/player/Player;)V",
-            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;.get:()Ljava/lang/Object;", ordinal = 0),
+            at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;get()Ljava/lang/Object;", ordinal = 0),
             remap = false)
     private static Object dungeonmanager$dropMoney(ModConfigSpec.BooleanValue receiver) {
-        return MixinConfluenceDimContext.TERRARIA_NOW.get() ? Boolean.TRUE : receiver.get();
+        return TerrariaMixinContext.isTerrariaNow() ? Boolean.TRUE : receiver.get();
     }
 
-    @Inject(method = "dropMoney(Lnet/minecraft/world/entity/player/Player;)V", at = @At("HEAD"))
+    @Inject(remap = false, method = "dropMoney(Lnet/minecraft/world/entity/player/Player;)V", at = @At("HEAD"))
     private static void dungeonmanager$enterDrop(Player player, CallbackInfo ci) {
-        MixinConfluenceDimContext.TERRARIA_NOW.set(player != null && player.level() != null
+        TerrariaMixinContext.setTerraria(player != null && player.level() != null
                 && RaidContentGuard.isTerrariaDimension(player.level().dimension()));
     }
 
-    @Inject(method = "dropMoney(Lnet/minecraft/world/entity/player/Player;)V", at = @At("RETURN"))
+    @Inject(remap = false, method = "dropMoney(Lnet/minecraft/world/entity/player/Player;)V", at = @At("RETURN"))
     private static void dungeonmanager$exitDrop(CallbackInfo ci) {
-        MixinConfluenceDimContext.TERRARIA_NOW.remove();
+        TerrariaMixinContext.clear();
     }
 }

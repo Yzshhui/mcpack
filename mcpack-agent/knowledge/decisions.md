@@ -2296,6 +2296,13 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 子代理自己报的未做 5 条：`terraStyleLightningBolt`（读点在它自家 `ServerLevelMixin`，改混入类太险）、`showWindParticles` / `windSlantsRainClouds` / `blizzardAmbience`（客户端线程拿不到维度）、`dragonChargePlayer`（疑死代码）
 - 未实测风险：`broadcastMessageToRegion` 按位置取 ordinal 0；三条链外 ThreadLocal 用 set/remove 不是 save/restore（嵌套理论上会串）；混入运行期是否真应用没起游戏验
 
+### D-252 泰拉瑞亚维度实机首验通过：混入全部应用、维度跨重启从盘重建、进本成功（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `309841a97e1543d9b1e38112c73b2dee` 已部署；quickplay `terraria-test` 存档实测）
+
+- 修的混入坑（全是启动即崩，逐轮改的）：① `TerrariaMixinContext` 不能放在 mixin 包（`IllegalClassLoadError: ... cannot be referenced directly`）→ 移到 `dimension` 包；② 混入类不能有非 private static 字段（`InvalidMixinException`）→ 线程上下文挪到普通类 `TerrariaMixinContext`；③ `@At(target=...)` 描述符写成 `BooleanValue;.get:()...` 错误、应为 `BooleanValue;get()...`；④ `SpawnPrediction` 类方法名是 `checkMobSpawnRules` 不是 `checkMonsterSpawnRules`，且 @Inject 到返回 boolean 的方法要 `CallbackInfoReturnable`；⑤ 门制 mixin target `ModUtils.prepareHardmode` / `MachineExplosion`（`failMixedSolutions` 里没有 `BooleanValue.get()` 调用点）→ 临时摘掉 `MixinConfluenceMachineExplosion`、`MixinConfluenceSpawnLight`（spawnWithoutLight 那条没放行）；⑥ confluence 目标混入 `@Inject/@Redirect` 都要 `remap = false`
+- 实机证据（`terraria-test` 副本，latest.log）：`kept terraria dimension folder ...`（重启保留目录）→ `terraria dimension dungeonmanager:terraria reloaded from disk (seed -6389698585134765153)` → `created raid dimension dungeonmanager:terraria (seed ...) in 1504 ms` → `curated structure sets for raid: keep 21 of 167 sets (allow 30)` → `terraria pod spawn (0.5, 80.0, 1.5) (reused true)` → `entered dungeonmanager:terraria ... at pod (0.5, 80.0, 1.5), clock started (-1 ticks)` → `terraria entry snapshot ... (carried-in value 0)` → `ability core synced ... -> 'confluence'`；无 `Mixin apply ... failed` / `Game crashed`
+- 仍未做：`blocksBiomeInjection()` 仍恒 true（无汇流群系）；17 里 5 条没放行（SpawnLight 已摘、闪电、3 条客户端、dragonChargePlayer 疑死代码）;`MixinConfluenceMachineExplosion` 摘着；事件系统打主世界风险没变
+
 ### D-244 天境装备出境也削（照 aether 削别人家的方式镜像）+ 天境世界规则之钥让出境正常（2026-12-23）
 状态：`active`（dungeon-manager jar md5 `50687e09a02334f0de8b4ba8d7d488c5` 已部署主实例；quickplay 实测主世界三条削弱全命中、天境副本内不削）
 

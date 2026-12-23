@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "org.confluence.mod.common.worldgen.biome.injector.ConfluenceBiomeInjector")
 public abstract class MixinConfluenceBiomeInjector {
 
-    @Inject(method = "install(Lnet/minecraft/server/MinecraftServer;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(remap = false, method = "install(Lnet/minecraft/server/MinecraftServer;)V", at = @At("HEAD"), cancellable = true)
     private static void dungeonmanager$blockBiomeInjection(MinecraftServer server, CallbackInfo ci) {
         if (RaidContentGuard.blocksBiomeInjection()) {
             ci.cancel();

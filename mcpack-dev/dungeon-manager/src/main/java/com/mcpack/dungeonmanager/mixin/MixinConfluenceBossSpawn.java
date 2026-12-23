@@ -1,5 +1,7 @@
 package com.mcpack.dungeonmanager.mixin;
 
+import com.mcpack.dungeonmanager.dimension.TerrariaMixinContext;
+
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,17 +13,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "org.confluence.mod.common.data.spawner.BossDelaySpawner")
 public abstract class MixinConfluenceBossSpawn {
-    private static final String GET = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;.get:()Ljava/lang/Object;";
+    private static final String GET = "Lnet/neoforged/neoforge/common/ModConfigSpec$BooleanValue;get()Ljava/lang/Object;";
 
     @Redirect(method = "spawnEyeOfCthulhu(Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = GET, ordinal = 0), remap = false)
     private static Object dungeonmanager$eyeSpawn(ModConfigSpec.BooleanValue receiver) {
-        return MixinConfluenceDimContext.TERRARIA_NOW.get() ? Boolean.TRUE : receiver.get();
+        return TerrariaMixinContext.isTerrariaNow() ? Boolean.TRUE : receiver.get();
     }
 
     @Redirect(method = "spawnDeerClops(Lnet/minecraft/server/level/ServerLevel;)V",
             at = @At(value = "INVOKE", target = GET, ordinal = 0), remap = false)
     private static Object dungeonmanager$deerSpawn(ModConfigSpec.BooleanValue receiver) {
-        return MixinConfluenceDimContext.TERRARIA_NOW.get() ? Boolean.TRUE : receiver.get();
+        return TerrariaMixinContext.isTerrariaNow() ? Boolean.TRUE : receiver.get();
     }
 }

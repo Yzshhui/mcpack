@@ -30,9 +30,7 @@
     "MixinConfluenceFallingStar",
     "MixinConfluenceSandstorm",
     "MixinConfluenceBlizzardPush",
-    "MixinConfluenceSpawnLight",
     "MixinConfluenceDropMoney",
-    "MixinConfluenceMachineExplosion",
     "MixinConfluenceEnemyDropMoney",
     "MixinConfluenceExtraInventory",
     "MixinRecipeManagerConfluenceGate"
