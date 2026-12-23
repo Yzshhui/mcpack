@@ -57,6 +57,7 @@
   "gui.dungeonmanager.prep_aborted": "Preparation aborted, this run is void",
   "gui.dungeonmanager.arrived_hint": "%s on the clock",
   "gui.dungeonmanager.arrived_hint_untimed": "No time limit · kill the final boss to extract",
+  "gui.dungeonmanager.arrived_hint_terraria": "Stay three days to extract · 10% tax on the way out",
   "gui.dungeonmanager.preparing": "Locating target...",
   "gui.dungeonmanager.preparing_assembly": "Assembling the extraction pod...",
   "death.dungeonmanager.raid_timeout": "%1$s was lost in the raid",

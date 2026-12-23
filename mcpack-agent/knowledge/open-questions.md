@@ -124,3 +124,19 @@
 - [ ] **腐化/猩红地表方块目测（D-254）**：群系注入 + 表面规则 transform 已挂（日志 `took over at block (...)`），但没进游戏飞过去看地表是不是黑檀石/猩红一系、发光蘑菇群系长什么样。可用 `/confluence judgeBiome` 在落点附近、或 `/locate biome confluence:the_corruption` 飞过去看
 - [ ] **困难模式转换真触发没跑过（D-255）**：打死血肉之墙 → 看日志 `hardmode conversion centered on terraria spawn <pos>`，约 90 秒后泰拉瑞亚维度落点周围该变成神圣一系方块；主世界空岛不该被动到（D-249 的一律拦已改成「没泰拉瑞亚维度才拦」）
 - [ ] **事件刷怪实测没做（D-255）**：进本后 `/confluence gameEvent start confluence:blood_moon`（需 op 2），看刷出的怪是不是在泰拉瑞亚维度玩家周围而不是空岛主世界（`OverworldUtils.getLevel` 已实测返回 `dungeonmanager:terraria`，但整条刷怪链没跑过）
+
+---
+
+## D-258 试玩反馈修复后待实测/待定（2026-12-24）
+
+- [ ] **泰拉维度血/饱食度图标替换未进游戏看**：`confluence-client.toml` 已开 `terraStyleHealth/terraStyleFood` + 新 mixin `MixinConfluenceTerraHudGate` / `MixinConfluenceHudUncancel`；要验证：(1) 进泰拉维度看心/鸡腿是不是泰拉样式；(2) 主世界仍是原版心/鸡腿（且没有两层叠画）；(3) 护甲 HUD 保持原样不叠。
+- [ ] **WDA 村民可攻击未实测**：改的是 `confluence-common.toml` `villagerInvulnerableToPlayer=false`（全局），进 WDA 打村民应掉血；汇流自家 NPC（BaseNPC）不受影响。
+- [ ] **WDA 战利品过滤未实测**：`WorldIsolationEvents.isForeignWorldItem` 按物品命名空间（confluence/terra_curio/aether）+ 任何 `ItemEnchantments` 组件里的这些附魔筛选，在 `LootTable.fill` 后清容器、`LivingDropsEvent` 清掉落。要开几个 WDA 箱子确认：没有汇流药水/饰品/泰拉鱼/天境手套、没有带「召唤师契约」的附魔书；泰拉长线维度与天境副本里的掉落不被误删。
+- [ ] **WDA 汇流飘字/死亡动画是否真消失未实测**：`MixinConfluenceInfoGate` / `MixinConfluenceDeathFxGate` 目标类主菜单还没加载到（debug 日志无 Mixing 行）；进 WDA 杀怪看没有跳数字、没有断肢/喷血，进泰拉维度看两层还在。
+- [ ] **基地夜晚流星雨是否已消失未实测**：`MixinConfluenceSkyGate`；主世界夜晚天空不该再有汇流流星。
+- [ ] **天境两个按钮是否消失 + Curios 新槽是否出现未实测**：`aether-client.toml` 两个开关已设 true；背包界面应有 6 个新 Curios 槽（aether_gloves/aether_ring×2/aether_pendant/aether_cape/aether_shield/aether_misc×2），图标用 `aether:slot/*`（若 Curios 不认这个图标路径会显示缺贴图，换 `curios:slot/empty_*` 即可）。
+- [ ] **天境饰品 Curios↔Accessories 镜像桥已写、未实测（D-259）**：`AetherAccessoryBridge` 每 10 tick 把 Curios 里 6 个 `aether_*` 槽的饰品镜像进 Accessories 自己的槽（带标记、死亡清零防复制、耐久取 max 互抄）。要验证：①戴上天境手套/戒指/项坠看能力是否真生效（挖矿加速、隐身、护盾反弹、岩浆免伤等）；②披风/手套/项坠渲染有没有出来；③脱下后能力消失、镜像被删；④死亡只掉一份；⑤日志有没有 `aether accessory bridge failed`。已知缺口：镜像耐久被扣爆后下次同步会按最后耐久重镜像（最后 1 点耐久会续）。
+- [ ] **铁皮药水 EMI 搜不到**：配方是 `confluence:alchemy_table` 自定义类型；EMI 有没有索引该类型没核实（要进游戏在 EMI 里搜「铁皮药水 / iron_skin_potion」看有没有配方页）。若真没有，需要给 EMI 补该分类或改用其它展示方式（不属于「误杀」）。
+- [ ] **泰拉首次落点是否落在平地未实测**：`RaidPlacement.placeTerraria` 需要在**没有已存落点**的新档/新维度里看日志 `terraria placement: flat pod site (x, z) surface y=…` 或 fallback warn；旧存档 `dungeonmanager_terraria_run.dat` 已有 spawn 的话会沿用旧落点（要测就得删档/删那个 dat）。
+- [x] **资源包 options.txt 已修并实测生效（2026-12-24 02:56 二次启动）**：`resourcePacks:["file/cityworld_zh_cn.zip"]` 合法，日志 0 条 `Failed to load options`，`Reloading ResourceManager: vanilla, file/cityworld_zh_cn.zip, mod_resources, …` 资源包已加载（游戏内中文名观感仍要目测）。
+- [ ] **金币贴图回退观感 / 击杀播报位置未目测**：金币回到 3D 硬币堆（D-049 版，原版金块贴图）；击杀弹窗 `ICON_Y_RATIO` 0.62→0.72。

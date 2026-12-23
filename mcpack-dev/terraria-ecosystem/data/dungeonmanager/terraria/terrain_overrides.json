@@ -1,0 +1,50 @@
+{
+  "module": "terraria-ecosystem",
+  "version": 1,
+  "scope": "dungeonmanager:terraria（泰拉瑞亚长线副本维度）",
+  "description": "3 套地形生成覆盖规则（森林/沙漠/雪原）：清掉对应地表的原版植被特征，让 confluence 表面规则（D-254 已挂 SurfaceRuleRegistry transform）接管地表绘制。数据驱动，只在泰拉瑞亚维度内生效。",
+  "grounding": {
+    "tags": {
+      "forest": "#minecraft:is_forest（原版 1.21.1 标签，实测于实例 jar data/minecraft/tags/worldgen/biome/）",
+      "desert": "#confluence:is_desert（confluence jar data/c/tags/worldgen/biome/is_desert.json）",
+      "snow": "#confluence:is_icy（confluence jar data/c/tags/worldgen/biome/is_icy.json）"
+    },
+    "features": "原版 configured_feature id（实测于实例 jar data/minecraft/worldgen/configured_feature/）：flower_default / patch_grass / patch_cactus / patch_dead_bush / pile_snow",
+    "steps": "neoforge biome_modifier 步骤名（本仓库 dungeon-manager 现有 isolate_*.json 同款）"
+  },
+  "terrainOverrides": [
+    {
+      "id": "override_forest",
+      "surface": "forest",
+      "targetTag": "#minecraft:is_forest",
+      "rule": {
+        "type": "neoforge:remove_features",
+        "features": ["minecraft:flower_default", "minecraft:patch_grass"],
+        "steps": ["vegetal_decoration", "surface_scattered_feature"]
+      },
+      "deployNote": "仅 dungeonmanager:terraria 维度内注入；主世界不生效（隔离口径 D-226/D-247）"
+    },
+    {
+      "id": "override_desert",
+      "surface": "desert",
+      "targetTag": "#confluence:is_desert",
+      "rule": {
+        "type": "neoforge:remove_features",
+        "features": ["minecraft:patch_cactus", "minecraft:patch_dead_bush"],
+        "steps": ["vegetal_decoration"]
+      },
+      "deployNote": "仅 dungeonmanager:terraria 维度内注入；让 confluence 表面规则把沙漠地表画成腐化/猩红沙漠"
+    },
+    {
+      "id": "override_snow",
+      "surface": "snow",
+      "targetTag": "#confluence:is_icy",
+      "rule": {
+        "type": "neoforge:remove_features",
+        "features": ["minecraft:pile_snow"],
+        "steps": ["surface_scattered_feature"]
+      },
+      "deployNote": "仅 dungeonmanager:terraria 维度内注入；雪原地表交给 confluence 表面规则"
+    }
+  ]
+}

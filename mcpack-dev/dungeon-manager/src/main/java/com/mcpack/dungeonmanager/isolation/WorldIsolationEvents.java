@@ -186,6 +186,54 @@ public final class WorldIsolationEvents {
         return id != null && CYBER_NS.equals(id.getNamespace());
     }
 
+    // ---- D-258：别的「界」的东西不许漏进普通副本的箱子 / 掉落 --------------------------------
+
+    /** 别的界（泰拉 / 天境）的命名空间：非本界副本里这些物品、附魔都不该出现。 */
+    private static final Set<String> FOREIGN_WORLD_NS = Set.of("confluence", "terra_curio", "aether");
+
+    /**
+     * 这一维的箱子 / 生物掉落要不要剔掉「别的界」的东西。
+     *
+     * <p>副本维度里，泰拉长线维度（CONFLUENCE）和天境副本（AETHER）是那两个界自己的地方，照旧；
+     * WDA / 灾变 / 赛博 / 村庄这些别的副本，一律不许出现汇流（泰拉）或天境的东西。</p>
+     */
+    public static boolean stripsForeignWorldLoot(ResourceKey<Level> key) {
+        if (key == null || !RaidDimensions.isRaidDimension(key)) {
+            return false;
+        }
+        if (RaidContentGuard.isTerrariaDimension(key)) {
+            return false;
+        }
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null) {
+            return false;
+        }
+        return spec.kind() != RaidSpec.DimensionKind.AETHER && spec.kind() != RaidSpec.DimensionKind.CONFLUENCE;
+    }
+
+    /** 物品本身、或它带的附魔（例如汇流的「召唤师契约」confluence:summoner_pact）属不属于别的界。 */
+    public static boolean isForeignWorldItem(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id != null && FOREIGN_WORLD_NS.contains(id.getNamespace())) {
+            return true;
+        }
+        for (var comp : stack.getComponents()) {
+            if (comp.value() instanceof net.minecraft.world.item.enchantment.ItemEnchantments ench
+                    && !ench.isEmpty()) {
+                for (var holder : ench.keySet()) {
+                    var key = holder.unwrapKey().orElse(null);
+                    if (key != null && FOREIGN_WORLD_NS.contains(key.location().getNamespace())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** 是否是 cybernetics 会替换的原版生物（僵尸 / 骷髅）。 */
     private static boolean isReplaceableVanillaMob(Mob mob) {
         EntityType<?> type = mob.getType();
@@ -294,12 +342,16 @@ public final class WorldIsolationEvents {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
-        if (!isNonNeonRaidDimension(entity.level().dimension())) {
+        // D-258：霓虹副本剔别的界（泰拉 / 天境）的物品与附魔，非霓虹副本两样都剔（义体 + 别的界）
+        boolean stripCyber = isNonNeonRaidDimension(entity.level().dimension());
+        boolean stripForeign = stripsForeignWorldLoot(entity.level().dimension());
+        if (!stripCyber && !stripForeign) {
             return;
         }
         List<ItemEntity> toRemove = new ArrayList<>();
         for (ItemEntity drop : event.getDrops()) {
-            if (isCyberItem(drop.getItem())) {
+            if ((stripCyber && isCyberItem(drop.getItem()))
+                    || (stripForeign && isForeignWorldItem(drop.getItem()))) {
                 toRemove.add(drop);
             }
         }
@@ -316,15 +368,19 @@ public final class WorldIsolationEvents {
         if (container == null || level == null || level.isClientSide()) {
             return;
         }
-        if (!isNonNeonRaidDimension(level.dimension())) {
+        if (!(container instanceof Container c)) {
             return;
         }
-        if (!(container instanceof Container c)) {
+        // D-258 修：两个过滤各自判维度 —— 霓虹副本要剔别的界的东西，但不用剔义体；
+        // 非霓虹副本两样都剔。以前整段被 isNonNeonRaidDimension 挡在门外，霓虹副本就漏了。
+        boolean stripCyber = isNonNeonRaidDimension(level.dimension());
+        boolean stripForeign = stripsForeignWorldLoot(level.dimension());
+        if (!stripCyber && !stripForeign) {
             return;
         }
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack stack = c.getItem(i);
-            if (isCyberItem(stack)) {
+            if ((stripCyber && isCyberItem(stack)) || (stripForeign && isForeignWorldItem(stack))) {
                 c.setItem(i, ItemStack.EMPTY);
             }
         }

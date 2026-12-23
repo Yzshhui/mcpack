@@ -391,7 +391,8 @@ public final class RaidPreparation {
             if (reused) {
                 prep.spawn = run.spawn();
             } else {
-                prep.placement = RaidPlacement.placeWild(prep.raid, RaidPlacement.WILD_BORDER_SIZE);
+                // D-258：首次落点要先找一块平地（9×9 高差 ≤1、实心地面、上方够空），别把舱塞在山坡/树上
+                prep.placement = RaidPlacement.placeTerraria(prep.raid, RaidPlacement.WILD_BORDER_SIZE);
                 RaidBoundary.forget(prep.raid.dimension());
                 prep.spawn = RaidPod.build(prep.raid, prep.placement.podX(), prep.placement.podZ(),
                         prep.placement.podY());
@@ -644,9 +645,15 @@ public final class RaidPreparation {
                         .append(Component.literal(" · "))
                         .append(raidName)
                 : raidName;
-        Component sub = prep.spec != null && !prep.spec.hasTimeLimit()
-                ? Component.translatable("gui.dungeonmanager.arrived_hint_untimed")
-                : Component.translatable("gui.dungeonmanager.arrived_hint", durationText(prep));
+        Component sub;
+        if (prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-258：泰拉长线维度没有「击杀最终 boss 撤离」这一说 —— 待满三天才放行，出门抽一成（D-242/D-243）
+            sub = Component.translatable("gui.dungeonmanager.arrived_hint_terraria");
+        } else if (prep.spec != null && !prep.spec.hasTimeLimit()) {
+            sub = Component.translatable("gui.dungeonmanager.arrived_hint_untimed");
+        } else {
+            sub = Component.translatable("gui.dungeonmanager.arrived_hint", durationText(prep));
+        }
         // 不走原版 title 包（字固定 4 倍大、改不了）：发自己的包，客户端按 1.8 倍画、时长由这里定
         RaidAnnouncePayload payload = new RaidAnnouncePayload(main, sub,
                 ANNOUNCE_FADE_IN_TICKS, ANNOUNCE_STAY_TICKS, ANNOUNCE_FADE_OUT_TICKS);

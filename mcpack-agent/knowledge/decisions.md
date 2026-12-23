@@ -2375,3 +2375,70 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 实测：`terraria biomes check ...; confluence world level -> dungeonmanager:terraria`（维度建好那一刻反射调 `OverworldUtils.getLevel` 返回的就是泰拉瑞亚维度）；进本后 tick、事件循环照常无报错。**未实测**：真打死血肉之墙触发 `prepareHardmode` → 看日志 `hardmode conversion centered on terraria spawn` + 约 90 秒后该维方块变成神圣一系（要游戏里打到那一步）。
 - `dragonChargePlayer`（D-250 清单里"疑死代码"）：全 jar 扫一遍，只有 `ModCommonConfigs` 自己定义了这个字段，无任何读取点 → **确认是死开关**，不管它。
 - 主世界的隔离不靠这条：主世界照旧被 D-251 那 12 条按维度 config 闸（线程上下文=主世界时返原值 false）挡住；`TickEvents.levelTick$Post` 本身仍对主世界+泰拉瑞亚放行（D-251 原样）。
+
+### D-256 主世界（泰拉瑞亚维度）生态与建筑标准模块落地：5 群系边界标记 + 12 NPC 房屋预制体 + 3 地形覆盖规则（2026-12-24）
+状态：`active`（数据模块 `mcpack-dev/terraria-ecosystem/` 已建并通过 95 项严格校验；**未接线进 jar、未进游戏实测**）
+
+- 触发：kanban t_9d045654（auto-decomposer 从 t_e8177591「按照标准补全完成泰拉瑞亚维度建设」拆出）
+- 做了（数据驱动标准模块，不新增方块/物品/结构——改动纪律第 1 条）：`data/dungeonmanager/terraria/` 三件——`biome_markers.json`（腐化之地/猩红之地/神圣之地/发光蘑菇群系/映月空海 5 类边界标记，群系 id 与中文名全部实测自 confluence 1.2.15 jar）、`npc_houses.json`（向导/商人/护士/爆破专家/军火商/染料商/油漆工/发型师/巫师/动物学家/树妖/松露人 12 种预制体，校验口径 = confluence 官方房屋四条件 + 本模块追加的门≥1 与室内中心照度≥9）、`terrain_overrides.json`（森林 `#minecraft:is_forest` / 沙漠 `#confluence:is_desert` / 雪原 `#confluence:is_icy` 三套 neoforge:remove_features 覆盖规则，清原版植被让 confluence 表面规则接管）
+- 校验：任务原文「XING4.1preview validate --strict」**不存在这个命令行工具**（XING4.1preview 是模型名）→ 本机等价实现 `tools/validate_strict.py`（95 项：JSON 语法 / 数量恰 5·12·3 / 群系与 NPC 真实 / 方块 id 对照 confluence 1251 + 原版白名单 / 标签真实 / feature id 对照原版 196 实测），`STRICT VALIDATION PASSED: 95/95`，报告 `validate-report.txt`；打包 `mcpack-out/mcpack-terraria-ecosystem.zip`（18,030 B，md5 `288ceaab7c76c0b1f71c4352e9be1f67`）
+- 没做（下一刀）：边界标记消费端接线（HUD/动作栏走 dungeon-manager 现有通道）、预制体摆放端（confluence 房屋探测器绑定 NPC）、地形规则按维度注入（参照 D-250 工作清单）；进游戏实测照旧挂 open-questions
+- 教训：auto-decomposer 拆出的子任务里混着不存在的工具名，按「能落地的等价物」执行并如实说明，不硬编不存在的东西
+
+### D-257 用户叫停 auto-decomposer 拆出的层级任务链；t_58bd959a「地狱层」核查为不可执行（2026-12-24）
+状态：`active`
+- 触发：kanban t_58bd959a（auto-decomposer 从 t_e8177591「按照标准补全完成泰拉瑞亚维度建设」拆出）。根任务正文是「杂活记得使用天翼的XING4.1preview」——**模型名被当成工具/规范名**，拆出「XING4.1preview test --mode=stress」这类不存在的命令。用户 2026-12-24 02:04 在兄弟卡 t_4a618f5d 评论「BLOCKED: 用户叫停：非用户本人布置的自动分解任务」。
+- 核查结论（mcpack 复核）：①「XING4.1preview」是本模型名（xing4.1-preview，天翼），不是工具名，`test --mode=stress` 命令在本项目和 Hermes 里都不存在；②「地狱层 Y<-600」物理不存在——MC 1.21.1 下界 Y 0–127、主世界基岩底 -64，没有任何维度有 Y<-600 地形；③熔岩流模拟器（温度梯度/蒸发冷却/矿物结晶反馈）、3 处地狱祭坛（召唤物交互/音效/粒子）在 decisions/facts/open-questions、mcpack-dev 仓库、git log 里零记录——从没讨论过，不是没做完。
+- 处理：**不编造内容施工**（红线：不新增自造结构/物品，自制必须先问）。若真实意图是下界主题（项目已有 burning_arena / soul_black_smith / 猪灵堡垒 / 下界要塞，D-108/D-109/D-142），Y<-600 那句是错的，其余可谈；若是通万界新加一「地狱界」，属设计决定，知识库零记录，需先过群内设计流程。选哪个由人定。
+- 教训（同管道第三次幻觉规格，前科 validate --strict / check --layer，均已按等价物落地并如实说明；本次规格整体不可执行只能 block）：已补进 lessons.md。
+
+### D-258 2026-12-24 凌晨试玩反馈批量修复：看板清理 + 汇流/天境按维度隔离第三轮 + 泰拉落点/提示/配方 + 天境饰品并入 Curios + 金币回退/播报下移/镰刀口径（2026-12-24）
+状态：`active`（dungeon-manager jar md5 `c816cf483cf7465a84f0fc79bcd8ed8b`、economy `5ff79be33c5df34e81771b8f5ffa8b89`、killpop `cb6f888a7c4a02a9aacce1045e4fdf21` 已部署实例；启动到主菜单 0 mixin 失败，**未进游戏实测各画面**）
+
+**A. 看板（kanban）清理**（用户 02:20「看板弄得乱七八糟，检查一下擦屁股」）
+- 旧 6 张卡全是 auto-decomposer 从 t_e8177591 拆出的幻觉规格（D-257 已定性）：全部加评论后 archive；t_5d90e795 产出（与项目无关的自造云层/星宇层资源包 + 伪造 CSV）随 archive 清掉；t_9d045654 的真实产出已在 D-256。
+- 新建 6 张真卡（assignee mcpack）：泰拉维度试玩修复 / 天境饰品槽隐藏+并入 Curios / WDA 战利品污染 / WDA 汇流串味 / 赛博家具汉化 / 金币贴图+击杀播报+镰刀。
+
+**B. 汇流隔离第三轮（调查报告 `confluence-isolation-round2-notes.md`）**
+- **伤害飘字**：`MixinConfluenceInfoGate`（client，targets `org.confluence.mod.client.info.InfoRenderDispatcher`，`render(Level,…)` HEAD cancel）→ 非泰拉维度不画跳数字。
+- **死亡动画/喷血**：`MixinConfluenceDeathFxGate`（targets `DeathEffectHandler.onRendered(LivingEntity)` HEAD cancel）→ 非泰拉维度不生成断肢、不喷血。
+- **流星雨天空动画**：`MixinConfluenceSkyGate`（targets `MeteorShowerSprite.renderMeteorShower` HEAD cancel）→ 基地主世界不再画（它自己内部只认 `OverworldUtils.dimension()` = 主世界，所以漏到空岛）。
+- **血量/饱食度图标只在泰拉维度替换**：config `confluence-client.toml` `terraStyleHealth=true` / `terraStyleFood=true`（之前为躲主世界全局关着）；`MixinConfluenceTerraHudGate`（targets `TerraStyleHealthHud`+`TerraStyleFoodHud`，非泰拉 cancel）+ `MixinConfluenceHudUncancel`（targets `GameClientEvents.renderGuiOverlay$Pre` TAIL：非泰拉维度把 `minecraft:player_health` / `minecraft:food_level` 被汇流设上的 cancel 还原为 false → 原版心/鸡腿照画）。护甲层不动（`terraStyleArmor` 原本全局开，避免和 D-238 现状打架）。
+- **WDA 村民无法被攻击**：根源 `EntityEvents.invulnerabilityCheck` 全局用 `confluence-common.toml` 的 `villagerInvulnerableToPlayer`（原 true）；**只改数据**把它设 false（备份 `.bak-d258`）→ 原版村民在各维度都能被打，汇流自家 NPC 走另一条 tag 分支不受影响。
+- **战利品污染（汇流 add_table + 天境手套 + 召唤师契约附魔）**：`WorldIsolationEvents` 新增 `stripsForeignWorldLoot(dim)`（副本维度里排除泰拉长线维度与天境副本）与 `isForeignWorldItem(stack)`（物品命名空间 ∈ confluence/terra_curio/aether，或身上任何 `ItemEnchantments` 组件里有这些命名空间的附魔）；接到既有的 `cleanContainerLoot`（`MixinRandomizableContainer` 在 `LootTable.fill` 后调）和 `LivingDropsEvent` 过滤上。`MixinLootModifierManager` 继续按命名空间剔 global loot modifier（兜第一层）。
+- 反编译结论存档在 `knowledge/confluence-isolation-round2-notes.md`。
+
+**C. 泰拉长线维度体验**
+- 报幕副标题：`RaidPreparation.announce` 对 `DimensionKind.CONFLUENCE` 改用新 lang 键 `gui.dungeonmanager.arrived_hint_terraria`「待满三天才能撤离 · 出门抽一成」（原来落到「不限时 · 击杀最终 boss 即可撤离」）。
+- 首次落点：`RaidPlacement.placeTerraria`（D-258 新）——从原点螺旋扫 512 格，先只认平原类群系（biomes 路径含 plains/meadow/prairie），找不到放宽到任意平地；判据 9×9 高差 ≤1、脚下实心且非水/树叶/原木、上方 5 格空；`RaidPreparation.build` 的 CONFLUENCE 分支改用它替代 `placeWild`。
+- **配方闸删除**：删 `MixinRecipeManagerConfluenceGate`（含 mixins.json 条目）——用户新口径「来自泰拉的配方不需要杀，除非与原版冲突」。旧闸副作用坐实：`confluence:shield_from_lead_and_iron` 产出 `minecraft:shield`，与主世界原版盾牌配方形状/材料完全相同 → `getRecipeFor` 命中汇流那条就被闸成空 → 主世界盾牌合不出来（被误杀的就是它）。铁皮药水 `confluence:alchemy_table/iron_skin_potion` 是 EMI 分类问题（EMI 无该 recipe type 分类），**未核实 EMI 现在能不能搜到**，记 open-questions。
+
+**D. 天境（Aether）饰品并进 Curios + 隐藏两个按钮**（调查报告 `aether-accessory-button-notes.md`）
+- 隐藏按钮（改 config `aether-client.toml`，备份 `.bak-d258`）：`"Disables the accessories button"=true`（背包里打开天境饰品槽那个）、`"Disables the Moa Skins button"=true`（云朵/恐鸟皮肤按钮）。
+- 并入 Curios（数据）：`data/dungeonmanager/curios/slots/` 新增 6 个槽 `aether_gloves(1)/aether_ring(2)/aether_pendant(1)/aether_cape(1)/aether_shield(1)/aether_misc(2)`（icon 用 `aether:slot/*`，order 210–215），`curios/entities/slots.json` 挂给 player；`data/curios/tags/item/aether_*.json` 按天境 jar 的 `accessories_*` tag 物品逐条列出。
+- **未做（open-questions）**：天境饰品效果读的是 Accessories API 的 `AccessoriesCapability`，装在 Curios 槽里**效果不会触发** —— 需要写 Curios↔Accessories 效果桥（Accessories 有 `attemptToEquipAccessory` / `equipAccessory` 可反射调），这段未实现。
+- 另：天境自带 `owo-lib` 依赖、Accessories/nitrogen 是 aether jar 内 jar-in-jar（实例 mods 目录里没有独立 jar）。
+
+**E. 小修**
+- 金币贴图回退（用户「更丑了」）：`economy` 的 `models/item/coin.json` 恢复 D-049 的 3D 硬币堆模型（原版 `gold_block` 贴图），删 D-239 自绘 2D `textures/item/coin.png`。
+- 击杀播报下移：`killpop` `MobKillPopupRenderer.ICON_Y_RATIO` 0.62 → 0.72（重编 killpop；killpop 缺 `libs/` 已从 dungeon-manager 拷一份）。
+- 镰刀斜角判定：代码本来就是**六面相邻**扩散（`Direction.values()` 不含斜角），把口径写进 tooltip「六面相连的一整片一次收走（斜角不算相连）」。
+- 赛博汉化：zip 387 键本来 100% 覆盖，真因是 `options.txt` 的 `resourcePacks` 没启用；子代理写成 `resourcePacks:[file/cityworld_zh_cn.zip]`（**非合法 JSON 数组字符串**）导致整份 options 解析失败（日志 `Failed to load options`）；本轮已改成 `resourcePacks:["file/cityworld_zh_cn.zip"]`，**待再启动一次确认 options 正常加载 + 包生效**。
+- 顺带：`ServerEvents` 的 terrariagen 探针钩子 + `TerrariaUndergroundProbe.java`（上一轮未提交）保留在源码里，随本次重编进 jar。
+
+**未实测清单**（都挂 open-questions）：泰拉维度血/饱食度换图标、WDA 村民可攻击、WDA 箱子/掉落过滤（含召唤师契约附魔书）、流星雨不再出现在基地、寿命/飘字/死亡动画消失、天境两按钮消失 + Curios 新槽显示、金币 3D 回退观感、击杀播报位置、赛博汉化生效、选择落点落在平地。
+
+### D-259 天境饰品 Curios↔Accessories 效果桥（续 D-258，2026-12-24 04:00）
+状态：`active`（dungeon-manager jar md5 `22cddf2b709ea05a5b3669afcd5cb42a` 已部署（D-259 桥的 589ac850 + 04:00 补的霓虹副本战利品过滤缺口；589ac850 启动到主菜单 84 秒 0 ERROR、事件订阅已挂）；**进游戏戴天境饰品的效果/渲染未实测**）
+
+- 背景：D-258 把天境 6 个槽并进了 Curios，但天境的能力/渲染读的是 Accessories API（`EquipmentUtil` → `AccessoriesCapability.get(entity).getFirstEquipped(...)`；`EntityHooks` 披风/手套/项坠渲染读 `AccessoriesContainer`；`AbilityHooks$AccessoryHooks` 扣耐久走 `SlotEntryReference`），装在 Curios 槽里什么都不生效。用户 03:52 质问「怎么又停了」——不该把这张卡 block 着等拍板，直接补桥。
+- 新类 `com.mcpack.dungeonmanager.curios.AetherAccessoryBridge`（`@EventBusSubscriber` 游戏总线）：
+  - `PlayerTickEvent.Post` 每 10 tick 对一次账；`LivingDeathEvent`（ServerPlayer）先把镜像清掉防复制。
+  - 读玩家 Curios 的 6 个 `aether_*` 槽（`CuriosApi.getCuriosInventory(player)` → `getStacksHandler(slot)` → `getStacks()`）。
+  - 在 Accessories 侧找带 `CUSTOM_DATA.dungeonmanager_aether_mirror=true` 的镜像（`cap.getContainers()` → `getAccessories()`）；同种物品配对，**两边耐久取 max 互抄**；Curios 没有的镜像删（`setItem(EMPTY)` + `markChanged()`）；Curios 新戴上的用 `cap.attemptToEquipAccessory(copy, false)` 装一份（`javap -c` 确认 boolean=false 是真装，不是模拟）。
+  - 所有阶段 try/catch(Throwable)，首个异常只记一条 `[dungeonmanager] aether accessory bridge (...) failed` warn，不炸 tick。
+- 构建：`dungeon-manager/libs/` 新增 `accessories-neoforge-1.1.0-beta.48+1.21.1.jar`（从 aether jar 的 jar-in-jar 里抠出来），`build.sh` 的 CP 加它和 `libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar`。晚点卸天境时要一起删这条 CP 和 `AetherAccessoryBridge`。
+- 已知缺口：Accessories 那边把镜像耐久扣爆时会直接清空 Accessories 槽，下一次同步会把 Curios 那件按最后同步到的耐久重新镜像 —— 相当于最后 1 点耐久会续一下；不影响功能/复制平衡。
+- 未实测：戴上手套/戒指/项坠看能力是否生效、披风和手套渲染是否出、死亡是否只掉一份、摘下来能力是否消失。
+
+- D-258 补丁（04:00）：`WorldIsolationEvents.cleanContainerLoot` / `onLivingDrops` 之前整段被 `isNonNeonRaidDimension` 挡着，霓虹副本（赛博三章）不会剔别的界物品 —— 已改成两个开关各自判维度：非霓虹副本剔义体+别的界，霓虹副本只剔别的界。

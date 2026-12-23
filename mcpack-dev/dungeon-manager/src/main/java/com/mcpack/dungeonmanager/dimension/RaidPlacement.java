@@ -7,7 +7,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -207,6 +210,98 @@ public final class RaidPlacement {
                 borderSize);
         RaidBoundary.set(raid.dimension(), 0, 0, borderSize);
         return new Result(podX, podZ, 0, 0, BlockPos.ZERO, borderSize, true, null, podY);
+    }
+
+    /** 舱体占 9×9：半径 3 + 外扩一圈裙边。 */
+    public static final int POD_SITE_HALF = 4;
+
+    /**
+     * 泰拉瑞亚长线维度（D-242 / D-258）的首次落点：不 locate、不认结构，从原点往外螺旋找一块**平地**摆舱。
+     *
+     * <p>用户口径「进入副本出生点需要检测个平原放置」：先只认平原类群系，找不到再放宽成任意平地；
+     * 判据见 {@link #flatPodSite}（9×9 高差 ≤1、脚下实心不是水/树叶/原木、上方 5 格够舱体高度）。
+     * 512 格内找不到才退回 {@link #placeWild}（日志会 warn）。</p>
+     */
+    public static Result placeTerraria(ServerLevel raid, int borderSize) {
+        int tried = 0;
+        int[] hit = null;
+        for (int pass = 0; pass < 2 && hit == null; pass++) {
+            for (int r = 0; r <= 512 && hit == null; r += 16) {
+                int n = r == 0 ? 1 : 12;
+                for (int i = 0; i < n && hit == null; i++) {
+                    double ang = (Math.PI * 2.0 * i) / n;
+                    int x = (int) Math.round(Math.cos(ang) * r);
+                    int z = (int) Math.round(Math.sin(ang) * r);
+                    tried++;
+                    int h = flatPodSite(raid, x, z, pass == 0);
+                    if (h >= 0) {
+                        hit = new int[] {x, z, h};
+                    }
+                }
+            }
+        }
+        if (hit == null) {
+            DungeonManager.LOGGER.warn(
+                    "[dungeonmanager] terraria placement: no flat 9x9 site within 512 blocks ({} tried), "
+                            + "falling back to wild placement", tried);
+            return placeWild(raid, borderSize);
+        }
+        DungeonManager.LOGGER.info(
+                "[dungeonmanager] terraria placement: flat pod site ({}, {}) surface y={} ({} sites tried)",
+                hit[0], hit[1], hit[2], tried);
+        RaidBoundary.forget(raid.dimension());
+        return new Result(hit[0], hit[1], 0, 0, BlockPos.ZERO, borderSize, true, null, -1);
+    }
+
+    /**
+     * 9×9 能不能摆舱：中心与四周高差 ≤1、落脚是实心地面（不是水 / 树叶 / 原木）、上方 5 格是空的。
+     *
+     * @param plainOnly true = 还要这片群系是平原类（plains / meadow / prairie）
+     * @return 地表高度（舱基面）；不行返回 -1
+     */
+    private static int flatPodSite(ServerLevel raid, int x, int z, boolean plainOnly) {
+        if (plainOnly) {
+            Holder<net.minecraft.world.level.biome.Biome> biome =
+                    raid.getBiome(new BlockPos(x, 96, z));
+            ResourceLocation id = raid.registryAccess()
+                    .registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                    .getKey(biome.value());
+            String path = id == null ? "" : id.getPath();
+            if (!(path.contains("plains") || path.contains("meadow") || path.contains("prairie"))) {
+                return -1;
+            }
+        }
+        raid.getChunk(x >> 4, z >> 4);
+        int h = raid.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (h < 16 || h > raid.getMaxBuildHeight() - 12) {
+            return -1;
+        }
+        for (int dx = -POD_SITE_HALF; dx <= POD_SITE_HALF; dx++) {
+            for (int dz = -POD_SITE_HALF; dz <= POD_SITE_HALF; dz++) {
+                int cx = x + dx;
+                int cz = z + dz;
+                int hh = raid.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+                if (Math.abs(hh - h) > 1) {
+                    return -1;
+                }
+                BlockPos below = new BlockPos(cx, hh - 1, cz);
+                BlockState state = raid.getBlockState(below);
+                if (!state.isSolidRender(raid, below) || !state.getFluidState().isEmpty()) {
+                    return -1;
+                }
+                if (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS)) {
+                    return -1;
+                }
+                for (int dy = 0; dy <= 4; dy++) {
+                    BlockState above = raid.getBlockState(new BlockPos(cx, hh + dy, cz));
+                    if (!above.isAir() && !above.canBeReplaced()) {
+                        return -1;
+                    }
+                }
+            }
+        }
+        return h;
     }
 
     /**

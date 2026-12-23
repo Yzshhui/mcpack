@@ -1,0 +1,78 @@
+{
+  "module": "terraria-ecosystem",
+  "version": 1,
+  "scope": "dungeonmanager:terraria（泰拉瑞亚长线副本维度）",
+  "description": "主世界（泰拉瑞亚维度）生态标准：5 类生物群落边界标记。数据驱动，部署时由 dungeon-manager 现有 HUD/动作栏通道消费，不新增方块/物品。",
+  "grounding": {
+    "biomeSource": "confluence 1.2.15 jar（ConfluenceOtherworld-neoforge-1.2.15-1.21.1-261212-patched.jar）data/confluence/worldgen/biome/",
+    "detectionMechanism": "MultiNoiseBiomeSource handler（本维度已安装，见 D-254：TerrariaBiomes.install）",
+    "namesSource": "confluence jar assets/confluence/lang/zh_cn.json 的 biome.confluence.* 键"
+  },
+  "biomeMarkers": [
+    {
+      "id": "marker_corruption",
+      "biome": "confluence:the_corruption",
+      "nameZh": "腐化之地",
+      "category": "evil",
+      "detection": { "method": "biome_source_lookup_at_player" },
+      "boundary": {
+        "trigger": ["enter", "exit"],
+        "hudLineEnter": "进入腐化之地",
+        "hudLineExit": "离开腐化之地",
+        "actionbar": false
+      }
+    },
+    {
+      "id": "marker_crimson",
+      "biome": "confluence:the_crimson",
+      "nameZh": "猩红之地",
+      "category": "evil",
+      "detection": { "method": "biome_source_lookup_at_player" },
+      "boundary": {
+        "trigger": ["enter", "exit"],
+        "hudLineEnter": "进入猩红之地",
+        "hudLineExit": "离开猩红之地",
+        "actionbar": false
+      }
+    },
+    {
+      "id": "marker_hallow",
+      "biome": "confluence:the_hallow",
+      "nameZh": "神圣之地",
+      "category": "hallow",
+      "detection": { "method": "biome_source_lookup_at_player" },
+      "boundary": {
+        "trigger": ["enter", "exit"],
+        "hudLineEnter": "进入神圣之地",
+        "hudLineExit": "离开神圣之地",
+        "actionbar": false
+      }
+    },
+    {
+      "id": "marker_glowing_mushroom",
+      "biome": "confluence:glowing_mushroom",
+      "nameZh": "发光蘑菇群系",
+      "category": "mushroom",
+      "detection": { "method": "biome_source_lookup_at_player" },
+      "boundary": {
+        "trigger": ["enter", "exit"],
+        "hudLineEnter": "进入发光蘑菇群系",
+        "hudLineExit": "离开发光蘑菇群系",
+        "actionbar": false
+      }
+    },
+    {
+      "id": "marker_moonlit_dry_sea",
+      "biome": "confluence:moonlit_dry_sea",
+      "nameZh": "映月空海",
+      "category": "sea",
+      "detection": { "method": "biome_source_lookup_at_player" },
+      "boundary": {
+        "trigger": ["enter", "exit"],
+        "hudLineEnter": "进入映月空海",
+        "hudLineExit": "离开映月空海",
+        "actionbar": false
+      }
+    }
+  ]
+}

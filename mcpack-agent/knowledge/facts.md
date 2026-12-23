@@ -1727,6 +1727,42 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 汇流 1.2.15 群系注入挂点（反编译 `ConfluenceBiomeInjector` / `BiomeSourceInjector` / `MultiNoiseBiomeSourceMixin` / `NoiseBasedChunkGeneratorMixin`）：`install(server)` 只扫 LEVEL_STEM 里 `IInjectChunkGenerator`（原版 `NoiseBasedChunkGenerator` 运行时已实现）+ `IInjectBiomeSource`（`MultiNoiseBiomeSource` 运行时已实现）；`BiomeRegionType` 只有 OVERWORLD(25,512 格) / NETHER(17,256 格) 两档；OVERWORLD 的 3 个 region = `TheCorruptionRegion` / `TheCrimsonRegion` / `GlowingMushroomRegion`，`BiomeRegionTable.build` 的 remap 签名吃 `ResourceKey<Biome>`（不是 Holder）；`RegionBiomeHandler(table, postProcessor)` 的 postProcessor 可空；表面规则走 `SurfaceRuleRegistry.categoryOf(Holder<DimensionType>)` + `compose(category, vanillaRules)` 挂到 `IInjectChunkGenerator.confluence$setSurfaceRulesTransform`。
 - 汇流「主世界」入口 `OverworldUtils.getLevel(MinecraftServer)`：全 jar 28 个类引用 OverworldUtils，直调 getLevel 的是 12 个 GameEvent 子类 `open()` + `HardmodeConvertor.start` + `ConfluenceData.get` + `ServerEvents` 的 `GlobalCloakData.fix`；`HardmodeConvertor.start` 的圆心取 `server.getWorldData().overworldData().getSpawnPos()`；`prepareHardmode()` 还会更新 secret flag(4L) 和叶绿矿 reveal。`ModCommonConfigs.DRAGON_CHARGE_PLAYER` 全 jar 只有定义处，无读取点（死开关，2026-12-23 核实）。
 - 2026-12-23 泰拉瑞亚维度实机（`terraria-test`）：`possibleBiomes` 原版 53 → 注入后 55（腐化类 2，猩红/腐化按秘密种子二选一），生成期日志 `Biome region confluence:the_crimson / the_corruption / glowing_mushroom took over at block (...)`。
+- 汇流 1.2.15 房屋机制（官方文档 `assets/confluence/ageratum/zh_cn/detailed_information/mechanic/npc_house.md` + tags 实测）：房屋判定四条件 = 大小（内部空间至少 5×2×5，任一轴向达宽即可，如 5×1x1+1×2×1+1×1×5 的空腔组合）+ 光照（内有光源方块即可，不要求照亮全屋）+ 椅子（`confluence:npc_house_chair`：`#minecraft:beds` + refurbished_furniture 椅子 + terra_furniture）+ 桌子（`confluence:npc_house_table`：crafting_table + refurbished/terra 桌子）；`confluence:npc_house_constitute` = 椅子/桌子标签 + 光源（原版火把/灯笼/海灯笼/灵魂灯笼/南瓜灯/蛙灯/红石灯 + 汇流各色火把）。**官方四条件不含门**。33 个 NPC（`data/confluence/npc/names.json`），常用镇民 12：guide / merchant / nurse / demolitionist / arms_dealer / dye_trader / painter / stylist / wizard / zoologist / dryad / truffle。
+- 汇流 1.2.15 原版向群系（`data/confluence/worldgen/biome/` 实测 12 个文件）：the_corruption 腐化之地 / the_crimson 猩红之地 / the_hallow 神圣之地 / glowing_mushroom 发光蘑菇群系 / moonlit_dry_sea 映月空海 + 各自 desert/tundra 变体 + ash_forest / ash_wasteland / chorus_forest / chorus_plains / dark_moon_flats / inverse_forest / inverse_plains / moonblight_forest / moonblight_plains；中文名取自官方 zh_cn `biome.confluence.*` 键。
+- 原版 1.21.1 群系标签实测（实例 jar `data/minecraft/tags/worldgen/biome/`，70 个）：**只有 `is_forest`，没有 is_desert / is_icy**——这两个是汇流自己的标签（`data/c/tags/worldgen/biome/`，只装三种邪恶群系的 desert/tundra 变体）。原版 configured_feature 实测 196 个，`flower_default` / `patch_grass` / `patch_cactus` / `patch_dead_bush` / `pile_snow` 均在。
+- `SurfaceRuleRegistry$Category` 实测（反编译 class）：只有 OVERWORLD / NETHER / END 三档——汇流表面规则按**维度类型**挂（`categoryOf(dimType)`），不是按森林/沙漠/雪原分；森林/沙漠/雪原的区分走 biome tag（is_forest / confluence:is_desert / confluence:is_icy）。
+
+## 泰拉瑞亚地下/洞穴层密度探针（2026-12-24，t_16e25362 attempt 7 被叫停前的状态）
+
+- dungeon-manager 新增 `debug/TerrariaUndergroundProbe.java`（`-Ddungeonmanager.probe=terrariagen`：进维度 150 tick 后统计地下/洞穴层结构密度，结果写存档根目录 `terraria-gen-probe.txt`）+ `ServerEvents` 钩子（关联 t_16e25362「补全地下层与洞穴层结构密度及事件触发器」）
+- 已编译部署：`E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\mods\dungeon-manager-1.0.0.jar` md5 `df861dc91fdf117a6d76e72fe4cb4c20`（2026-12-24 01:14，1,008,719 B，`unzip -l` 确认含 `TerrariaUndergroundProbe.class`）——与 D-254/D-255 记录的 `95acb4f2…` 不是同一份，此后部署以这份为准
+- 实测未完成：quickplay 世界 `E:/terraria-gen-test` 起服，游戏启动 140 秒没起完、01:57 被用户叫停，探针文件没产出；探针代码留在源码，未常态化接线
+- 任务书「XING4.1preview simulate --depth=2」不存在（XING4.1preview 是模型名，D-256 同坑）；「每 200×200 区块 ≥1 矿脉 / ≥2 隐藏洞穴 / 1 事件触发点」「碰撞掩码」「光照衰减参数」在项目里没有对应物——泰拉维度地下内容由汇流 worldgen 自带（structure set / add_features / add_carvers），事件走 GameEventSystem 时间触发，没有「判定锚点」概念
+- 来源：本机 `unzip -l` + `md5sum` + workspace 残留脚本（run_probe_direct.py / game-direct.log，2026-12-24）
+
+## cityworld / cityworld_cyberpunk 汉化资源包复核（2026-12-24）
+
+- 两个 jar 的 en_us 全量比对（cityworld_cyberpunk-1.0.1 = 357 键、cityworld-7.7.1 = 30 键）：现有 zip 的 zh_cn **本来就已 100% 覆盖**（161 方块 + 36 物品 + 68 画标题/作者 + 实体 + 村民职业 + 配置 + 字幕 + itemGroup），缺键数 = 0；方块家具「汉化不完全」的真因是 **options.txt 里 `resourcePacks:[]`——包根本没启用**（PCL2 实例 options.txt 2026-12-23 22:50 被改写后丢掉了启用项），不是缺键
+- 已修：`make_zh_cn.py` 改为直接从实例 mods 的 jar 内读 en_us（不再依赖本地副本）+ 内置自检；重生成 zip（5778 B，md5 `e5817ab85504fe27c6dbaf79f268012b`）覆盖到实例 resourcepacks，并把 options.txt 第 51 行改为 `resourcePacks:[file/cityworld_zh_cn.zip]`（2026-12-24 03:0x 修正：这写法不是合法 JSON 数组 → 整份 Options 解析失败 `Failed to load options`，已改成 `resourcePacks:["file/cityworld_zh_cn.zip"]`）
+- 赛博城市场景结构（NBT 解析实测）只用 cityworld_cyberpunk + 原版方块；look_swap 只换到 cw 方块——地图内家具全部有中文，无其他 mod 家具混入
+- 来源：本机 zipfile/json 全量比对 + NBT 结构解析（2026-12-24）
+
+## D-258 本轮实测/反编译事实（2026-12-24 凌晨）
+
+- 汇流客户端收口类（javap 实测自 ConfluenceOtherworld 1.2.15 jar）：伤害飘字 `org.confluence.mod.client.info.InfoRenderDispatcher.render(Level,Camera,PoseStack,MultiBufferSource,float)`；死亡特效 `org.confluence.mod.client.handler.DeathEffectHandler.onRendered(LivingEntity)`；流星雨 `org.confluence.mod.client.gameevent.MeteorShowerSprite.renderMeteorShower(LocalPlayer,RenderLevelStageEvent)`（内部维度判断认 `OverworldUtils.dimension()` = 主世界）；泰拉 HUD `org.confluence.mod.client.gui.hud.TerraStyleHealthHud` / `TerraStyleFoodHud`（render(GuiGraphics,DeltaTracker)）；取消原版图层的闸门 `org.confluence.mod.client.event.GameClientEvents.renderGuiOverlay$Pre(RenderGuiLayerEvent$Pre)`。
+- 汇流村民无敌：`org.confluence.mod.common.event.game.entity.EntityEvents.invulnerabilityCheck`（`EntityInvulnerabilityCheckEvent`）读 `confluence-common.toml` 的 `villagerInvulnerableToPlayer`（原 true，全局）；已设 false（备份 `confluence-common.toml.bak-d258`）。
+- 汇流配置改动（备份 `*.bak-d258`）：`confluence-client.toml` `terraStyleHealth=true`、`terraStyleFood=true`；`confluence-common.toml` `villagerInvulnerableToPlayer=false`。
+- 天境饰品按钮/云朵按钮：`com.aetherteam.aether.client.gui.component.inventory.AccessoryButton`（`ScreenEvent.Init.Post` 加进背包）；恐鸟皮肤按钮在 `AetherAccessoriesScreen`/暂停菜单；`aether-client.toml` 的 `"Disables the accessories button"` / `"Disables the Moa Skins button"` 均已设 true。
+- 天境饰品走 **Accessories API**（aether jar 内 jar-in-jar：accessories-neoforge-1.1.0-beta.48+1.21.1、nitrogen_internals、cumulus_menus），不走 Curios；槽位数据在 jar 内 `packs/accessories/data/aether/accessories/slot/aether/*.json`；物品 tag `data/aether/tags/item/accessories_{gloves,rings,pendants,capes,shields,miscellaneous}.json`。
+- 盾牌配方冲突实测（读 jar JSON）：`confluence:shield_from_lead_and_iron` 是 `minecraft:crafting_shaped`，产 `minecraft:shield`，形状 `#O#/###/ #`（#=planks, O=铁/铅锭）与原版盾牌完全相同 → 旧的汇流配方闸命中它 -> 返回空 → 主世界盾牌合不出来。
+- 铁皮药水：`confluence:alchemy_table/iron_skin_potion`（类型 `confluence:alchemy_table`，基底 bottled_water + daybloom + 生铁/生铅）；EMI 是否索引该自定义 recipe type **未核实**。
+- 天境饰品图标贴图在 aether jar：`assets/aether/textures/slot/{ring,gloves,shield,pendant,cape,misc}.png` → Curios 槽 icon 写 `aether:slot/<名>`。
+- 实例 options.txt 的 `resourcePacks` 值必须是 JSON 数组字符串（`["file/xxx.zip"]`）；写成不带引号会让整份 Options 解析失败、全部设置回默认（2026-12-24 实测日志 `net.minecraft.client.Options Failed to load options`）。
+- 本次部署：dungeon-manager md5 `c816cf483cf7465a84f0fc79bcd8ed8b`（1,018,202 B）、mcpack_economy `5ff79be33c5df34e81771b8f5ffa8b89`、killpop `cb6f888a7c4a02a9aacce1045e4fdf21`；quickplay 启动到主菜单 107 秒、0 条 mixin 失败（新 5 条 mixin 中 DeathFxGate/TerraHudGate(2)/HudUncancel 有 Mixed 日志，InfoGate/SkyGate 目标类在主菜单尚未加载，**进游戏才真正跑到**）。
+- killpop 工程原先缺 `libs/` 目录（构建报找不到 net.minecraft.*）；已从 dungeon-manager/libs 拷一份（mc-1.21.1-official-client / fancymodloader-loader / mixin / slf4j / brigadier / curios）。
+- 二次启动实测（2026-12-24 02:55–02:57，pid 26412，98.7 秒到主菜单）：`Failed to load options` 0 条；`Reloading ResourceManager: vanilla, file/cityworld_zh_cn.zip, …`（pack 已生效）；日志 0 ERROR；`Mixing MixinConfluence*` 20 条，无 `InvalidInjection`/`Mixin apply failed`。
+
+- 2026-12-24 04:00 最新部署：dungeon-manager md5 `22cddf2b709ea05a5b3669afcd5cb42a`（1,023,496 B，含 AetherAccessoryBridge + 霓虹副本战利品过滤修正）；economy `5ff79be33c5df34e81771b8f5ffa8b89`；killpop `cb6f888a7c4a02a9aacce1045e4fdf21`。
 
 ## 本机实例（D:/MC，1.21.1-NeoForge_21.1.268）同步到 head 70e7a341（2026-12-23 晚）
 

@@ -113,6 +113,36 @@ public final class ServerEvents {
         } else {
             com.mcpack.dungeonmanager.debug.WdaProbe.run(event.getServer());
         }
+        // D-256：泰拉瑞亚地下/洞穴层密度探针（terrariagen）——进维度 150 tick 后跑一次
+        tickTerrariaGenProbe(event.getServer());
+    }
+
+    /** 泰拉瑞亚密度探针：玩家在泰拉维度里待满 150 tick 才采样（等落点周边区块生成完）。 */
+    private static boolean terrariaGenDone = false;
+
+    private static int terrariaGenWait = 0;
+
+    private static void tickTerrariaGenProbe(MinecraftServer server) {
+        if (terrariaGenDone || !"terrariagen".equals(System.getProperty("dungeonmanager.probe", ""))) {
+            return;
+        }
+        ServerLevel terraria = server.getLevel(com.mcpack.dungeonmanager.dimension.RaidDimensions.terrariaKey());
+        if (terraria == null) {
+            return;
+        }
+        boolean inside = server.getPlayerList().getPlayers().stream()
+                .anyMatch(p -> p.level() == terraria);
+        if (!inside) {
+            terrariaGenWait = 0;
+            return;
+        }
+        if (terrariaGenWait == 0) {
+            DungeonManager.LOGGER.info("[terraria-gen] armed, sampling in 150 ticks");
+        }
+        if (++terrariaGenWait >= 150) {
+            terrariaGenDone = true;
+            com.mcpack.dungeonmanager.debug.TerrariaUndergroundProbe.run(server);
+        }
     }
 
     /** 调试/保底出口：/dungeon leave 把玩家送回主世界并拆掉副本维度。 */

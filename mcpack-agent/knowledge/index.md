@@ -1,7 +1,7 @@
 # 项目现状（唯一入口）
 
 > 更新规则：每次有实质进展就改这里，改完在 `decisions.md` 留一条记录。
-> 最后更新：2026-12-23
+> 最后更新：2026-12-24
 
 ## ⚠️ 每次会话开始先做（硬性，别跳）
 
@@ -59,6 +59,9 @@ MC **1.21.1 NeoForge** 整合包：空岛主世界当仓库，缴费进入**一�
 
 ## 下一步（按优先级）
 
+- **2026-12-24 凌晨试玩反馈整批修复（D-258，jar dungeon `c816cf48…` / economy `5ff79be3…` / killpop `cb6f888a…` 已部署，主菜单 0 mixin 失败，未进游戏实测）**：看板 6 张幻觉旧卡已 archive + 新建 6 张真卡；汇流隔离第三轮（伤害飘字 `MixinConfluenceInfoGate` / 死亡动画 `MixinConfluenceDeathFxGate` / 流星雨 `MixinConfluenceSkyGate` / 血+饱食度图标按维度替换 `MixinConfluenceTerraHudGate`+`MixinConfluenceHudUncancel`+config `terraStyleHealth/Food=true`）；`villagerInvulnerableToPlayer=false` 修 WDA 村民无敌；`WorldIsolationEvents` 按维度剔 confluence/terra_curio/aether 物品与附魔（箱子 fill 后 + 掉落）；泰拉长线维度报幕改 `arrived_hint_terraria`、首次落点改 `RaidPlacement.placeTerraria`（找平地）；**删掉 `MixinRecipeManagerConfluenceGate`（配方不再杀，盾牌误杀就是它）**；天境两个按钮关掉（aether-client.toml）+ 新增 6 个 Curios 槽 `aether_*` 接天境饰品（**效果桥接已补（D-259：AetherAccessoryBridge 镜像桥，未实测）**，见 open-questions）；金币贴图回退 3D 硬币堆、击杀播报 0.62→0.72、镰刀 tooltip 写明六面相邻（斜角不算）；赛博汉化真因 = options.txt `resourcePacks` 没启用且写成非法值（已修成 `["file/cityworld_zh_cn.zip"]`）。待实测逐条见 open-questions「D-258」。调查笔记：`confluence-isolation-round2-notes.md`、`aether-accessory-button-notes.md`。
+
+- **主世界（泰拉瑞亚维度）生态与建筑标准模块已建（D-256，2026-12-24）**：`mcpack-dev/terraria-ecosystem/` 数据模块——5 类群系边界标记（腐化/猩红/神圣/发光蘑菇/映月空海）+ 12 种 NPC 房屋预制体（confluence 官方房屋四条件 + 门≥1 + 中心照度≥9）+ 3 套地形覆盖规则（森林/沙漠/雪原），95 项严格校验全过，打包 `mcpack-out/mcpack-terraria-ecosystem.zip`；**未接线进 jar、未进游戏实测**，下一刀 = 消费端接线（HUD/房屋探测器绑定/按维度注入地形规则）
 - **泰拉瑞亚长线副本第一刀+手续费已落地（D-245 / D-246，2026-12-23 dungeon-manager md5 `8fbf9e8a…` + economy md5 `21d6e7b2…` 已部署、未进游戏实测结算）**：固定 key 维度 `dungeonmanager:terraria` + 落盘 + 撤出不删/死在维度里才删目录重置 + 累计三天才能撤离的门槛 + 首次搭舱后沿用落点 + 撤离手续费「(带出−带入)×10% 从余额扣、无价物品按数量 10% 上取整扣掉、保险匣不入账」；下一刀 = 21 个 config 关按维度放行、HardmodeConvertor 目标改到本维度（已落：D-247 反向白名单、D-248 汇流 KillBoard 进度重置接入）；**D-251~D-255 把剩下的做完了（jar md5 `95acb4f2…` 已部署、quickplay `terraria-test` 实测进本）**：主闸门 + 17 条 config 按维度放行（D-251/D-253，闪电那条因汇流自家混入类不可混入而作废）+ 群系注入（D-254，腐化/猩红/发光蘑菇 + 表面规则）+ 汇流「主世界」改指向泰拉瑞亚维度（D-255，事件 level / 困难模式转换圆心）+ dragonChargePlayer 确认死开关；只剩「腐化地表方块目测 / 困难模式真触发 / NPC 城镇长线存活」要游戏里验
 - **泰拉瑞亚线改成长线副本（D-242，2026-12-23 口径已定、代码未动；**D-243 修订生命周期**）**：不按章切，汇流整包做成一条长线副本维度——像它原设计在主世界那样正常玩（NPC / 城镇 / 阶段 / 困难模式转换都在维度内）；允许带东西进、保险匣可用且免税、**撤离回主世界不删维度、下次进继续同一张图；在维度里累计待满三天才能撤离；死在维度里才销毁维度（重置 + 空手回）**；落盘正常写；手续费 =（带出 − 带入）× 10%，无价物品按 10% 数量比例扣；别家 mod 结构/地物/方块一律不进该维度，汇流隔离开关逐个改成按维度拦；先垂直切片再端整包
 - **天境三本收尾（D-240，2026-12-23 jar md5 `e8f749f0…` 已部署、三本都实测进本 + boss 在）**：① 进游戏开终端看左栏「天境」系列（青铜地牢 / 白银神庙 / 黄金要塞）+ 右栏「维度 天境」；② 主世界搭萤石框倒水站进去，应提示「天境之门不通，走副本终端」且不传送；③ 进青铜地牢打死滑行魔石（要镐子），看撤离条件 `击杀 滑行魔石 1/1` 变绿、上船能走；④ 定「基地箱子要不要补木镐」（滑行魔石只有镐能伤，现在箱子只有木剑）；⑤ 看掉下岛是虚空死（aether 的送回主世界只认 `aether:the_aether` 维度）是否接受

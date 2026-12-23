@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""生成 cityworld / cityworld_cyberpunk 的 zh_cn 语言文件 + 资源包 zip（2026-12-23，D-244）。
+"""生成 cityworld / cityworld_cyberpunk 的 zh_cn 语言文件 + 资源包 zip（2026-12-23，D-250；2026-12-24 复核）。
 
-源：两个 jar 的 assets/<ns>/lang/en_us.json（只有 en_us，无 zh_cn）。
+源：两个 jar 的 assets/<ns>/lang/en_us.json（只有 en_us，无 zh_cn），直接从 jar 读取。
 产物：mcpack-dev/cityworld-l10n/zh_cn/{cityworld,cityworld_cyberpunk}.json + cityworld_zh_cn.zip
 """
 import json
@@ -11,6 +11,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "zh_cn"
 OUT.mkdir(parents=True, exist_ok=True)
+
+# 实例 mods 目录（直接读 jar 内的 en_us.json，不依赖本地副本）
+MODS = Path(r"E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\mods")
+JARS = {
+    "cityworld_cyberpunk": MODS / "cityworld_cyberpunk-1.0.1+mc1.21.1.jar",
+    "cityworld": MODS / "cityworld-7.7.1+mc1.21.1.jar",
+}
 
 CYBER = {
     # ---- 方块 161 ----
@@ -177,8 +184,9 @@ def _short(key, ns):
     return key
 
 
-def build(ns, table, en_path):
-    en = json.loads(Path(en_path).read_text(encoding="utf-8"))
+def build(ns, table, jar_path):
+    with zipfile.ZipFile(jar_path) as j:
+        en = json.loads(j.read(f"assets/{ns}/lang/en_us.json").decode("utf-8"))
     norm = {}
     for k, v in table.items():
         for pre in ("painting.", "entity.minecraft.villager.", "entity.", "generator."):
@@ -205,8 +213,8 @@ def build(ns, table, en_path):
 
 
 def main():
-    c1 = build("cityworld_cyberpunk", CYBER, HERE / "cityworld_cyberpunk-en_us.json")
-    c2 = build("cityworld", CITYWORLD, HERE / "cityworld-en_us.json")
+    c1 = build("cityworld_cyberpunk", CYBER, JARS["cityworld_cyberpunk"])
+    c2 = build("cityworld", CITYWORLD, JARS["cityworld"])
     pack = HERE / "cityworld_zh_cn.zip"
     with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("pack.mcmeta", json.dumps({
@@ -216,6 +224,23 @@ def main():
         z.write(OUT / "cityworld_cyberpunk.json", "assets/cityworld_cyberpunk/lang/zh_cn.json")
         z.write(OUT / "cityworld.json", "assets/cityworld/lang/zh_cn.json")
     print("pack", pack, pack.stat().st_size)
+
+    # 自检：zip 可开、jar 的每个 en_us 键在 zh_cn 里都有对应
+    with zipfile.ZipFile(pack) as z:
+        names = z.namelist()
+        assert "pack.mcmeta" in names, "pack.mcmeta missing"
+        total_missing = 0
+        for ns, jar in JARS.items():
+            with zipfile.ZipFile(jar) as j:
+                en = json.loads(j.read(f"assets/{ns}/lang/en_us.json").decode("utf-8"))
+            zh = json.loads(z.read(f"assets/{ns}/lang/zh_cn.json").decode("utf-8"))
+            missing = sorted(set(en) - set(zh))
+            untranslated = sorted(k for k, v in zh.items() if v.strip() == "")
+            print(f"verify {ns}: en_us={len(en)} zh_cn={len(zh)} missing={len(missing)} empty={len(untranslated)}")
+            if missing:
+                print("  MISSING:", missing)
+            total_missing += len(missing)
+        print("TOTAL MISSING:", total_missing)
 
 
 if __name__ == "__main__":

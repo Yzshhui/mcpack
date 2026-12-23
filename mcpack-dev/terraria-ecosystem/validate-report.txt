@@ -1,0 +1,102 @@
+== A. JSON 语法 ==
+  PASS  三个数据文件全部解析成功
+== B. 生物群落边界标记 ==
+  PASS  恰 5 条标记（实际 5）
+  PASS  marker_corruption 群系 confluence:the_corruption ∈ confluence 真实群系
+  PASS  marker_corruption 中文名与 confluence 官方 zh_cn 一致
+  PASS  marker_corruption 检测方式合法
+  PASS  marker_crimson 群系 confluence:the_crimson ∈ confluence 真实群系
+  PASS  marker_crimson 中文名与 confluence 官方 zh_cn 一致
+  PASS  marker_crimson 检测方式合法
+  PASS  marker_hallow 群系 confluence:the_hallow ∈ confluence 真实群系
+  PASS  marker_hallow 中文名与 confluence 官方 zh_cn 一致
+  PASS  marker_hallow 检测方式合法
+  PASS  marker_glowing_mushroom 群系 confluence:glowing_mushroom ∈ confluence 真实群系
+  PASS  marker_glowing_mushroom 中文名与 confluence 官方 zh_cn 一致
+  PASS  marker_glowing_mushroom 检测方式合法
+  PASS  marker_moonlit_dry_sea 群系 confluence:moonlit_dry_sea ∈ confluence 真实群系
+  PASS  marker_moonlit_dry_sea 中文名与 confluence 官方 zh_cn 一致
+  PASS  marker_moonlit_dry_sea 检测方式合法
+== C/D. NPC 房屋预制体 ==
+  PASS  恰 12 条预制体（实际 12）
+  PASS  house_guide NPC confluence:guide ∈ confluence 真实 NPC（33 个）
+  PASS  house_guide 中文名与官方一致
+  PASS  house_guide 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_guide 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_guide 引用方块全部真实（2 处）
+  PASS  house_merchant NPC confluence:merchant ∈ confluence 真实 NPC（33 个）
+  PASS  house_merchant 中文名与官方一致
+  PASS  house_merchant 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_merchant 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_merchant 引用方块全部真实（2 处）
+  PASS  house_nurse NPC confluence:nurse ∈ confluence 真实 NPC（33 个）
+  PASS  house_nurse 中文名与官方一致
+  PASS  house_nurse 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_nurse 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_nurse 引用方块全部真实（2 处）
+  PASS  house_demolitionist NPC confluence:demolitionist ∈ confluence 真实 NPC（33 个）
+  PASS  house_demolitionist 中文名与官方一致
+  PASS  house_demolitionist 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_demolitionist 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_demolitionist 引用方块全部真实（1 处）
+  PASS  house_arms_dealer NPC confluence:arms_dealer ∈ confluence 真实 NPC（33 个）
+  PASS  house_arms_dealer 中文名与官方一致
+  PASS  house_arms_dealer 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_arms_dealer 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_arms_dealer 引用方块全部真实（1 处）
+  PASS  house_dye_trader NPC confluence:dye_trader ∈ confluence 真实 NPC（33 个）
+  PASS  house_dye_trader 中文名与官方一致
+  PASS  house_dye_trader 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_dye_trader 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_dye_trader 引用方块全部真实（1 处）
+  PASS  house_painter NPC confluence:painter ∈ confluence 真实 NPC（33 个）
+  PASS  house_painter 中文名与官方一致
+  PASS  house_painter 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_painter 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_painter 引用方块全部真实（1 处）
+  PASS  house_stylist NPC confluence:stylist ∈ confluence 真实 NPC（33 个）
+  PASS  house_stylist 中文名与官方一致
+  PASS  house_stylist 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_stylist 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_stylist 引用方块全部真实（2 处）
+  PASS  house_wizard NPC confluence:wizard ∈ confluence 真实 NPC（33 个）
+  PASS  house_wizard 中文名与官方一致
+  PASS  house_wizard 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_wizard 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_wizard 引用方块全部真实（2 处）
+  PASS  house_zoologist NPC confluence:zoologist ∈ confluence 真实 NPC（33 个）
+  PASS  house_zoologist 中文名与官方一致
+  PASS  house_zoologist 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_zoologist 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_zoologist 引用方块全部真实（2 处）
+  PASS  house_dryad NPC confluence:dryad ∈ confluence 真实 NPC（33 个）
+  PASS  house_dryad 中文名与官方一致
+  PASS  house_dryad 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_dryad 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_dryad 引用方块全部真实（1 处）
+  PASS  house_truffle NPC confluence:truffle ∈ confluence 真实 NPC（33 个）
+  PASS  house_truffle 中文名与官方一致
+  PASS  house_truffle 校验阈值齐全（门/光源/椅子/桌子/照度/内部空间）
+  PASS  house_truffle 内部空间 ≥5×2×5（confluence 官方口径）
+  PASS  house_truffle 引用方块全部真实（2 处）
+== E. 地形生成覆盖规则 ==
+  PASS  恰 3 套规则（实际 3）
+  PASS  override_forest surface=forest ∈ 森林/沙漠/雪原
+  PASS  override_forest targetTag minecraft:is_forest 真实存在
+  PASS  override_forest features 全部 ∈ 原版 configured_feature（196 实测）
+  PASS  override_forest steps 全部合法
+  PASS  override_forest rule.type 合法
+  PASS  override_desert surface=desert ∈ 森林/沙漠/雪原
+  PASS  override_desert targetTag confluence:is_desert 真实存在
+  PASS  override_desert features 全部 ∈ 原版 configured_feature（196 实测）
+  PASS  override_desert steps 全部合法
+  PASS  override_desert rule.type 合法
+  PASS  override_snow surface=snow ∈ 森林/沙漠/雪原
+  PASS  override_snow targetTag confluence:is_icy 真实存在
+  PASS  override_snow features 全部 ∈ 原版 configured_feature（196 实测）
+  PASS  override_snow steps 全部合法
+  PASS  override_snow rule.type 合法
+== F. 跨文件一致性 ==
+  PASS  地形规则覆盖 森林/沙漠/雪原 三类
+
+STRICT VALIDATION PASSED: 95/95 项全部通过

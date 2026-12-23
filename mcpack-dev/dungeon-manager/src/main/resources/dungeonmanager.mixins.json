@@ -33,7 +33,6 @@
     "MixinConfluenceDropMoney",
     "MixinConfluenceEnemyDropMoney",
     "MixinConfluenceExtraInventory",
-    "MixinRecipeManagerConfluenceGate",
     "MixinConfluenceSpawnLight",
     "MixinConfluenceMachineExplosion",
     "MixinConfluenceOverworldLevel",
@@ -44,7 +43,12 @@
     "MixinInventoryScreenHideExtraButton",
     "MixinConfluenceManaHudGate",
     "MixinConfluenceClientWind",
-    "MixinConfluenceClientBlizzard"
+    "MixinConfluenceClientBlizzard",
+    "MixinConfluenceInfoGate",
+    "MixinConfluenceDeathFxGate",
+    "MixinConfluenceSkyGate",
+    "MixinConfluenceTerraHudGate",
+    "MixinConfluenceHudUncancel"
   ],
   "injectors": {
     "defaultRequire": 1

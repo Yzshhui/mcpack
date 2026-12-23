@@ -36,8 +36,8 @@ public final class MobKillPopupRenderer {
     /** 最大那一维要占的像素边长。 */
     private static final float ICON_PX = 30.0F;
 
-    /** 图标中心离屏幕顶部的比例（在准星下面一点、快捷栏上面）。 */
-    private static final float ICON_Y_RATIO = 0.62F;
+    /** 图标中心离屏幕顶部的比例（在准星下面、快捷栏上面）。2026-12-24 用户：再靠下一点 0.62 → 0.72。 */
+    private static final float ICON_Y_RATIO = 0.72F;
 
     /** 模型朝向：180 = 正脸对镜头，加一点偏角看着更立体。 */
     private static final float BASE_YAW = 180.0F + 22.0F;

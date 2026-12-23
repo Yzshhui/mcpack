@@ -1,0 +1,121 @@
+{
+  "module": "terraria-ecosystem",
+  "version": 1,
+  "scope": "dungeonmanager:terraria（泰拉瑞亚长线副本维度）",
+  "description": "12 种标准 NPC 房屋预制体。校验口径以 confluence 官方房屋机制为准（大小≥5×2×5 内部空间 + 光源 + 椅子 + 桌子），另加本模块追加的门与照度标准。全部用原版方块搭建，不新增任何方块/物品。",
+  "grounding": {
+    "houseRules": "confluence jar 内置文档 assets/confluence/ageratum/zh_cn/detailed_information/mechanic/npc_house.md（房子判定四条件：大小、光照、椅子、桌子）",
+    "tags": "confluence:npc_house_constitute / npc_house_chair / npc_house_table（confluence jar data/confluence/tags/block/）",
+    "npcNames": "confluence jar assets/confluence/lang/zh_cn.json（bestiary.entity.confluence.*.desc 首句职业）",
+    "addedStandard": "门≥1（confluence 官方四条件不含门，本模块按泰拉瑞亚房屋惯例追加）+ 室内中心点照度≥9（官方只要求存在光源方块）"
+  },
+  "standardHouse": {
+    "exterior": [7, 5, 7],
+    "interiorMin": [5, 2, 5],
+    "walls": "minecraft:oak_planks",
+    "floor": "minecraft:oak_planks",
+    "roof": "minecraft:glass_pane",
+    "door": "minecraft:oak_door",
+    "light": "minecraft:torch",
+    "chair": "minecraft:white_bed（计入 confluence:npc_house_chair 的 #minecraft:beds）",
+    "table": "minecraft:crafting_table（计入 confluence:npc_house_table）"
+  },
+  "npcHouses": [
+    {
+      "id": "house_guide",
+      "npc": "confluence:guide",
+      "nameZh": "向导",
+      "doorSide": "south",
+      "extras": ["minecraft:bookshelf ×2", "minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_merchant",
+      "npc": "confluence:merchant",
+      "nameZh": "商人",
+      "doorSide": "south",
+      "extras": ["minecraft:chest ×3", "minecraft:crafting_table ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_nurse",
+      "npc": "confluence:nurse",
+      "nameZh": "护士",
+      "doorSide": "east",
+      "extras": ["minecraft:white_bed ×1", "minecraft:furnace ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_demolitionist",
+      "npc": "confluence:demolitionist",
+      "nameZh": "爆破专家",
+      "doorSide": "south",
+      "extras": ["minecraft:chest ×2"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_arms_dealer",
+      "npc": "confluence:arms_dealer",
+      "nameZh": "军火商",
+      "doorSide": "west",
+      "extras": ["minecraft:chest ×2"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_dye_trader",
+      "npc": "confluence:dye_trader",
+      "nameZh": "染料商",
+      "doorSide": "south",
+      "extras": ["minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_painter",
+      "npc": "confluence:painter",
+      "nameZh": "油漆工",
+      "doorSide": "east",
+      "extras": ["minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_stylist",
+      "npc": "confluence:stylist",
+      "nameZh": "发型师",
+      "doorSide": "south",
+      "extras": ["minecraft:white_bed ×1", "minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_wizard",
+      "npc": "confluence:wizard",
+      "nameZh": "巫师",
+      "doorSide": "north",
+      "extras": ["minecraft:bookshelf ×2", "minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_zoologist",
+      "npc": "confluence:zoologist",
+      "nameZh": "动物学家",
+      "doorSide": "south",
+      "extras": ["minecraft:chest ×1", "minecraft:furnace ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_dryad",
+      "npc": "confluence:dryad",
+      "nameZh": "树妖",
+      "doorSide": "east",
+      "extras": ["minecraft:torch ×1（补光）"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    },
+    {
+      "id": "house_truffle",
+      "npc": "confluence:truffle",
+      "nameZh": "松露人",
+      "doorSide": "west",
+      "extras": ["minecraft:crafting_table ×1", "minecraft:chest ×1"],
+      "validation": { "doorMin": 1, "lightSourceMin": 1, "chairMin": 1, "tableMin": 1, "lightLevelMin": 9, "interiorMin": [5, 2, 5] }
+    }
+  ]
+}

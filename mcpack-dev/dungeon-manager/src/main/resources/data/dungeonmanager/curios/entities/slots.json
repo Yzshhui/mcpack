@@ -1,5 +1,6 @@
 {
   "replace": true,
   "entities": ["player"],
-  "slots": ["head", "necklace", "rings", "waist", "hands", "feet", "charm", "talisman", "ability_core"]
+  "slots": ["head", "necklace", "rings", "waist", "hands", "feet", "charm", "talisman", "ability_core",
+            "aether_gloves", "aether_ring", "aether_pendant", "aether_cape", "aether_shield", "aether_misc"]
 }
