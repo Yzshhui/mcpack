@@ -2303,6 +2303,14 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 实机证据（`terraria-test` 副本，latest.log）：`kept terraria dimension folder ...`（重启保留目录）→ `terraria dimension dungeonmanager:terraria reloaded from disk (seed -6389698585134765153)` → `created raid dimension dungeonmanager:terraria (seed ...) in 1504 ms` → `curated structure sets for raid: keep 21 of 167 sets (allow 30)` → `terraria pod spawn (0.5, 80.0, 1.5) (reused true)` → `entered dungeonmanager:terraria ... at pod (0.5, 80.0, 1.5), clock started (-1 ticks)` → `terraria entry snapshot ... (carried-in value 0)` → `ability core synced ... -> 'confluence'`；无 `Mixin apply ... failed` / `Game crashed`
 - 仍未做：`blocksBiomeInjection()` 仍恒 true（无汇流群系）；17 里 5 条没放行（SpawnLight 已摘、闪电、3 条客户端、dragonChargePlayer 疑死代码）;`MixinConfluenceMachineExplosion` 摘着；事件系统打主世界风险没变
 
+### D-253 剩余 4 条 config 开关放行落地（SpawnLight/MachineExplosion/客户端风/客户端暴雪），闪电那条目标不可碰（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `37f4ee43d3052068cd5095c39ad4f3f4` 已部署；quickplay `terraria-test` 复测通过：无 mixin 失败、无崩溃、进本成功）
+
+- 子代理改的：① `SpawnPlacementChecks` 的方法名是 `checkMonsterSpawnRules`（不是 checkMobSpawnRules——前轮改错方向了），改回并重注册 `MixinConfluenceSpawnLight`；② `MixinConfluenceMachineExplosion` 其实是对的，重新注册；③ 新 `MixinConfluenceClientWind`（`WeatherHandler` 读的是 `BooleanValue.isFalse()` 和 `IntValue.getAsInt()`，客户端用 `Minecraft.getInstance().level` 判维度）放行 showWindParticles/windSlantsRainClouds；④ 新 `MixinConfluenceClientBlizzard`（`BlizzardAmbienceHandler.tick` 的 `isFalse()`）放行 blizzardAmbience
+- **闪电那条（terraStyleLightningBolt）不可做**：读点在汇流自家混入类 `org.confluence.mod.mixin.server.level.ServerLevelMixin`，启动直接 `Cannot add target .../ServerLevelMixin`（混入不能混入混入类）→ 已把子代理写的 `MixinConfluenceLightning`、`MixinServerLevelTickLightning` 从 `dungeonmanager.mixins.json` 摘掉，jar 里类留着但未注册
+- mixins.json 清理时连带正则删了行尾逗号（JSON 能解析，但格式有改动）
+- 仍缺：汇流群系注入；事件系统 `OverworldUtils.getLevel` 拿主世界 level 的风险；`dragonChargePlayer` 疑死代码
+
 ### D-244 天境装备出境也削（照 aether 削别人家的方式镜像）+ 天境世界规则之钥让出境正常（2026-12-23）
 状态：`active`（dungeon-manager jar md5 `50687e09a02334f0de8b4ba8d7d488c5` 已部署主实例；quickplay 实测主世界三条削弱全命中、天境副本内不削）
 

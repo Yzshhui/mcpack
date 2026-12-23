@@ -33,12 +33,16 @@
     "MixinConfluenceDropMoney",
     "MixinConfluenceEnemyDropMoney",
     "MixinConfluenceExtraInventory",
-    "MixinRecipeManagerConfluenceGate"
+    "MixinRecipeManagerConfluenceGate",
+    "MixinConfluenceSpawnLight",
+    "MixinConfluenceMachineExplosion"
   ],
   "client": [
     "MixinMinecraftExtraInventoryGate",
     "MixinInventoryScreenHideExtraButton",
-    "MixinConfluenceManaHudGate"
+    "MixinConfluenceManaHudGate",
+    "MixinConfluenceClientWind",
+    "MixinConfluenceClientBlizzard"
   ],
   "injectors": {
     "defaultRequire": 1
