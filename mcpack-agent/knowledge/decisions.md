@@ -2288,6 +2288,14 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 待办（工作清单里的）：逐条 mixin、运行时翻 config 方案安全性、群系注入方案、`HardmodeConvertor.scheduleRefill` 是否也在泰拉维度放行
 - 第一小步（2026-12-23）：`RaidContentGuard.TERRARIA_DIMENSIONS` 显式放进 `dungeonmanager:terraria`（认维不再只靠结构命名空间绑定）；`blocksBiomeInjection()` 仍恒 true（不放行 install，免得主世界被注入 10 个汇流群系）；jar md5 `5f0c46b7ea2fc520a6aab0aaff8fb1d0` 已部署，未实测
 
+### D-251 主闸门 + 12 条 config 读取点按维度放行已落（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `08e9cfb41901eeeee6ddd917cf201894`、178 class、0 个 0 字节 class，已部署主实例；**运行时混入未实测**）
+
+- 主闸门 `MixinConfluenceLevelTickGate`（`@Redirect` `TickEvents.levelTick$Post` 里的 `OverworldUtils.dimension()` 比较）：主世界与 `dungeonmanager:terraria` 放行、其它维度返回 `dungeonmanager:tick_gate_blocked` 照旧早退
+- 子代理写了 12 个读取点混入（共 10 新类 + `MixinConfluenceDimContext` 线程上下文；`dungeonmanager.mixins.json` 已注册，jar 内 17 条 confluence 混入）：NPCSpawner 三处 respawnNPC/broadcastMessageToRegion/canAutomaticallyReturn、BossDelaySpawner 的 克苏鲁之眼/小鹿自然生成、WindState.tick、FallingStarItemEntity.summon、Sandstorm/Blizzard windPushEnabled、SpawnPlacementChecks.checkMonsterSpawnRules、PlayerUtils.dropMoney、EnvironmentalMachineBlock.failMixedSolutions；做法 = `@Redirect` config `BooleanValue.get()`，泰拉瑞亚维度返 true、否则原值（线程上下文由 levelTick$Post 设、三条链外读取自己 HEAD/RETURN 设/清）
+- 子代理自己报的未做 5 条：`terraStyleLightningBolt`（读点在它自家 `ServerLevelMixin`，改混入类太险）、`showWindParticles` / `windSlantsRainClouds` / `blizzardAmbience`（客户端线程拿不到维度）、`dragonChargePlayer`（疑死代码）
+- 未实测风险：`broadcastMessageToRegion` 按位置取 ordinal 0；三条链外 ThreadLocal 用 set/remove 不是 save/restore（嵌套理论上会串）；混入运行期是否真应用没起游戏验
+
 ### D-244 天境装备出境也削（照 aether 削别人家的方式镜像）+ 天境世界规则之钥让出境正常（2026-12-23）
 状态：`active`（dungeon-manager jar md5 `50687e09a02334f0de8b4ba8d7d488c5` 已部署主实例；quickplay 实测主世界三条削弱全命中、天境副本内不削）
 
