@@ -165,6 +165,50 @@ public final class RaidPlacement {
         return new Result(podX, podZ, areaX, areaZ, structurePos, size, true, box, podY);
     }
 
+    /** 无结构副本（天境采集）的圈：直径 1024 格（用户 2026-12-23「圈大一点」）。 */
+    public static final int WILD_BORDER_SIZE = 1024;
+
+    /**
+     * 无结构副本（D-241 天境采集）的摆位：不 locate、不认结构，直接在原点附近螺旋找一列有岛面的柱子摆舱，
+     * 边界用固定的 {@code borderSize}（不按结构外接盒算）。
+     *
+     * <p>{@code box = null}（后续所有「按结构外接盒」的装饰/入口/补刷都会自动跳过）。</p>
+     */
+    public static Result placeWild(ServerLevel raid, int borderSize) {
+        int[] offsets = {0, 0, 16, 0, -16, 0, 0, 16, 0, -16, 24, 24, -24, 24, 24, -24, -24, -24,
+                40, 0, -40, 0, 0, 40, 0, -40, 56, 56, -56, 56, 56, -56, -56, -56,
+                80, 0, -80, 0, 0, 80, 0, -80, 112, 0, -112, 0, 0, 112, 0, -112};
+        int podX = -1;
+        int podZ = -1;
+        int surface = -1;
+        for (int i = 0; i < offsets.length; i += 2) {
+            int x = offsets[i];
+            int z = offsets[i + 1];
+            int h = surfaceHeight(raid, x, z);
+            if (h >= 16) {
+                podX = x;
+                podZ = z;
+                surface = h;
+                break;
+            }
+        }
+        int podY = -1;
+        if (podX < 0) {
+            podX = 0;
+            podZ = 0;
+            podY = 96;
+            DungeonManager.LOGGER.warn("[dungeonmanager] wild placement: no island surface within 112 blocks of origin, "
+                    + "pod floats at y=96");
+        } else {
+            DungeonManager.LOGGER.info("[dungeonmanager] wild placement: pod island column {} {} surface y={}",
+                    podX, podZ, surface);
+        }
+        DungeonManager.LOGGER.info("[dungeonmanager] wild placement: border {} (no structure, origin-centred)",
+                borderSize);
+        RaidBoundary.set(raid.dimension(), 0, 0, borderSize);
+        return new Result(podX, podZ, 0, 0, BlockPos.ZERO, borderSize, true, null, podY);
+    }
+
     /**
      * 浮空岛（天境界）的舱体柱：先试结构外侧那列（同原逻辑），下面是虚空就退到结构中心柱，
      * 还是没有就认栽 —— 把舱底抬到结构顶部上方 2 格，至少不是掉在 y=0 的虚空里。

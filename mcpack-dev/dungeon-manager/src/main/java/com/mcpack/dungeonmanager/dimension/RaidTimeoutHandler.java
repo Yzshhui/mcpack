@@ -110,6 +110,11 @@ public final class RaidTimeoutHandler {
             if (RaidDown.isDowned(player)) {
                 continue;
             }
+            // D-241：无结构副本（天境采集）——掉到维度底部以下 = 跳岛撤离，回基地
+            if (spec != null && spec.wild() && player.getY() < level.getMinBuildHeight() - 8) {
+                RaidExtraction.completeOnFall(player);
+                continue;
+            }
             warnBoundary(player);
             damageOutside(level, player);
         }

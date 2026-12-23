@@ -96,3 +96,28 @@
 - [ ] **汇流物品进不进经济**：3599 个物品模型，全都没进 `prices.json`（回收口没价、不能卖）也没进 `shop.json`；它的 `enemyDropsMoney=true` 会掉自己的铜/银币，跟本包 `mcpack_economy` 的币是不是两套，待定。
 - [ ] **群系注入对主世界的观感**：`Registered 3 overworld biome regions` → 主世界新生成区块会出腐化/猩红/发光蘑菇等群系（空岛本身不受影响，但周边新地形会变）。要不要关（`confluence-common.toml` 有没有开关待查）或者接受。
 - [ ] **Unified Mana 更新要重打补丁**：我们改过 `unifiedmana.mixins.json`（去掉汇流那一条），CF 出新版后要重新删一次，否则旧 bug 复现。
+
+---
+
+## 天境（D-240，2026-12-23）
+
+- [ ] **萤石门拦截没实测**：主世界拿萤石搭框、水桶倒进去会生成 `aether:aether_portal`，站进去应被 `ServerEvents.onTravelToDimension` 取消并提示「天境之门不通，走副本终端」。要进游戏搭一次看是否真拦住（`EntityTravelToDimensionEvent` 对 aether 门是否走同一条传闻路径没验过）。
+- [ ] **终端左栏「天境」系列没目测**：`RaidSeries` 多了 `AETHER`（枚举最后一项），`active()` 动态列 → 应有 5 个系列按钮 + 中间 4 条（青铜地牢 / 白银神庙 / 黄金要塞 / 天境云野）；右栏应有「维度 天境」那行 + 天境云野的 story。画面没看。
+- [ ] **天境云野（D-241）三处只能人眼看**：准备期 boss 栏应显示「撤离舱部署失败」/「撤离舱部署失败 · N 秒后传送」（`prepStatus`，日志层没打这几句）；右键失控撤离舱应只弹 actionbar 那句规则（不弹撤离菜单）；跳岛后从 y=318 落到基地会摔（用户明确「自己想办法活着落回基地」，不加减伤）。
+- [ ] **天境装备削弱的放行侧没实测**（D-244）：Curios `ability_core` 槽里放一把天境地牢钥匙（青铜/白银/黄金任一）→ 主世界 `rule=true`、天境装备不削。Curios 槽没有命令注入手段，只能人进游戏放；主世界 `rule=false` + 三条削弱 + 天境副本内不削 都实测过。
+- [ ] **KILL 条件计数没实测**：三条副本的撤离条件是 `KILL aether:slider/valkyrie_queen/sun_spirit ×1`，boss 实体在（探针验过），但真打死一只让计数变绿没试。
+- [ ] **滑行魔石要镐子**：故事文案写了「带把镐子」，但基地箱子只有木剑/面包/火把 —— 没带镐的玩家会在青铜地牢卡住。要不要给基地箱子补一把木镐 / 或把这条写进终端简介，等用户定。
+- [ ] **掉出岛**：`aether_wild`（天境云野，D-241）已经改成跳岛 = 撤离（落到主世界出生点上方 y=318）；其余三本天境地牢（bronze/silver/gold）**仍是掉下去就虚空死**（aether 的 fall-to-overworld 只认 `aether:the_aether` 维度）。要不要给那三本也换成跳岛撤离 / 还是保持舱内撤离 + 摔死，待用户定。
+- [ ] **`aether:the_aether` 常驻维度**：装了 aether 后每个存档都多一个 `aether:the_aether` 维度，DH 也会给它生成 LOD（日志 `Started DhClientServerLevel ... @aether:the_aether`）。它进来只能走门（已拦），要不要把 DH 忽略它 / 关 aether 自带维度生成，待性能实测。
+- [ ] **测试存档陷阱（流程）**：模板存档 `saves/新的世界` 的 `level.dat` 里 `Data.Player` 是「掉在 y≈-2431、Health=0、DeathTime=6830」的状态 —— 复制它做 quickplay 测试时玩家一进游戏就死（`died during preparation`）。修法：删 `playerdata/` + 把 `level.dat` 的 `Data.Player` 整个删掉（下次启动会在世界出生点新建玩家）。这条也记进 `neoforge-mod-nogradle` 技能。
+
+---
+
+## 泰拉瑞亚长线副本（D-242，2026-12-23）
+
+- [ ] **手续费「无价物品照比例扣」的口径**：我按「数量 × 10% 向上取整」理解（从背包扣掉对应数量），没跟用户逐字确认过；他说不同意就改。
+- [ ] **带入价值的算法**：进本时背包快照按 `prices.json` 的价值算，附魔加价 / 耐久折价要不要一起算（回收口那套口径与「价值」不同）待定。
+- [ ] **保险匣（D-098）送出的那组要不要进手续费账**：~~没定~~ → **已定（D-243）：保险匣不收税，送出的那组不计手续费、不算带出价值**。
+- [ ] **「呆满三天」的口径**：我按「在该维度累计 3 个游戏日（72,000 tick ≈ 60 分钟）」理解并记进 D-243；用户原话「每次重新进入后在里面呆满三天可以撤离」也可能是每次进入重新计三天，待确认。
+- [ ] **退出游戏 / 玩家掉线时泰拉瑞亚维度留不留**：D-243 说「失败之前不删维度」，关服 `purgePersistedRaidLevels` 与空维度回收要跳过它；但玩家退游戏再进、重连是否继续同一局，要实测（维度 key 也要跨重启稳定）。
+- [ ] **汇流 NPC 城镇在副本维度里能不能活几个小时**：NPC 是实体，落盘后存不存得住、住房判定、以及 D-226 查过的 BossDelaySpawner / GameEventSystem / 陨石在 `TickEvents` 里先判 `dimension != Level.OVERWORLD` 就 return —— 按 D-242 这批要逐个改成「泰拉瑞亚维度也触发」。

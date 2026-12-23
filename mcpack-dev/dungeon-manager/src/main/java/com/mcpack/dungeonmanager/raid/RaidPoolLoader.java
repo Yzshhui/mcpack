@@ -300,7 +300,9 @@ public final class RaidPoolLoader {
                     epicGear, worldRule, hidden, noVanillaMobs, cityBackground,
                     o.has("spawnerMob") && !o.get("spawnerMob").isJsonNull()
                             ? o.get("spawnerMob").getAsString() : "",
-                    intOf(o, "spawnerCount", 0)));
+                    intOf(o, "spawnerCount", 0),
+                    // D-241：无结构副本（天境采集）——不 locate 结构、撤离靠跳下空岛
+                    o.has("wild") && !o.get("wild").isJsonNull() && o.get("wild").getAsBoolean()));
         }
         return out;
     }

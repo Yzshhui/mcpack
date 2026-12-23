@@ -122,7 +122,8 @@ public final class ServerEvents {
                 .then(leaveCommand())
                 .then(testCommand())
                 .then(statusCommand())
-                .then(targetCommand()));
+                .then(targetCommand())
+                .then(gearCheckCommand()));
     }
 
     /**
@@ -150,6 +151,26 @@ public final class ServerEvents {
                                     spec.id(), spec.requirements().size());
                             return 1;
                         }));
+    }
+
+    /**
+     * {@code /dungeon gearchk}（D-242 调试）：打一行天境装备出境削弱的当前状态给 quickplay 实测看——
+     * 主手工具挖 oak_log 的 getDestroySpeed（走 BreakSpeed 事件 → 我们的钩子）、规则之钥是否生效、当前维度是不是天境。
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> gearCheckCommand() {
+        return Commands.literal("gearchk").executes(ctx -> {
+            ServerPlayer player = ctx.getSource().getPlayerOrException();
+            net.minecraft.world.level.block.state.BlockState state =
+                    net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+            float speed = player.getDestroySpeed(state);
+            boolean aetherDim = com.mcpack.dungeonmanager.worldrule.AetherGearRule.isAetherDimension(player.level());
+            boolean rule = com.mcpack.dungeonmanager.worldrule.AetherGearRule.ruleActive(player);
+            boolean gear = com.mcpack.dungeonmanager.worldrule.AetherGearRule.isAetherGear(player.getMainHandItem());
+            DungeonManager.LOGGER.info("[aether-gear] gearchk dim={} aetherDim={} rule={} gear={} mainhand={} "
+                    + "destroySpeed(stone)={}", player.level().dimension().location(), aetherDim, rule, gear,
+                    player.getMainHandItem(), speed);
+            return 1;
+        });
     }
 
     /** {@code /dungeon leave}：把玩家送回主世界并拆掉副本维度。 */

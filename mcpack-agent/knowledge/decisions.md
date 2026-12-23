@@ -2168,3 +2168,93 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - **附带（解阻塞）**：启动时被并行会话 04:48 装进来的 `aether-1.21.1-1.5.10-neoforge.jar` 拦下 —— 它 jar-in-jar 的 accessories 要 `owo 0.12.15.0+1.21`，没装 → FML `Mod loading failures` 起不到主菜单（见 `crash-reports/crash-2026-12-23_04.55.06-fml.txt`）。补装 `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar`（Modrinth version `wbdHEItB`，sha1 `3a7f843ce3a4d24f8765a74bc5dde914b316b992`，1,223,197 B）→ 启动恢复正常。
 - 实测（2026-12-23 05:00–05:03，quickplay 进「新的世界」，日志 0 mixin 失败）：`soul_lantern maxStackSize=1`；coin 模型/贴图 0 warning（日志无 mcpack_economy 相关 warn/error）；D-238 的三条闸照旧（ammo/equipment 空、汇流配方 GATED、主世界 hid mana hud 日志）；owo + aether 正常加载进世界。
 - 没做：金币新图标在物品栏/商店/手持尺寸的目测（要用户进游戏看）；D-049 那条「多元素方块模型」记录被本条取代，状态不回改（D-049 原本就写着未实测视觉）。
+
+### D-240 天境（The Aether）= 第四界：三座地牢做成三条一次性副本（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `e8f749f0cec72b2825578477509c26d4` 已部署主实例；quickplay 实测三本都能进、boss 在、撤离舱落在岛面）
+
+- 用户：「这个（mcmod 94 天境）做成副本怎么做」→ 我给了判断（不搬建筑，把天境的生成器接到我们的一次性维度上，整界当一章）→ 用户「你来策划制作」。
+- 口径：**天境 = 一整界**，不拆建筑。天境的维度就是 vanilla `minecraft:noise` + 内联 multi_noise（4 个天境群系）+ `aether:skylands` 噪声设置，连 `aether:the_aether` 的 LevelStem 一起挂在 `LEVEL_STEM` 注册表里 → **直接取这条 LevelStem 当副本维度的生成器 + 维度类型**（`RaidAetherBackground`，同 `RaidCityBackground` 的路子，不编译期依赖 aether 类）。维度类型走 `aether:the_aether`（客户端是 aether 自己的天空效果）。
+- 三条副本（`pool.json`，kind `"aether"`，difficulty 0 → 终端左栏新系列 `AETHER`「天境」逐个列）：
+  - `aether_bronze` → `aether:bronze_dungeon`，20 分钟，撤离条件 `KILL aether:slider ×1`；
+  - `aether_silver` → `aether:silver_dungeon`，25 分钟，`KILL aether:valkyrie_queen ×1`；
+  - `aether_gold` → `aether:gold_dungeon`，25 分钟，`KILL aether:sun_spirit ×1`。
+  - 三座地牢彼此没有钥匙依赖（只按装备强度递进）、boss 是结构模板 NBT 里的实体（bronze/silver/gold boss_room.nbt 各自带 slider / valkyrie_queen / sun_spirit）→ 一局一销毁不卡进度。
+- 间距：aether 自己的结构集 spacing 6（青铜）/36（银+金，weight 3:1）是按「整个世界都是天境」调的。新增 `RaidCuration.setSpacing/clearSpacing`（ThreadLocal，`apply` 里把 kept 集的 placement 换成 `new RandomSpreadStructurePlacement(spacing, separation, 原 spreadType, salt 0x51A7)`）；`RaidDimensionFactory.create` 对 `DimensionKind.AETHER` 传 **20 / 6**。
+- 浮空岛落点：`RaidPlacement.placeAt(..., boolean floating)` → `floatingPodColumn`：先试结构外侧那列（原逻辑），高度图 <16（下面虚空）退到结构中心柱，再没有就把舱底抬到结构顶 +2。`Result` 加 `podY`（-1 = 照旧高度图），`RaidPod.build(level,x,z,baseY)` 新重载。实测三本都踩在岛面上：y=99 / 85 / 59 / 69 / 94 / 120（不同种子岛高不一样）——**注意**只有一次用了「结构中心柱」分支（gold，结构外侧那列是虚空）。
+- 补刷要跳过：`RaidSupplement` 原逻辑按 `KILL 目标数量+3` 补刷，第一轮实测给青铜地牢补了 **4 只滑行魔石**（模板里本来就有一只）→ `spawnFor` 对 `kind == AETHER` 直接返回 0。
+- 天境自己的维度 / 门：`aether:the_aether` 会作为常驻维度存在（开局建世界就有，DH 也会给它生成 LOD）；`ServerEvents.onTravelToDimension` 加拦 `aether:the_aether`（提示 `gui.dungeonmanager.aether_portal_disabled`「天境之门不通，走副本终端」），门本身还能搭出来但传不过去。
+- 没动别的：`tools_debuff`（`config/aether-server.toml` 「Debuff non-Aether tools」= true）保持开 = 这一界的力量体系；`noVanillaMobs=false`（天境生物要自然刷）；`RaidContentGuard` 的隔离白名单不含 aether，天境怪不受影响。
+- 实测（2026-12-23 05:45–05:55，quickplay 存档副本 `aether-test`，日志 `evidence/2026-12-23-aether-three-dungeons.log`，截图 `evidence/2026-12-23-aether-island.png` / `-silver-pod.png` / `-inside-pod.png`）：
+  - 建维度 186–446 ms，日志 `aether background ready: NoiseBasedChunkGenerator / MultiNoiseBiomeSource / biomes 4` → `curated structure sets: keep 1 of 3 sets`；
+  - locate：bronze (80,736) 740 格外 4.6 s / gold (112,0) 112 格 0.24 s / silver (112,0) 0.86 s（银金同属一个结构集、剪成单结构后落点相同）；
+  - 进本三条全成功：`entered dungeonmanager:raid_1/2/3` + HUD「剩余 17:16 / 击杀 滑行魔石 0/1」等；datapack 探针 `AETEST_SLIDER_PRESENT` / `AETEST_SUN_SPIRIT_PRESENT` / `AETEST_VALKYRIE_QUEEN_PRESENT` 全中；`AETEST_POD_FLOOR_OK`（脚下方块 smooth_stone）；截图里是云上浮空岛（天根林、螢石/金树、苔石路）。
+  - 三条 `AETEST_*` 里没有 `supplement mob` 日志（补刷已关）。
+- 没实测（进 open-questions）：萤石门/旅行的拦截（要玩家搭门站进去试）、终端左栏「天境」系列画面、真打死 boss 让 KILL 计数变绿、玩家掉出岛（按 aether 的 EntityMixin 判定：只有 `level.dimension()==aether:the_aether` 才送回主世界，我们 `dungeonmanager:raid_N` 不触发 → 虚空伤害/掉出世界，等同于正常阵亡，未实测）。
+- 并发：本次重编（05:32）源码树里带着并发会话 D-238/D-239 的改动（MixinConfluence* / soul_lantern stacksTo(1) / 金币贴图）；jar 957,526 B、160 class、无 0 字节 class。当前 mods/ 里的 dungeon-manager md5 `e8f749f0…` 取代 D-239 写的 `fed5e2dd…`。
+
+### D-241 天境云野：无结构纯群系采集副本，撤离舱失效、跳下空岛回基地（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `85c1326aac74eda8aec15b2f1f478f8b` 已部署主实例；quickplay 实测进本 + 跳岛传送落点 y=318 通过）
+
+- 用户串起来的三句：「生物群系要不要也做成副本」→ 澄清「只有群系没有结构」→ 看完天境从 0 天境攻略后「那就不分群系，随机吧。记得圈大一点。另外让撤离仓失效，玩家跳下空岛回到基地？好像天境本来就有这个机制」→ 后补「提示词 / story」「做成落到出生点最上方」「加载过程中的提示也该变成『撤离仓部署失败』」「离开副本需要玩家自己想办法活着落回基地，你不用操心」。
+- 做成第四条天境副本 `aether_wild`「天境云野」：`kind: aether` + **`wild: true`**（`RaidSpec` 新字段，`pool.json` 可写）、无 structure（`structure: "aether:wild"` 只是占位给系列归属用，注册表里没有这个结构 → 白名单剪完 `keep 0 of 3 sets`，维度里不生成任何结构）、`requirements: []`、限时 20 分钟、不设撤离条件。
+- 落点与圈：`RaidPreparation.searchStep` 对 wild 跳过 locate；`RaidPlacement.placeWild(raid, borderSize)` 在原点 112 格内螺旋找一列「高度图 ≥16」的岛面摆舱（实测 (0,0) 就有，y=58 / 49 / 80…），`box = null`（所以入口辅助 / 装饰 / 补刷 / 刷怪笼填充全自动跳过）；边界固定 **1024 直径**（`WILD_BORDER_SIZE`，用户「圈大一点」），`RaidBoundary.set(dim, 0, 0, 1024)`。
+- 撤离舱失效：`RaidPortalBlock.useWithoutItem` 在 wild 维度里不开菜单，只回 actionbar `gui.dungeonmanager.pod_dead`；`RaidExtraction.start` 也直接 return false 兜底。准备期 boss 栏文字改走 `RaidPreparation.prepStatus`：wild 全程显示 `pod_deploy_failed`「撤离舱部署失败」/ 倒计时那行 `pod_deploy_failed_go`「撤离舱部署失败 · %s 秒后传送」。
+- 跳岛撤离：`RaidTimeoutHandler.check` 每秒体检里加一条——wild 维度且 `player.getY() < level.getMinBuildHeight() - 8` → `RaidExtraction.completeOnFall(player)`：跟舱内撤离**同一条结算**（`RaidStats.onEnd(..., "extracted", null)` → `notifyShopUnlock` → 传回主世界 + 清客户端边界墙 + 「已撤离」）。**落点照用户要求 = 主世界出生点正上方最高处**：`(spawnX+0.5, getMaxBuildHeight()-2, spawnZ+0.5)`，实测日志 `dropped above the overworld spawn at (2.5, 318.0, 0.5)`；**不给缓降 / 不给任何保护**（用户：「离开副本需要玩家自己想办法活着落回基地，你不用操心」——同 aether 原版 entityFell 落点，原版也是摔回主世界，靠水桶 / 银翼 / 缓降）。舱内撤离（其它副本）照旧落在出生点地面。
+- 文案（用户原文照抄）：`pool.json` story「一片天境，浮岛一座接一座。这一趟你需要为下一步的挑战做准备：天根木、圣石、紫晶、神能晶、重力晶」；`gui.dungeonmanager.pod_dead`「天境的世界规则特殊，撤离舱部署失败。但是安全地从空岛跃下就可离开，这是这个世界本身的规则」（进本时给全员念一遍 + 右键失控舱读到它）。
+- 实测（2026-12-23 07:00–07:20，quickplay 存档副本 `aether-test`，日志 `evidence/2026-12-23-aether-wild-fall.log`）：
+  - 两轮：`wild placement: pod island column 0 0 surface y=58` / `0 80 surface y=49`（同种子不同次），`wild placement: border 1024 (no structure, origin-centred)`，`curated structure sets for raid: keep 0 of 3 sets (allow 1)`；
+  - 进本：`entered dungeonmanager:raid_1 (Aether Wild / aether:wild) at pod (0.5, 50.0, 81.5)`，HUD 倒计时 24000 ticks；
+  - 跳岛：datapack `execute as @a at @s positioned ~ -9 ~ run tp @s ~ ~ ~` 把玩家放到 y=-9 → 同一秒内 `dropped above the overworld spawn at (2.5, 318.0, 0.5)` + `extracted from dungeonmanager:raid_1` + `fell out of dungeonmanager:raid_1 and got extracted`；
+  - 落点 318 → 自由落体回基地（会摔；这一轮机器上没进画面确认死没死，按用户口径不用管）。
+- 没实测：终端左栏「天境云野」条目 + story 排版目测、`pod_deploy_failed` 那行 boss 栏文字目测（只在日志/代码层确认）、右键失控舱的 actionbar（要人点鼠标）。
+- 其它三本天境地牢（bronze/silver/gold）**没动**：照旧舱内撤离 + KILL 条件；它们的「掉出岛 = 虚空死」仍未改（open-questions 里那条还挂着）。
+
+### D-242 泰拉瑞亚线改成整包长线副本：一维到底、正常玩、落盘、随时撤离扣 10%（2026-12-23）
+状态：`active`（口径已定，代码未动）
+
+- 用户口径：不按章切了，汇流整个端上来做长线副本；让玩家在泰拉瑞亚副本像在 mod 原设计的在主世界一样正常游玩（NPC、城镇、阶段、困难模式转换都在里面）；允许带东西进去；死了空手回来、维度消失、进度重置；保险匣允许使用；泰拉瑞亚维度禁用其他 mod 的结构生成和地形方块侵入；允许落盘（「你看着办」）；撤离舱放在那里、允许随时撤离，结算带出−带入价值扣 10% 当手续费，无价的物品照比例扣除
+- 我拍板/实现口径（照这条做）：
+  - 一条长线副本维度（kind 走 confluence），汇流原版世界生成全套放行：D-231/235 那批 config 关（21 个键）+ mixin 闸改成按维度——泰拉瑞亚维度放行、主世界照旧隔离
+  - 落盘：该维度正常写盘（不拦 `isPreventDiskSaves`）；**2026-12-23 D-243 修订：撤离回主世界不删、下次进接着玩，死在维度里才删 `dimensions/dungeonmanager/<该维度>` 目录 = 重置**；其它副本照旧不落盘。理由：不落盘时长局区块卸载会让箱子/方块回种子原样，等于刷箱漏洞
+  - 阶段：GamePhase 按维度一份——`KillBoard` 读写、`HardmodeConvertor`（本来改主世界出生点附近方块）都收进维度闸，困难模式转换改到本维度内执行
+  - 侵入闸反向：泰拉瑞亚维度里只放 `confluence` 命名空间 + 原版的结构/地物/洞穴/群系修饰；别家（WDA / 灾变 / CityWorld / aether / createcybernetics / Arts&Crafts 等）一律不进；结构集照旧 keep 白名单（只留 confluence）
+  - 保险匣照旧可用（D-098）
+  - 撤离：舱在本维度，随时可撤；手续费 =（带出总价值 − 带入总价值）× 10%，带入取进本时背包快照
+  - 无价物品按 10% 数量比例扣（我的理解：数量 × 10% 向上取整；不同意就改）
+- 代价：一局占数小时 + 要生成一整张汇流世界；落盘后每局写 region 文件、拆维度删目录要稳；汇流那批隔离开关要改成按维度拦，活比上一轮三条闸多
+- 第一刀：垂直切片（一维、3–4 小时、死了重置、撤离收手续费），验手感再端整包
+
+### D-243 泰拉瑞亚长线副本生命周期改版：不删维度、待满三天才能撤离、死在维度里才销毁；保险匣免税（2026-12-23）
+状态：`active`（口径已定，代码未动；**修订 D-242 的销毁时机与保险匣口径**）
+
+- 用户口径：「要不然玩家在泰拉瑞亚维度失败之前不删维度？每次重新进入后在里面呆满三天可以撤离，一旦死在里面维度就没了。保险匣不收税了。那就逐个拦截。允许使用天翼云平台的 xing4.1preview 做子代理做杂活」
+- **生命周期（改 D-242）**：泰拉瑞亚维度持久存在（落盘），撤离回主世界**不删**——下次进还是同一张图、同一进度；在维度里呆满三天（我的理解：累计 3 个游戏日 = 72,000 tick ≈ 60 分钟）之后撤离舱才放行撤离；**死在维度里 → 维度销毁**（下次进新图 = 进度重置、空手回）。唯一销毁出口 = 在维度里死掉
+- **保险匣不收税**：保险匣（D-098）送出的那组不计手续费、不算带出价值（替换掉 open-questions 里那条）
+- **逐个拦截**：D-231/235 那 21 个 config 关 + mixin 闸（生物/地物/洞穴/成就/战利品/群系注入/额外背包/配方/法力条…）逐条改成按维度判——泰拉瑞亚维度里放行原版汇流行为，主世界与别的副本照旧隔离
+- 实现要注意（代码未动）：
+  - `cleanupEmptyRaids` 空维度 3 秒回收、关服 `purgePersistedRaidLevels`、上限 5 删最旧：三条都要跳过泰拉瑞亚维度（否则一走人就没了）
+  - 维度 key 要跨重启稳定：`raid_N` 的 `NEXT_ID` 每次启动从 1 重来会撞，泰拉瑞亚维度用固定 key（如 `dungeonmanager:terraria`）
+  - 撤离结算手续费仍按 D-242「（带出 − 带入）× 10%」，保险匣送出的那组不入账
+  - 死亡销毁 = 删 `dimensions/dungeonmanager/<该维度>` 目录 + 清该维度的阶段/计时/撤离计数
+- 代价：维度常驻会一直占内存/磁盘、世界一直长；跨重启的维度恢复要实测；玩家得待满三天才能带东西走，一局时间更长
+
+### D-244 天境装备出境也削（照 aether 削别人家的方式镜像）+ 天境世界规则之钥让出境正常（2026-12-23）
+状态：`active`（dungeon-manager jar md5 `50687e09a02334f0de8b4ba8d7d488c5` 已部署主实例；quickplay 实测主世界三条削弱全命中、天境副本内不削）
+
+- 用户：「那天境的装备离开天境也削弱吧，按照它削弱别人的方式。然后天境世界规则之钥可以让天境装备离开天境正常工作。完成后push」。
+- 先解 aether 1.5.10 拿原版公式（`AbilityHooks$ToolHooks` / `$WeaponHooks`，`javap -c` 实读，facts 有记）——
+  - 工具：非天境工具挖天境方块（`isCorrectToolForDrops` 才削）→ `speed = max(pow(speed, speed>1 ? -0.5 : 1.5), 1.0)`（即 >1 的速度全压到 1）；
+  - 武器：非天境武器打天境生物（主手 `ATTACK_DAMAGE` 词条和 > 基础值）→ `damage = max(pow(damage, damage>1 ? 0.6 : 1.6), 1.0)`；
+  - 护甲：非天境护甲挡天境攻击 → 每件非天境 `ArmorItem` 的 `Attributes.ARMOR` 词条和 /15 加回伤害。
+- 我们镜像（新包 `worldrule/`）：`AetherGearRule`（`isAetherDimension` = `aether:the_aether` 或 `kind=aether` 的副本；`isAetherGear` = `item.aether.*` 或 `aether:treated_as_aether_item`；`ruleActive` = `AbilityCore.isActive(player,"aether")`（客户端读 `ClientAbilityCore`）；`debuffEnabled` 反射读 `AetherConfig$Server.tools_debuff` 配置、读不到当 true）；`AetherGearEvents`（`PlayerEvent.BreakSpeed` + `LivingDamageEvent.Pre`）：
+  - 工具：天境工具挖**非天境方块**（且 `isCorrectToolForDrops`）→ 同一公式；
+  - 武器：天境武器打**非天境生物**（主手 ATTACK_DAMAGE 词条和 > 基础值）→ 同一公式；
+  - 护甲：穿天境护甲被**非天境来源**打（来源 = `getDirectEntity()` 空则降级 `getEntity()`，给 `/damage ... by` 这种只填 causing 的人测用）→ 护甲值 /15 加回伤害。
+  - 三条都：界内不削；戴天境规则之钥不削（`ruleActive`）。每次命中首次打一条 `[aether-gear] ...` 日志（每类一条/JVM）。
+- 天境世界规则之钥：`data/dungeonmanager/world_rule_keys.json` 加 `"aether": ["aether:bronze_dungeon_key", "aether:silver_dungeon_key", "aether:gold_dungeon_key"]`（三把天境地牢钥匙任一，放能力核心槽即激活 aether 规则）；4 条 aether 条目（bronze/silver/gold/wild）`pool.json` 加 `"worldRule": "aether"`（槽空时在天境副本里兜底激活，跟其它界同口径）。
+- 调试：`/dungeon gearchk`（ServerEvents）+ 探针命令。给 quickplay 实测用：打一行 `dim / aetherDim / rule / gear / mainhand / destroySpeed(stone)`。
+- 实测（2026-12-23 07:47–07:56，quickplay 存档副本 `gear-test`，日志 `evidence/2026-12-23-aether-gear-debuff.log`）：
+  - 主世界：`[aether-gear] tool debuff 3.0 -> 1.0 (zanite_pickaxe vs block.minecraft.stone)`；`weapon debuff 9.84 -> 3.9427302 (zanite_sword vs zombie)`；`armor debuff +0.5333 armor points returned (victim player)`（武神铠甲 8 护甲 /15）；`gearchk aetherDim=false rule=false gear=true destroySpeed(stone)=1.0`；
+  - 进 `aether_wild`（`dungeonmanager:raid_1`）：`gearchk dim=dungeonmanager:raid_1 aetherDim=true rule=true gear=true destroySpeed(stone)=3.0` → 不削（3.0 原速）；
+  - 脚本坑：测试 datapack 里 `/damage ... by zombie` 那步会把玩家推下 5×5 空岛摔出世界（`掉出了这个世界`）→ 后面排的 `/dungeon test` 被 `died during preparation` 卡掉；要么别在同一局里打玩家，要么打完立刻 `tp` 回原登录点。
+- 没实测（进 open-questions）：把天境地牢钥匙装进 Curios `ability_core` 槽拿 `rule=true` 的放行侧（Curios 槽没有命令注入手段，靠 AbilityCore 既有链路；主世界 `rule=false` 已验证）。

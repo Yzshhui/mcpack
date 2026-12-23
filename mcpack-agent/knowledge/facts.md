@@ -1692,3 +1692,22 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 已装 `owo-lib-neoforge-0.12.15.6-beta.1+1.21.jar`（Modrinth project `owo-lib` version `wbdHEItB`，sha1 `3a7f843ce3a4d24f8765a74bc5dde914b316b992`，1,223,197 B，1.21.1 neoforge 线最新）→ 启动恢复正常。
   来源：Modrinth API（2026-12-23）。
 
+## 天境（The Aether 1.5.10）结构事实（2026-12-23，解 jar 实查）
+
+- `aether-1.21.1-1.5.10-neoforge.jar` 40,223,909 B，md5 `457006464bfb2c19d5323e2d97407b17`，Modrinth project `aether`（YhmgMVyu）version `K5X5qMwG`；jar 内 jarjar：`cumulus_menus-1.21.1-2.0.7`、`accessories-neoforge-1.1.0-beta.48+1.21.1`、`nitrogen_internals-1.21.1-1.1.25`；除 neoforge ≥ 21.1.72 / minecraft 1.21.1 外无硬依赖（owo 是 accessories 要的，见上）。
+- **维度**：`data/aether/dimension/the_aether.json` = 普通 `minecraft:noise` 生成器 + 内联 `minecraft:multi_noise`（4 个群系：skyroot_meadow / skyroot_forest / skyroot_grove / skyroot_woodland）+ `settings: aether:skylands`（`data/aether/worldgen/noise_settings/skylands.json`，默认方块 `aether:holystone` double_drops）。不是自定义 ChunkGenerator → 可以直接把 `LEVEL_STEM` 里的 `aether:the_aether` 那条 LevelStem 拿来当别的维度的 stem（实测：`ChunkGenerator.CODEC` 不用自己拼，生成器为 `NoiseBasedChunkGenerator` + `MultiNoiseBiomeSource`，4 biomes）。
+- **维度类型**：`aether:the_aether`，`min_y: 0` / `height: 256` / `effects: aether:the_aether` / `natural: true` / `has_raids: false` / `bed_works: true`。
+- **结构**：`aether:bronze_dungeon`（type `aether:bronze_dungeon`，biome tag `#aether:has_bronze_dungeon` = `#aether:is_aether`）、`aether:silver_dungeon`、`aether:gold_dungeon`、`aether:large_aercloud`。
+- **结构集**：`aether:bronze_dungeon` spacing 6 / separation 5 / triangular（≈96 格一座）；`aether:silver_and_gold_dungeons` spacing 36 / separation 24，silver weight 3 : gold weight 1（互相 exclusion 4 chunks）。
+- **boss 在模板 NBT 里**：`data/aether/structure/bronze_dungeon/boss_room.nbt` 带 `aether:slider` 实体；`silver_dungeon/boss_room.nbt` 带 `aether:valkyrie_queen`；`gold_dungeon/boss_room.nbt` 带 `aether:sun_spirit`（`setFinalizeEntities(true)`）。结构本身没有代码 spawn boss。
+- **宝箱**：`aether:treasure_chest`（boss 掉青铜/白银/黄金钥匙，钥匙开 boss 房里的宝箱；`treasure_chest.json` 战利品表）。滑行魔石只有**镐子**能伤（游戏内提示「Perhaps I need to attack it with a Pickaxe?」）；武神女王要 10 枚胜利勋章才应战；烈阳巨灵要冻住才挨打；打死烈阳巨灵后「永恒白昼」结束。
+- **跌落**：`mixin/mixins/common/EntityMixin.travel` 里判 `serverLevel.dimension().equals(LevelUtil.destinationDimension())`（默认 `aether:the_aether`，config `portal_destination_dimension_ID`）且 `entity.getY() < level.getMinBuildHeight()` → `entityFell`：`DimensionTransition(returnDimension, new Vec3(x, level.getMaxBuildHeight() - bbHeight, z), …)` + `changeDimension` —— **同 x/z 落到主世界最高处（y≈320）**，从天上掉下来；其它维度（我们的 `dungeonmanager:raid_N`）**不触发** → 掉下岛 = 虚空伤害。config 还有 `disable_falling_to_overworld`。D-241 我们自己的跳岛撤离照这个落点写（出生点 x/z + `getMaxBuildHeight()-2`）。
+- **配置**（实例 `config/aether-server.toml` 实测值）：`Debuff non-Aether tools = true`、`Beds explode = false`、`Disables eternal day = false`、`Sets portal destination dimension = "aether:the_aether"`。
+- **萤石门**：`DimensionListener.onWaterExistsInsidePortalFrame`（`BlockEvent.NeighborNotifyEvent`）与 `onInteractWithPortalFrame`（`PlayerInteractEvent.RightClickBlock`）触发 `AetherPortalShape` 建门；出门走 `EntityTravelToDimensionEvent`（`DimensionListener.onEntityTravelToDimension`）→ 我们的 `ServerEvents.onTravelToDimension` 能拦。
+- **削弱公式**（`AbilityHooks$ToolHooks` / `$WeaponHooks`，`javap -c` 实读，`AetherConfig$Server.tools_debuff` 开关）：
+  - `reduceToolEffectiveness(player, state, stack, speed)`：方块是 `block.aether.*` 或 `treated_as_aether_block` 且不是 `treated_as_vanilla_block`、`stack.isCorrectToolForDrops(state)`、物品不是 `item.aether.*` / `treated_as_aether_item` → `max(pow(speed, speed>1 ? -0.5 : 1.5), 1.0)`（>1 全压成 1）；挂在 `PlayerEvent.BreakSpeed`。
+  - `reduceWeaponEffectiveness(victim, source, dmg)`：受害者是 `entity.aether.*` / `treated_as_aether_entity`（非 vanilla）且攻击者主手 `ATTACK_DAMAGE` 词条和 > 基础值、物品非天境 → `max(pow(dmg, dmg>1 ? 0.6 : 1.6), 1.0)`；`LivingDamageEvent.Pre`。
+  - `reduceArmorEffectiveness(victim, source, dmg)`：来源是 aether 实体 → 受害者每件非天境 `ArmorItem` 的 `Attributes.ARMOR` 词条和 `/15` 加回伤害。
+  - tag 默认空：`data/aether/tags/item/treated_as_aether_item.json`、`data/aether/tags/entity_type/treated_as_aether_entity.json` 都是 `{"values":[]}`；`treated_as_vanilla_block` 有内容（原版方块按普通方块算）。
+- 来源：解 `aether-1.21.1-1.5.10-neoforge.jar`（json + `javap` `DimensionHooks`/`DimensionListener`/`AetherPortalBlock`/`EntityMixin`/`AetherDimensions`/`AbilityHooks`）+ 读实例 `config/aether-server.toml`（2026-12-23）。
+

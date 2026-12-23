@@ -185,6 +185,10 @@
   "gui.dungeonmanager.raid.aether_bronze": "青铜地牢",
   "gui.dungeonmanager.raid.aether_silver": "白银神庙",
   "gui.dungeonmanager.raid.aether_gold": "黄金要塞",
+  "gui.dungeonmanager.raid.aether_wild": "天境云野",
+  "gui.dungeonmanager.pod_dead": "天境的世界规则特殊，撤离舱部署失败。但是安全地从空岛跃下就可离开，这是这个世界本身的规则",
+  "gui.dungeonmanager.pod_deploy_failed": "撤离舱部署失败",
+  "gui.dungeonmanager.pod_deploy_failed_go": "撤离舱部署失败 · %s 秒后传送",
   "gui.dungeonmanager.aether_portal_disabled": "天境之门不通，走副本终端",
   "gui.dungeonmanager.tag.createcybernetics.scavenged_cyberware": "义体件（报废义体）"
 }

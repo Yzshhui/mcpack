@@ -25,6 +25,14 @@ public class RaidPortalBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            // D-241：无结构副本（天境采集）的撤离舱控制台失效——右键只回一句话，撤离靠跳下空岛
+            com.mcpack.dungeonmanager.dimension.RaidSpec spec =
+                    com.mcpack.dungeonmanager.dimension.RaidObjectives.specOf(level.dimension());
+            if (spec != null && spec.wild()) {
+                serverPlayer.displayClientMessage(
+                        Component.translatable("gui.dungeonmanager.pod_dead"), true);
+                return InteractionResult.SUCCESS;
+            }
             // 副本内右键终端 = 打开撤离界面（D-027，撤离要读条 10 秒，见 D-028）
             player.openMenu(new SimpleMenuProvider(
                     (containerId, inventory, p) -> new RaidPortalMenu(containerId, inventory),

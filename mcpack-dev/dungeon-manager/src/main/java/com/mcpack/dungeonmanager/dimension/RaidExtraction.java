@@ -60,6 +60,10 @@ public final class RaidExtraction {
         // D-036：撤离条件。不满足就拦住，把还差什么念出来
         // D-058：全队口径——条件按全队一份算；已经有人满足条件撤走过（通行费交过了）就直接放行
         RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec != null && spec.wild()) {
+            // D-241 无结构副本：撤离舱失效，只能跳下空岛回基地
+            return false;
+        }
         if (spec != null && !spec.requirements().isEmpty() && !RaidObjectives.isCleared(key)) {
             List<Component> missing = RaidObjectives.missing(player, spec);
             if (!missing.isEmpty()) {
@@ -135,20 +139,61 @@ public final class RaidExtraction {
     private static void finish(MinecraftServer server, ServerPlayer player, Extraction ex) {
         ex.bar.removeAllPlayers();
         ACTIVE.remove(player.getUUID());
+        complete(server, player, ex.key, false);
+    }
+
+    /**
+     * D-241：无结构副本（天境采集）的撤离——玩家落到维度底部以下就算走人。
+     * 和舱内读条撤离走同一条结算（{@link #complete}），不走撤离条件、不读条。
+     */
+    public static void completeOnFall(ServerPlayer player) {
+        ResourceKey<Level> key = player.level().dimension();
+        if (!RaidDimensions.isRaidDimension(key)) {
+            return;
+        }
+        RaidSpec spec = RaidObjectives.specOf(key);
+        if (spec == null || !spec.wild()) {
+            return;
+        }
+        Extraction ex = ACTIVE.remove(player.getUUID());
+        if (ex != null) {
+            ex.bar.removeAllPlayers();
+        }
+        complete(player.server, player, key, true);
+        DungeonManager.LOGGER.info("[dungeonmanager] {} fell out of {} and got extracted",
+                player.getName().getString(), key.location());
+    }
+
+    /**
+     * 撤离成功：快照 + 结算 + 送回主世界 + 清客户端边界墙。
+     *
+     * @param fromSky D-241：跳岛撤离（wild）——送回主世界**出生点正上方最高处**（同 aether 自己的
+     *                entityFell 落点），玩家自己想办法活着落回基地（水桶 / 缓降 / 滑翔），不给任何保护；
+     *                false = 舱内撤离，照旧落在出生点地面。
+     */
+    private static void complete(MinecraftServer server, ServerPlayer player, ResourceKey<Level> key,
+            boolean fromSky) {
         // 实测记录：成功撤离 = extracted（在传送回主世界前快照背包）
-        RaidStats.onEnd(player, ex.key, "extracted", null);
-        notifyShopUnlock(player, ex.key);
+        RaidStats.onEnd(player, key, "extracted", null);
+        notifyShopUnlock(player, key);
         ServerLevel overworld = server.overworld();
         if (overworld != null) {
             var spawn = overworld.getSharedSpawnPos();
-            player.teleportTo(overworld, spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, 0.0F, 0.0F);
+            double x = spawn.getX() + 0.5D;
+            double z = spawn.getZ() + 0.5D;
+            double y = fromSky ? overworld.getMaxBuildHeight() - 2.0D : spawn.getY();
+            player.teleportTo(overworld, x, y, z, 0.0F, 0.0F);
+        }
+        if (fromSky) {
+            DungeonManager.LOGGER.info("[dungeonmanager] {} dropped above the overworld spawn at ({}, {}, {})",
+                    player.getName().getString(), player.getX(), player.getY(), player.getZ());
         }
         // D-105：离开副本后清掉客户端那层边界墙，否则回基地还可能看着它在
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                 com.mcpack.dungeonmanager.net.RaidWallPayload.clear());
         player.displayClientMessage(Component.translatable("gui.dungeonmanager.extracted"), true);
         DungeonManager.LOGGER.info("[dungeonmanager] {} extracted from {}",
-                player.getName().getString(), ex.key.location());
+                player.getName().getString(), key.location());
     }
 
     /**

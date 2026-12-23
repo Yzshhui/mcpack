@@ -1255,6 +1255,7 @@
     "borderMargin": 40,
     "difficulty": 0,
     "kind": "aether",
+    "worldRule": "aether",
     "requirements": [
       {
         "kind": "KILL",
@@ -1274,6 +1275,7 @@
     "borderMargin": 40,
     "difficulty": 0,
     "kind": "aether",
+    "worldRule": "aether",
     "requirements": [
       {
         "kind": "KILL",
@@ -1293,6 +1295,7 @@
     "borderMargin": 40,
     "difficulty": 0,
     "kind": "aether",
+    "worldRule": "aether",
     "requirements": [
       {
         "kind": "KILL",
@@ -1304,5 +1307,20 @@
     "hidden": false,
     "noVanillaMobs": false,
     "cityBackground": false
+  },
+  {
+    "id": "aether_wild",
+    "structure": "aether:wild",
+    "durationTicks": 24000,
+    "borderMargin": 40,
+    "difficulty": 0,
+    "kind": "aether",
+    "worldRule": "aether",
+    "requirements": [],
+    "story": "一片天境，浮岛一座接一座。这一趟你需要为下一步的挑战做准备：天根木、圣石、紫晶、神能晶、重力晶",
+    "hidden": false,
+    "noVanillaMobs": false,
+    "cityBackground": false,
+    "wild": true
   }
 ]

@@ -42,6 +42,11 @@ public final class RaidSupplement {
         if (spec == null || placement == null || !placement.found() || spec.requirements().isEmpty()) {
             return 0;
         }
+        if (spec.kind() == RaidSpec.DimensionKind.AETHER) {
+            // 天境三座地牢的 boss 就在结构模板的实体里（gold boss_room.nbt 带 sun_spirit 等），
+            // 不能按「数量 + 缓冲」再补几只 boss 出来（实测会补出 4 只滑行魔石）。
+            return 0;
+        }
         Structure structure = raid.registryAccess().registryOrThrow(Registries.STRUCTURE).get(spec.structure());
         if (structure == null) {
             return 0;

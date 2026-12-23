@@ -207,7 +207,7 @@ public final class RaidPreparation {
         }
 
         ServerBossEvent bar = new ServerBossEvent(
-                Component.translatable("gui.dungeonmanager.preparing"),
+                prepStatus(spec, "gui.dungeonmanager.preparing"),
                 BossEvent.BossBarColor.BLUE,
                 BossEvent.BossBarOverlay.PROGRESS);
         bar.setProgress(0.0F);
@@ -224,6 +224,19 @@ public final class RaidPreparation {
             PENDING.put(id, prep);
         }
         return true;
+    }
+
+    /**
+     * 准备期 boss 栏状态文字。无结构副本（D-241 天境云野）没撤离舱可装 —— 统一显示「撤离舱部署失败」，
+     * 倒计时那条带秒数。
+     */
+    private static Component prepStatus(RaidSpec spec, String key, Object... args) {
+        if (spec != null && spec.wild()) {
+            return args.length > 0
+                    ? Component.translatable("gui.dungeonmanager.pod_deploy_failed_go", args)
+                    : Component.translatable("gui.dungeonmanager.pod_deploy_failed");
+        }
+        return Component.translatable(key, args);
     }
 
     private static void blocked(ServerPlayer player, String langKey) {
@@ -300,6 +313,13 @@ public final class RaidPreparation {
             return;
         }
         prep.bar.setProgress(0.35F);
+        if (prep.spec != null && prep.spec.wild()) {
+            // 无结构副本（D-241 天境采集）：没有要找的结构，直接进摆位
+            prep.structurePos = null;
+            prep.phase = Phase.ASSEMBLING;
+            prep.nextTick = now;
+            return;
+        }
         // 一次到位。实测（2026-12-14）：findNearestMapStructure 的 radius 参数**不限制返回距离**
         // —— 传 4 也拿到了 183 区块外的结构，所以拆成 8 次小搜索只是重复扫同一片，纯浪费
         prep.structurePos = RaidPlacement.locateOnce(prep.raid, prep.target, SEARCH_RADIUS_CHUNKS);
@@ -313,11 +333,16 @@ public final class RaidPreparation {
         if (now < prep.nextTick) {
             return;
         }
-        prep.bar.setName(Component.translatable("gui.dungeonmanager.preparing_assembly"));
+        prep.bar.setName(prepStatus(prep.spec, "gui.dungeonmanager.preparing_assembly"));
         prep.bar.setProgress(0.65F);
         int margin = prep.spec != null ? prep.spec.borderMargin() : RaidSpec.DEFAULT_BORDER_MARGIN;
         boolean floating = prep.spec != null && prep.spec.kind() == RaidSpec.DimensionKind.AETHER;
-        prep.placement = RaidPlacement.placeAt(prep.raid, prep.target, prep.structurePos, margin, floating);
+        if (prep.spec != null && prep.spec.wild()) {
+            // 无结构副本：原点附近找岛面摆舱，边界用固定大圈（D-241）
+            prep.placement = RaidPlacement.placeWild(prep.raid, RaidPlacement.WILD_BORDER_SIZE);
+        } else {
+            prep.placement = RaidPlacement.placeAt(prep.raid, prep.target, prep.structurePos, margin, floating);
+        }
         // 边界数据下发：客户端靠近时才画那层淡墙（D-033）
         RaidWallPayload wall = new RaidWallPayload(
                 prep.placement.areaX(), prep.placement.areaZ(), prep.placement.borderSize() / 2);
@@ -366,7 +391,7 @@ public final class RaidPreparation {
         }
         prep.bar.setProgress(1.0F);
         // 舱体搭完 = 准备结束，别再退回「检索目标中」（玩家会以为卡住了）
-        prep.bar.setName(Component.translatable("gui.dungeonmanager.pod_ready"));
+        prep.bar.setName(prepStatus(prep.spec, "gui.dungeonmanager.pod_ready"));
         // 准备期这个区块没有玩家 ticket，区块一卸载，地形会重新生成把舱体盖回去
         // （实测 2026-12-14：出生点脚下从 smooth_stone 变成 oak_leaves，玩家落进树叶里看不到舱）。
         // 强制加载到传送那一刻，进本后玩家自己的 ticket 接上再放开。
@@ -390,7 +415,7 @@ public final class RaidPreparation {
             prep.lastSecond = seconds;
             prep.bar.setProgress(1.0F - Math.max(0.0F, (float) leftMs / COUNTDOWN_MS));
             // 倒计时写进 boss 栏自己的名字里（原来单独发 actionbar，条在屏幕上、字在屏幕下，分太开）
-            prep.bar.setName(Component.translatable("gui.dungeonmanager.preparing_go", seconds));
+            prep.bar.setName(prepStatus(prep.spec, "gui.dungeonmanager.preparing_go", seconds));
         }
         prep.nextTick = now + 2;
         if (leftMs <= 0) {
@@ -530,6 +555,12 @@ public final class RaidPreparation {
                     p.getName().getString(), raid.dimension().location(),
                     prep.tier != null ? prep.tier.translationKey() : prep.spec.displayName(),
                     prep.target.location(), prep.spawn, duration);
+        }
+        // D-241 无结构副本（天境云野）：进本时把「撤离舱部署失败、跳下空岛离开」念一遍
+        if (activeSpec.wild()) {
+            for (ServerPlayer p : players) {
+                p.displayClientMessage(Component.translatable("gui.dungeonmanager.pod_dead"), false);
+            }
         }
 
         prep.bar.removeAllPlayers();
