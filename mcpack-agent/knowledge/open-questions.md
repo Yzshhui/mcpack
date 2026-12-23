@@ -140,3 +140,8 @@
 - [ ] **泰拉首次落点是否落在平地未实测**：`RaidPlacement.placeTerraria` 需要在**没有已存落点**的新档/新维度里看日志 `terraria placement: flat pod site (x, z) surface y=…` 或 fallback warn；旧存档 `dungeonmanager_terraria_run.dat` 已有 spawn 的话会沿用旧落点（要测就得删档/删那个 dat）。
 - [x] **资源包 options.txt 已修并实测生效（2026-12-24 02:56 二次启动）**：`resourcePacks:["file/cityworld_zh_cn.zip"]` 合法，日志 0 条 `Failed to load options`，`Reloading ResourceManager: vanilla, file/cityworld_zh_cn.zip, mod_resources, …` 资源包已加载（游戏内中文名观感仍要目测）。
 - [ ] **金币贴图回退观感 / 击杀播报位置未目测**：金币回到 3D 硬币堆（D-049 版，原版金块贴图）；击杀弹窗 `ICON_Y_RATIO` 0.62→0.72。
+
+## 青铜地牢卡顿修复（D-260，2026-12-24 07:00）
+
+- [ ] **旋风 tag 修复未实测**：重启游戏后再进 `aether:bronze_dungeon`，看日志 `Can't keep up`/`ModernTick watchdog` 是否消失、TPS 是否回 20；同时确认旋风仍存在但不再互相甩飞（上游 #2782 的修复等价物）。若仍卡：查 `latest.log` 线程转储的 Server thread 栈是不是还在 whirlwind，必要时再调 Aether 出生权重/减少旋风生成。
+- [ ] **进入那 5 秒倒计时要不要缩短**：`RaidPreparation.COUNTDOWN_MS`=5000 是当前每次进本都等的（与卡顿无关）；要删/缩再定。

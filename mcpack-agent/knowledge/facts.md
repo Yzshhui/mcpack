@@ -1774,3 +1774,11 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 启动实测：主菜单 97–101s、0 FATAL / 0 mixin 失败，quickplay 进「新的世界」成功（`Time elapsed: 3351 ms`）；日志 `loaded bundled raid pool (55 entries)`、`blocked confluence biome injection (no Terraria dimension yet)`、`[confluence-gate] hid confluence mana hud in minecraft:overworld`。
 - 注意：另一实例 `D:/MC/.minecraft/versions/1.21.1-NeoForge` 是旧副本（60 mods，有 Moog、无汇流/天境），没动。
 - git 同步注意（2026-12-24）：本地 main 的提交链（fb8ce6b → 1ea03d8 …）与远端 main 的提交链（70e7a341 → d748fdaf → 9bf2f5bc → a63ff90f）**历史分叉但树内容完全一致**（615 文件逐 blob sha 相同）。因为 github.com https 仍被 reset，本机推送走 GitHub REST API（gh api 建 blob/tree/commit + PATCH ref）；以后同步先用 `gh api repos/Yzshhui/mcpack/commits/main` 拿远端 head，再比 `git ls-tree -r HEAD` 与远端 tree 的 blob sha 找差量，别直接 `git push`。
+
+## Aether 旋风 bug 与青铜副本卡顿（2026-12-24 07:00 实测日志 + 上游核查）
+
+- 实例日志 `logs/latest.log` 06:47–06:52：进 `dungeonmanager:raid_1`（aether_bronze）10.6 s（locate 472 ms、结构区块 3245 ms、舱区块 647 ms、搭舱 256 ms、倒计时 5 s）；之后 `Can't keep up` 2–3.7 s/刻、`ModernFix watchdog` 单刻 40001 ms。
+- 6 份线程转储 `Server thread` 全部 = `com.aetherteam.aether.entity.monster.AbstractWhirlwind.aiStep` → `LivingEntity.travel` → `Entity.move` → `BlockCollisions.computeNext` / `BlockGetter.clip`（旋风互推导致大位移遍历）。
+- 上游：The-Aether-Team/The-Aether issues #2782 / #2809，修复 commit `c93e0bc`（PR #2810，2025-10-08）= `#aether:whirlwind_unaffected` 加 `aether:whirlwind`+`aether:evil_whirlwind` + 删 `discard()`；Modrinth 1.21.1 最新版仍 1.5.10（2025-09-28），未含修复。
+- 本机旋风尺寸 `EntityType` `sized(0.6F, 0.8F)`；`aiStep` 里 `getEntities(bb+2.5)` 过滤 `#aether:whirlwind_unaffected`；`MoveGoal.tick` 每刻 `level.getHeight(WORLD_SURFACE,…)`（未加载区块返回 minBuildHeight，便宜）。
+- 本地修复：dungeon-manager 数据包 `data/aether/tags/entity_type/whirlwind_unaffected.json`（replace:false + 两个旋风 id）；jar md5 `6f14dadaf748fab509febc4259806a02`（2026-12-24 07:00 已部署，未重启实测）。

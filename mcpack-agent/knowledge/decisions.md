@@ -2442,3 +2442,13 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - 未实测：戴上手套/戒指/项坠看能力是否生效、披风和手套渲染是否出、死亡是否只掉一份、摘下来能力是否消失。
 
 - D-258 补丁（04:00）：`WorldIsolationEvents.cleanContainerLoot` / `onLivingDrops` 之前整段被 `isNonNeonRaidDimension` 挡着，霓虹副本（赛博三章）不会剔别的界物品 —— 已改成两个开关各自判维度：非霓虹副本剔义体+别的界，霓虹副本只剔别的界。
+
+### D-260 青铜地牢（Aether 副本）进入慢 / 进去后卡死的根因：Aether 旋风互推 bug → 用一条 tag 数据修（2026-12-24 07:00）
+状态：`active`（dungeon-manager jar md5 `6f14dadaf748fab509febc4259806a02` 已部署，**未重启游戏实测**）
+
+- 触发：用户 06:48 进 `aether:bronze_dungeon`（raid_1）后问「为什么加载那么慢」。查 `logs/latest.log`（06:47–06:52）。
+- **进入那 10.6 秒是正常账**：`preparation started` 06:48:18.147 → `entered` 06:48:28.961。拆开 = locate 472 ms + 结构区块同步生成 **3245 ms**（44 个 piece）+ 舱所在区块 647 ms + 搭舱 256 ms + **5 秒倒计时**（`COUNTDOWN_MS`，旧设计，不是卡）+ 传送前检查；这段期间 `Can't keep up 4759ms` 就是结构区块同步生成堵住服务端线程。
+- **进去后 2–40 秒的假死不是 dungeon-manager，是 Aether 的旋风（Whirlwind）**：06:50:45 起 `Can't keep up 2013/3728/3044 ms`，06:52:07 `ModernFix watchdog: A single server tick has taken 40001 ms`，6 份线程转储的 `Server thread` 全部停在 `AbstractWhirlwind.aiStep → LivingEntity.travel → Entity.move → BlockCollisions/BlockGetter.clip`（旋风互相用 `setDeltaMovement` 把对方甩飞 → `Entity.move` 每刻大涨位移，遍历海量方块）。
+- **上游确认**：The-Aether-Team/The-Aether #2782（Whirlwind's pathfinding can cause server to hang and crash，1.5.9）与 #2809（Evil Whirlwinds 卡顿，1.5.10）同一根因；修复提交 `c93e0bc`（PR #2810，2025-10-08）改动 = 把 `aether:whirlwind` / `aether:evil_whirlwind` 加进实体 tag `aether:whirlwind_unaffected` + 删掉 `if (entity instanceof AbstractWhirlwind) entity.discard()`。**Modrinth 上 1.21.1 最新仍只有 1.5.10（2025-09-28），修复没发版。**
+- **修法（只改数据，不动 jar）**：dungeon-manager 数据包里加 `data/aether/tags/entity_type/whirlwind_unaffected.json`（`replace:false`：加 `aether:whirlwind`、`aether:evil_whirlwind`）。`AbstractWhirlwind.aiStep` 的循环本来就按 `#aether:whirlwind_unaffected` 过滤 → 旋风不再互推，上游修复等价（那个 `discard()` 分支随过滤永不命中）。
+- 没做：没把 5 秒倒计时砍短（旧设计，砍要另定）；没找旋风生成权重来减少青铜副本里的旋风数量（先看这条 tag 够不够）；游戏要**重启**才加载新 jar 数据包。
