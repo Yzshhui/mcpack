@@ -1782,3 +1782,11 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 上游：The-Aether-Team/The-Aether issues #2782 / #2809，修复 commit `c93e0bc`（PR #2810，2025-10-08）= `#aether:whirlwind_unaffected` 加 `aether:whirlwind`+`aether:evil_whirlwind` + 删 `discard()`；Modrinth 1.21.1 最新版仍 1.5.10（2025-09-28），未含修复。
 - 本机旋风尺寸 `EntityType` `sized(0.6F, 0.8F)`；`aiStep` 里 `getEntities(bb+2.5)` 过滤 `#aether:whirlwind_unaffected`；`MoveGoal.tick` 每刻 `level.getHeight(WORLD_SURFACE,…)`（未加载区块返回 minBuildHeight，便宜）。
 - 本地修复：dungeon-manager 数据包 `data/aether/tags/entity_type/whirlwind_unaffected.json`（replace:false + 两个旋风 id）；jar md5 `6f14dadaf748fab509febc4259806a02`（2026-12-24 07:00 已部署，未重启实测）。
+
+## 本机 D:/MC 实例同步到 head 99e55ee9（2026-12-24 14:40）
+
+- 拉 50 个变更/新增文件（D-258/D-259/D-260 + 文档）。
+- 重编部署：`dungeon-manager-1.0.0.jar` md5 `46ccf2231765382a217a4fc22a176ea4`（build.sh 要 `libs/accessories-neoforge-1.1.0-beta.48+1.21.1.jar`，从 aether jar 的 jar-in-jar 抠出来放好）、`mcpack_economy-1.0.0.jar` md5 `c6b4983ca07b4e16c1e36e59efe67db5`、`killpop-1.0.0.jar` md5 `081d7ad79977407c6f22c8d024df147d`。
+- 配置：`confluence-common.toml` 的 `villagerInvulnerableToPlayer=false`（备份 `.bak-d258`）；`aether-client.toml` 两个按钮开关 `"Disables the accessories button"=true`、`"Disables the Moa Skins button"=true`（备份 `.bak-d258`）；`confluence-client.toml` 的 `terraStyleHealth`/`terraStyleFood` 本来就是 true；`resourcePacks` = `["vanilla","mod_resources","file/cityworld_zh_cn.zip"]`（合法 JSON，验证过）。
+- 重拷 `cityworld_zh_cn.zip`（D-258 更新的版本）进实例 resourcepacks。
+- 启动实测：主菜单 99.3s、quickplay 进「新的世界」成功（Time elapsed 2802 ms）、0 mixin 失败、无 `Failed to load options`、raid pool 55 条；ERROR 361 条与之前持平（旧配方/loot 解析 + DH 联网提示）。mods 63 个。
