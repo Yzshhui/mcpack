@@ -2,6 +2,7 @@ package com.mcpack.economy.menu;
 
 import com.mcpack.economy.Balance;
 import com.mcpack.economy.EconomyMod;
+import com.mcpack.economy.Money;
 import com.mcpack.economy.PriceTable;
 import com.mcpack.economy.ShopCatalog;
 import net.minecraft.network.chat.Component;
@@ -55,11 +56,11 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 174));
         }
 
-        // 余额（long）拆成两个 int DataSlot 同步到客户端。
+        // 余额（double，D-266）按「分」拆成两个 int DataSlot 同步到客户端。
         this.addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return (int) (Balance.get(ShopTerminalMenu.this.owner) & 0xFFFFFFFFL);
+                return (int) (balanceCents() & 0xFFFFFFFFL);
             }
 
             @Override
@@ -70,7 +71,7 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         this.addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return (int) (Balance.get(ShopTerminalMenu.this.owner) >>> 32);
+                return (int) (balanceCents() >>> 32);
             }
 
             @Override
@@ -80,10 +81,16 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         });
     }
 
+    /** 服务端余额换算成整数分（0.01）；同步到客户端的也是这个数。 */
+    private long balanceCents() {
+        return Math.round(Balance.get(this.owner) * 100.0);
+    }
+
     /** 界面显示用的余额：客户端读同步值，服务端读持久数据。 */
-    public long displayBalance() {
+    public double displayBalance() {
         if (this.owner != null && this.owner.level().isClientSide) {
-            return (Integer.toUnsignedLong(this.clientHigh) << 32) | Integer.toUnsignedLong(this.clientLow);
+            long cents = (Integer.toUnsignedLong(this.clientHigh) << 32) | Integer.toUnsignedLong(this.clientLow);
+            return cents / 100.0;
         }
         return Balance.get(this.owner);
     }
@@ -122,26 +129,25 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
         }
         int max = Math.max(1, goods.getMaxStackSize());
         count = Math.max(1, Math.min(max, count));
-        long total = (long) price * count;
-        long balance = Balance.get(player);
-        if (balance < total) {
+        double total = (double) price * count;
+        double balance = Balance.get(player);
+        if (balance + 1e-9 < total) {
             player.displayClientMessage(Component.translatable(
-                    "message.mcpack_economy.cannot_afford", goods.getHoverName(), total), true);
+                    "message.mcpack_economy.cannot_afford", goods.getHoverName(), Money.fmt(total)), true);
             return;
         }
-        long after = Balance.add(player, -total);
+        double after = Balance.add(player, -total);
         ItemStack out = goods.copyWithCount(count);
         if (!player.getInventory().add(out)) {
             player.drop(out, false);
         }
         player.displayClientMessage(Component.translatable(
-                "message.mcpack_economy.bought", goods.getHoverName(), count, total, after), true);
+                "message.mcpack_economy.bought", goods.getHoverName(), count, Money.fmt(total), Money.fmt(after)), true);
         this.broadcastChanges();
     }
 
     private void sellAll(ServerPlayer player) {
-        // D-243：先把所有格子的「未取整回收价」加起来，最后整体向上取整一次——
-        // 单件 ceil 会把 0.5 的台阶/木棍抬成 1，木板→台阶/木棍就能凭空翻倍。
+        // D-243 → D-266：所有格子的回收价直接相加，不取整，最后四舍五入到分（0.01）进余额。
         double sum = 0.0;
         int sold = 0;
         for (int i = 0; i < INPUT_SLOTS; i++) {
@@ -153,10 +159,11 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
             sold += stack.getCount();
             this.input.setItem(i, ItemStack.EMPTY);
         }
-        long total = sum > 0 ? (long) Math.ceil(sum - 1e-9) : 0L;
+        double total = sum > 0 ? Money.round2(sum) : 0.0;
         if (total > 0) {
-            long after = Balance.add(player, total);
-            player.displayClientMessage(Component.translatable("message.mcpack_economy.sold", sold, total, after), true);
+            double after = Balance.add(player, total);
+            player.displayClientMessage(Component.translatable(
+                    "message.mcpack_economy.sold", sold, Money.fmt(total), Money.fmt(after)), true);
         } else {
             player.displayClientMessage(Component.translatable("message.mcpack_economy.nothing_sellable"), true);
         }
@@ -164,19 +171,21 @@ public class ShopTerminalMenu extends AbstractContainerMenu {
     }
 
     private void withdrawCoins(ServerPlayer player) {
-        long balance = Balance.get(player);
-        long canTake = Math.min(WITHDRAW_MAX, balance / Balance.COIN_VALUE);
+        double balance = Balance.get(player);
+        // 硬币是整数个：余额 28.8 只能取 28 枚，0.8 留着（D-266）
+        long canTake = (long) Math.min(WITHDRAW_MAX, Math.floor(balance / Balance.COIN_VALUE + 1e-9));
         if (canTake <= 0) {
             player.displayClientMessage(Component.translatable("message.mcpack_economy.no_balance"), true);
             return;
         }
         int count = (int) canTake;
-        long after = Balance.add(player, -count * Balance.COIN_VALUE);
+        double after = Balance.add(player, -count * Balance.COIN_VALUE);
         ItemStack coins = new ItemStack(EconomyMod.COIN.get(), count);
         if (!player.getInventory().add(coins)) {
             player.drop(coins, false);
         }
-        player.displayClientMessage(Component.translatable("message.mcpack_economy.withdrawn", count, after), true);
+        player.displayClientMessage(Component.translatable(
+                "message.mcpack_economy.withdrawn", count, Money.fmt(after)), true);
         this.broadcastChanges();
     }
 

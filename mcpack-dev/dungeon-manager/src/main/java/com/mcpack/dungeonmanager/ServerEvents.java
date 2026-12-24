@@ -16,6 +16,7 @@ import com.mcpack.dungeonmanager.dimension.RaidRequirement;
 import com.mcpack.dungeonmanager.dimension.RaidSpec;
 import com.mcpack.dungeonmanager.dimension.RaidStats;
 import com.mcpack.dungeonmanager.dimension.RaidTimeoutHandler;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -153,7 +154,43 @@ public final class ServerEvents {
                 .then(testCommand())
                 .then(statusCommand())
                 .then(targetCommand())
+                .then(addTimeCommand())
                 .then(gearCheckCommand()));
+    }
+
+    /**
+     * {@code /dungeon addtime <分钟>}：给当前这一局副本的倒计时临时加时间。
+     * 只改内存里这一局的时钟（RaidClock），不动 pool.json / 配置；维度一拆或重启就失效。
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> addTimeCommand() {
+        return Commands.literal("addtime")
+                .then(Commands.argument("minutes", FloatArgumentType.floatArg(0.1F, 600.0F))
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            ResourceKey<Level> key = player.level().dimension();
+                            if (!RaidDimensions.isRaidDimension(key)) {
+                                player.displayClientMessage(Component.literal("[副本] 不在副本里，没有倒计时可加"), false);
+                                return 0;
+                            }
+                            float minutes = ctx.getArgument("minutes", Float.class);
+                            int seconds = Math.round(minutes * 60.0F);
+                            int now = player.server.getTickCount();
+                            int left = RaidClock.addTime(key, now, seconds * 20);
+                            if (left < 0) {
+                                player.displayClientMessage(Component.literal("[副本] 这一局不限时，没有倒计时可加"), false);
+                                return 0;
+                            }
+                            String remain = String.format("%d:%02d", (left / 20) / 60, (left / 20) % 60);
+                            String minutesText = minutes == Math.round(minutes)
+                                    ? String.valueOf(Math.round(minutes)) : String.valueOf(minutes);
+                            Component msg = Component.literal("[副本] 加时 " + minutesText + " 分钟，剩余 " + remain);
+                            for (ServerPlayer p : player.serverLevel().players()) {
+                                p.displayClientMessage(msg, false);
+                            }
+                            DungeonManager.LOGGER.info("[dungeonmanager] addtime {} +{} min by {} (remaining {})",
+                                    key.location(), minutesText, player.getName().getString(), remain);
+                            return 1;
+                        }));
     }
 
     /**
@@ -382,6 +419,10 @@ public final class ServerEvents {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.mcpack.dungeonmanager.guardian.GuardianProtocol.onOwnerChangedDimension(player, event.getFrom());
+            // D-261：随时进泰拉长线维度（终端进本 / 传送命令 / 掉线重连）都把汇流的向导叫到玩家身边
+            if (RaidDimensions.isTerrariaKey(event.getTo())) {
+                com.mcpack.dungeonmanager.dimension.TerrariaGuide.trySpawn(player);
+            }
         }
     }
 
@@ -946,6 +987,11 @@ public final class ServerEvents {
             DungeonManager.LOGGER.info("[dungeonmanager] cleared stale raid respawn point of {} ({})",
                     player.getName().getString(), player.getRespawnDimension().location());
             clearRaidRespawn(player);
+        }
+        // D-261：玩家在泰拉长线维度里断线重连 / 重启后登进来，向导照样要有
+        if (event.getEntity() instanceof ServerPlayer player
+                && RaidDimensions.isTerrariaKey(player.level().dimension())) {
+            com.mcpack.dungeonmanager.dimension.TerrariaGuide.trySpawn(player);
         }
     }
 

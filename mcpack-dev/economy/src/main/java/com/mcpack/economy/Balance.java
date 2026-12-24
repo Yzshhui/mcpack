@@ -5,12 +5,16 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * 玩家余额：存在玩家持久数据（Entity#getPersistentData，随玩家存档落盘）。
- * 纯数字，没有银行账户/利息（D-043）。硬币按面值换入换出（比例未定，先定 1 币 = 1 单位）。
+ * 纯数字，没有银行账户/利息（D-043）。硬币按面值换入换出（1 币 = 1 余额）。
+ * D-266（2026-12-24 用户定）：余额允许小数（木棍回收 0.45 这类不再取整），存 double、落到分（0.01）。
+ * D-268（2026-12-24 用户定）：**余额允许为负数**（泰拉撤离手续费交不起就欠着，下不封顶）；
+ * 但买东西一律不许欠钱——扣款前必须余额够（见 ShopTerminalMenu.buy 的余额检查）。
+ * 老存档里是 long 的整数余额——{@code getDouble} 对任意数值型 NBT 都能取值，读档自动兼容。
  */
 public final class Balance {
     public static final String KEY = "mcpack_economy:balance";
     /** 1 枚硬币 = 多少余额。D-043 里比例未定，先按 1:1，改这里一处即可。 */
-    public static final long COIN_VALUE = 1L;
+    public static final double COIN_VALUE = 1.0;
 
     private Balance() {
     }
@@ -19,22 +23,22 @@ public final class Balance {
         // 占位：目前用玩家持久 NBT，不需要额外注册。
     }
 
-    public static long get(Player player) {
+    public static double get(Player player) {
         if (player == null) {
-            return 0L;
+            return 0.0;
         }
-        return player.getPersistentData().getLong(KEY);
+        return Money.round2(player.getPersistentData().getDouble(KEY));
     }
 
-    public static void set(Player player, long value) {
+    public static void set(Player player, double value) {
         if (player == null) {
             return;
         }
-        player.getPersistentData().putLong(KEY, Math.max(0L, value));
+        player.getPersistentData().putDouble(KEY, Money.round2(value));
     }
 
-    public static long add(Player player, long delta) {
-        long v = Math.max(0L, get(player) + delta);
+    public static double add(Player player, double delta) {
+        double v = Money.round2(get(player) + delta);
         set(player, v);
         return v;
     }
@@ -51,7 +55,7 @@ public final class Balance {
         }
         CompoundTag old = from.getPersistentData();
         if (old.contains(KEY)) {
-            to.getPersistentData().putLong(KEY, Math.max(0L, old.getLong(KEY)));
+            to.getPersistentData().putDouble(KEY, Money.round2(old.getDouble(KEY)));
         }
     }
 }

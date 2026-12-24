@@ -576,6 +576,12 @@ public final class RaidPreparation {
                 TerrariaFee.snapshotEntry(p);
             }
         }
+        // D-261：泰拉长线维度进来时把汇流的向导叫到玩家旁边（汇流自己只在登录时放向导、且只认主世界维度）
+        if (activeSpec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            for (ServerPlayer p : players) {
+                TerrariaGuide.trySpawn(p);
+            }
+        }
         // D-087：进本补刷敌对铁傀儡（旅商营地这种没怪的富营地靠它加压力），仇恨靠 RaidTimeoutHandler.angerIronGolems
         if (activeSpec.extraGolems() > 0) {
             int spawned = spawnExtraGolems(raid, prep.spawn, activeSpec.extraGolems());

@@ -1,5 +1,6 @@
 package com.mcpack.economy.client;
 
+import com.mcpack.economy.Money;
 import com.mcpack.economy.ShopCatalog;
 import com.mcpack.economy.menu.ShopTerminalMenu;
 import java.util.List;
@@ -138,19 +139,20 @@ public class ShopBuyScreen extends Screen {
         this.amount = Math.max(1, Math.min(max, this.amount + delta));
     }
 
-    private int totalCost() {
+    /** 合计（D-266：余额可以是小数，合计按 double 算；商品单价仍是整数）。 */
+    private double totalCost() {
         if (this.selected < 0) {
-            return 0;
+            return 0.0;
         }
-        return ShopCatalog.price(this.selected) * this.amount;
+        return (double) ShopCatalog.price(this.selected) * this.amount;
     }
 
-    private long money() {
+    private double money() {
         return this.menu.displayBalance();
     }
 
     private boolean canBuy() {
-        return this.selected >= 0 && this.amount >= 1 && totalCost() > 0 && totalCost() <= money();
+        return this.selected >= 0 && this.amount >= 1 && totalCost() > 0 && totalCost() <= money() + 1e-9;
     }
 
     // ── 布局 ────────────────────────────────────────────────────────────
@@ -235,7 +237,8 @@ public class ShopBuyScreen extends Screen {
                 this.leftPos + PANEL_W, this.topPos + PANEL_H, PANEL_BG);
 
         guiGraphics.drawString(this.font, this.title, this.leftPos + 10, this.topPos + 7, TEXT_COLOR, false);
-        Component balance = Component.translatable("gui.mcpack_economy.balance", this.menu.displayBalance());
+        Component balance = Component.translatable("gui.mcpack_economy.balance",
+                Money.fmt(this.menu.displayBalance()));
         guiGraphics.drawString(this.font, balance,
                 this.leftPos + PANEL_W - MARGIN - this.font.width(balance), this.topPos + 7, PRICE_COLOR, false);
 
@@ -373,10 +376,10 @@ public class ShopBuyScreen extends Screen {
 
         // 合计
         if (hasSel) {
-            int total = totalCost();
-            boolean afford = total <= money();
+            double total = totalCost();
+            boolean afford = total <= money() + 1e-9;
             guiGraphics.drawString(this.font,
-                    Component.translatable("gui.mcpack_economy.total", total),
+                    Component.translatable("gui.mcpack_economy.total", Money.fmt(total)),
                     this.leftPos + MARGIN, buyY() + (BUY_H - 8) / 2, afford ? PRICE_COLOR : DANGER_COLOR, false);
         }
 

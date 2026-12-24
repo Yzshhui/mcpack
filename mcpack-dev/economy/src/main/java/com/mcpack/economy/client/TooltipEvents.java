@@ -1,6 +1,7 @@
 package com.mcpack.economy.client;
 
 import com.mcpack.economy.EconomyMod;
+import com.mcpack.economy.Money;
 import com.mcpack.economy.PriceTable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,15 +27,15 @@ public final class TooltipEvents {
         if (stack.isEmpty() || !PriceTable.isSellable(stack)) {
             return;
         }
-        long price = PriceTable.stackSell(stack);
+        double price = PriceTable.stackSell(stack);
         if (price <= 0) {
             return;
         }
-        // D-243：显示这一组能卖多少（整组结算向上取整），单件 0.5 的台阶/木棍不再显示成 1
+        // D-266：回收价不再取整——木棍显示「回收 0.45」，一组 64 根「回收 28.8（整组 64 个）」
         String key = stack.getCount() > 1
                 ? "tooltip.mcpack_economy.recycle_price_stack"
                 : "tooltip.mcpack_economy.recycle_price";
-        Component amount = Component.literal(String.valueOf(price)).withStyle(ChatFormatting.GOLD);
+        Component amount = Component.literal(Money.fmt(price)).withStyle(ChatFormatting.GOLD);
         if (stack.getCount() > 1) {
             event.getToolTip().add(Component.translatable(key, amount,
                     Component.literal(String.valueOf(stack.getCount()))).withStyle(ChatFormatting.DARK_GRAY));

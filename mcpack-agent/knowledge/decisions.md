@@ -2452,3 +2452,87 @@ mod 自带 zh_cn 1154/1629（OrzMirror、MoFish），缺 514 条（item 175、gu
 - **上游确认**：The-Aether-Team/The-Aether #2782（Whirlwind's pathfinding can cause server to hang and crash，1.5.9）与 #2809（Evil Whirlwinds 卡顿，1.5.10）同一根因；修复提交 `c93e0bc`（PR #2810，2025-10-08）改动 = 把 `aether:whirlwind` / `aether:evil_whirlwind` 加进实体 tag `aether:whirlwind_unaffected` + 删掉 `if (entity instanceof AbstractWhirlwind) entity.discard()`。**Modrinth 上 1.21.1 最新仍只有 1.5.10（2025-09-28），修复没发版。**
 - **修法（只改数据，不动 jar）**：dungeon-manager 数据包里加 `data/aether/tags/entity_type/whirlwind_unaffected.json`（`replace:false`：加 `aether:whirlwind`、`aether:evil_whirlwind`）。`AbstractWhirlwind.aiStep` 的循环本来就按 `#aether:whirlwind_unaffected` 过滤 → 旋风不再互推，上游修复等价（那个 `discard()` 分支随过滤永不命中）。
 - 没做：没把 5 秒倒计时砍短（旧设计，砍要另定）；没找旋风生成权重来减少青铜副本里的旋风数量（先看这条 tag 够不够）；游戏要**重启**才加载新 jar 数据包。
+
+### D-261 2026-12-24 试玩反馈四条修复：泰拉 HUD 改撤离舱开放倒计时 + 向导进维度就生成 + 天境饰品槽译文改通用名 + 多人泰拉双死的失救/删目录（2026-12-24 08:40）
+状态：`active`（dungeon-manager jar md5 `57f876e6405d639779d88c5f3095d22d`、195 class、0 个 0 字节 class，已部署实例；主菜单 0 mixin 失败/0 ERROR；**单机 quickplay 实测：进泰拉维度生成向导、死亡重置日志与目录清理通过；HUD 画面、多人心跳、新局清残留未实测**）
+
+**A. 泰拉副本「不限时」→「N 分钟后撤离仓开放 / 撤离仓已开放」**
+- `RaidHudPayload` 加 `mode`（0 常规限时 / 1 泰拉撤离舱倒计时 / 2 不限时；`MODE_CLOCK/MODE_POD/MODE_UNLIMITED`）。`RaidTimeoutHandler.showCountdown` 传 `server`，`spec.kind()==CONFLUENCE` 时 `seconds = ceil((REQUIRED_TICKS − TerrariaRun.ticksInside())/20)`，到 0 表示已开放。`RaidHudRenderer` 按 mode 画：>0「%s 分钟后撤离仓开放」（分钟向上取整）、=0「撤离仓已开放」（绿）。新 lang 3 条（zh/en）：`gui.dungeonmanager.hud_pod_open_in / hud_pod_open / hud_untimed`（原 `"不限时"` 字面量也改走 key）。
+- 终端右栏：泰拉详情页「限时/不限时」那行改 `arrived_hint_terraria`（待满三天才能撤离 · 出门抽一成）；`durationLine` 对 CONFLUENCE 返回「60 分钟」（系列列表里不再写「不限时」）。
+
+**B. 进泰拉副本没有向导**
+- 根因：汇流只在 `PlayerEvents.loggedIn` 调 `NPCSpawner.INSTANCE.trySpawnGuide`，那句写死 `serverLevel.dimension() == OverworldUtils.dimension()`（恒 `minecraft:overworld`）；D-255 只改了 `getLevel(server)`，所以泰拉维度永远不满足，而且进维度不是登录事件。
+- 修：新 `dimension/TerrariaGuide.trySpawn(player)` —— 仅泰拉维度，反射调汇流自己的 `NPCSpawner.INSTANCE.spawnAtPos(level, player.blockPosition(), NpcEntities.GUIDE.get())`（复用它自己的「区域内已有向导」判重与安全落点搜索，不造新 NPC、不改汇流数据）；调用期间挂 `TerrariaMixinContext`（D-252 的 NPC 开关放行）。挂在三处：`RaidPreparation.enter`（CONFLUENCE）、`ServerEvents.onPlayerChangedDimension`（to=terraria）、`ServerEvents.onPlayerLoggedIn`（已在 terraria 维度里）。连调两次只生成一只（实测第二次 `already nearby`）。
+
+**C. 6 个天境饰品槽没有译文 / 名字带「天境」**
+- 只补 lang + 改显示名（数据）：`curios.identifier.aether_gloves 手套 / aether_ring 戒指 / aether_pendant 吊坠 / aether_cape 披风 / aether_shield 护盾 / aether_misc 饰品`（zh/en 各 6 条）。槽 id / 容量 / tag 一律不动（D-259 的桥认 `aether_*` 这 6 个 id；没并进 D-124 的 `rings/hands` 通用槽 —— 那是另一套容量与 tag，改它等于换机制，用户没要求）。
+
+**D. 多人泰拉「都死出来」：先死的背包没清 + 世界不重置**
+- 根因 1（背包没清）：A 先死 → `RaidDown` 判成可救阵亡（观战）；B 后死 → `hasRescuer` 把「还在死亡屏上、血 0 等重生」的 B 当成能救人的人 → A 一直卡观战；随后死亡重置的 `remove()` 里 `RaidDown.forget` 把 A 恢复成生存、满血、**背包原样**传回主世界。修：`hasRescuer` 跳过 `!isAlive() || isDeadOrDying()` 的玩家；`RaidDown.failDimension(server, key, reason)` 在拆泰拉维度前把还在等救的人全判失救（走真死 + 掉落留维度里随维度删），`RaidTimeoutHandler` 的死亡重置分支先 `failDimension` 再 `remove`（之后清掉 fail 又立起来的 flag）。
+- 根因 2（世界不重置）：实测（08:20–08:21 日志）`deleteTerrariaFolder` 单次 `Files.walk` 遇到 `data/DistantHorizons.sqlite-wal: 另一个程序正在使用此文件` 就抛异常中断；且 DH 的 sqlite 句柄在维度关掉后仍被占着，目录改名也不行（`WinError 5`）。修：`RaidDimensionFactory` 改成 `wipeTerrariaFolder` —— 逐个文件删、删不掉的跳过不中断，判据改为「世界数据没了」= `region/entities/poi` 无文件且 `data` 下除 `DistantHorizons.sqlite*` 外无内容；残留的 DH 缓存由 `tickTerrariaDelete` 每秒静默重试 60 次（不刷日志），删不掉就留一句 INFO 交给下次启动清理（`ServerEvents` 启动清扫会删）。另：`remove()` 对泰拉先把 `TerrariaRun.reset()` + 汇流进度重置放到最前面（后面任一步抛异常也不让下一局沿用旧种子）；新开泰拉局时（`run` 非 active）建维度前再 wipe 一次并记 `old world wiped`。
+- 待实测：多人真双死（本次单机只验了「死在维度里 → 重置 + 清目录」这条链）；HUD 倒计时画面；新开泰拉局（`dungeonmanager_terraria_run.dat` 为 inactive 且目录里只剩 DH sqlite）能否直接用新种子起图。
+
+### D-262 2026-12-24 天境世界规则之钥只留黄金钥匙（用户拍板）
+状态：`active`（纯数据改动：`data/dungeonmanager/world_rule_keys.json` 的 `aether` 数组三把砍成一把；dungeon-manager jar md5 `9cf986657e6fc0062131658b9f9700f3` 已部署实例，重启生效）
+
+- 用户原话：「钥匙仅保留黄金钥匙吧」。`world_rule_keys.json` 的 `aether` 只留 `aether:gold_dungeon_key`；青铜/白银钥匙从能力核心槽不再激活天境规则。
+- 影响面：`aether:bronze_dungeon_key` / `aether:silver_dungeon_key` 的掉落和「钥匙开 boss 房宝箱」是 aether 原版机制，不受影响；青铜/白银副本内空槽兜底激活（pool.json `worldRule: aether`）也不受影响——兜底跟钥匙无关。变的只有出境：主世界戴青铜/白银钥匙不再放行天境装备削弱，只有黄金钥匙放行。
+- D-244 open-questions 里「钥匙放行侧没实测」那条现在口径收窄为只测黄金钥匙。
+
+### D-263 暮色森林（Twilight Forest）被否——「太老套了」；新界候选改到 2026 年的新维度 mod（2026-12-24）
+
+状态：`active`（只是候选口径，未拍板、未装）
+
+- 用户原话：「暮色太老套了」。2026-12-24 第三批素材实查里推的 `The Twilight Forest 4.8.3260` 作废，不再作为第 5 界候选；jar 留在 `%TMPDIR%/structjars2/`，不进实例。
+- 改推的候选（都在 facts「第四批：新维度（世界观）mod 实查」里，1.21.1 NeoForge 有货、已拆包）：**Mielon's The Sift**（MIT，89.4 万下载，2026-12-22 更新，裂缝维度 / Ichor+sculk，27 结构，模板 0 写死属性）、**Chrono Dawn**（LGPL-3.0，时间主题，boss 房要钥匙+齿轮，12 结构，0 写死属性）、**Valoria**（CC-BY-NC，亡灵/死灵巫师线，22 结构，0 写死属性）、**Dive Into the Abyss**（GPL-3.0，远古文明沉没的深渊，11 结构含 5 神庙，0 写死属性）、**Eternal Starlight**（MIT，D-133 旧候选，33 群系 3 boss，0 写死属性）。
+- 判断口径：**模板里没有写死血量的才是能用的**（WDA 就是栽在这条），维度 mod 的怪数值写在代码里，进游戏实测前不给结论。
+
+### D-264 终端的「遗构（MVS）」系列并进 WDA 系列，系列名改叫「原版」（2026-12-24）
+
+状态：`active`（已实现、jar 已部署实例，待重启游戏目测）
+
+- 用户原话：「WDA 和你之前弄的三个结构那个都属于 mc 原版世界观，其实可以合并分类了」→ MVS 三本（赤红高塔 / 矿坑营地 / 望海塔）和 WDA 是一类（MC 原版世界观、原版怪），不该单占一个系列。
+- 改动（`RaidSeries.java`）：删掉 `MVS` 枚举常量 + `of()` 里 `mvs` 命名空间那一支（落到兜底 → WDA）；系列列表现 5 个 —— 原版 / 灾变 / 霓虹界 / 天境 / 泰拉瑞亚。`RaidTier.members()` 只筛 `DIFFICULTY_1`（mvs 三本是难度 2，不受影响）。
+- 文案：`gui.dungeonmanager.series.wda` 中文改「原版」、英文改「Vanilla」；`gui.dungeonmanager.series.mvs` 中英两键删除。
+- 数据面：`pool.json` 没动。原版系列 38 条（WDA 31 + 下界要塞 / 猪灵堡垒 + mvs 三本 + village_plains）；中间列表 = 难度 1 档随机行 + 其余 36 个单列（难度 1 的 monastery / merchant_campsite 并进随机档）。
+- dungeon-manager jar md5 `5a935e127c11f32e82a830f09cd9f254` 已部署实例（`mods/` md5 一致），**未进游戏看界面**（当时有一个游戏进程在跑，重启才加载新 jar）。
+
+### D-265 `/dungeon addtime <分钟>`：临时的副本倒计时加时指令（2026-12-24）
+
+状态：`active`（已实现、已进游戏实测通过）
+
+- 用户要求：加一个给副本倒计时加时间的指令，**临时那种，不会动配置**；单位定「分钟」（先按秒提，用户改成分钟）。
+- 做法：`RaidClock.addTime(key, tickCount, extraTicks)` 只改内存里的 `DURATION` 表（并清 `FIRED`、没开局记录就补 `START`），返回加完后的剩余 tick；不限时局（`duration <= 0`，灾变 / 泰拉）返回 -1。`/dungeon` 挂 `addtime <minutes>`（`FloatArgumentType` 0.1–600，支持 1.5 这种小数），不在副本维度里 / 不限时局各回一句拒绝；成功后给该维度所有玩家弹 `[副本] 加时 X 分钟，剩余 M:SS`，日志 `addtime <dim> +X min by <玩家> (remaining M:SS)`。
+- 不改 `pool.json`、不改 `RaidClock.begin` 的配置值；维度一拆 `RaidClock.forget` 就没了，重启也失效（`/dungeon status` 那行「限时」仍打印配置值，只有 HUD 倒计时体现加时）。
+- 实测（quickplay 存档副本 `addtime-test`，jar md5 `5a935e127c11f32e82a830f09cd9f254`= 含 D-264 的部署包）：主世界里先敲 `addtime` 无 `addtime` 日志（被拒）→ `dungeon test fishing_hut` 进本 `clock started (36000 ticks)` → `addtime 2` 日志 `remaining 31:46` → `addtime 1.5` 日志 `remaining 32:54` → 游戏内 HUD 左侧实拍「剩余 32:13」。证据 `dungeon-manager/evidence/2026-12-24-addtime-command.txt`。测试存档已删，`新的世界` 未动。
+- 未实测分支：不限时局（灾变 / 泰拉）那句拒绝只走查、没进游戏敲；多玩家同时收到提示只走查。
+
+### D-266 铁魔法、Ars Nouveau 都被否；「全过程有内容」的候选只剩 Goety（2026-12-24）
+
+状态：`active`（只是口径，未拍板、未装）
+
+- 用户原话：「铁魔法太老套了」「ars 的魔法机关要求有点高，不适合搜打撤」→ `Iron's Spells`（D-043 停用的 4 个 jar）和 `Ars Nouveau` 都不再考虑；同时否掉了「内容全在界内」那一类（Valoria 主世界只有 8 条武器配方、Eternal Starlight 52 条装备配方全要界内材料）。
+- 口径固定三条：**全过程有内容**（像铁魔法那样从头到尾都有新东西）+ **不靠基地摆机关**（搜打撤，捡到就能用）+ **不老套**。
+- 按这三条筛第二轮（facts「第八批」）：**Goety**（MIT，407 条真进度、758 物品、51 结构、313 生物，前置 Patchouli + Curios 已装，还有 goety-cataclysm 接灾变）是唯一大而全的；**Malum** 轻量同路线（但 867 条进度全是配方解锁、真进度 0，早期还要先弄 `refined_soulstone`）；Paradise Lost 是 Aether 重做跟天境撞车；Eidolon Repraised 是非官方移植且要 Apotheosis；Mahou Tsukai / Psi 体量或形态不合。
+- 注意：**判「内容量」时 `advancement` 要扣掉配方解锁**（1.21 每个配方生成一条 `/recipes/` 路径的 advance）——Goety 407/407 真，Ars 39/344，Malum 0/867，Eternal Starlight 61/1339，Valoria 27/499。
+
+### D-267 回收价与余额不取整：允许小数（2026-12-24）
+
+状态：`active`（已实现、两 jar 已部署实例、起客户端到主菜单 0 ERROR；未进游戏看真实数字）
+
+- 用户原话：「不取整，允许小数点在余额里面」（起因：问「一个木棍会显示价值为小数吗」→ 答现在提示框是整数「回收 1」→ 用户改口径）。D-243 那次「价值表允许小数、只在整组结算时 ceil 一次」的整组向上取整也一并作废。
+- 口径：价值表小数（木板 1 / 台阶 0.5 / 木棍 0.5 / 烤土豆 4.58）原样算；计算全程 double，**只在两处落到分（0.01，四舍五入）**：进余额、界面显示（去掉多余尾零：0.45 / 28.8 / 12）。木棍：单根显示「回收 0.45」，一组 64 根「回收 28.8（整组 64 个）」；烤土豆 4.58→4.12（×0.9 后 4.122）。
+- economy 改：新增 `Money.java`（round2 / fmt）；`Balance` 改 double 存储（NBT 同键，`getDouble` 对老 long 存档自动兼容）、`add/set/copy` 改 double；`PriceTable.sellValue` 硬币按面值不打折（以前 raw 1×0.9 再 ceil 成 1，现在必须显式按面值，否则硬币变 0.9），`stackSell/unitSell` 返回 double 到分；提示框、回收口、商店两屏、`ShopTerminalMenu` 余额同步（按分拆两个 int DataSlot）全部改小数显示/比较；取硬币 = `floor(余额)`（28.8 取 28 枚，0.8 留着）。商品单价仍是整数（shop.json 没动）。
+- dungeon-manager 改：`TerrariaFee` 改反射 `PriceTable.rawValue`（double）算带入/带出价值、手续费 `round2(净额 × 10%)`、`Balance.get/add` 反射改 double 签名（原来按 `long` / `Integer` 接，参数类型对不上会 NoSuchMethod → 两 jar 必须一起部署）。
+- jar：economy `3fe2195d56f364270a920c356e1c5e0e`、dungeon-manager `10155021b6f818c835edb9804e0b4e17`，实例 `mods/` 已覆盖（旧包备份 `.bak-before-d266`），`latest.log` 0 ERROR / 0 mixin 失败、`init: 2098 prices, 48 shop goods, coin value 1.0`。
+- 待实测：进游戏悬停木棍看「回收 0.45」、卖一组看余额 28.8、商店买卖合计与余额显示、取硬币抹零、泰拉撤离手续费日志。
+
+### D-268 余额允许为负数（泰拉手续费交不起就欠着），但不许欠钱买东西（2026-12-24）
+
+状态：`active`（已实现、两 jar 已部署实例、起客户端到主菜单 0 ERROR；未进游戏实测负数）
+
+- 用户原话：「余额允许为负数得了，但是不能欠钱买东西」。D-266 里「手续费余额不够就扣到 0（缺口免掉）」作废——那等于进本前把余额花光就能逃掉大部分手续费。
+- 改：`Balance.get/set/add/copy` 去掉 `Math.max(0, …)` 钳制，余额可为负、下不封顶（NBT 仍是 `mcpack_economy:balance` 一个 double）；`TerrariaFee.chargeBalance` 不再按余额夹取，手续费全数扣，余额不够就变负，日志多打 `balance now X`。
+- 不许欠钱买东西：商店购买那条路本来就有余额检查（`ShopTerminalMenu.buy` 余额 < 合计直接回「余额不足」；`ShopBuyScreen.canBuy` 余额为负时购买键灰）；取硬币 `floor(余额)` 在负数时取不到（回「余额不足」）。军械商是绿宝石交易，不碰余额。
+- jar：economy `96fd651f7c877c748281d0a1c4f78cb4`、dungeon-manager `d0557e57af660d2944f20360e49472cf`，实例 `mods/` 已覆盖。
+- 待实测：余额不足时撤离看日志 `fee X (balance paid X, balance now -Y)`、之后开商店看余额显示负数且购买键灰、卖东西后余额回升。

@@ -88,6 +88,7 @@
   - **2026-12-21 又一轮**：①「原版结构」那条被否（用户：「原版太无聊了，没有新意」）→ 只剩装新 mod 一条。② 推荐改成**主题化小结构包**：Decubed Dungeons（12 个主题地牢：冰窖/水下/沙尘墓/焦黑墓/蛛网/菌苔/霉变/侵染/泥沼/废墟，0 处写死血量，最大单块 23×14×15）+ Golem Dungeons（废弃工厂/猪灵工厂/幽匿工厂，0 写死，单块 47×22×47、7 拼块）；体量都比 WDA 小，适合 15–20 分钟前期局，视觉主题互不重复＝「新意」；YUNG's Better Dungeons 可当同期第三本补建筑（227 模板 0 写死）。代价：全是地下结构（入口走 `RaidEntranceAid`）、箱子表要接经济（Decubed CC-BY-NC-SA / Golem LGPL-2.1 / YUNG LGPL-3.0 都能改）。待用户在这三本里挑。
   - 谁验：三种方向都要用户拍板；方案 ② 由我做，改完进副本实测刷出的怪血量和甲。
   - **2026-12-21 用户补口径（关键）**：真正缺的不是「换掉 WDA」，是**一档前期过渡副本**——「铁套进去被抽飞，钻石套进去当沙包」。所以要在现有池子低端以下再垫一档：怪必须原版数值、限时短、撤离条件低、箱子有基础物资。候选（实查数据见 `facts.md`「替代/补充 WDA 的结构包实查」）：① 零新 mod，放原版结构进白名单（`minecraft:monster_room` 地牢 / 废弃矿井 / 沙漠神殿 / 丛林神庙），怪 100% 原版，代价是建筑单一、箱子价值低；② YUNG's Better Dungeons（LGPL-3.0，227 模板 **0 处写死血量/护甲**，单块 31×13×31，地下 y -50~51）+ Decubed Dungeons（CC-BY-NC-SA，12 个主题地牢，0 写死），建筑比原版地牢高一档；两者都是地下结构，入口可走现成的 `RaidEntranceAid`（竖井/水淹排水）。代价：战利品表是它们自己的，要接经济得改 loot（YUNG 是 LGPL 允许改）或挂 loot modifier。WDA 那批照旧留在难度 3 以上不动。
+  - **2026-12-24 用户又提（原话「需要更多世界观副本，前期太乏力了，缺少战力，打不了wda」）**：和 12-21 同一个坑，但口径加了「世界观」——要的不是纯主题地牢，是带故事/力量体系的前期界。查了现状：`pool.json` 里 **difficulty:1 只有两条**，而且撤离条件都自锁——`monastery` 杀 1 只敌对铁傀儡（开局木剑+面包，铁傀儡 100 血高伤）、`merchant_campsite` 交 4 铁锭（开局无铁）；难度 2 的 7 本要杀骷髅/掠夺者、还要交 8–24 铁锭、携带金粒/末影珍珠。已装世界观四界全在 T1 以上：`cyber_lab` 要 TALK 义体医生 + 带 1 件义体出本、`aether_bronze` 要杀滑行魔石（要镐）、灾变是 boss、泰拉要待满 3 天。→ 前期没有任何一个能稳定出装备的地方。我给的候选：① 把**泰拉（汇流）提成第一界**（零门槛进、挖矿→做甲→打怪自带完整战力线、装备能带出；风险 = D-238 三条维度闸把弹药/魔法出界掐了，能用的只有护甲和近战，要实测）＝只改终端排序+文案；② 难度 1 那两条自锁条件改成本局内能拿到的东西（羊毛/小麦型）；③ 真要新界 = 装 **Eternal Starlight**（0.9.2-hotfix+1.21.1，MIT，Starlight 维度 + 33 群系 + 3 boss + `golem_forge`，自带 Gatekeeper→Orb of Prophecy→维度 的章节链，D-133 待选）。**都未拍板。**
 
 ---
 
@@ -145,3 +146,11 @@
 
 - [ ] **旋风 tag 修复未实测**：重启游戏后再进 `aether:bronze_dungeon`，看日志 `Can't keep up`/`ModernTick watchdog` 是否消失、TPS 是否回 20；同时确认旋风仍存在但不再互相甩飞（上游 #2782 的修复等价物）。若仍卡：查 `latest.log` 线程转储的 Server thread 栈是不是还在 whirlwind，必要时再调 Aether 出生权重/减少旋风生成。
 - [ ] **进入那 5 秒倒计时要不要缩短**：`RaidPreparation.COUNTDOWN_MS`=5000 是当前每次进本都等的（与卡顿无关）；要删/缩再定。
+
+---
+
+## D-261 修复后待实测（2026-12-24）
+
+- [ ] **泰拉 HUD 开放倒计时画面未目测**：进泰拉维度看左侧栏第一行应是 `N 分钟后撤离仓开放`（黄），满 72,000 tick 后变绿 `撤离仓已开放`；灾变副本应仍是「不限时」、限时副本仍是 `剩余 m:ss`（避免 `RaidHudPayload.mode` 串包）。
+- [ ] **多人泰拉双死复验**：两人进泰拉 → A 先死（观战墓碑）→ B 再死 → A 应同时真死（掉落留在维度里被删、回主世界空手），日志应有 `terraria run wiped` + `terraria dimension destroyed and progress reset (world data wiped true, folder left …)`；下次进应是新种子新地形。还要看单人「只剩 DH sqlite 残留时开新局」日志 `terraria dimension dungeonmanager:terraria started (seed …, old world wiped true)`。
+- [ ] **向导只生成一只、位置在玩家身边**：单机 quickplay 已见 `terraria guide spawned near TestPlayer at BlockPos{…}` + 第二次 `already nearby`（2026-12-24 08:12 / 08:20 / 08:28 三次都出现）；还要进游戏看向导是不是真站在旁边、名字/模型正常、能对话，以及重置后新局是否又会来一只。

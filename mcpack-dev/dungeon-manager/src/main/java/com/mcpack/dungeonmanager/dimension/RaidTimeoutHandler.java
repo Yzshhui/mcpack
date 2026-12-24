@@ -81,13 +81,21 @@ public final class RaidTimeoutHandler {
             ResourceKey<Level> terrariaKey = RaidDimensions.terrariaKey();
             ServerLevel terraria = server.getLevel(terrariaKey);
             if (terraria != null) {
+                // D-261：先死的那个还在维度里等救（观战）—— 能救他的那个人已经死了，这一局已经作废，
+                // 一律判失救真死（掉落留在维度里，随维度一起删）。以前这里直接 forget 把人放回生存模式
+                // 送回主世界，背包一件没掉
+                RaidDown.failDimension(server, terrariaKey, "terraria run wiped");
                 RaidDimensionFactory.remove(server, terrariaKey);
+                // 上面 fail 的人真死时会再立一次 flag，维度已经拆了，清掉别在下一秒又跑一遍
+                TerrariaRun.clearDeathReset();
                 DungeonManager.LOGGER.info("[dungeonmanager] terraria run wiped: died inside the dimension");
             } else {
                 TerrariaRun.of(server).reset();
                 DungeonManager.LOGGER.info("[dungeonmanager] terraria run state reset (dimension already gone)");
             }
         }
+        // D-261：泰拉维度目录被删时文件还被占着（DH 异步关库 / 区块 IO）→ 之后每秒再试，删干净为止
+        RaidDimensionFactory.tickTerrariaDelete(server, now);
         List<ServerLevel> raids = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             if (RaidDimensions.isRaidDimension(level.dimension())) {
@@ -144,13 +152,13 @@ public final class RaidTimeoutHandler {
 
         // D-051：不限时的局（灾变）不设倒计时、不到点处死，只发撤离条件进度
         if (RaidClock.isUnlimited(key)) {
-            showCountdown(key, players, -1, now);
+            showCountdown(server, key, players, -1, now);
             return;
         }
 
         int remaining = RaidClock.remaining(key, now);
         if (remaining > 0) {
-            showCountdown(key, players, remaining, now);
+            showCountdown(server, key, players, remaining, now);
             return;
         }
 
@@ -297,12 +305,28 @@ public final class RaidTimeoutHandler {
         }
     }
 
-    /** 剩余时间 + 撤离条件进度：打包给客户端，画在屏幕左侧竖排（RaidHudRenderer）。 */
-    private static void showCountdown(ResourceKey<Level> key, List<ServerPlayer> players, int remaining, int now) {
-        // remaining < 0 = 不限时（D-051），客户端按 -1 显示「不限时」
-        int seconds = remaining < 0 ? -1 : (remaining + CHECK_INTERVAL - 1) / CHECK_INTERVAL;
-        boolean warning = remaining >= 0 && remaining <= RaidClock.warningTicks(key);
+    /** 倒计时 + 撤离条件进度：打包给客户端，画在屏幕左侧竖排（RaidHudRenderer）。 */
+    private static void showCountdown(MinecraftServer server, ResourceKey<Level> key, List<ServerPlayer> players,
+            int remaining, int now) {
         RaidSpec spec = RaidObjectives.specOf(key);
+        int mode;
+        int seconds;
+        boolean warning = false;
+        if (spec != null && spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-261：泰拉长线副本没有限时，但撤离舱要「待满三天」才开放（D-243）——
+            // HUD 不写「不限时」，改成「N 分钟后撤离仓开放」／「撤离仓已开放」
+            long left = TerrariaRun.REQUIRED_TICKS - TerrariaRun.of(server).ticksInside();
+            mode = RaidHudPayload.MODE_POD;
+            seconds = left <= 0 ? 0 : (int) ((left + CHECK_INTERVAL - 1) / CHECK_INTERVAL);
+        } else if (remaining < 0) {
+            // remaining < 0 = 不限时（D-051），客户端按 -1 显示「不限时」
+            mode = RaidHudPayload.MODE_UNLIMITED;
+            seconds = -1;
+        } else {
+            mode = RaidHudPayload.MODE_CLOCK;
+            seconds = (remaining + CHECK_INTERVAL - 1) / CHECK_INTERVAL;
+            warning = remaining <= RaidClock.warningTicks(key);
+        }
         for (ServerPlayer player : players) {
             List<Component> lines = new ArrayList<>();
             if (spec != null) {
@@ -320,7 +344,7 @@ public final class RaidTimeoutHandler {
                     lines.add(line.withStyle(have >= req.count() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
                 }
             }
-            PacketDistributor.sendToPlayer(player, new RaidHudPayload(seconds, warning, lines));
+            PacketDistributor.sendToPlayer(player, new RaidHudPayload(seconds, warning, mode, lines));
         }
     }
 

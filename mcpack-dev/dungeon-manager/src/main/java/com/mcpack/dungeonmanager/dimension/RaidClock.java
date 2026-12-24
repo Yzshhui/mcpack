@@ -90,6 +90,28 @@ public final class RaidClock {
         return FIRED.putIfAbsent(key, Boolean.TRUE) == null;
     }
 
+    /**
+     * 临时给这一局的倒计时加时（只改内存里这一局的时长，不碰 pool.json / 配置；
+     * 维度一拆就随 {@link #forget} 没掉，重启服务端也失效）。
+     * 返回加完之后的剩余 tick；这一局不限时（没有倒计时可加）返回 -1。
+     */
+    public static int addTime(ResourceKey<Level> key, int tickCount, int extraTicks) {
+        int duration = durationOf(key);
+        if (duration <= 0) {
+            return -1;
+        }
+        if (extraTicks <= 0) {
+            return remaining(key, tickCount);
+        }
+        DURATION.put(key, duration + extraTicks);
+        // 之前到过点（FIRED 置位）的局加时后要让到点判定重新生效
+        FIRED.remove(key);
+        if (!START.containsKey(key)) {
+            START.put(key, tickCount);
+        }
+        return remaining(key, tickCount);
+    }
+
     public static void forget(ResourceKey<Level> key) {
         START.remove(key);
         DURATION.remove(key);

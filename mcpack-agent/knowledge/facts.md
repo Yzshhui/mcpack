@@ -1139,6 +1139,165 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
   - 注意：MSS 是**浮空结构**（soaring，整岛悬在 y 高处），入口不能沿用 `RaidEntranceAid` 的竖井/水淹路线，得单独解决玩家怎么上去。
   - 前面这批里真正的「大件 + 怪原版」综合第一仍是 `The Lost Castle`（116×46×116，8 处写死血全 ≤30）。
 
+### 第三批素材实查（2026-12-24，用户「找更多 mod，可以使用的」，目标是前期战力 + 世界观副本）
+
+检索口径同前两轮：Modrinth API `/v2/search` facets `versions:1.21.1` + `categories:neoforge` + `project_type:mod`，24 个关键词（dungeon / structure / boss / dimension / adventure / rpg / magic / fortress / crypt / labyrinth / worldgen / exploration / realm / abyss / tower / temple / ruins / world / relic / bosses / loot / raid / portal / realm dimension）各拉 200 条 → 去重 **2007 个项目**，挑 22 个不在前两轮名单里的下载 jar 解包（脚本 `%TMPDIR%/modsearch.py` + `struct_probe.py`，jar 缓存在 `%TMPDIR%/structjars2/`）。**写死血 / 穿甲用的是关键词计数（粗口径，只看 `Health` / `ArmorItems` / `Attributes` 出现次数，可能虚高，只作横向比大小）**。
+
+| mod | 1.21.1-neoforge | 许可 | 结构 json | nbt | 战利品表 | 写死血 / 甲 / 属性 | 血值抽样 | 依赖 | 结论 |
+|---|---|---|---|---|---|---|---|---|---|
+| **MTR - Moog's Temples Reimagined** | 2.1.1（2026-12-09，1.79MB） | **LGPL-3.0-only** | 13 | 128 | 36 | 见下方「更正」（NBT 解析重核：24 个模板的怪里 20 条写高血 / 穿甲） | 10/16/20/26/30/50/90 | `moogs-structure-lib`（**已装**） | 替换原版沙漠/丛林/恶地/下界神庙 + 要塞；`desert_temple` / `jungle_temple` / `badlands_temple` / `nether_temple` / `stronghold`。**不是干净的前期本**（husk 50 血金甲、bogged 穿钻石甲、piglin_brute 90 血下界合金） |
+| **Better Archeology** | 1.3.9（2026-10-08，3.1MB） | **MIT** | 27 | 52 | 90 | 15 / 15 / 15 | 3/20 | Resourceful Config + Architectury（后者已装） | 考古主题：`catacombs` / 遗址 / 化石 / 勘探营地，写死血只有 3 和 20 → 前期搜刮本 |
+| **The Graveyard** | 4.0.1（2026-10-27，11MB） | **GPL-3.0-only** | 23 | 217 | 185 | 34 / 31 / 1 | 6/10/15/20/45 | GeckoLib（已装）+ **VillagersTradingPlus** | 墓地主题 + 巫妖 boss（`lich_prison` 3.9MB）；有世界观（死灵/墓地），前期到中期过渡 |
+| Immersive Structures | 2.2.1c（2026-03-12，0.46MB） | CC-BY-NC-SA-4.0 | 35 | 79 | 19 | 3 / 3 / 3 | 20/21 | 无 | 纯建筑（营地/工坊/飞艇），怪基本原版 → 只能当垫档，没故事 |
+| Explorations | 1.6.5（2026-10-23，0.22MB） | CC-BY-NC-ND-4.0 | 10 | 55 | 16 | 1 / 1 / 1 | 20 | 无 | 体量太小（神龛/营地/小神庙） |
+| Underground Worlds | 3.0.4（2026-12-17，3.8MB） | CC-BY-NC-ND-4.0 | 12 | 38 | 53 | 3 / 3 / 0 | 20/40 | 6 个可选 | 地下群系 + 地牢（冰地牢/沼泽屋/树屋），带新群系 → 维度模板要另接 |
+| Katters Structures | 2.1（2024-11-27，6.1MB） | 自有许可 | 45 | 1087 | 164 | 119 / 113 / 58 | 最高 53 | 2 个可选 | 自带维度 `kattersstructures:deep_blue` + 45 结构（含空中地牢 3.9MB）→ 偏中期 |
+| Qraftyfied | 9.1.1（2024-09-05，2.5MB） | CC-BY-NC-4.0 | 57 | 180 | 26 | 234 / 225 / 188 | 大量 | 无 | 超模倾向、2024 年停更，**不收** |
+| Wabi-Sabi Structures | 3.0.1（2024-09-13，1.8MB） | CC-BY-NC-SA-4.0 | 83 | 538 | 109 | 209 / 205 / 209 | 最高 50 | 无 | 同上，怪写死属性和甲很多，**不收** |
+| Spiral Tower Villages | 0.0.6（2026-12-23，10.6MB） | ARR | 2 | 124 | 46 | 325 / 264 / 264 | 最高 51 | 无 | 只是 2 个村庄，怪全穿甲 → 不收 |
+| IDAS（Integrated Dungeons and Structures） | 1.14.0（2026-11-25，14.5MB） | ARR | 93 | 259 | 171 | 866 / 824 / 394 | 大量 | 无 | 单 NBT 可达 123MB、写死血 866 处 → 跟 WDA 同档，**不收** |
+| Legendary Monsters | 2.2.4（2026-10-23，44.8MB） | ARR | 25 | 72 | 76 | 311 / 312 / 310 | 20→149.6 | 无 | 全是 boss 竞技场（`space_station` 212MB NBT 炸），怪写死属性 → 是 boss mod 不是前期本 |
+| Aether Villages | 1.0.8（2024-11-12，0.65MB） | ARR | 1 | 43 | 3 | 1 / 1 / 1 | 20 | The Aether（已装） | 只 1 个 `olympic_citadel`（单 NBT 48MB），怪原版 → **天境界加一个大建筑** |
+| Explore Ruins: The Aether | 1.0.0（2025-08-15，0.15MB） | ARR | 7 | 14 | 4 | 8 / 8 / 8 | 20/35/50 | The Aether（已装） | `valkyrie_library` / `valkyrie_ship` / `small_hellfire_dungeon` / `moa_nest` / 圣石圈 → **天境界小本，体量最小** |
+| Deep Aether | 1.1.5.1（2026-03-29，46MB） | LGPL-3.0-only | — | — | — | 未拆 | — | The Aether + TerraBlender + AeroBlender（embedded） | 加天境群系/新内容，**带新群系**（跟 D-240 的 AETHER 维度模板要另接） |
+| Mielon's The Sift | 2.0.7（2026-12-22，80MB） | **MIT** | — | — | — | 未拆 | — | GeckoLib（已装） | 新维度「裂缝」：Ichor / sculk / 古生物 / 共魂，**第 5 界的候选** |
+| The Twilight Forest（CurseForge 不是 Modrinth） | 4.8.3260（2025-12-24，25.8MB，sha1 `972a93cbd1e4e2bfc32e759434b6643992cff620`） | LGPL-2.1 | 22 | 274 | 未数 | **0 / 0 / 0** | — | 无 | **本轮最大发现**：独立维度 `twilightforest:twilight_forest` + 22 个结构（`naga_courtyard` → `lich_tower` → `labyrinth` / `hydra_lair` / `knight_stronghold` → `dark_tower` → `final_castle`），怪物全是代码定的自有实体（模板里一个 Health 都没写死），自带"打 boss → 解锁下一层"的章节链，LGPL 可改数据。**世界观副本的最佳形态** |
+| DivineRPG | 1.10.10.1（2026-12-23，63MB） | 自有许可 | — | — | — | 未拆 | — | 无 | 8 个维度 + 115 怪 + 多 boss，老牌大整合体系 → 体量太大，待议 |
+| Advent of Ascension 3 | 3.7.16.1（2026-01-06，139MB） | 自有许可 | — | — | — | 未拆 | — | 无 | 同上，139MB，未拆 |
+| Eternal Starlight | 0.9.2（D-133 旧候选） | MIT | — | — | — | 旧查：`golem_forge` | — | 无 | 仍是新界候选，未装 |
+
+- **结论一（前期垫档）**：这轮真正能用、且不用开新界的有三个 —— `MTR 神庙重做`（LGPL、前置已装、0 属性写死、替换原版神庙）、`Better Archeology`（MIT、27 结构、写死血只 3/20）、`The Graveyard`（GPL、23 结构、最高 45 血、自带巫妖）。
+- **结论二（世界观副本）**：`The Twilight Forest 4.8.3260` 是「一个界 + 逐 boss 递进 + 自带装备线 + 模板 0 写死属性」的唯一命中，且 1.21.1 NeoForge 有货；代价 = 第 5 个界，要像天境（D-240）那样接维度/世界规则/装备出境口径。
+- **结论三（给已有天境界加内容）**：`Aether Villages`（48MB 单建筑）+ `Explore Ruins: The Aether`（7 个天境小结构）+ `Deep Aether`（加群系，接线成本高）——都不开新界。
+- ~~**结论四（不收）**：Qraftyfied / Wabi-Sabi / Spiral Tower / IDAS / Legendary Monsters 都是 WDA 同一个毛病~~ —— **这条作废，见下方更正。**
+- 未核：DivineRPG / Advent of Ascension / Deep Aether / Mielon's The Sift 的内部数据（只查了版本、许可、体积、依赖）；`The Graveyard` 和 `Better Archeology` 的箱子表还没接经济。
+- 来源：Modrinth API（2026-12-24）+ 22 个 jar 解包 + CurseForge 文件页抓取（Twilight Forest 7371728）
+
+**更正（2026-12-24 当天，用 NBT 解析重扫）**：上面那张表的「写死血 / 甲 / 属性」列是**关键词计数**（数 `Health` / `ArmorItems` / `Attributes` 三个字符串出现次数）——两个毛病：① 1.21 的生物属性键是小写 `attributes`，大写数不到；② `Health` 连原版血量的实体也一起数，前面几行拿它当「超模」是错的。改用真 NBT 解析（`%TMPDIR%/nbt.py` + `brief_scan.py`：逐模板读 entities，比原版血量表，统计 hp > 原版 或 ArmorItems 里有真 id 的）重扫结果：
+
+| mod | 模板实体条数 | 超模 / 穿甲条数 | 说明 |
+|---|---|---|---|
+| **MTR 神庙重做** | 24 模板 / 30 条 | **20 条** | `mummified_sentinel` stray 30 血皮甲、`ancient_pharaoh` husk 50 血金甲、`mossy_crypt_keeper` bogged 16 血金甲、`overgrown_wanderer` bogged 16 血皮甲、`ancient_sentinel` bogged **16 血穿钻石全套**、`ember_acolyte` piglin 26 血金甲、`infernal_warlord` piglin_brute **90 血下界合金胸甲**、`blackstone_warden` piglin_brute 50 血铁甲 → **不是干净前期本** |
+| **Better Archeology** | 5 模板 / 11 条 | **0** | 只有 villager / bat / allay / husk 20 / skeleton 20 / creeper 20 |
+| **The Graveyard** | 11 模板 / 26 条 | **0** | bat 6（原版）、glow_squid 10、villager 20；自有的 `nameless_hanged` 45 不算（非原版怪） |
+| Qraftyfied | 66 模板 / 234 条 | **0** | 全是原版血（villager 13–20、donkey 53 等）→ 之前「不收」**撤回** |
+| Wabi-Sabi | 63 模板 / 65 条 | **2** | 只 `king_piglin_brute` / `persistent_armored_brute` 两只穿金甲 → 可收 |
+| Spiral Tower Villages | 493 条 | **0** | 自有 `villager_brute` 47–52 血（mod 怪）→ 收 |
+| Immersive Structures | 2 条 | **0** | horse 21 |
+| Underground Worlds | 7 条 | **0** | iceologer 40 |
+| Aether Villages | 1 条 | **0** | — |
+| Explore Ruins: The Aether | 8 条 | **0** | moa 35 / valkyrie 50（aether 自有怪） |
+| Explorations | 0 条 | **0** | 模板里没实体 |
+| IDAS | 1421 条 | **27** | 自有 `forgotten` 60 血 + guard 戴一两件甲 → 可收 |
+| Legendary Monsters | 327 条 | **0** | boss 数值全在代码里 → 模板干净但仍是 boss mod |
+| **维度候选**（The Sift / Chrono Dawn / Valoria / Dive Into the Abyss / Eternal Starlight） | The Sift 78 模板带实体（0 写死血，全是原版实体）；Chrono Dawn / Valoria / Eternal Starlight / Dive Into the Abyss 模板里 **0 个实体**（怪由代码或自带刷怪点出） | — | 这几本的怪强度**模板里看不出来**，必须进游戏实测 |
+
+- 教训：判断「怪超模」只能 NBT 解析 + 对原版血表（关键词计数会骗人，见 `lessons.md` 第四节）。
+- 另查到的数据（同一天）：The Sift 覆盖 3 个原版结构模板（`data/minecraft/structure/ancient_city/city_center_1..3`），装它要确认跟原版古城/白名单不冲突。
+
+### 第四批：新维度（世界观）mod 实查（2026-12-24，暮色森林被否之后）
+
+口径：Modrinth API 筛 `versions:1.21.1` + `categories:neoforge` + `project_type:mod`，6 个关键词（dimension boss / new dimension / realm / boss dungeon / bosses progression / adventure dimension boss）× downloads + newest 各 40 → 去重 134 个，挑 12 个下载 jar 拆（脚本 `%TMPDIR%/dim_probe.py`，jar 在 `%TMPDIR%/dimjars/`）。判据同前：**模板里写死血量 = WDA 那个毛病**；维度 mod 的怪数值写在代码里，这里只算「模板干净」不等于「怪好打」。
+
+| mod | 1.21.1-neoforge | 许可 | 体积 | 下载 | 自有维度 | 结构 json / nbt | 战利品表 | 写死血/甲/属性 | 依赖 | 备注 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Mielon's The Sift 2.0** | 2.0.7（2026-12-22） | **MIT** | 80.6MB | 894,161 | `the_sift` | 27 / 299 | 152 | **0 / 0 / 0** | GeckoLib（已装） | 裂缝维度：Ichor / sculk / 古生物 / 共魂；`abandoned_camps` / `ichor_domes` / `sculkers_lair` / `main_portal` 系列；**本轮最新最热** |
+| **Chrono Dawn** | 0.17.1（2026-11-20） | **LGPL-3.0-only** | 16.3MB | 20,965 | `chronodawn` | 12 / 38 | 220 | **0 / 0 / 0** | Architectury（已装） | 时间主题；`master_clock`（boss 房）/ `clockwork_depths` / `entropy_crypt` / `forgotten_library` / `guardian_vault` / `phantom_catacombs` / `desert_clock_tower`；boss 房要钥匙+齿轮、有 boss_room_locked 文案 |
+| **Valoria** | 1.1.3（2026-11-18） | CC-BY-NC-4.0 | 37.1MB | 60,595 | `the_valoria` | 22 / 42 | 506 | **0 / 0 / 0** | Curios + GeckoLib（已装）+ Tridot | 亡灵/死灵巫师线：`necromancer_crypt` / `fortress` / `magmatic_halls` / `crypt` / `tower`；boss = necromancer（带专属音乐） |
+| **Dive Into the Abyss** | 1.1.4（2026-03-20） | **GPL-3.0-only** | 28.0MB | 6,062 | `wardentools:abyssdim` | 11 / 104 | 98 | **0 / 0 / 0** | 无 | 远古文明沉没的深渊：`ancient_citadel` / `surface_ancient_city` / 5 个神庙（echo / amethyst / citrine / malachite / ruby）+ `ancient_laboratory` 2.9MB |
+| **Eternal Starlight** | 0.9.2-hotfix（2026-11-30） | **MIT** | 60.0MB | 792,633 | `starlight` | 11 / 24 | 834 | **0 / 0 / 0** | 无 | D-133 旧候选；`golem_forge` / `cursed_garden` / `boss_landmarks` / `portal_ruins`；Gatekeeper → Orb of Prophecy → 维度 的章节链 |
+| Aerial Hell | 0.7.9（2026-11-09） | CC-BY-NC-SA-4.0 | 74.9MB | 47,752 | `aerial_hell` | 15 / 1260 | 625 | 53 / 53 / 53（12–1400） | 无 | 天空维度 + 4 个 boss（mud / lunatic / lilith / golden_nether），有 200/600/1400 血 → 中后期；跟天境撞「浮空」概念 |
+| Eternal Tales | 8.3（2026-12-22） | ARR | 146.6MB | 133,568 | 4+（comets / gardens_of_eden / kingdom_of_amber / lands_of_karvat） | 39 / 746 | 3237 | 381 / 331 / 222（最高 70+） | 无 | 大 RPG（技能/任务/boss 召唤商），体量过大、数值写死多 |
+| Lands of Icaria | 2.3.1.1-beta（2026-11-12） | 自有许可 | 10.7MB | 15,179 | `icaria` | 24 / 542 | 681 | 6 / 6 / 6（16–128） | **JEI**（未装） | 希腊神话浮空维度，村庄 + 神庙；依赖 JEI 跟我们 EMI 路线冲突 |
+| JITL（Journey Into The Light） | 2.2.3（2025-03-09） | MIT | 94.0MB | 12,834 | 4+（boil / cloudia / corba / depths） | 32 / 148 | 729 | 54 / 54 / 52（最高 350） | 无 | 多维度 + 多 boss（okoloo / eudor…），2025 年停更 |
+| The Afterdark | 1.1.0（2026-08-13） | LGPL-3.0-or-later | 0.4MB | 289,251 | `afterdark` | 1 / 0 | 0 | 0 / 0 / 0 | 无 | 只有维度 + 一个 `teleport_altar`，没有结构/箱子 → 空壳 |
+| Mebahel's Creatures - Draugr Invasion | 4.0.0（2026-12-17） | ARR | 10.1MB | 94,359 | 无（主世界结构） | 17 / 126 | 43 | 21 / 20 / 19（12–42，boss 400） | Mebahel's API + Elder Scrolls Core + GeckoLib | 天际风北欧古墓（`draugr_bastion` / `draugr_crypt` / `dragon_priest_mound`），有龙祭司 boss → 可当主世界结构包但不是「界」 |
+
+- **结论一**：真正「新 + 干净（模板 0 写死属性）+ 1.21.1 NeoForge 有货」的是四个 —— `The Sift`（MIT，最新最热）、`Chrono Dawn`（LGPL，时间主题）、`Valoria`（亡灵线）、`Dive Into the Abyss`（GPL，远古文明）；加上 D-133 的 `Eternal Starlight`（MIT，33 群系 3 boss）。
+- **结论二**：`Aerial Hell` / `Eternal Tales` / `JITL` 都有写死的高血 boss（200–1400 / 70+ / 350），是中期以上的量；`The Afterdark` 空壳（没结构没箱子）；`Lands of Icaria` 要 JEI，跟我们 EMI 冲突。
+- **结论三**：这些都是新维度 = 第 5 界，接线成本跟天境（D-240）一个量级：`DimensionKind` 新增、维度来源、世界规则之钥、装备出境口径、汇流那套隔离别漏。
+- 未核：所有候选的怪实际强度（代码数值，要进游戏实测）、箱子表接经济、Portal 进入方式（都是自己的传送门，要像天境那样拦掉另走终端）。
+
+**第五批：候选的「新道具 / 新装备」家底（2026-12-24 当天加查，用户「最好有新道具新装备的」）**：解 jar 数 `assets/<ns>/lang/en_us.json` 的 `item.*` 条目 + 名字含 helmet/chestplate/leggings/boots 与 sword/pickaxe/axe/shovel/hoe/bow/staff/spear/scythe/hammer 的条目（`%TMPDIR%/gear_scan.py`）：
+
+| mod | item 条目 | 甲件（套） | 武器 / 工具 | 样本 |
+|---|---|---|---|---|
+| **Valoria** | 516 | **53（约 13 套）** | **82** | Pyratite / Black Gold / Awakened Void / The Fallen Collector 全套甲；Bronze–Void Hammer、Lunar Sword/Scythe/Spear，Jade 弓/弩 |
+| **Eternal Starlight** | 365 | 23（6 套） | 63 | Thermal Springstone / Glacite / Starlit Diamond / Aethersent 套甲与全套工具（含 Scythe / Hammer）+ Starfall Longbow |
+| **Chrono Dawn** | 231 | 13（3 套） | 10 | Clockstone → Enhanced Clockstone → Temporal Amber；Entropy Crystal Sword、Spatially Linked Pickaxe；道具 Time Hourglass / Time Compass / 神器 |
+| **The Sift** | 130 | **4（1 套）** | **4** | 只有 Siftite 一套甲 + 剑/铲/镐/锄 |
+| **Dive Into the Abyss** | 64 | 8（2 套） | 3 | Deep / Radiant 两套甲 + Radiant Staff / Spear、Abyssal Scythe、Ring of Will |
+| Better Archeology | 14 | 0 | 0 | 只有考古刷（铁/钻/下界合金）、Artifact（未鉴定/已鉴定）、Rusty Bomb、Totem of Torrents / Souls |
+
+- 结论：**要「新道具新装备」Valoria / Eternal Starlight 是两档头**；The Sift 只有一套 Siftite（4 甲 + 4 工具），在装备线上最薄；Better Archeology 没有装备线（只有刷子和遗物）。
+
+**前期能不能马上做（2026-12-24 追加，用户「有加前期装备吗」）**：数各 jar 的 `data/*/recipe/*.json`，挑结果是装备的配方，看材料是不是全 `minecraft:`：
+- **Valoria**：1029 条配方、装备类 **78 条**，其中 **8 条纯原版材料**：`wooden_spear` / `stone_spear` / `iron_spear` / `iron_scythe` / `golden_spear` / `golden_scythe` / `diamond_spear` / `diamond_scythe`（都是 `stick` + 对应锭，形状是普通工作台配方）→ 开局就能做的新武器类型（矛 / 镰刀）。**甲没有早期的**：14 套甲（Awakened Void / Black Gold / Cobalt / Crimtane / Depth / Ethereal / Infernal / Marsh / Nature / Phantasm / Pyratite / Samurai / Spider / The Fallen Collector）全要 Valoria 材料；青铜 ingot 只能从块 / 粒互相换算，没看到原版路径。
+- **Eternal Starlight**：1296 条配方、装备类 52 条，**纯原版材料 0 条**（全要星界维度材料）→ 不解决前期。
+- The Sift（Siftite）/ Chrono Dawn（Clockstone）同样全是界内材料。
+- 矛 / 镰刀的伤害数值写在代码里（数据文件里没有），要实测。
+
+**第七批：像铁魔法那样「全过程有内容」的候选（2026-12-24，用户「类似铁魔法那种，全过程有内容」）**：现有 5 个维度候选都**不**满足——Valoria 主线在界里（主世界只放 8 条武器配方）、Eternal Starlight 52 条装备配方全要界内材料。另外**铁魔法 4 个 jar 本来就在 mods 里、全 `.disabled`**（`irons_spellbooks-1.21.1-3.16.4.jar.disabled` / `cataclysm_spellbooks-1.1.15-1.21.jar.disabled` / `azurelib-neo-1.21.1-3.2.11.jar.disabled` / `aces_spell_utils-1.2.7.5-1.21.1.jar.disabled`，D-043 停用原因是附属麻烦）。新扫 Modrinth（1.21.1 + neoforge + mod，magic/spell 4 组关键词）：
+
+| mod | 1.21.1-neoforge | 许可 | 体积 | 下载 | 进度 json | 配方 | 结构 | item/甲件/道具 | entity lang | 依赖 | 备注 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Goety** | 3.2.4（2026-12-15） | **MIT** | 98.7MB | 7,379,383 | **407** | 1915 | **63** | 758 / 16（4 套）/ 163 | **313** | Patchouli + Curios（**都已在包**） | 灵魂 / 死灵仪式体系：Dark Wand + 9 种学派法杖（Necro/Geo/Wind/Storm/Frost/Wild/Abyss/Void/Nether）+ Cursed Knight/Paladin/Black Iron 甲；boss 是 Apostle、Warlock、Heresiarch 等；有 `goety-cataclysm`（126 万下载）跟灾变联动 → 跟我们已装的灾变接得上 |
+| Ars Nouveau | 5.14.0（2026-11-30） | ARR | 20.0MB | 4,215,000 | 344 | 710 | 4 | 238 / 6（3 套）/ 24 | 49 | 无 | 法术书三档（Novice → Mage's → Archmage）+ 85 个 glyph，自带指南书；但**ARR 不能改数据**、结构只有 4 个 |
+| Malum | 1.8.2（2026-01-12） | LGPL-3.0-or-later | 33.6MB | 639,563 | — 未拆 | — | — | — | — | 无 | 暗黑魔法（灵魂祭坛体系） |
+
+- 结论：想要「铁魔法那种全过程」→ 第一选择是**把铁魔法重新启用**（jar 已在，零下载）；要找新样本，**Goety** 是唯一同量级且 MIT 可改的（前置已装、还能接灾变）。
+- **后续（同日）用户反馈：铁魔法「太老套了」；Ars「魔法机关要求有点高，不适合搜打撤」→ 两个都排除。**
+
+**第八批：不老套 + 不靠基地机关的「全过程」候选（2026-12-24）**。**注意进度数要扣掉配方解锁类**（1.21 每个配方会生成一条 `advancement`，`/recipes/` 路径）：Goety 407 条进度里 0 条是配方解锁（**407 条真进度**）；Ars Nouveau 344 条里只有 **39** 条是真的；Malum 867 条**全是**配方解锁（0 条真进度）；Eternal Starlight 1339→**61**；Valoria 499→**27**。
+
+| mod | 1.21.1-neoforge | 许可 | 体积 | 下载 | 真进度 | 物品 / 甲 / 道具 | 实体 | 结构 | 依赖 | 备注 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Goety** | 3.2.4（2026-12-15） | **MIT** | 98.7MB | 7,379,383 | **407** | 758 / 16（4 套）/ 163 | **313** | **51** | Patchouli + Curios（**都在包里**） | 主线从「Totem of Roots 新手包」→ Cursed Infuser → 各种 Focus/法杖 → `become_lich`（变成巫妖）一条长树；主世界就有 `crypt` / `crypt_boss` / `dark_manor` / `graveyard` / `mangrove_tower` / `black_assembly` / `blighted_shack` / `buried_ritual` 等可以当副本；有 `goety-cataclysm` 跟灾变联动 |
+| Malum | 1.8.2（2026-01-12） | LGPL-3.0-or-later | 33.6MB | 639,563 | **0** | 244 / 10 / 16 | 16 | 1 | 无 | 灵魂 + 镰刀线（`crude_scythe` → `soulstained_steel_scythe` → `soulhunter` 甲）；950 条配方，但进度树全是配方解锁；`crude_scythe` 就要 `malum:refined_soulstone`（不是纯原版材料） |
+| Eidolon Repraised | 0.5.0.9（2026-11-26） | GPL-3.0-only | 4.1MB | 288,346 | 79 | 170 / 6 / 18 | 9 | 4 | Apotheosis + Curios（Apotheosis **未装**） | 1.21.1 是社区非官方移植；银色装备 + 仪式；体量小 |
+| Paradise Lost | 2.5.0-beta（2026-10-18） | MIT | 40.8MB | 2,462,230 | — | 101 / 15 / 16 | 17 | 7 | 无 | 新维度但**本体是 Aether 的重做**（实体里有 `Slider` / `Moa`）→ 跟我们已有的天境界撞，不收 |
+| Mahou Tsukai | 1.36.32（2026-12-19） | ARR | 5.1MB | 468,905 | — | 82 / 0 / 6 | 4 | 0 | 无 | 法术特效派，体量太小（82 物品、19 条进度） |
+| Psi | 1.21.1-110（2026-09-01） | 自有 | 2.6MB | 96,217 | — | 未拆 | — | — | 无 | 法术编程（编程 UI），跟搜打撤不合 |
+
+- 结论：要「全过程有内容」且不老套、不靠基地机关，**Goety 是唯一大而全的（407 条真进度 + 51 个结构 + 313 个生物，MIT 可改、前置已装）**；要轻量同路线就是 **Malum**（但它的进度树是空的，全在配方里，早期还要先弄 `refined_soulstone`）。
+- **同日用户把这两个也否了**：「Goety 太老套了。Malum 也是名扬天下」→ 口径再收紧到「**冷门**（不名扬天下）」。
+- **口径更正**：`advancement` 只有带 `display` 才是进度界面上看得见的节点，前面数的「非配方 adv」偏高：Goety 407 → **138 可见**；Malum 867 → **0**；Ars 344 → 39；Eternal Starlight 1339 → 61；Valoria 499 → 27。（`json.loads` 要 `utf-8-sig`，Goety 的 json 带 BOM，不带会误判成 0。）
+
+**第九批：冷门「全过程」候选（2026-12-24）**。扫 Modrinth facets `versions:1.21.1` + `categories:neoforge` + `project_type:mod`，32 个冷门题材词（occult / ritual / alchemy / sanity / dream / fate / grimoire / rune / sigil / blight …）× downloads + newest 各 30 → 去重 660 个，筛「下载 3k–40 万 + 2026 年还在更」剩 188 个，拆了 6 个（`%TMPDIR%/profile.py`，jar 在 `%TMPDIR%/dimjars/`）：
+
+| mod | 1.21.1-neoforge | 许可 | 体积 | 下载 | 可见进度 | 非配方 adv | 物品 / 甲 / 道具 | 实体 | 结构 / 维度 | 前置（required） | 备注 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **neovitae** | 1.1.61（2026-12-20） | **MIT** | 12.7MB | 41,378 | **50** | 523 | 359 / 3+ / 8 | 20 | 0 / 1（`neovitae:dungeon`，虚空 noise 生成） | Modonomicon + GeckoLib | 血祭体系：12 种 ritual stone、`Sentient` 剑/斧/镐/镰/锹、10 种 `Daemonium *` 恶魔 + `The Foreman` + Undead Servant；进度标题 Discipulus → Dominus → Veneficus Orb of Vitae → Ritual Awakening → First Sigil → Hellfire Forge → Breaching the Edge of Demon Realm |
+| **backwoods** | 1.8.1（2026-11-30） | ARR | 46.1MB | 18,002 | **18** | 102 | 141 / 0 / 20 | 24 | 24 / 6（`backwoods`、`loss`、`rotting`、`the_crossworks`、`the_familiar`、`the_grain`） | 无 | 阈限恐怖 + 理智压力 + 木缚怪（Splinter / Hollow / Lignum Gigas / Fractus Prime …）；装备线 `Rotten` → `Petrified` → `Faded` → `Recovered Faded` |
+| **astral_dimension** | 3.1.0（2026-10-15） | ARR | 21.0MB | 24,629 | **38** | 38 | 237 / 26 / 14 | 88 | 35 / 2（`astral_dimension`、`setback`） | GeckoLib | 甲套 Astranite / Lucid / Harsh Leather / Magma Wings；结构 astral_hotel / faded_fortress / harsh_ice_keep / lunar_base_ruins；进度里有 Titan Slayer / Lucid Dreamer / Cruel God / Realm of Malice |
+| reactive | 10.2.1（2026-09-27） | CC-BY-NC-4.0 | 1.6MB | 19,724 | 23 | 134 | 38 / 0 / 0 | 2 | 0 / 0 | 无 | 「in-world experimentation」炼金，体量太小 |
+| theurgy | 1.80.1（2026-12-05） | MIT | 5.3MB | 241,890 | **0** | 9 | 1686 / 0 / 2 | 0 | 0 / 0 | Modonomicon + GeckoLib | 古典炼金（transmute），1686 个物品全是材料/产物，没有成长线骨架 |
+| immersive-pillagers | 0.1.5（2026-09-27） | GPL-3.0-only | 0.8MB | 36,527 | 4 | 4 | 10 / 0 / 0 | 3 | 6 / 0 | 无 | 掠夺者营地/实验室 + 亡灵掠夺者三兄弟，小结构包 |
+
+- 结论：冷门里能进「全过程」的是 **neovitae**（进度最密、MIT 可改、带虚空地牢维度）、**backwoods**（题材最不撞车：阈限恐怖 + 6 个互联维度，零前置）、**astral_dimension**（体量最足：35 结构 + 26 件甲 + 88 生物，只差 GeckoLib）。
+- **用户看完百科的反馈（同日）**：**neovitae 否**（「仪式要求多而且内容大多需要自己制作，很难做副本」——mcmod 29756 页）；**backwoods 看起来还行**；**astral_dimension 疑似没装备玩法**（mcmod 7709 页，用户问「也可能是百科显示不完全？」）。
+- **复核 astral_dimension（拆 jar 明细）**：百科确实不全 —— 它 237 个 item 条目里有 **5 套甲**（`Astranite` / `Lucid` / `Harsh Leather` / `Pajama` / `Tormented`，各头盔+胸+腿+靴 4 件）+ 两个 Titan 头盔（`Titan Helmet` / `Supreme Titan Helmet`）+ 2 个 smithing 模板（titan_helmet_upgrade / void_eater_upgrade）+ Lucid 整套工具 + `Pyrite Claw` / `Rose Rod` / `Meatball Shooter` / `Supreme Bubble Blower` 等；88 类实体、35 个结构、2 维度、38 条可见进度。**它不缺装备，缺的是养成体系**（偏打怪 + 结构探索）。
+- **复核 astral_dimension 的数值 / 剧情（2026-12-24，用户要求看装备是否循序 + 有没有剧情设定）**：用 `javap` 拆 `net.mcreator.astraldimension.item.*`（`%TMPDIR%/astral_stats2.py`，MCreator 生成，数值全写在类里，数据文件没有）：
+  - 护甲线（防御合计 / 韧性 / 击退抗）：`Harsh Leather` 11 / 0 / 0 → `Astranite` 15 / 1.0 / 0 → `Void Boots`(Titan 系) 17 / 2.0 / 0 → `Tormented` 15 / 0 / 0.1 → `Lucid` **29 / 3.0 / 0.1** → `Supreme Titan` **34 / 5.0 / 0.1**；另有胸位项链类 `Void Necklace` 6、`Amethyst Necklace` 10、`Magma Wings` 13、`Bouncy Boots` 16。
+  - 武器线：`Astranite Sword` 伤害 5.0（铁级：耐久 840、采掘速 7.0、附魔值 15）→ `Lucid Sword` 7.0（钻石级：3660/11.0/28）→ `Astral Sword` **12.0**（下界合金级：4270/15.0/32，火焰免疫）；工具同档（Astranite 镐 3.0 / 斧 8.0、Lucid 镐 6.0 / 斧 9.0 / 锹 6.0）；升级用 smithing 模板 `titan_helmet_upgrade` / `void_eater_upgrade`。
+  - **超模警告**：Lucid 甲 29 防 + 3 韧性已压过原版下界合金（20 / 3.0），Supreme 34 / 5.0 更超；进我们的战力线要单独定档位。
+  - 剧情：**成段叙事只有那本 `Diary`**（16 段 GUI 文本：前一位探险者备了数周、造了黑曜石 + 深板岩的岛、「14 只末影之眼应该够到那儿」、赢了要在岛上建大基地；「如果你读到这本日记说明他没回来，随便拿」）。其余靠 38 条进度名 + 18 个群系（Sludgy Wasteland / Astral Badlands / Dark Hive / Synapse / Faded Electric Swamp…）+ 35 个结构（astral_hotel / amethyst_sanctuary / faded_fortress / faded_temple / harsh_ice_keep / lunar_base_ruins / long_faded_sewer…）拼设定：**虚空（Void）是支配者**（进度里有 Void Visage「残酷之神」、Void Titan、Void Menace、Anomal、Jailor），世界是被虚空吃剩的衰败带。**没有主线剧情推进，故事得我们自己写**。
+- **复核 backwoods（拆 jar 明细）**：**9 个维度文件**（`backwoods` / `loss` / `rotting` / `the_crossworks` / `the_familiar` / `the_grain` / `the_petrified_weald` / `the_still` / `the_sub_strata`，前面只列了 6 个）；104 种方块，自带 `Backwoods Portal` / `Petrified Weald Portal` 传送门方块（要做成副本得拦掉，像天境那样）；**75 张战利品表**（含 `underground_chest1`–`5`）；24 个结构（`pillar_thicket_building_1..13` / `splinter_nest_structure` / `stair_to_nowhere` / `underground_1..8`）；117 个物品里**没有护甲**（只有工具线 `Rotten` → `Rotten Heartwood` → `Faded` 和 Faded 食物）；24 类生物（Splinter / Hollow / Lignum * / Fractus / Fractus Prime / Verdant Engine / Woodweaver…）；「mental strain」机制（Pale Remedy / Faded Bread 之类降低 mental strain）。许可 ARR（不能改它数据，钩子只能写我们自己 mod 里）。
+
+**第六批：候选的「故事 / 世界观文本」家底（2026-12-24 当天加查，用户「哪个故事最好」）**：解 jar 数 `lang/en_us.json` 的叙事键（`codex.*` / `book.*` / `lore` / `advancement.*.description`）+ 游戏内图鉴文件（`%TMPDIR%/lore_scan.py`）：
+
+| mod | 叙事键 | 实际写了什么 |
+|---|---|---|
+| **Valoria** | **282 条**，其中 `codex.valoria.*` 长条目 **105 条** | 探索者手记体的 codex：世界 Valoria 被「虚空」吞掉、进去要扛 nihility（虚空侵蚀）；四大元素（自然/深水/地狱/虚空）各有「天帝」守着封印；古文明要塞本是镇住世界边缘邪恶的封印，现在是墓；死灵巫师把墓穴改成仪式场；黑金合金 + 元素灌注 + 符文模具一条制作线；元素克制表；还有珠宝/石化裂解/炼金台升级等条目。**codex 页是设计成在副本里捡到的**（`codex.valoria.pages`：「Find new pages in dungeons … Random pages can drop from dungeon loot」）——捡到才解锁，天然贴搜打撤 |
+| **Eternal Starlight** | 64 条 `book.eternal_starlight.*` + 54 个游戏内图鉴书文件（`assets/eternal_starlight/eternal_starlight/books/`）+ 1339 个 advancement | 生态图鉴为主（每个怪、每个 Biome 一段：Gleech 靠蜕卵喂后代、Lonestar Skeleton 是星之力控制的骷髅、Creteor 是陨星带来的五角星生物）；主线是 Gatekeeper 试炼 → Orb of Prophecy → 开星界门 → Permafrost / Starlight Golem 等 3 boss。**主线清楚、文本量大，但重心是生态不是故事** |
+| The Graveyard | 102 条（多为 advancement） | 只有零星 lore（骨杖碎片三段的摆放说明） |
+| The Sift | 78 条（多为物品/biome 说明） | 只有 1 条剧情 advancement（在古城中心吹山羊角）→ 基本没故事 |
+| Dive Into the Abyss（wardentools） | 67 条 | 没成段叙事 |
+| **Chrono Dawn** | **2 条** | 没故事 |
+
+- 结论：**论故事厚度和写法，Valoria 第一**（探索者手记 + 105 条长文 + 主线有神/有封印/有元素体系 + codex 页靠副本捡，跟搜打撤天生一对）；**主线更明确的第二是 Eternal Starlight**（试炼→宝珠→开界→三 boss）；Chrono Dawn 和 The Sift 没故事。
+- 代价：Valoria 许可 **CC-BY-NC-4.0**（不能商用）、要补 `Tridot` 前置、模板 0 实体（怪强度只能实测）。
+
 ### Drawn Magic（内部 modid `glyphcast`）候选 mod（2026-12-17 用户提；用户方向：用它做「绘符施法 + 外置法力值」，未定）
 - CurseForge `drawn-magic`（项目 1786311，作者 ZombieFighter），1.21.1 只有 NeoForge 一版 `drawn-magic-1.21.1-neoforge.jar`（392,251 字节，sha1 `8378a618229f8a3e97b3c05619fca79cd665ca07`，2026-11-07 上传，总下载 8,176）。**jar 内 `META-INF/neoforge.mods.toml`：modId=`glyphcast`、version=`1.1.0`、displayName=Glyphcast、license=MIT**，唯一依赖 neoforge `[21.1.200,)` + mc `[1.21.1,1.21.2)`，无其它前置；CurseForge 页面标 All Rights Reserved —— **两处许可对不上**，按严格口径只原样装、不改它 jar（钩子写我们自己 mod 里）。
 - 内容（jar lang/recipe 核）：物品只有一个 `glyphcast:spell_tome`「Spell Tome」（配方：书 + 青金石 + 荧光石粉；**`TomeGift.onLogin` 每个玩家登录自动发一本**）；16 个法术 enum：fireball / lightning / shield（8 秒）、levitate、blink（≤20 格）、freeze（8 格锥）、heal（6 心）、starfall、gust、wall（3×5×3，20 秒）、shockwave、tunnel（3×3×12，需 griefing 允许）、grow、light、recall（读条 3 秒回床）、summon（3 只灵狼 30 秒）；8 个图形（triangle / zigzag / circle / caret / x / spiral / check / star / wave / square / w / line / plus / diamond / infinity / s，按键 K 开法术书）。
@@ -1782,11 +1941,4 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 - 上游：The-Aether-Team/The-Aether issues #2782 / #2809，修复 commit `c93e0bc`（PR #2810，2025-10-08）= `#aether:whirlwind_unaffected` 加 `aether:whirlwind`+`aether:evil_whirlwind` + 删 `discard()`；Modrinth 1.21.1 最新版仍 1.5.10（2025-09-28），未含修复。
 - 本机旋风尺寸 `EntityType` `sized(0.6F, 0.8F)`；`aiStep` 里 `getEntities(bb+2.5)` 过滤 `#aether:whirlwind_unaffected`；`MoveGoal.tick` 每刻 `level.getHeight(WORLD_SURFACE,…)`（未加载区块返回 minBuildHeight，便宜）。
 - 本地修复：dungeon-manager 数据包 `data/aether/tags/entity_type/whirlwind_unaffected.json`（replace:false + 两个旋风 id）；jar md5 `6f14dadaf748fab509febc4259806a02`（2026-12-24 07:00 已部署，未重启实测）。
-
-## 本机 D:/MC 实例同步到 head 99e55ee9（2026-12-24 14:40）
-
-- 拉 50 个变更/新增文件（D-258/D-259/D-260 + 文档）。
-- 重编部署：`dungeon-manager-1.0.0.jar` md5 `46ccf2231765382a217a4fc22a176ea4`（build.sh 要 `libs/accessories-neoforge-1.1.0-beta.48+1.21.1.jar`，从 aether jar 的 jar-in-jar 抠出来放好）、`mcpack_economy-1.0.0.jar` md5 `c6b4983ca07b4e16c1e36e59efe67db5`、`killpop-1.0.0.jar` md5 `081d7ad79977407c6f22c8d024df147d`。
-- 配置：`confluence-common.toml` 的 `villagerInvulnerableToPlayer=false`（备份 `.bak-d258`）；`aether-client.toml` 两个按钮开关 `"Disables the accessories button"=true`、`"Disables the Moa Skins button"=true`（备份 `.bak-d258`）；`confluence-client.toml` 的 `terraStyleHealth`/`terraStyleFood` 本来就是 true；`resourcePacks` = `["vanilla","mod_resources","file/cityworld_zh_cn.zip"]`（合法 JSON，验证过）。
-- 重拷 `cityworld_zh_cn.zip`（D-258 更新的版本）进实例 resourcepacks。
-- 启动实测：主菜单 99.3s、quickplay 进「新的世界」成功（Time elapsed 2802 ms）、0 mixin 失败、无 `Failed to load options`、raid pool 55 条；ERROR 361 条与之前持平（旧配方/loot 解析 + DH 联网提示）。mods 63 个。
+- **Windows 上 `DistantHorizons.sqlite*` 会在副本维度关闭后继续占着文件句柄**（实测 2026-12-24 08:20–08:21，日志 `saves/d261-test` quickplay）：`terraria\data\DistantHorizons.sqlite-wal: 另一个程序正在使用此文件` → 单次 `Files.walk` 删除会抛异常中断，`Files.move` 整个目录也失败（Python `os.rename` 实测 `WinError 5 拒绝访问`）；但 `region/*.mca`、`entities/`、`poi/`、`data/*.dat` 这些世界数据都能删掉（逐文件 try/catch 时只剩 DH 那三个文件）。→ 判「重置成功」只看世界数据有没有了，DH 缓存留给后台重试或下次启动清扫。来源：`dungeon-manager` 08:20–08:29 latest.log + 手动 rm 试验。

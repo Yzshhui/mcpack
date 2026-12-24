@@ -235,9 +235,33 @@ public final class RaidDown {
             if (p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
                 continue;
             }
+            // D-261：还在死亡屏上的人（血 0、等重生）救不了人 —— 以前把他算成「有人能救」，
+            // 结果先死的那个人一直卡在观战，直到对方重生离开维度才失救（泰拉维度那时早被拆了）
+            if (!p.isAlive() || p.isDeadOrDying()) {
+                continue;
+            }
             return true;
         }
         return false;
+    }
+
+    /**
+     * 把某个维度里还在等救的人全部判失救（D-261）：维度要被拆掉之前调用。
+     * 泰拉长线维度里有人真死 = 这一局作废，先死的那个也别想带着背包被「forget」送回主世界。
+     */
+    public static void failDimension(MinecraftServer server, ResourceKey<Level> key, String reason) {
+        for (Map.Entry<UUID, Downed> e : Map.copyOf(DOWNED).entrySet()) {
+            if (!e.getValue().key.equals(key)) {
+                continue;
+            }
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p != null) {
+                fail(server, p, reason);
+            } else {
+                DOWNED.remove(e.getKey());
+                cancelChannel(e.getKey(), server, reason);
+            }
+        }
     }
 
     /**

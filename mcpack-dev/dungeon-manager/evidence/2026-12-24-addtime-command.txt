@@ -1,0 +1,8 @@
+# /dungeon addtime <分钟> quickplay test (save addtime-test, copied from 新的世界; jar md5 5a935e127c11f32e82a830f09cd9f254)
+# datapack at: s0=4s dungeon addtime 1 (in overworld -> rejected, no log line expected); s1=8s dungeon test fishing_hut; s2=30s addtime 2; s3=52s addtime 1.5; s4=70s status
+1510:[2412月2026 09:41:15.278] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] preparation started for TestPlayer (dungeons_arise:fishing_hut): dimension dungeonmanager:raid_1 in 2194 ms
+1511:[2412月2026 09:41:15.287] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] /dungeon test fishing_hut by TestPlayer -> true (36000 ticks, margin 40)
+1539:[2412月2026 09:41:45.162] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] TestPlayer entered dungeonmanager:raid_1 (Fishing Hut / dungeons_arise:fishing_hut) at pod (-2855.5, 65.0, -2100.5), clock started (36000 ticks)
+1544:[2412月2026 09:42:08.467] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] addtime dungeonmanager:raid_1 +2 min by TestPlayer (remaining 31:46)
+1547:[2412月2026 09:42:42.609] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] addtime dungeonmanager:raid_1 +1.5 min by TestPlayer (remaining 32:54)
+1553:[2412月2026 09:44:31.839] [Server thread/INFO] [dungeonmanager/]: [dungeonmanager] raid stats appended to E:\Program Files\PCL2\.minecraft\versions\1.21.1-NeoForge_21.1.268\saves\addtime-test\.\dungeonmanager\raid-log.jsonl (fishing_hut, boxes=0)

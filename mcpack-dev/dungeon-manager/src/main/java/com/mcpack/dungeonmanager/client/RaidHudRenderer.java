@@ -75,9 +75,19 @@ public final class RaidHudRenderer {
         }
         Font font = minecraft.font;
         List<Component> lines = new ArrayList<>();
-        if (hud.remainingSeconds() < 0) {
+        if (hud.mode() == RaidHudPayload.MODE_POD) {
+            // D-261：泰拉长线副本 —— 撤离舱要待满三天才开放，这一行显示开放倒计时（分钟）
+            if (hud.remainingSeconds() <= 0) {
+                lines.add(Component.translatable("gui.dungeonmanager.hud_pod_open")
+                        .withStyle(ChatFormatting.GREEN));
+            } else {
+                int minutes = Math.max(1, (hud.remainingSeconds() + 59) / 60);
+                lines.add(Component.translatable("gui.dungeonmanager.hud_pod_open_in", minutes)
+                        .withStyle(ChatFormatting.YELLOW));
+            }
+        } else if (hud.remainingSeconds() < 0) {
             // D-051：不限时的局（灾变）不画倒计时
-            lines.add(Component.literal("不限时").withStyle(ChatFormatting.YELLOW));
+            lines.add(Component.translatable("gui.dungeonmanager.hud_untimed").withStyle(ChatFormatting.YELLOW));
         } else {
             lines.add(Component.literal("剩余 " + formatClock(hud.remainingSeconds()))
                     .withStyle(hud.warning() ? ChatFormatting.RED : ChatFormatting.YELLOW));

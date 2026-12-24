@@ -278,9 +278,14 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
             lines.add(Component.translatable("gui.dungeonmanager.intro_dimension",
                     Component.translatable("gui.dungeonmanager.dimension.aether")));
         }
-        lines.add(spec.hasTimeLimit()
-                ? Component.translatable("gui.dungeonmanager.intro_time_limit", this.durationLine(spec))
-                : Component.translatable("gui.dungeonmanager.intro_untimed"));
+        if (spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // D-261：泰拉长线副本没有限时，但也不是「不限时」——待满三天才开撤离舱
+            lines.add(Component.translatable("gui.dungeonmanager.arrived_hint_terraria"));
+        } else {
+            lines.add(spec.hasTimeLimit()
+                    ? Component.translatable("gui.dungeonmanager.intro_time_limit", this.durationLine(spec))
+                    : Component.translatable("gui.dungeonmanager.intro_untimed"));
+        }
         for (RaidRequirement requirement : spec.requirements()) {
             lines.add(requirement.describeOnly());
         }
@@ -288,9 +293,14 @@ public class RaidPortalScreen extends AbstractContainerScreen<RaidPortalMenu> {
     }
 
     private Component durationLine(RaidSpec spec) {
-        return spec.hasTimeLimit()
-                ? Component.translatable("gui.dungeonmanager.minutes", spec.durationTicks() / 1200)
-                : Component.translatable("gui.dungeonmanager.intro_untimed");
+        if (spec.hasTimeLimit()) {
+            return Component.translatable("gui.dungeonmanager.minutes", spec.durationTicks() / 1200);
+        }
+        if (spec.kind() == RaidSpec.DimensionKind.CONFLUENCE) {
+            // 泰拉：HUD 上那行「撤离舱开放」倒计时从进本开始累计，约 60 分钟（3 个游戏日）
+            return Component.translatable("gui.dungeonmanager.minutes", 60);
+        }
+        return Component.translatable("gui.dungeonmanager.intro_untimed");
     }
 
     @Override

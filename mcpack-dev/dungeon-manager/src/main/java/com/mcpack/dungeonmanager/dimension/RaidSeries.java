@@ -12,7 +12,7 @@ import net.minecraft.util.RandomSource;
  * <ul>
  *   <li>{@code worldRule = "cataclysm"} → 灾变；</li>
  *   <li>结构命名空间 {@code createcybernetics} 或 id 以 {@code cyber_} 开头 → 霓虹界；</li>
- *   <li>其余 → WDA。</li>
+ *   <li>其余（WDA + MVS 遗构等原版世界观结构，D-264）→ 原版（枚举名 {@link #WDA} 沿用）。</li>
  * </ul>
  *
  * <p>中间列表的每个条目是 {@link Option}：WDA 系列的难度 1 档保留「按档随机」，
@@ -25,7 +25,6 @@ import net.minecraft.util.RandomSource;
 public enum RaidSeries {
 
     WDA("gui.dungeonmanager.series.wda"),
-    MVS("gui.dungeonmanager.series.mvs"),
     CATACLYSM("gui.dungeonmanager.series.cataclysm"),
     CYBER("gui.dungeonmanager.series.cyber"),
     AETHER("gui.dungeonmanager.series.aether"),
@@ -51,9 +50,6 @@ public enum RaidSeries {
             return CATACLYSM;
         }
         ResourceLocation loc = spec.structure().location();
-        if ("mvs".equals(loc.getNamespace())) {
-            return MVS;
-        }
         if ("aether".equals(loc.getNamespace())) {
             return AETHER;
         }

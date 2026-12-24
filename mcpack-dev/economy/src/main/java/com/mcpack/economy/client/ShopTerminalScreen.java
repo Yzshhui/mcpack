@@ -1,5 +1,6 @@
 package com.mcpack.economy.client;
 
+import com.mcpack.economy.Money;
 import com.mcpack.economy.menu.ShopTerminalMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -82,7 +83,8 @@ public class ShopTerminalScreen extends AbstractContainerScreen<ShopTerminalMenu
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        Component balance = Component.translatable("gui.mcpack_economy.balance", this.menu.displayBalance());
+        Component balance = Component.translatable("gui.mcpack_economy.balance",
+                Money.fmt(this.menu.displayBalance()));
         int bx = this.leftPos + this.imageWidth - 8 - this.font.width(balance);
         if (bx < this.leftPos + 50) {
             bx = this.leftPos + 50;

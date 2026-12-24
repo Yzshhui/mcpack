@@ -153,11 +153,18 @@ public final class RaidDimensionFactory {
                 DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} reloaded from disk (seed {})",
                         key.location(), useSeed);
             } else {
+                // D-261：上一局死在维度里时目录可能没删干净（Windows 上 DH 的 sqlite / 区块文件还占着）——
+                // 同 key 的目录还在的话新维度会把旧 region 读回来（「世界没重置」），开新局前再清一次
+                boolean wiped = wipeTerrariaFolder(server, 3, 250L);
+                if (!wiped) {
+                    DungeonManager.LOGGER.error("[dungeonmanager] old terraria world data still on disk before "
+                            + "starting a new run: {}", terrariaFolder(server));
+                }
                 run.start(useSeed);
                 // D-248：新开一局 = 汇流进度也从头（boss 表 + 阶段清回 BEFORE_SKELETRON）
                 TerrariaProgress.resetConfluenceProgress();
-                DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} started (seed {})",
-                        key.location(), useSeed);
+                DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension {} started (seed {}, old world wiped {})",
+                        key.location(), useSeed, wiped);
             }
         } else {
             do {
@@ -327,8 +334,15 @@ public final class RaidDimensionFactory {
 
     /** 删维度（先把玩家送回主世界再拆）。 */
     public static void remove(MinecraftServer server, ResourceKey<Level> key) {
+        boolean terrariaKey = RaidDimensions.isTerrariaKey(key);
         // 实测记录：拆之前把还没收尾的这一局落盘（/dungeon leave、上限淘汰、清扫）
         RaidStats.onDimensionRemoved(key);
+        if (terrariaKey) {
+            // D-261：泰拉维度被拆 = 这一局作废。状态先清干净 —— 后面哪一步出了岔子，
+            // 下一局也不能沿用旧种子 / 旧进度
+            TerrariaRun.of(server).reset();
+            TerrariaProgress.resetConfluenceProgress();
+        }
         // D-058：这个维度里阵亡观战中的人先恢复成正常模式，等 removeRuntimeDimension 送回主世界
         RaidDown.forget(server, key);
         // D-160：军械商这局的库存、村庄中心强制加载的区块（趁维度还在先放开）
@@ -354,29 +368,132 @@ public final class RaidDimensionFactory {
         RaidAssault.forget(key);
         com.mcpack.dungeonmanager.ServerEvents.forgetSpawnGuard(key);
         // D-243：泰拉瑞亚维度被拆（死在维度里）→ 删它的存档目录 = 进度重置
-        if (RaidDimensions.isTerrariaKey(key)) {
-            deleteTerrariaFolder(server);
-            TerrariaRun.of(server).reset();
-            // D-248：死在维度里 = 进度重置，汇流的 boss 表 / 阶段一并清回开头
-            TerrariaProgress.resetConfluenceProgress();
-            DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension destroyed and progress reset");
+        if (terrariaKey) {
+            boolean wiped = wipeTerrariaFolder(server, 3, 250L);
+            java.nio.file.Path dir = terrariaFolder(server);
+            boolean folderLeft = java.nio.file.Files.exists(dir);
+            if (folderLeft) {
+                // 目录没删干净（D-261 实测：DH 的 DistantHorizons.sqlite* 在 Windows 上关维度后还占着句柄）
+                // → 后台每秒再试；世界数据已经没了的话不影响重置，剩下的只是 LOD 缓存
+                terrariaDeletePending = true;
+                terrariaDeleteRetriesLeft = 60;
+                if (!wiped) {
+                    DungeonManager.LOGGER.warn("[dungeonmanager] terraria world data still on disk after wipe ({}) - "
+                            + "will keep retrying, and the next run wipes it again before creating the dimension", dir);
+                }
+            }
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria dimension destroyed and progress reset "
+                    + "(world data wiped {}, folder left {})", wiped, folderLeft);
         }
     }
 
-    /** 删泰拉瑞亚维度的存档目录（dimensions/dungeonmanager/terraria）。 */
-    private static void deleteTerrariaFolder(MinecraftServer server) {
-        java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+    /** D-261：泰拉目录没删干净时，后台每秒再试（最多 60 次，只清残留的 DH 缓存文件，不刷日志）。 */
+    private static volatile boolean terrariaDeletePending;
+    private static volatile int terrariaDeleteRetriesLeft;
+
+    public static void tickTerrariaDelete(MinecraftServer server, int now) {
+        if (!terrariaDeletePending) {
+            return;
+        }
+        // 新的一局已经建起来了（同 key 的目录要留着），放弃这次清理
+        if (server.getLevel(RaidDimensions.terrariaKey()) != null) {
+            terrariaDeletePending = false;
+            terrariaDeleteRetriesLeft = 0;
+            return;
+        }
+        java.nio.file.Path dir = terrariaFolder(server);
+        wipeTerrariaOnce(dir);
+        if (!java.nio.file.Files.exists(dir)) {
+            terrariaDeletePending = false;
+            terrariaDeleteRetriesLeft = 0;
+            DungeonManager.LOGGER.info("[dungeonmanager] terraria folder fully deleted on retry");
+            return;
+        }
+        if (--terrariaDeleteRetriesLeft <= 0) {
+            terrariaDeletePending = false;
+            DungeonManager.LOGGER.info("[dungeonmanager] residual terraria folder left to the next world load: {}", dir);
+        }
+    }
+
+    /** 泰拉瑞亚维度的存档目录（dimensions/dungeonmanager/terraria）。 */
+    private static java.nio.file.Path terrariaFolder(MinecraftServer server) {
+        return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
                 .resolve("dimensions").resolve(DungeonManager.MODID).resolve(RaidDimensions.TERRARIA_PATH);
+    }
+
+    /**
+     * 清泰拉瑞亚维度的存档目录（D-243 / D-261）。
+     *
+     * <p>Windows 上 Distant Horizons 的 LOD 库（{@code data/DistantHorizons.sqlite*}）在维度关掉后句柄还开着，
+     * 删不动 —— 但它只是 LOD 缓存，不是世界数据：{@code region / entities / poi / data} 清掉就够重置了。
+     * 所以「世界数据没了」就算成功，残留的 DH 文件丢给 {@link #tickTerrariaDelete} 慢慢清。</p>
+     *
+     * @return 世界数据是否已经清掉（目录没了，或只剩 DH 的 LOD 库）
+     */
+    private static boolean wipeTerrariaFolder(MinecraftServer server, int attempts, long sleepMs) {
+        java.nio.file.Path dir = terrariaFolder(server);
+        int tries = Math.max(1, attempts);
+        for (int attempt = 1; attempt <= tries; attempt++) {
+            wipeTerrariaOnce(dir);
+            if (!java.nio.file.Files.exists(dir) || !hasTerrariaWorldData(dir)) {
+                return true;
+            }
+            if (attempt < tries && sleepMs > 0L) {
+                try {
+                    Thread.sleep(sleepMs);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        return !java.nio.file.Files.exists(dir) || !hasTerrariaWorldData(dir);
+    }
+
+    /** 删一遍：逐个删，被占着的跳过（不中断后面的文件）。 */
+    private static void wipeTerrariaOnce(java.nio.file.Path dir) {
         if (!java.nio.file.Files.exists(dir)) {
             return;
         }
         try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(dir)) {
             for (java.nio.file.Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
-                java.nio.file.Files.deleteIfExists(p);
+                try {
+                    java.nio.file.Files.deleteIfExists(p);
+                } catch (java.io.IOException locked) {
+                    // 被别的进程占着（DH 的 sqlite），留给重试
+                }
             }
         } catch (java.io.IOException e) {
-            DungeonManager.LOGGER.warn("[dungeonmanager] failed to delete terraria folder {}", dir, e);
+            DungeonManager.LOGGER.warn("[dungeonmanager] failed to walk terraria folder {}", dir, e);
         }
+    }
+
+    /** 目录里还有没有世界数据：region / entities / poi 里还有文件，或 data 下除 DH 缓存外的文件。 */
+    private static boolean hasTerrariaWorldData(java.nio.file.Path dir) {
+        for (String sub : new String[] {"region", "entities", "poi"}) {
+            java.nio.file.Path d = dir.resolve(sub);
+            if (!java.nio.file.Files.isDirectory(d)) {
+                continue;
+            }
+            try (java.util.stream.Stream<java.nio.file.Path> s = java.nio.file.Files.list(d)) {
+                if (s.findAny().isPresent()) {
+                    return true;
+                }
+            } catch (java.io.IOException ignored) {
+                return true;
+            }
+        }
+        java.nio.file.Path data = dir.resolve("data");
+        if (java.nio.file.Files.isDirectory(data)) {
+            try (java.util.stream.Stream<java.nio.file.Path> s = java.nio.file.Files.list(data)) {
+                if (s.anyMatch(p -> !p.getFileName().toString().startsWith("DistantHorizons.sqlite"))) {
+                    return true;
+                }
+            } catch (java.io.IOException ignored) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 清扫所有没玩家的副本维度，返回清掉的个数。 */
