@@ -1794,3 +1794,10 @@ Modrinth facet（1.21.1 + neoforge + mod）按 relevance 捞，下载量 <40 万
 ## 本机补装 Moog's Voyager Structures（2026-12-24 15:50）
 
 - D-221 的「遗构」系列要 `MoogsVoyagerStructures-universal-1.21-5.2.1.jar`（2,346,700 B，sha1 `95c33c5f4f0463031beba5aa810fd330126a7bd9`，Modrinth `OQAgZMH1` / `HR51fyq3`）+ 前置 `MoogsStructureLib-neoforge-1.21.1-4.1.1.jar`（1,185,512 B，sha1 `63647892db85887118392db5490d36d7e8c43f51`，Modrinth `1oUDhxuy` / `lS90J0dm`）；之前本机实例没装（pool.json 里 mvs 三条没有结构 mod 配套）→ 已补进 `mods/`（63 → 65），启动 90.1s、0 ERROR，日志 `MoogsVoyagerStructures 5.2.1 (mvs)`、`Moog's Structure Lib 4.1.1 (moogs_structures)` 正常加载。
+
+## 本机 D:/MC 实例同步到 head 4b8889b8（D-261~D-268，2026-12-24 16:00）
+
+- 拉 26 个变更/新增文件（D-261 起 dungeon-manager/economy 改：`RaidHudPayload` 加 `mode` 字段变 4 字段、泰拉撤离舱倒计时、向导进维度生成、天境饰品槽译文、`/dungeon addtime`、终端系列合并、余额小数/可负、天境钥匙只留黄金）。
+- 重编部署：`dungeon-manager-1.0.0.jar` md5 `d72ae3c103d4a214e77ff8ef7632dfde`、`mcpack_economy-1.0.0.jar` md5 `ba6accd15e0a0f394ea2b4cb8d67d741`；启动 89.8s、0 ERROR、0 mixin 失败、raid pool 55 条。mods 65 个（含 15:50 补的 Moog's 两件）。
+- **16:00 断线根因确认**：D-261 把 `RaidHudPayload` 从 `(int, boolean, List<Component>)` 改成 `(int, boolean, int mode, List<Component>)`。15:00:18 那份 disconnect 报告里客户端栈是 `StreamCodec$10`（4 字段 composite）→ 客户端是新版，服务端（主机）还是旧版 3 字段 → 解 `raid_hud` 时读列表长度越界断线。两边都用 D-261 之后的 jar 即可。
+- 双向比对：本地 ↔ 远端 head `6af5bab9` 619 文件 0 多 / 0 差 / 0 缺。
